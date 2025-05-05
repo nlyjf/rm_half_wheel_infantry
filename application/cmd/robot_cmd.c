@@ -46,7 +46,7 @@ static Chassis_Upload_Data_s chassis_fetch_data; // 从底盘应用接收的反�
  RC_ctrl_t *rc_data;              // 遥控器数据,初始化时返回
 static Vision_Recv_s *vision_recv_data; // 视觉接收数据指针,初始化时返回
 static Vision_Send_s vision_send_data;  // 视觉发送数据
-
+static ImageRoad_RC_t *imageRoad_rc;  //图传链路
 static referee_info_t* referee_data; // 用于获取裁判系统的数据
 static Referee_Interactive_info_t ui_data; // UI数据
 
@@ -159,8 +159,8 @@ void RobotCMDInit()
     // };
     //bmi088_test = BMI088Register(&bmi088_config);
     rc_data = RemoteControlInit(&huart3);   // 修改为对应串口,注意如果是自研板dbus协议串口需选用添加了反相器的那个
-    vision_recv_data = VisionInit(&huart1); // 视觉通信串口
-
+    // vision_recv_data = VisionInit(&huart1); // 视觉通信串口
+    imageRoad_rc=ImageRoadTaskInit(&huart1);
     referee_data = UITaskInit(&huart6,&ui_data); // 裁判系统初始化,会同时初始化UI
 
     gimbal_cmd_pub = PubRegister("gimbal_cmd", sizeof(Gimbal_Ctrl_Cmd_s));
@@ -384,8 +384,8 @@ static void RemoteControlSet()
     // }
 
     // 底盘参数,目前没有加入小陀螺(调试似乎暂时没有必要),系数需要调整
-    chassis_cmd_send.vx = 30.0f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
-    chassis_cmd_send.vy = 30.0f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
+    chassis_cmd_send.vy = -30.0f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
+    chassis_cmd_send.vx = 30.0f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
     //chassis_cmd_send.wz = 3.0f * (float)rc_data[TEMP].rc.rocker_l1;
     
 
@@ -468,7 +468,32 @@ static void RemoteControlSet()
     
 }
 
+static void Imageroadcontrol()
+{
 
+    chassis_cmd_send.vy = -30.0f * (float)imageRoad_rc[TEMP].rc.rocker_r_; // _水平方向
+    chassis_cmd_send.vx = 30.0f * (float)imageRoad_rc[TEMP].rc.rocker_r1; // 1竖直方向
+    gimbal_cmd_send.yaw += 0.001f * (float)imageRoad_rc[TEMP].rc.rocker_l1;
+    gimbal_cmd_send.pitch -= 0.001f * (float)imageRoad_rc[TEMP].rc.rocker_l_;
+    if(gimbal_cmd_send.pitch>16){
+        gimbal_cmd_send.pitch=16;
+    }
+    else if (gimbal_cmd_send.pitch<-37.5){
+        gimbal_cmd_send.pitch=-37.5;
+    }
+    if(imageRoad_rc[TEMP].rc.mode_sw==0){
+        gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
+        chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
+        shoot_cmd_send.shoot_mode = SHOOT_OFF;
+        shoot_cmd_send.friction_mode = FRICTION_OFF;
+    }
+
+    if(imageRoad_rc[TEMP].rc.mode_sw==1)
+    {
+        chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+        gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
+    }
+}
 
 /**
  * @brief 输入为键鼠时模式和控制量设置
@@ -743,37 +768,38 @@ void RobotCMDTask()
     //shoot_cmd_send.friction_mode = FRICTION_ON;
 //    // 更新底盘和云台控制模式
     UpdateControlMode();
+    Imageroadcontrol();
     // // 云台控制逻辑
     // if (gimbal_control_mode == GIMBAL_CONTROL_VISION)
     // {
     //     VisionControl(); // 调用视觉控制逻辑
     // }
     
-    if (switch_is_mid(rc_data[TEMP].rc.switch_left)) 
-    {
-        RemoteControlSet();
-    }
-    //左上 视觉
-    else if (switch_is_up(rc_data[TEMP].rc.switch_left)) 
-    {
+    // if (switch_is_mid(rc_data[TEMP].rc.switch_left)) 
+    // {
+    //     RemoteControlSet();
+    // }
+    // //左上 视觉
+    // else if (switch_is_up(rc_data[TEMP].rc.switch_left)) 
+    // {
 
-        MouseKeySet();
-        //VisionControl();
-        // if(Vision_angle.shoot_mode_v==1)
-        // {
-        // shoot_cmd_send.friction_mode = FRICTION_ON;
-        // shoot_cmd_send.shoot_mode = SHOOT_ON; 
-        // shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-        // shoot_cmd_send.shoot_rate = 8;
-        // shoot_cmd_send.bullet_speed = 15;
-        // }
-    }
-    else{
-        shoot_cmd_send.friction_mode = FRICTION_OFF;
-        shoot_cmd_send.shoot_mode = SHOOT_OFF;
-        gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
-        chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
-    }
+    //     MouseKeySet();
+    //     //VisionControl();
+    //     // if(Vision_angle.shoot_mode_v==1)
+    //     // {
+    //     // shoot_cmd_send.friction_mode = FRICTION_ON;
+    //     // shoot_cmd_send.shoot_mode = SHOOT_ON; 
+    //     // shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+    //     // shoot_cmd_send.shoot_rate = 8;
+    //     // shoot_cmd_send.bullet_speed = 15;
+    //     // }
+    // }
+    // else{
+    //     shoot_cmd_send.friction_mode = FRICTION_OFF;
+    //     shoot_cmd_send.shoot_mode = SHOOT_OFF;
+    //     gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
+    //     chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
+    // }
    //只是用于测试，正式使用时删除
     // shoot_cmd_send.friction_mode = FRICTION_ON;
     // shoot_cmd_send.shoot_mode = SHOOT_ON;

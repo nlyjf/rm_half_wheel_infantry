@@ -19,12 +19,12 @@
 #include "imageRoad.h"
 #include "referee_protocol.h"
 
-#define RE_RX_BUFFER_SIZE 255u // 裁判系统接收缓冲区大小
+#define RE_RX_BUFFER_SIZE 21u // 裁判系统接收缓冲区大小
 
 static USARTInstance *imageRoad_usart_instance; // 裁判系统串口实例
 static remote_control_t *ImageRoad_info,imageRoad_info;
 static DaemonInstance *imageRoad_daemon;
-static ImageRoadRC imageRoad_key[2];  //新增图传遥控
+static ImageRoad_RC_t imageRoad_rc[2];
 
 /**
  * @brief 图传数据解析
@@ -41,38 +41,38 @@ static void KeyParse()
     //     }
     // }
     //改成位域
-    *(uint16_t *)&imageRoad_key[TEMP].key[KEY_PRESS] = (uint16_t)(ImageRoad_info->keyboard_value);  //改为此方法，更迅速，为减少延迟
-    if (imageRoad_key[TEMP].key[KEY_PRESS].ctrl) // ctrl键按下
-       imageRoad_key[TEMP].key[KEY_PRESS_WITH_CTRL] = imageRoad_key[TEMP].key[KEY_PRESS];
+    *(uint16_t *)&imageRoad_rc[TEMP].key[KEY_PRESS] = (uint16_t)(ImageRoad_info->keyboard_value);  //改为此方法，更迅速，为减少延迟
+    if (imageRoad_rc[TEMP].key[KEY_PRESS].ctrl) // ctrl键按下
+        imageRoad_rc[TEMP].key[KEY_PRESS_WITH_CTRL] = imageRoad_rc[TEMP].key[KEY_PRESS];
     else
-        memset(&imageRoad_key[TEMP].key[KEY_PRESS_WITH_CTRL], 0, sizeof(Key_t));
-    if (imageRoad_key[TEMP].key[KEY_PRESS].shift) // shift键按下
-        imageRoad_key[TEMP].key[KEY_PRESS_WITH_SHIFT] = imageRoad_key[TEMP].key[KEY_PRESS];
+        memset(&imageRoad_rc[TEMP].key[KEY_PRESS_WITH_CTRL], 0, sizeof(Key_t));
+    if (imageRoad_rc[TEMP].key[KEY_PRESS].shift) // shift键按下
+        imageRoad_rc[TEMP].key[KEY_PRESS_WITH_SHIFT] = imageRoad_rc[TEMP].key[KEY_PRESS];
     else
-        memset(&imageRoad_key[TEMP].key[KEY_PRESS_WITH_SHIFT], 0, sizeof(Key_t));
+        memset(&imageRoad_rc[TEMP].key[KEY_PRESS_WITH_SHIFT], 0, sizeof(Key_t));
     //计数解析
-    uint16_t key_now = imageRoad_key[TEMP].key[KEY_PRESS].keys,                   // 当前按键是否按下
-        key_last = imageRoad_key[LAST].key[KEY_PRESS].keys,                       // 上一次按键是否按下
-        key_with_ctrl = imageRoad_key[TEMP].key[KEY_PRESS_WITH_CTRL].keys,        // 当前ctrl组合键是否按下
-        key_with_shift = imageRoad_key[TEMP].key[KEY_PRESS_WITH_SHIFT].keys,      //  当前shift组合键是否按下
-        key_last_with_ctrl = imageRoad_key[LAST].key[KEY_PRESS_WITH_CTRL].keys,   // 上一次ctrl组合键是否按下
-        key_last_with_shift = imageRoad_key[LAST].key[KEY_PRESS_WITH_SHIFT].keys; // 上一次shift组合键是否按下
+    uint16_t key_now = imageRoad_rc[TEMP].key[KEY_PRESS].keys,                   // 当前按键是否按下
+        key_last = imageRoad_rc[LAST].key[KEY_PRESS].keys,                       // 上一次按键是否按下
+        key_with_ctrl = imageRoad_rc[TEMP].key[KEY_PRESS_WITH_CTRL].keys,        // 当前ctrl组合键是否按下
+        key_with_shift = imageRoad_rc[TEMP].key[KEY_PRESS_WITH_SHIFT].keys,      //  当前shift组合键是否按下
+        key_last_with_ctrl = imageRoad_rc[LAST].key[KEY_PRESS_WITH_CTRL].keys,   // 上一次ctrl组合键是否按下
+        key_last_with_shift = imageRoad_rc[LAST].key[KEY_PRESS_WITH_SHIFT].keys; // 上一次shift组合键是否按下
     for (uint16_t i = 0, j = 0x1; i < 16; j <<= 1, i++)
     {
         if (i == 4 || i == 5) // 4,5位为ctrl和shift,直接跳过
             continue;
         // 如果当前按键按下,上一次按键没有按下,且ctrl和shift组合键没有按下,则按键按下计数加1(检测到上升沿)
         if ((key_now & j) && !(key_last & j) && !(key_with_ctrl & j) && !(key_with_shift & j))
-            imageRoad_key[TEMP].key_count[KEY_PRESS][i]++;
+            imageRoad_rc[TEMP].key_count[KEY_PRESS][i]++;
         // 当前ctrl组合键按下,上一次ctrl组合键没有按下,则ctrl组合键按下计数加1(检测到上升沿)
         if ((key_with_ctrl & j) && !(key_last_with_ctrl & j))
-            imageRoad_key[TEMP].key_count[KEY_PRESS_WITH_CTRL][i]++;
+            imageRoad_rc[TEMP].key_count[KEY_PRESS_WITH_CTRL][i]++;
         // 当前shift组合键按下,上一次shift组合键没有按下,则shift组合键按下计数加1(检测到上升沿)
         if ((key_with_shift & j) && !(key_last_with_shift & j))
-            imageRoad_key[TEMP].key_count[KEY_PRESS_WITH_SHIFT][i]++;
+            imageRoad_rc[TEMP].key_count[KEY_PRESS_WITH_SHIFT][i]++;
     }
 
-    memcpy(&imageRoad_key[LAST], &imageRoad_key[TEMP], sizeof(ImageRoadRC)); // 保存上一次的数据,用于按键持续按下和切换的判断
+    memcpy(&imageRoad_rc[LAST], &imageRoad_rc[TEMP], sizeof(ImageRoad_RC_t)); // 保存上一次的数据,用于按键持续按下和切换的判断
 }
 
 static void ImageRoadLostCallback(void *arg)
@@ -82,30 +82,52 @@ static void ImageRoadLostCallback(void *arg)
 }
 static void JudgeReadData_imageRoad(uint8_t *buff)
 {
-	uint16_t judge_length;
 	if (buff == NULL)
 		return;
-	if (buff[SOF] == REFEREE_SOF)
+	if (buff[0]==0xA9&&buff[1]==0x53)
 	{
-		if (Verify_CRC8_Check_Sum(buff, LEN_HEADER) == TRUE)
-		{
-			judge_length = buff[DATA_LENGTH] + LEN_HEADER + LEN_CMDID + LEN_TAIL;
-			memcpy(&imageRoad_info, (buff + DATA_Offset), LEN_image_road);
-		}
+        if(Verify_CRC16_Check_Sum(buff,21))
+        {
+			memcpy(&imageRoad_info, (buff+2), 19);
+        }
 	}
 }
+static void RectifyRCjoystick()
+{
+    for (uint8_t i = 0; i < 5; ++i)
+        if (abs(*(&imageRoad_rc[TEMP].rc.rocker_l_ + i)) > 660)
+            *(&imageRoad_rc[TEMP].rc.rocker_l_ + i) = 0;
+}
+static void remoteParse()
+{
+    
+    imageRoad_rc[TEMP].rc.rocker_r_ = (int16_t)(imageRoad_info.ch_0) - RC_CH_VALUE_OFFSET;                              //!< Channel 0
+    imageRoad_rc[TEMP].rc.rocker_r1 = (int16_t)(imageRoad_info.ch_1) - RC_CH_VALUE_OFFSET;                              //!< Channel 1
+    imageRoad_rc[TEMP].rc.rocker_l_ = (int16_t)(imageRoad_info.ch_2) - RC_CH_VALUE_OFFSET;                              //!< Channel 2
+    imageRoad_rc[TEMP].rc.rocker_l1 = (int16_t)(imageRoad_info.ch_3) - RC_CH_VALUE_OFFSET;                              //!< Channel 3
+    imageRoad_rc[TEMP].rc.wheel = (int16_t)(imageRoad_info.wheel) - RC_CH_VALUE_OFFSET;
+    RectifyRCjoystick();
+    imageRoad_rc[TEMP].rc.mode_sw =(uint8_t)(imageRoad_info.mode_sw);
+    imageRoad_rc[TEMP].mouse.press_l=(uint8_t)(imageRoad_info.mouse_left);
+    imageRoad_rc[TEMP].mouse.press_r=(uint8_t)(imageRoad_info.mouse_right);
+    imageRoad_rc[TEMP].mouse.x=(int16_t)(imageRoad_info.mouse_x);
+    imageRoad_rc[TEMP].mouse.y=(int16_t)(imageRoad_info.mouse_y);
+    memcpy(&imageRoad_rc[LAST], &imageRoad_rc[TEMP], sizeof(ImageRoad_RC_t));
+}
+
 static void ImageRoadRxCallback()
 {
 	DaemonReload(imageRoad_daemon);
 	JudgeReadData_imageRoad(imageRoad_usart_instance->recv_buff);
+    remoteParse();
     KeyParse();
 }
-remote_control_t *ImageRoadInit(UART_HandleTypeDef *imageRoad_usart_handle)
+ImageRoad_RC_t *ImageRoadTaskInit(UART_HandleTypeDef *imageRoad_usart_handle)
 {
 	USART_Init_Config_s conf;
 	conf.module_callback = ImageRoadRxCallback;
 	conf.usart_handle = imageRoad_usart_handle;
-	conf.recv_buff_size = RE_RX_BUFFER_SIZE; // mx 255(u8)
+	conf.recv_buff_size = 21u; // mx 255(u8)
 	imageRoad_usart_instance = USARTRegister(&conf);
 
 	Daemon_Init_Config_s daemon_conf = {
@@ -115,16 +137,16 @@ remote_control_t *ImageRoadInit(UART_HandleTypeDef *imageRoad_usart_handle)
 	};
 	imageRoad_daemon = DaemonRegister(&daemon_conf);
 
-	return &imageRoad_info;
+	return imageRoad_rc;
 }
 
-remote_control_t *ImageRoadTaskInit(UART_HandleTypeDef *imageRoad_usart_handle)
-{
-    ImageRoad_info = ImageRoadInit(imageRoad_usart_handle); // 初始化裁判系统的串口,并返回裁判系统反馈数据指针
-    return ImageRoad_info;
-}
+// ImageRoad_RC_t *ImageRoadTaskInit(UART_HandleTypeDef *imageRoad_usart_handle)
+// {
+//     ima = ImageRoadInit(imageRoad_usart_handle); // 初始化裁判系统的串口,并返回裁判系统反馈数据指针
+//     return ImageRoad_info;
+// }
 
-void Get_Key(ImageRoadRC* KEY)
+void Get_Imageroadcontrol(ImageRoad_RC_t* RC_ctrl)
 {
-    memcpy(KEY,imageRoad_key,2*sizeof(ImageRoadRC));
+    memcpy(RC_ctrl,imageRoad_rc,2*sizeof(ImageRoad_RC_t));
 }

@@ -65,20 +65,20 @@ void ChassisInit()
         .can_init_config.can_handle = &hcan1,
         .controller_param_init_config = {
             .speed_PID = {
-                .Kp = 10, // 4.5
-                .Ki = 0,  // 0
-                .Kd = 0,  // 0
-                .IntegralLimit = 3000,
+                .Kp = 8, // 4.5
+                .Ki = 0.8,  // 0
+                .Kd = 0.01,  // 0
+                .IntegralLimit = 30000,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-                .MaxOut = 12000,
+                .MaxOut = 40000,
             },
             .current_PID = {
                 .Kp = 0.5, // 0.4
                 .Ki = 0,   // 0
                 .Kd = 0,
-                .IntegralLimit = 3000,
+                .IntegralLimit = 30000,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-                .MaxOut = 15000,
+                .MaxOut = 40000,
             },
         },
         .controller_setting_init_config = {
