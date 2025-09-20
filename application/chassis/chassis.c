@@ -66,19 +66,19 @@ void ChassisInit()
         .controller_param_init_config = {
             .speed_PID = {
                 .Kp = 8, // 4.5
-                .Ki = 0.8,  // 0
-                .Kd = 0.01,  // 0
-                .IntegralLimit = 30000,
+                .Ki = 5,  // 0
+                .Kd = 0,  // 0
+                .IntegralLimit = 45000,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-                .MaxOut = 40000,
+                .MaxOut = 50000,
             },
             .current_PID = {
                 .Kp = 0.5, // 0.4
-                .Ki = 0,   // 0
+                .Ki = 0.1,   // 0
                 .Kd = 0,
-                .IntegralLimit = 30000,
+                .IntegralLimit = 45000,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-                .MaxOut = 40000,
+                .MaxOut = 50000,
             },
         },
         .controller_setting_init_config = {
@@ -244,7 +244,7 @@ void ChassisTask()
     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规则的变速策略
         //chassis_cmd_recv.wz = 3500;
         // int get_wz =get();
-        chassis_cmd_recv.wz = 5000;
+        chassis_cmd_recv.wz = 3500;
         ui_data.chassis_mode = CHASSIS_ROTATE;
         break;
     default:

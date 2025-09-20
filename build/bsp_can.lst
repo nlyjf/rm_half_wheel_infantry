@@ -1,0 +1,1166 @@
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"bsp_can.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "bsp/can/bsp_can.c"
+  20              		.section	.text.CANServiceInit,"ax",%progbits
+  21              		.align	1
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	CANServiceInit:
+  27              	.LFB239:
+   1:bsp/can/bsp_can.c **** #include "bsp_can.h"
+   2:bsp/can/bsp_can.c **** #include "main.h"
+   3:bsp/can/bsp_can.c **** #include "memory.h"
+   4:bsp/can/bsp_can.c **** #include "stdlib.h"
+   5:bsp/can/bsp_can.c **** #include "bsp_dwt.h"
+   6:bsp/can/bsp_can.c **** #include "bsp_log.h"
+   7:bsp/can/bsp_can.c **** 
+   8:bsp/can/bsp_can.c **** /* can instance ptrs storage, used for recv callback */
+   9:bsp/can/bsp_can.c **** // 在CAN产生接收中断会遍历数组,选出hcan和rxid与发生中断的实例相同的那个
+  10:bsp/can/bsp_can.c **** // @todo: 后续为每个CAN总线单独添加一个can_instance指针数组,提高回调查找的�
+  11:bsp/can/bsp_can.c **** static CANInstance *can_instance[CAN_MX_REGISTER_CNT] = {NULL};
+  12:bsp/can/bsp_can.c **** static uint8_t idx; // 全局CAN实例索引,每次有新的模块注册会自增
+  13:bsp/can/bsp_can.c **** 
+  14:bsp/can/bsp_can.c **** /* ----------------two static function called by CANRegister()-------------------- */
+  15:bsp/can/bsp_can.c **** 
+  16:bsp/can/bsp_can.c **** /**
+  17:bsp/can/bsp_can.c ****  * @brief 添加过滤器以实现对特定id的报文的接收,会被CANRegister()调用
+  18:bsp/can/bsp_can.c ****  *        给CAN添加过滤器后,BxCAN会根据接收到的报文的id进行消息过滤,符合�
+  19:bsp/can/bsp_can.c ****  *
+  20:bsp/can/bsp_can.c ****  * @note f407的bxCAN有28个过滤器,这里将其配置为前14个过滤器给CAN1使用,后14个
+  21:bsp/can/bsp_can.c ****  *       初始化时,奇数id的模块会被分配到FIFO0,偶数id的模块会被分配到FIFO1
+  22:bsp/can/bsp_can.c ****  *       注册到CAN1的模块使用过滤器0-13,CAN2使用过滤器14-27
+  23:bsp/can/bsp_can.c ****  *
+  24:bsp/can/bsp_can.c ****  * @attention 你不需要完全理解这个函数的作用,因为它主要是用于初始化,在�
+  25:bsp/can/bsp_can.c ****  *            享受开发的乐趣吧!如果你真的想知道这个函数在干什么,请联系�
+  26:bsp/can/bsp_can.c ****  *
+  27:bsp/can/bsp_can.c ****  * @param _instance can instance owned by specific module
+  28:bsp/can/bsp_can.c ****  */
+  29:bsp/can/bsp_can.c **** static void CANAddFilter(CANInstance *_instance)
+  30:bsp/can/bsp_can.c **** {
+  31:bsp/can/bsp_can.c ****     CAN_FilterTypeDef can_filter_conf;
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s 			page 2
+
+
+  32:bsp/can/bsp_can.c ****     static uint8_t can1_filter_idx = 0, can2_filter_idx = 14; // 0-13给can1用,14-27给can2用
+  33:bsp/can/bsp_can.c **** 
+  34:bsp/can/bsp_can.c ****     can_filter_conf.FilterMode = CAN_FILTERMODE_IDLIST;                                            
+  35:bsp/can/bsp_can.c ****     can_filter_conf.FilterScale = CAN_FILTERSCALE_16BIT;                                           
+  36:bsp/can/bsp_can.c ****     can_filter_conf.FilterFIFOAssignment = (_instance->tx_id & 1) ? CAN_RX_FIFO0 : CAN_RX_FIFO1;   
+  37:bsp/can/bsp_can.c ****     can_filter_conf.SlaveStartFilterBank = 14;                                                     
+  38:bsp/can/bsp_can.c ****     can_filter_conf.FilterIdLow = _instance->rx_id << 5;                                           
+  39:bsp/can/bsp_can.c ****     can_filter_conf.FilterBank = _instance->can_handle == &hcan1 ? (can1_filter_idx++) : (can2_filt
+  40:bsp/can/bsp_can.c ****     can_filter_conf.FilterActivation = CAN_FILTER_ENABLE;                                          
+  41:bsp/can/bsp_can.c **** 
+  42:bsp/can/bsp_can.c ****     HAL_CAN_ConfigFilter(_instance->can_handle, &can_filter_conf);
+  43:bsp/can/bsp_can.c **** }
+  44:bsp/can/bsp_can.c **** 
+  45:bsp/can/bsp_can.c **** /**
+  46:bsp/can/bsp_can.c ****  * @brief 在第一个CAN实例初始化的时候会自动调用此函数,启动CAN服务
+  47:bsp/can/bsp_can.c ****  *
+  48:bsp/can/bsp_can.c ****  * @note 此函数会启动CAN1和CAN2,开启CAN1和CAN2的FIFO0 & FIFO1溢出通知
+  49:bsp/can/bsp_can.c ****  *
+  50:bsp/can/bsp_can.c ****  */
+  51:bsp/can/bsp_can.c **** static void CANServiceInit()
+  52:bsp/can/bsp_can.c **** {
+  28              		.loc 1 52 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32 0000 10B5     		push	{r4, lr}
+  33              	.LCFI0:
+  34              		.cfi_def_cfa_offset 8
+  35              		.cfi_offset 4, -8
+  36              		.cfi_offset 14, -4
+  53:bsp/can/bsp_can.c ****     HAL_CAN_Start(&hcan1);
+  37              		.loc 1 53 5 view .LVU1
+  38 0002 0C4C     		ldr	r4, .L3
+  39 0004 2046     		mov	r0, r4
+  40 0006 FFF7FEFF 		bl	HAL_CAN_Start
+  41              	.LVL0:
+  54:bsp/can/bsp_can.c ****     HAL_CAN_ActivateNotification(&hcan1, CAN_IT_RX_FIFO0_MSG_PENDING);
+  42              		.loc 1 54 5 view .LVU2
+  43 000a 0221     		movs	r1, #2
+  44 000c 2046     		mov	r0, r4
+  45 000e FFF7FEFF 		bl	HAL_CAN_ActivateNotification
+  46              	.LVL1:
+  55:bsp/can/bsp_can.c ****     HAL_CAN_ActivateNotification(&hcan1, CAN_IT_RX_FIFO1_MSG_PENDING);
+  47              		.loc 1 55 5 view .LVU3
+  48 0012 1021     		movs	r1, #16
+  49 0014 2046     		mov	r0, r4
+  50 0016 FFF7FEFF 		bl	HAL_CAN_ActivateNotification
+  51              	.LVL2:
+  56:bsp/can/bsp_can.c ****     HAL_CAN_Start(&hcan2);
+  52              		.loc 1 56 5 view .LVU4
+  53 001a 074C     		ldr	r4, .L3+4
+  54 001c 2046     		mov	r0, r4
+  55 001e FFF7FEFF 		bl	HAL_CAN_Start
+  56              	.LVL3:
+  57:bsp/can/bsp_can.c ****     HAL_CAN_ActivateNotification(&hcan2, CAN_IT_RX_FIFO0_MSG_PENDING);
+  57              		.loc 1 57 5 view .LVU5
+  58 0022 0221     		movs	r1, #2
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s 			page 3
+
+
+  59 0024 2046     		mov	r0, r4
+  60 0026 FFF7FEFF 		bl	HAL_CAN_ActivateNotification
+  61              	.LVL4:
+  58:bsp/can/bsp_can.c ****     HAL_CAN_ActivateNotification(&hcan2, CAN_IT_RX_FIFO1_MSG_PENDING);
+  62              		.loc 1 58 5 view .LVU6
+  63 002a 1021     		movs	r1, #16
+  64 002c 2046     		mov	r0, r4
+  65 002e FFF7FEFF 		bl	HAL_CAN_ActivateNotification
+  66              	.LVL5:
+  59:bsp/can/bsp_can.c **** }
+  67              		.loc 1 59 1 is_stmt 0 view .LVU7
+  68 0032 10BD     		pop	{r4, pc}
+  69              	.L4:
+  70              		.align	2
+  71              	.L3:
+  72 0034 00000000 		.word	hcan1
+  73 0038 00000000 		.word	hcan2
+  74              		.cfi_endproc
+  75              	.LFE239:
+  77              		.section	.text.CANAddFilter,"ax",%progbits
+  78              		.align	1
+  79              		.syntax unified
+  80              		.thumb
+  81              		.thumb_func
+  83              	CANAddFilter:
+  84              	.LVL6:
+  85              	.LFB238:
+  30:bsp/can/bsp_can.c ****     CAN_FilterTypeDef can_filter_conf;
+  86              		.loc 1 30 1 is_stmt 1 view -0
+  87              		.cfi_startproc
+  88              		@ args = 0, pretend = 0, frame = 40
+  89              		@ frame_needed = 0, uses_anonymous_args = 0
+  30:bsp/can/bsp_can.c ****     CAN_FilterTypeDef can_filter_conf;
+  90              		.loc 1 30 1 is_stmt 0 view .LVU9
+  91 0000 00B5     		push	{lr}
+  92              	.LCFI1:
+  93              		.cfi_def_cfa_offset 4
+  94              		.cfi_offset 14, -4
+  95 0002 8BB0     		sub	sp, sp, #44
+  96              	.LCFI2:
+  97              		.cfi_def_cfa_offset 48
+  31:bsp/can/bsp_can.c ****     static uint8_t can1_filter_idx = 0, can2_filter_idx = 14; // 0-13给can1用,14-27给can2用
+  98              		.loc 1 31 5 is_stmt 1 view .LVU10
+  32:bsp/can/bsp_can.c **** 
+  99              		.loc 1 32 5 view .LVU11
+  34:bsp/can/bsp_can.c ****     can_filter_conf.FilterScale = CAN_FILTERSCALE_16BIT;                                           
+ 100              		.loc 1 34 5 view .LVU12
+  34:bsp/can/bsp_can.c ****     can_filter_conf.FilterScale = CAN_FILTERSCALE_16BIT;                                           
+ 101              		.loc 1 34 32 is_stmt 0 view .LVU13
+ 102 0004 0123     		movs	r3, #1
+ 103 0006 0693     		str	r3, [sp, #24]
+  35:bsp/can/bsp_can.c ****     can_filter_conf.FilterFIFOAssignment = (_instance->tx_id & 1) ? CAN_RX_FIFO0 : CAN_RX_FIFO1;   
+ 104              		.loc 1 35 5 is_stmt 1 view .LVU14
+  35:bsp/can/bsp_can.c ****     can_filter_conf.FilterFIFOAssignment = (_instance->tx_id & 1) ? CAN_RX_FIFO0 : CAN_RX_FIFO1;   
+ 105              		.loc 1 35 33 is_stmt 0 view .LVU15
+ 106 0008 0023     		movs	r3, #0
+ 107 000a 0793     		str	r3, [sp, #28]
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s 			page 4
+
+
+  36:bsp/can/bsp_can.c ****     can_filter_conf.SlaveStartFilterBank = 14;                                                     
+ 108              		.loc 1 36 5 is_stmt 1 view .LVU16
+  36:bsp/can/bsp_can.c ****     can_filter_conf.SlaveStartFilterBank = 14;                                                     
+ 109              		.loc 1 36 54 is_stmt 0 view .LVU17
+ 110 000c C369     		ldr	r3, [r0, #28]	@ unaligned
+  36:bsp/can/bsp_can.c ****     can_filter_conf.SlaveStartFilterBank = 14;                                                     
+ 111              		.loc 1 36 82 view .LVU18
+ 112 000e 13F0010F 		tst	r3, #1
+ 113 0012 0CBF     		ite	eq
+ 114 0014 0123     		moveq	r3, #1
+ 115 0016 0023     		movne	r3, #0
+  36:bsp/can/bsp_can.c ****     can_filter_conf.SlaveStartFilterBank = 14;                                                     
+ 116              		.loc 1 36 42 view .LVU19
+ 117 0018 0493     		str	r3, [sp, #16]
+  37:bsp/can/bsp_can.c ****     can_filter_conf.FilterIdLow = _instance->rx_id << 5;                                           
+ 118              		.loc 1 37 5 is_stmt 1 view .LVU20
+  37:bsp/can/bsp_can.c ****     can_filter_conf.FilterIdLow = _instance->rx_id << 5;                                           
+ 119              		.loc 1 37 42 is_stmt 0 view .LVU21
+ 120 001a 0E23     		movs	r3, #14
+ 121 001c 0993     		str	r3, [sp, #36]
+  38:bsp/can/bsp_can.c ****     can_filter_conf.FilterBank = _instance->can_handle == &hcan1 ? (can1_filter_idx++) : (can2_filt
+ 122              		.loc 1 38 5 is_stmt 1 view .LVU22
+  38:bsp/can/bsp_can.c ****     can_filter_conf.FilterBank = _instance->can_handle == &hcan1 ? (can1_filter_idx++) : (can2_filt
+ 123              		.loc 1 38 44 is_stmt 0 view .LVU23
+ 124 001e 436B     		ldr	r3, [r0, #52]	@ unaligned
+  38:bsp/can/bsp_can.c ****     can_filter_conf.FilterBank = _instance->can_handle == &hcan1 ? (can1_filter_idx++) : (can2_filt
+ 125              		.loc 1 38 52 view .LVU24
+ 126 0020 5B01     		lsls	r3, r3, #5
+  38:bsp/can/bsp_can.c ****     can_filter_conf.FilterBank = _instance->can_handle == &hcan1 ? (can1_filter_idx++) : (can2_filt
+ 127              		.loc 1 38 33 view .LVU25
+ 128 0022 0193     		str	r3, [sp, #4]
+  39:bsp/can/bsp_can.c ****     can_filter_conf.FilterActivation = CAN_FILTER_ENABLE;                                          
+ 129              		.loc 1 39 5 is_stmt 1 view .LVU26
+  39:bsp/can/bsp_can.c ****     can_filter_conf.FilterActivation = CAN_FILTER_ENABLE;                                          
+ 130              		.loc 1 39 43 is_stmt 0 view .LVU27
+ 131 0024 0268     		ldr	r2, [r0]	@ unaligned
+  39:bsp/can/bsp_can.c ****     can_filter_conf.FilterActivation = CAN_FILTER_ENABLE;                                          
+ 132              		.loc 1 39 88 view .LVU28
+ 133 0026 0B4B     		ldr	r3, .L10
+ 134 0028 9A42     		cmp	r2, r3
+ 135 002a 0DD0     		beq	.L9
+  39:bsp/can/bsp_can.c ****     can_filter_conf.FilterActivation = CAN_FILTER_ENABLE;                                          
+ 136              		.loc 1 39 106 discriminator 2 view .LVU29
+ 137 002c 0A4A     		ldr	r2, .L10+4
+ 138 002e 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+ 139 0030 591C     		adds	r1, r3, #1
+ 140 0032 1170     		strb	r1, [r2]
+ 141              	.L7:
+  39:bsp/can/bsp_can.c ****     can_filter_conf.FilterActivation = CAN_FILTER_ENABLE;                                          
+ 142              		.loc 1 39 32 discriminator 4 view .LVU30
+ 143 0034 0593     		str	r3, [sp, #20]
+  40:bsp/can/bsp_can.c **** 
+ 144              		.loc 1 40 5 is_stmt 1 discriminator 4 view .LVU31
+  40:bsp/can/bsp_can.c **** 
+ 145              		.loc 1 40 38 is_stmt 0 discriminator 4 view .LVU32
+ 146 0036 0123     		movs	r3, #1
+ 147 0038 0893     		str	r3, [sp, #32]
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s 			page 5
+
+
+  42:bsp/can/bsp_can.c **** }
+ 148              		.loc 1 42 5 is_stmt 1 discriminator 4 view .LVU33
+ 149 003a 6946     		mov	r1, sp
+ 150 003c 0068     		ldr	r0, [r0]	@ unaligned
+ 151              	.LVL7:
+  42:bsp/can/bsp_can.c **** }
+ 152              		.loc 1 42 5 is_stmt 0 discriminator 4 view .LVU34
+ 153 003e FFF7FEFF 		bl	HAL_CAN_ConfigFilter
+ 154              	.LVL8:
+  43:bsp/can/bsp_can.c **** 
+ 155              		.loc 1 43 1 discriminator 4 view .LVU35
+ 156 0042 0BB0     		add	sp, sp, #44
+ 157              	.LCFI3:
+ 158              		.cfi_remember_state
+ 159              		.cfi_def_cfa_offset 4
+ 160              		@ sp needed
+ 161 0044 5DF804FB 		ldr	pc, [sp], #4
+ 162              	.LVL9:
+ 163              	.L9:
+ 164              	.LCFI4:
+ 165              		.cfi_restore_state
+  39:bsp/can/bsp_can.c ****     can_filter_conf.FilterActivation = CAN_FILTER_ENABLE;                                          
+ 166              		.loc 1 39 84 discriminator 1 view .LVU36
+ 167 0048 044A     		ldr	r2, .L10+8
+ 168 004a 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+ 169 004c 591C     		adds	r1, r3, #1
+ 170 004e 1170     		strb	r1, [r2]
+ 171 0050 F0E7     		b	.L7
+ 172              	.L11:
+ 173 0052 00BF     		.align	2
+ 174              	.L10:
+ 175 0054 00000000 		.word	hcan1
+ 176 0058 00000000 		.word	can2_filter_idx.3
+ 177 005c 00000000 		.word	can1_filter_idx.4
+ 178              		.cfi_endproc
+ 179              	.LFE238:
+ 181              		.section	.text.CANFIFOxCallback,"ax",%progbits
+ 182              		.align	1
+ 183              		.syntax unified
+ 184              		.thumb
+ 185              		.thumb_func
+ 187              	CANFIFOxCallback:
+ 188              	.LVL10:
+ 189              	.LFB243:
+  60:bsp/can/bsp_can.c **** 
+  61:bsp/can/bsp_can.c **** /* ----------------------- two extern callable function -----------------------*/
+  62:bsp/can/bsp_can.c **** 
+  63:bsp/can/bsp_can.c **** CANInstance *CANRegister(CAN_Init_Config_s *config)
+  64:bsp/can/bsp_can.c **** {
+  65:bsp/can/bsp_can.c ****     if (!idx)
+  66:bsp/can/bsp_can.c ****     {
+  67:bsp/can/bsp_can.c ****         CANServiceInit(); // 第一次注册,先进行硬件初始化
+  68:bsp/can/bsp_can.c ****         LOGINFO("[bsp_can] CAN Service Init");
+  69:bsp/can/bsp_can.c ****     }
+  70:bsp/can/bsp_can.c ****     if (idx >= CAN_MX_REGISTER_CNT) // 超过最大实例数
+  71:bsp/can/bsp_can.c ****     {
+  72:bsp/can/bsp_can.c ****         while (1)
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s 			page 6
+
+
+  73:bsp/can/bsp_can.c ****             LOGERROR("[bsp_can] CAN instance exceeded MAX num, consider balance the load of CAN bus
+  74:bsp/can/bsp_can.c ****     }
+  75:bsp/can/bsp_can.c ****     for (size_t i = 0; i < idx; i++)
+  76:bsp/can/bsp_can.c ****     { // 重复注册 | id重复
+  77:bsp/can/bsp_can.c ****         if (can_instance[i]->rx_id == config->rx_id && can_instance[i]->can_handle == config->can_h
+  78:bsp/can/bsp_can.c ****         {
+  79:bsp/can/bsp_can.c ****             while (1)
+  80:bsp/can/bsp_can.c ****                 LOGERROR("[}bsp_can] CAN id crash ,tx [%d] or rx [%d] already registered", &config-
+  81:bsp/can/bsp_can.c ****         }
+  82:bsp/can/bsp_can.c ****     }
+  83:bsp/can/bsp_can.c ****     
+  84:bsp/can/bsp_can.c ****     CANInstance *instance = (CANInstance *)malloc(sizeof(CANInstance)); // 分配空间
+  85:bsp/can/bsp_can.c ****     memset(instance, 0, sizeof(CANInstance));                           // 分配的空间未必是
+  86:bsp/can/bsp_can.c ****     // 进行发送报文的配置
+  87:bsp/can/bsp_can.c ****     instance->txconf.StdId = config->tx_id; // 发送id
+  88:bsp/can/bsp_can.c ****     instance->txconf.IDE = CAN_ID_STD;      // 使用标准id,扩展id则使用CAN_ID_EXT(目前没
+  89:bsp/can/bsp_can.c ****     instance->txconf.RTR = CAN_RTR_DATA;    // 发送数据帧
+  90:bsp/can/bsp_can.c ****     instance->txconf.DLC = 0x08;            // 默认发送长度为8
+  91:bsp/can/bsp_can.c ****     // 设置回调函数和接收发送id
+  92:bsp/can/bsp_can.c ****     instance->can_handle = config->can_handle;
+  93:bsp/can/bsp_can.c ****     instance->tx_id = config->tx_id; // 好像没用,可以删掉
+  94:bsp/can/bsp_can.c ****     instance->rx_id = config->rx_id;
+  95:bsp/can/bsp_can.c ****     instance->can_module_callback = config->can_module_callback;
+  96:bsp/can/bsp_can.c ****     instance->id = config->id;
+  97:bsp/can/bsp_can.c **** 
+  98:bsp/can/bsp_can.c ****     CANAddFilter(instance);         // 添加CAN过滤器规则
+  99:bsp/can/bsp_can.c ****     can_instance[idx++] = instance; // 将实例保存到can_instance中
+ 100:bsp/can/bsp_can.c **** 
+ 101:bsp/can/bsp_can.c ****     return instance; // 返回can实例指针
+ 102:bsp/can/bsp_can.c **** }
+ 103:bsp/can/bsp_can.c **** 
+ 104:bsp/can/bsp_can.c **** /* @todo 目前似乎封装过度,应该添加一个指向tx_buff的指针,tx_buff不应该由CAN i
+ 105:bsp/can/bsp_can.c **** /* 如果让CANinstance保存txbuff,会增加一次复制的开销 */
+ 106:bsp/can/bsp_can.c **** uint8_t CANTransmit(CANInstance *_instance, float timeout)
+ 107:bsp/can/bsp_can.c **** {
+ 108:bsp/can/bsp_can.c ****     static uint32_t busy_count;
+ 109:bsp/can/bsp_can.c ****     static volatile float wait_time __attribute__((unused)); // for cancel warning
+ 110:bsp/can/bsp_can.c ****     float dwt_start = DWT_GetTimeline_ms();
+ 111:bsp/can/bsp_can.c ****     while (HAL_CAN_GetTxMailboxesFreeLevel(_instance->can_handle) == 0) // 等待邮箱空闲
+ 112:bsp/can/bsp_can.c ****     {
+ 113:bsp/can/bsp_can.c ****         if (DWT_GetTimeline_ms() - dwt_start > timeout) // 超时
+ 114:bsp/can/bsp_can.c ****         {
+ 115:bsp/can/bsp_can.c ****             LOGWARNING("[bsp_can] CAN MAILbox full! failed to add msg to mailbox. Cnt [%d]", busy_c
+ 116:bsp/can/bsp_can.c ****             busy_count++;
+ 117:bsp/can/bsp_can.c ****             return 0;
+ 118:bsp/can/bsp_can.c ****         }
+ 119:bsp/can/bsp_can.c ****     }
+ 120:bsp/can/bsp_can.c ****     wait_time = DWT_GetTimeline_ms() - dwt_start;
+ 121:bsp/can/bsp_can.c ****     // tx_mailbox会保存实际填入了这一帧消息的邮箱,但是知道是哪个邮箱发的
+ 122:bsp/can/bsp_can.c ****     if (HAL_CAN_AddTxMessage(_instance->can_handle, &_instance->txconf, _instance->tx_buff, &_insta
+ 123:bsp/can/bsp_can.c ****     {
+ 124:bsp/can/bsp_can.c ****         LOGWARNING("[bsp_can] CAN bus BUS! cnt:%d", busy_count);
+ 125:bsp/can/bsp_can.c ****         busy_count++;
+ 126:bsp/can/bsp_can.c ****         return 0;
+ 127:bsp/can/bsp_can.c ****     }
+ 128:bsp/can/bsp_can.c ****     return 1; // 发送成功
+ 129:bsp/can/bsp_can.c **** }
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s 			page 7
+
+
+ 130:bsp/can/bsp_can.c **** 
+ 131:bsp/can/bsp_can.c **** void CANSetDLC(CANInstance *_instance, uint8_t length)
+ 132:bsp/can/bsp_can.c **** {
+ 133:bsp/can/bsp_can.c ****     // 发送长度错误!检查调用参数是否出错,或出现野指针/越界访问
+ 134:bsp/can/bsp_can.c ****     if (length > 8 || length == 0) // 安全检查
+ 135:bsp/can/bsp_can.c ****         while (1)
+ 136:bsp/can/bsp_can.c ****             LOGERROR("[bsp_can] CAN DLC error! check your code or wild pointer");
+ 137:bsp/can/bsp_can.c ****     _instance->txconf.DLC = length;
+ 138:bsp/can/bsp_can.c **** }
+ 139:bsp/can/bsp_can.c **** 
+ 140:bsp/can/bsp_can.c **** /* -----------------------belows are callback definitions--------------------------*/
+ 141:bsp/can/bsp_can.c **** 
+ 142:bsp/can/bsp_can.c **** /**
+ 143:bsp/can/bsp_can.c ****  * @brief 此函数会被下面两个函数调用,用于处理FIFO0和FIFO1溢出中断(说明收�
+ 144:bsp/can/bsp_can.c ****  *        所有的实例都会被遍历,找到can_handle和rx_id相等的实例时,调用该实例
+ 145:bsp/can/bsp_can.c ****  *
+ 146:bsp/can/bsp_can.c ****  * @param _hcan
+ 147:bsp/can/bsp_can.c ****  * @param fifox passed to HAL_CAN_GetRxMessage() to get mesg from a specific fifo
+ 148:bsp/can/bsp_can.c ****  */
+ 149:bsp/can/bsp_can.c **** static void CANFIFOxCallback(CAN_HandleTypeDef *_hcan, uint32_t fifox)
+ 150:bsp/can/bsp_can.c **** {
+ 190              		.loc 1 150 1 is_stmt 1 view -0
+ 191              		.cfi_startproc
+ 192              		@ args = 0, pretend = 0, frame = 8
+ 193              		@ frame_needed = 0, uses_anonymous_args = 0
+ 194              		.loc 1 150 1 is_stmt 0 view .LVU38
+ 195 0000 70B5     		push	{r4, r5, r6, lr}
+ 196              	.LCFI5:
+ 197              		.cfi_def_cfa_offset 16
+ 198              		.cfi_offset 4, -16
+ 199              		.cfi_offset 5, -12
+ 200              		.cfi_offset 6, -8
+ 201              		.cfi_offset 14, -4
+ 202 0002 82B0     		sub	sp, sp, #8
+ 203              	.LCFI6:
+ 204              		.cfi_def_cfa_offset 24
+ 205 0004 0546     		mov	r5, r0
+ 206 0006 0E46     		mov	r6, r1
+ 151:bsp/can/bsp_can.c ****     static CAN_RxHeaderTypeDef rxconf; // 同上
+ 207              		.loc 1 151 5 is_stmt 1 view .LVU39
+ 152:bsp/can/bsp_can.c ****     uint8_t can_rx_buff[8];
+ 208              		.loc 1 152 5 view .LVU40
+ 153:bsp/can/bsp_can.c ****     while (HAL_CAN_GetRxFifoFillLevel(_hcan, fifox)) // FIFO不为空,有可能在其他中断时�
+ 209              		.loc 1 153 5 view .LVU41
+ 210              	.LVL11:
+ 211              	.L13:
+ 212              		.loc 1 153 12 view .LVU42
+ 213 0008 3146     		mov	r1, r6
+ 214 000a 2846     		mov	r0, r5
+ 215 000c FFF7FEFF 		bl	HAL_CAN_GetRxFifoFillLevel
+ 216              	.LVL12:
+ 217 0010 48B3     		cbz	r0, .L12
+ 154:bsp/can/bsp_can.c ****     {
+ 155:bsp/can/bsp_can.c ****         HAL_CAN_GetRxMessage(_hcan, fifox, &rxconf, can_rx_buff); // 从FIFO中获取数据
+ 218              		.loc 1 155 9 view .LVU43
+ 219 0012 6B46     		mov	r3, sp
+ 220 0014 154A     		ldr	r2, .L21
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s 			page 8
+
+
+ 221 0016 3146     		mov	r1, r6
+ 222 0018 2846     		mov	r0, r5
+ 223 001a FFF7FEFF 		bl	HAL_CAN_GetRxMessage
+ 224              	.LVL13:
+ 156:bsp/can/bsp_can.c ****         for (size_t i = 0; i < idx; ++i)
+ 225              		.loc 1 156 9 view .LVU44
+ 226              	.LBB2:
+ 227              		.loc 1 156 14 view .LVU45
+ 228              		.loc 1 156 21 is_stmt 0 view .LVU46
+ 229 001e 0024     		movs	r4, #0
+ 230              		.loc 1 156 9 view .LVU47
+ 231 0020 00E0     		b	.L14
+ 232              	.LVL14:
+ 233              	.L15:
+ 234              		.loc 1 156 37 is_stmt 1 discriminator 2 view .LVU48
+ 235 0022 0134     		adds	r4, r4, #1
+ 236              	.LVL15:
+ 237              	.L14:
+ 238              		.loc 1 156 30 discriminator 1 view .LVU49
+ 239 0024 124B     		ldr	r3, .L21+4
+ 240 0026 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 241 0028 A342     		cmp	r3, r4
+ 242 002a EDD9     		bls	.L13
+ 157:bsp/can/bsp_can.c ****         { // 两者相等说明这是要找的实例
+ 158:bsp/can/bsp_can.c ****             if (_hcan == can_instance[i]->can_handle && rxconf.StdId == can_instance[i]->rx_id)
+ 243              		.loc 1 158 13 view .LVU50
+ 244              		.loc 1 158 38 is_stmt 0 view .LVU51
+ 245 002c 114B     		ldr	r3, .L21+8
+ 246 002e 53F82430 		ldr	r3, [r3, r4, lsl #2]
+ 247              		.loc 1 158 41 view .LVU52
+ 248 0032 1A68     		ldr	r2, [r3]	@ unaligned
+ 249              		.loc 1 158 16 view .LVU53
+ 250 0034 AA42     		cmp	r2, r5
+ 251 0036 F4D1     		bne	.L15
+ 252              		.loc 1 158 63 discriminator 1 view .LVU54
+ 253 0038 0C4A     		ldr	r2, .L21
+ 254 003a 1168     		ldr	r1, [r2]
+ 255              		.loc 1 158 88 discriminator 1 view .LVU55
+ 256 003c 5A6B     		ldr	r2, [r3, #52]	@ unaligned
+ 257              		.loc 1 158 54 discriminator 1 view .LVU56
+ 258 003e 9142     		cmp	r1, r2
+ 259 0040 EFD1     		bne	.L15
+ 159:bsp/can/bsp_can.c ****             {
+ 160:bsp/can/bsp_can.c ****                 if (can_instance[i]->can_module_callback != NULL) // 回调函数不为空就调用
+ 260              		.loc 1 160 17 is_stmt 1 view .LVU57
+ 261              		.loc 1 160 36 is_stmt 0 view .LVU58
+ 262 0042 D3F83920 		ldr	r2, [r3, #57]	@ unaligned
+ 263              		.loc 1 160 20 view .LVU59
+ 264 0046 72B1     		cbz	r2, .L12
+ 161:bsp/can/bsp_can.c ****                 {
+ 162:bsp/can/bsp_can.c ****                     can_instance[i]->rx_len = rxconf.DLC;                      // 保存接收到�
+ 265              		.loc 1 162 21 is_stmt 1 view .LVU60
+ 266              		.loc 1 162 53 is_stmt 0 view .LVU61
+ 267 0048 084A     		ldr	r2, .L21
+ 268 004a 1269     		ldr	r2, [r2, #16]
+ 269              		.loc 1 162 45 view .LVU62
+ 270 004c 83F83820 		strb	r2, [r3, #56]
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s 			page 9
+
+
+ 163:bsp/can/bsp_can.c ****                     memcpy(can_instance[i]->rx_buff, can_rx_buff, rxconf.DLC); // 消息拷贝到�
+ 271              		.loc 1 163 21 is_stmt 1 view .LVU63
+ 272              		.loc 1 163 40 is_stmt 0 view .LVU64
+ 273 0050 084D     		ldr	r5, .L21+8
+ 274              	.LVL16:
+ 275              		.loc 1 163 40 view .LVU65
+ 276 0052 1846     		mov	r0, r3
+ 277              		.loc 1 163 21 view .LVU66
+ 278 0054 6946     		mov	r1, sp
+ 279 0056 2C30     		adds	r0, r0, #44
+ 280 0058 FFF7FEFF 		bl	memcpy
+ 281              	.LVL17:
+ 164:bsp/can/bsp_can.c ****                     can_instance[i]->can_module_callback(can_instance[i]);     // 触发回调进�
+ 282              		.loc 1 164 21 is_stmt 1 view .LVU67
+ 283              		.loc 1 164 33 is_stmt 0 view .LVU68
+ 284 005c 55F82400 		ldr	r0, [r5, r4, lsl #2]
+ 285              		.loc 1 164 36 view .LVU69
+ 286 0060 D0F83930 		ldr	r3, [r0, #57]	@ unaligned
+ 287              		.loc 1 164 21 view .LVU70
+ 288 0064 9847     		blx	r3
+ 289              	.LVL18:
+ 165:bsp/can/bsp_can.c ****                 }
+ 166:bsp/can/bsp_can.c ****                 return;
+ 290              		.loc 1 166 17 is_stmt 1 view .LVU71
+ 291              	.L12:
+ 292              		.loc 1 166 17 is_stmt 0 view .LVU72
+ 293              	.LBE2:
+ 167:bsp/can/bsp_can.c ****             }
+ 168:bsp/can/bsp_can.c ****         }
+ 169:bsp/can/bsp_can.c ****     }
+ 170:bsp/can/bsp_can.c **** }
+ 294              		.loc 1 170 1 view .LVU73
+ 295 0066 02B0     		add	sp, sp, #8
+ 296              	.LCFI7:
+ 297              		.cfi_def_cfa_offset 16
+ 298              		@ sp needed
+ 299 0068 70BD     		pop	{r4, r5, r6, pc}
+ 300              	.LVL19:
+ 301              	.L22:
+ 302              		.loc 1 170 1 view .LVU74
+ 303 006a 00BF     		.align	2
+ 304              	.L21:
+ 305 006c 00000000 		.word	rxconf.0
+ 306 0070 00000000 		.word	idx
+ 307 0074 00000000 		.word	can_instance
+ 308              		.cfi_endproc
+ 309              	.LFE243:
+ 311              		.section	.text.CANRegister,"ax",%progbits
+ 312              		.align	1
+ 313              		.global	CANRegister
+ 314              		.syntax unified
+ 315              		.thumb
+ 316              		.thumb_func
+ 318              	CANRegister:
+ 319              	.LVL20:
+ 320              	.LFB240:
+  64:bsp/can/bsp_can.c ****     if (!idx)
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s 			page 10
+
+
+ 321              		.loc 1 64 1 is_stmt 1 view -0
+ 322              		.cfi_startproc
+ 323              		@ args = 0, pretend = 0, frame = 0
+ 324              		@ frame_needed = 0, uses_anonymous_args = 0
+  64:bsp/can/bsp_can.c ****     if (!idx)
+ 325              		.loc 1 64 1 is_stmt 0 view .LVU76
+ 326 0000 38B5     		push	{r3, r4, r5, lr}
+ 327              	.LCFI8:
+ 328              		.cfi_def_cfa_offset 16
+ 329              		.cfi_offset 3, -16
+ 330              		.cfi_offset 4, -12
+ 331              		.cfi_offset 5, -8
+ 332              		.cfi_offset 14, -4
+ 333 0002 0446     		mov	r4, r0
+  65:bsp/can/bsp_can.c ****     {
+ 334              		.loc 1 65 5 is_stmt 1 view .LVU77
+  65:bsp/can/bsp_can.c ****     {
+ 335              		.loc 1 65 9 is_stmt 0 view .LVU78
+ 336 0004 224B     		ldr	r3, .L34
+ 337 0006 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  65:bsp/can/bsp_can.c ****     {
+ 338              		.loc 1 65 8 view .LVU79
+ 339 0008 33B1     		cbz	r3, .L32
+ 340              	.LVL21:
+ 341              	.L24:
+  68:bsp/can/bsp_can.c ****     }
+ 342              		.loc 1 68 46 is_stmt 1 view .LVU80
+  70:bsp/can/bsp_can.c ****     {
+ 343              		.loc 1 70 5 view .LVU81
+  70:bsp/can/bsp_can.c ****     {
+ 344              		.loc 1 70 13 is_stmt 0 view .LVU82
+ 345 000a 214B     		ldr	r3, .L34
+ 346 000c 93F800C0 		ldrb	ip, [r3]	@ zero_extendqisi2
+  70:bsp/can/bsp_can.c ****     {
+ 347              		.loc 1 70 8 view .LVU83
+ 348 0010 BCF10F0F 		cmp	ip, #15
+ 349 0014 12D9     		bls	.L30
+ 350              	.L26:
+  72:bsp/can/bsp_can.c ****             LOGERROR("[bsp_can] CAN instance exceeded MAX num, consider balance the load of CAN bus
+ 351              		.loc 1 72 9 is_stmt 1 discriminator 1 view .LVU84
+  72:bsp/can/bsp_can.c ****             LOGERROR("[bsp_can] CAN instance exceeded MAX num, consider balance the load of CAN bus
+ 352              		.loc 1 72 15 discriminator 1 view .LVU85
+ 353 0016 FEE7     		b	.L26
+ 354              	.LVL22:
+ 355              	.L32:
+  67:bsp/can/bsp_can.c ****         LOGINFO("[bsp_can] CAN Service Init");
+ 356              		.loc 1 67 9 view .LVU86
+ 357 0018 FFF7FEFF 		bl	CANServiceInit
+ 358              	.LVL23:
+  67:bsp/can/bsp_can.c ****         LOGINFO("[bsp_can] CAN Service Init");
+ 359              		.loc 1 67 9 is_stmt 0 view .LVU87
+ 360 001c F5E7     		b	.L24
+ 361              	.LVL24:
+ 362              	.L27:
+ 363              	.LBB3:
+  75:bsp/can/bsp_can.c ****     { // 重复注册 | id重复
+ 364              		.loc 1 75 34 is_stmt 1 discriminator 2 view .LVU88
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s 			page 11
+
+
+ 365 001e 0133     		adds	r3, r3, #1
+ 366              	.LVL25:
+ 367              	.L25:
+  75:bsp/can/bsp_can.c ****     { // 重复注册 | id重复
+ 368              		.loc 1 75 26 discriminator 1 view .LVU89
+ 369 0020 9C45     		cmp	ip, r3
+ 370 0022 0DD9     		bls	.L33
+  77:bsp/can/bsp_can.c ****         {
+ 371              		.loc 1 77 9 view .LVU90
+  77:bsp/can/bsp_can.c ****         {
+ 372              		.loc 1 77 25 is_stmt 0 view .LVU91
+ 373 0024 1B4A     		ldr	r2, .L34+4
+ 374 0026 52F82320 		ldr	r2, [r2, r3, lsl #2]
+  77:bsp/can/bsp_can.c ****         {
+ 375              		.loc 1 77 28 view .LVU92
+ 376 002a 506B     		ldr	r0, [r2, #52]	@ unaligned
+  77:bsp/can/bsp_can.c ****         {
+ 377              		.loc 1 77 45 view .LVU93
+ 378 002c A168     		ldr	r1, [r4, #8]
+  77:bsp/can/bsp_can.c ****         {
+ 379              		.loc 1 77 12 view .LVU94
+ 380 002e 8842     		cmp	r0, r1
+ 381 0030 F5D1     		bne	.L27
+  77:bsp/can/bsp_can.c ****         {
+ 382              		.loc 1 77 71 discriminator 1 view .LVU95
+ 383 0032 1168     		ldr	r1, [r2]	@ unaligned
+  77:bsp/can/bsp_can.c ****         {
+ 384              		.loc 1 77 93 discriminator 1 view .LVU96
+ 385 0034 2268     		ldr	r2, [r4]
+  77:bsp/can/bsp_can.c ****         {
+ 386              		.loc 1 77 53 discriminator 1 view .LVU97
+ 387 0036 9142     		cmp	r1, r2
+ 388 0038 F1D1     		bne	.L27
+ 389              	.L28:
+  79:bsp/can/bsp_can.c ****                 LOGERROR("[}bsp_can] CAN id crash ,tx [%d] or rx [%d] already registered", &config-
+ 390              		.loc 1 79 13 is_stmt 1 discriminator 2 view .LVU98
+  79:bsp/can/bsp_can.c ****                 LOGERROR("[}bsp_can] CAN id crash ,tx [%d] or rx [%d] already registered", &config-
+ 391              		.loc 1 79 19 discriminator 2 view .LVU99
+ 392 003a FEE7     		b	.L28
+ 393              	.LVL26:
+ 394              	.L30:
+  75:bsp/can/bsp_can.c ****     { // 重复注册 | id重复
+ 395              		.loc 1 75 17 is_stmt 0 view .LVU100
+ 396 003c 0023     		movs	r3, #0
+ 397 003e EFE7     		b	.L25
+ 398              	.LVL27:
+ 399              	.L33:
+  75:bsp/can/bsp_can.c ****     { // 重复注册 | id重复
+ 400              		.loc 1 75 17 view .LVU101
+ 401              	.LBE3:
+  84:bsp/can/bsp_can.c ****     memset(instance, 0, sizeof(CANInstance));                           // 分配的空间未必是
+ 402              		.loc 1 84 5 is_stmt 1 view .LVU102
+  84:bsp/can/bsp_can.c ****     memset(instance, 0, sizeof(CANInstance));                           // 分配的空间未必是
+ 403              		.loc 1 84 44 is_stmt 0 view .LVU103
+ 404 0040 4120     		movs	r0, #65
+ 405 0042 FFF7FEFF 		bl	malloc
+ 406              	.LVL28:
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s 			page 12
+
+
+  84:bsp/can/bsp_can.c ****     memset(instance, 0, sizeof(CANInstance));                           // 分配的空间未必是
+ 407              		.loc 1 84 44 view .LVU104
+ 408 0046 0546     		mov	r5, r0
+ 409              	.LVL29:
+  85:bsp/can/bsp_can.c ****     // 进行发送报文的配置
+ 410              		.loc 1 85 5 is_stmt 1 view .LVU105
+ 411 0048 4122     		movs	r2, #65
+ 412 004a 0021     		movs	r1, #0
+ 413 004c FFF7FEFF 		bl	memset
+ 414              	.LVL30:
+  87:bsp/can/bsp_can.c ****     instance->txconf.IDE = CAN_ID_STD;      // 使用标准id,扩展id则使用CAN_ID_EXT(目前没
+ 415              		.loc 1 87 5 view .LVU106
+  87:bsp/can/bsp_can.c ****     instance->txconf.IDE = CAN_ID_STD;      // 使用标准id,扩展id则使用CAN_ID_EXT(目前没
+ 416              		.loc 1 87 36 is_stmt 0 view .LVU107
+ 417 0050 6268     		ldr	r2, [r4, #4]
+  87:bsp/can/bsp_can.c ****     instance->txconf.IDE = CAN_ID_STD;      // 使用标准id,扩展id则使用CAN_ID_EXT(目前没
+ 418              		.loc 1 87 28 view .LVU108
+ 419 0052 6A60     		str	r2, [r5, #4]	@ unaligned
+  88:bsp/can/bsp_can.c ****     instance->txconf.RTR = CAN_RTR_DATA;    // 发送数据帧
+ 420              		.loc 1 88 5 is_stmt 1 view .LVU109
+  89:bsp/can/bsp_can.c ****     instance->txconf.DLC = 0x08;            // 默认发送长度为8
+ 421              		.loc 1 89 5 view .LVU110
+  90:bsp/can/bsp_can.c ****     // 设置回调函数和接收发送id
+ 422              		.loc 1 90 5 view .LVU111
+  90:bsp/can/bsp_can.c ****     // 设置回调函数和接收发送id
+ 423              		.loc 1 90 26 is_stmt 0 view .LVU112
+ 424 0054 0023     		movs	r3, #0
+ 425 0056 0821     		movs	r1, #8
+ 426 0058 2975     		strb	r1, [r5, #20]
+ 427 005a 6B75     		strb	r3, [r5, #21]
+ 428 005c AB75     		strb	r3, [r5, #22]
+ 429 005e EB75     		strb	r3, [r5, #23]
+  92:bsp/can/bsp_can.c ****     instance->tx_id = config->tx_id; // 好像没用,可以删掉
+ 430              		.loc 1 92 5 is_stmt 1 view .LVU113
+  92:bsp/can/bsp_can.c ****     instance->tx_id = config->tx_id; // 好像没用,可以删掉
+ 431              		.loc 1 92 34 is_stmt 0 view .LVU114
+ 432 0060 2368     		ldr	r3, [r4]
+  92:bsp/can/bsp_can.c ****     instance->tx_id = config->tx_id; // 好像没用,可以删掉
+ 433              		.loc 1 92 26 view .LVU115
+ 434 0062 2B60     		str	r3, [r5]	@ unaligned
+  93:bsp/can/bsp_can.c ****     instance->rx_id = config->rx_id;
+ 435              		.loc 1 93 5 is_stmt 1 view .LVU116
+  93:bsp/can/bsp_can.c ****     instance->rx_id = config->rx_id;
+ 436              		.loc 1 93 21 is_stmt 0 view .LVU117
+ 437 0064 EA61     		str	r2, [r5, #28]	@ unaligned
+  94:bsp/can/bsp_can.c ****     instance->can_module_callback = config->can_module_callback;
+ 438              		.loc 1 94 5 is_stmt 1 view .LVU118
+  94:bsp/can/bsp_can.c ****     instance->can_module_callback = config->can_module_callback;
+ 439              		.loc 1 94 29 is_stmt 0 view .LVU119
+ 440 0066 A368     		ldr	r3, [r4, #8]
+  94:bsp/can/bsp_can.c ****     instance->can_module_callback = config->can_module_callback;
+ 441              		.loc 1 94 21 view .LVU120
+ 442 0068 6B63     		str	r3, [r5, #52]	@ unaligned
+  95:bsp/can/bsp_can.c ****     instance->id = config->id;
+ 443              		.loc 1 95 5 is_stmt 1 view .LVU121
+  95:bsp/can/bsp_can.c ****     instance->id = config->id;
+ 444              		.loc 1 95 43 is_stmt 0 view .LVU122
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s 			page 13
+
+
+ 445 006a E368     		ldr	r3, [r4, #12]
+  95:bsp/can/bsp_can.c ****     instance->id = config->id;
+ 446              		.loc 1 95 35 view .LVU123
+ 447 006c C5F83930 		str	r3, [r5, #57]	@ unaligned
+  96:bsp/can/bsp_can.c **** 
+ 448              		.loc 1 96 5 is_stmt 1 view .LVU124
+  96:bsp/can/bsp_can.c **** 
+ 449              		.loc 1 96 26 is_stmt 0 view .LVU125
+ 450 0070 2369     		ldr	r3, [r4, #16]
+  96:bsp/can/bsp_can.c **** 
+ 451              		.loc 1 96 18 view .LVU126
+ 452 0072 C5F83D30 		str	r3, [r5, #61]	@ unaligned
+  98:bsp/can/bsp_can.c ****     can_instance[idx++] = instance; // 将实例保存到can_instance中
+ 453              		.loc 1 98 5 is_stmt 1 view .LVU127
+ 454 0076 2846     		mov	r0, r5
+ 455 0078 FFF7FEFF 		bl	CANAddFilter
+ 456              	.LVL31:
+  99:bsp/can/bsp_can.c **** 
+ 457              		.loc 1 99 5 view .LVU128
+  99:bsp/can/bsp_can.c **** 
+ 458              		.loc 1 99 21 is_stmt 0 view .LVU129
+ 459 007c 044A     		ldr	r2, .L34
+ 460 007e 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+ 461 0080 591C     		adds	r1, r3, #1
+ 462 0082 1170     		strb	r1, [r2]
+  99:bsp/can/bsp_can.c **** 
+ 463              		.loc 1 99 25 view .LVU130
+ 464 0084 034A     		ldr	r2, .L34+4
+ 465 0086 42F82350 		str	r5, [r2, r3, lsl #2]
+ 101:bsp/can/bsp_can.c **** }
+ 466              		.loc 1 101 5 is_stmt 1 view .LVU131
+ 102:bsp/can/bsp_can.c **** 
+ 467              		.loc 1 102 1 is_stmt 0 view .LVU132
+ 468 008a 2846     		mov	r0, r5
+ 469 008c 38BD     		pop	{r3, r4, r5, pc}
+ 470              	.LVL32:
+ 471              	.L35:
+ 102:bsp/can/bsp_can.c **** 
+ 472              		.loc 1 102 1 view .LVU133
+ 473 008e 00BF     		.align	2
+ 474              	.L34:
+ 475 0090 00000000 		.word	idx
+ 476 0094 00000000 		.word	can_instance
+ 477              		.cfi_endproc
+ 478              	.LFE240:
+ 480              		.section	.text.CANTransmit,"ax",%progbits
+ 481              		.align	1
+ 482              		.global	CANTransmit
+ 483              		.syntax unified
+ 484              		.thumb
+ 485              		.thumb_func
+ 487              	CANTransmit:
+ 488              	.LVL33:
+ 489              	.LFB241:
+ 107:bsp/can/bsp_can.c ****     static uint32_t busy_count;
+ 490              		.loc 1 107 1 is_stmt 1 view -0
+ 491              		.cfi_startproc
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s 			page 14
+
+
+ 492              		@ args = 0, pretend = 0, frame = 0
+ 493              		@ frame_needed = 0, uses_anonymous_args = 0
+ 107:bsp/can/bsp_can.c ****     static uint32_t busy_count;
+ 494              		.loc 1 107 1 is_stmt 0 view .LVU135
+ 495 0000 10B5     		push	{r4, lr}
+ 496              	.LCFI9:
+ 497              		.cfi_def_cfa_offset 8
+ 498              		.cfi_offset 4, -8
+ 499              		.cfi_offset 14, -4
+ 500 0002 2DED028B 		vpush.64	{d8}
+ 501              	.LCFI10:
+ 502              		.cfi_def_cfa_offset 16
+ 503              		.cfi_offset 80, -16
+ 504              		.cfi_offset 81, -12
+ 505 0006 0446     		mov	r4, r0
+ 506 0008 F0EE408A 		vmov.f32	s17, s0
+ 108:bsp/can/bsp_can.c ****     static volatile float wait_time __attribute__((unused)); // for cancel warning
+ 507              		.loc 1 108 5 is_stmt 1 view .LVU136
+ 109:bsp/can/bsp_can.c ****     float dwt_start = DWT_GetTimeline_ms();
+ 508              		.loc 1 109 5 view .LVU137
+ 110:bsp/can/bsp_can.c ****     while (HAL_CAN_GetTxMailboxesFreeLevel(_instance->can_handle) == 0) // 等待邮箱空闲
+ 509              		.loc 1 110 5 view .LVU138
+ 110:bsp/can/bsp_can.c ****     while (HAL_CAN_GetTxMailboxesFreeLevel(_instance->can_handle) == 0) // 等待邮箱空闲
+ 510              		.loc 1 110 23 is_stmt 0 view .LVU139
+ 511 000c FFF7FEFF 		bl	DWT_GetTimeline_ms
+ 512              	.LVL34:
+ 110:bsp/can/bsp_can.c ****     while (HAL_CAN_GetTxMailboxesFreeLevel(_instance->can_handle) == 0) // 等待邮箱空闲
+ 513              		.loc 1 110 23 view .LVU140
+ 514 0010 B0EE408A 		vmov.f32	s16, s0
+ 515              	.LVL35:
+ 111:bsp/can/bsp_can.c ****     {
+ 516              		.loc 1 111 5 is_stmt 1 view .LVU141
+ 517              	.L37:
+ 111:bsp/can/bsp_can.c ****     {
+ 518              		.loc 1 111 67 view .LVU142
+ 111:bsp/can/bsp_can.c ****     {
+ 519              		.loc 1 111 12 is_stmt 0 view .LVU143
+ 520 0014 2068     		ldr	r0, [r4]	@ unaligned
+ 521 0016 FFF7FEFF 		bl	HAL_CAN_GetTxMailboxesFreeLevel
+ 522              	.LVL36:
+ 111:bsp/can/bsp_can.c ****     {
+ 523              		.loc 1 111 67 view .LVU144
+ 524 001a 80B9     		cbnz	r0, .L44
+ 113:bsp/can/bsp_can.c ****         {
+ 525              		.loc 1 113 9 is_stmt 1 view .LVU145
+ 113:bsp/can/bsp_can.c ****         {
+ 526              		.loc 1 113 13 is_stmt 0 view .LVU146
+ 527 001c FFF7FEFF 		bl	DWT_GetTimeline_ms
+ 528              	.LVL37:
+ 113:bsp/can/bsp_can.c ****         {
+ 529              		.loc 1 113 34 view .LVU147
+ 530 0020 30EE480A 		vsub.f32	s0, s0, s16
+ 113:bsp/can/bsp_can.c ****         {
+ 531              		.loc 1 113 12 view .LVU148
+ 532 0024 B4EEE80A 		vcmpe.f32	s0, s17
+ 533 0028 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 534 002c F2DD     		ble	.L37
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s 			page 15
+
+
+ 115:bsp/can/bsp_can.c ****             busy_count++;
+ 535              		.loc 1 115 105 is_stmt 1 view .LVU149
+ 116:bsp/can/bsp_can.c ****             return 0;
+ 536              		.loc 1 116 13 view .LVU150
+ 116:bsp/can/bsp_can.c ****             return 0;
+ 537              		.loc 1 116 23 is_stmt 0 view .LVU151
+ 538 002e 104A     		ldr	r2, .L46
+ 539 0030 1368     		ldr	r3, [r2]
+ 540 0032 0133     		adds	r3, r3, #1
+ 541 0034 1360     		str	r3, [r2]
+ 117:bsp/can/bsp_can.c ****         }
+ 542              		.loc 1 117 13 is_stmt 1 view .LVU152
+ 117:bsp/can/bsp_can.c ****         }
+ 543              		.loc 1 117 20 is_stmt 0 view .LVU153
+ 544 0036 0020     		movs	r0, #0
+ 545              	.L39:
+ 129:bsp/can/bsp_can.c **** 
+ 546              		.loc 1 129 1 view .LVU154
+ 547 0038 BDEC028B 		vldm	sp!, {d8}
+ 548              	.LCFI11:
+ 549              		.cfi_remember_state
+ 550              		.cfi_restore 80
+ 551              		.cfi_restore 81
+ 552              		.cfi_def_cfa_offset 8
+ 553              	.LVL38:
+ 129:bsp/can/bsp_can.c **** 
+ 554              		.loc 1 129 1 view .LVU155
+ 555 003c 10BD     		pop	{r4, pc}
+ 556              	.LVL39:
+ 557              	.L44:
+ 558              	.LCFI12:
+ 559              		.cfi_restore_state
+ 120:bsp/can/bsp_can.c ****     // tx_mailbox会保存实际填入了这一帧消息的邮箱,但是知道是哪个邮箱发的
+ 560              		.loc 1 120 5 is_stmt 1 view .LVU156
+ 120:bsp/can/bsp_can.c ****     // tx_mailbox会保存实际填入了这一帧消息的邮箱,但是知道是哪个邮箱发的
+ 561              		.loc 1 120 17 is_stmt 0 view .LVU157
+ 562 003e FFF7FEFF 		bl	DWT_GetTimeline_ms
+ 563              	.LVL40:
+ 120:bsp/can/bsp_can.c ****     // tx_mailbox会保存实际填入了这一帧消息的邮箱,但是知道是哪个邮箱发的
+ 564              		.loc 1 120 38 view .LVU158
+ 565 0042 30EE480A 		vsub.f32	s0, s0, s16
+ 120:bsp/can/bsp_can.c ****     // tx_mailbox会保存实际填入了这一帧消息的邮箱,但是知道是哪个邮箱发的
+ 566              		.loc 1 120 15 view .LVU159
+ 567 0046 0B4B     		ldr	r3, .L46+4
+ 568 0048 83ED000A 		vstr.32	s0, [r3]
+ 122:bsp/can/bsp_can.c ****     {
+ 569              		.loc 1 122 5 is_stmt 1 view .LVU160
+ 122:bsp/can/bsp_can.c ****     {
+ 570              		.loc 1 122 9 is_stmt 0 view .LVU161
+ 571 004c 2146     		mov	r1, r4
+ 572 004e 51F8040B 		ldr	r0, [r1], #4	@ unaligned
+ 573 0052 04F12003 		add	r3, r4, #32
+ 574 0056 04F12402 		add	r2, r4, #36
+ 575 005a FFF7FEFF 		bl	HAL_CAN_AddTxMessage
+ 576              	.LVL41:
+ 122:bsp/can/bsp_can.c ****     {
+ 577              		.loc 1 122 8 view .LVU162
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s 			page 16
+
+
+ 578 005e 08B9     		cbnz	r0, .L45
+ 128:bsp/can/bsp_can.c **** }
+ 579              		.loc 1 128 12 view .LVU163
+ 580 0060 0120     		movs	r0, #1
+ 581 0062 E9E7     		b	.L39
+ 582              	.L45:
+ 124:bsp/can/bsp_can.c ****         busy_count++;
+ 583              		.loc 1 124 64 is_stmt 1 view .LVU164
+ 125:bsp/can/bsp_can.c ****         return 0;
+ 584              		.loc 1 125 9 view .LVU165
+ 125:bsp/can/bsp_can.c ****         return 0;
+ 585              		.loc 1 125 19 is_stmt 0 view .LVU166
+ 586 0064 024A     		ldr	r2, .L46
+ 587 0066 1368     		ldr	r3, [r2]
+ 588 0068 0133     		adds	r3, r3, #1
+ 589 006a 1360     		str	r3, [r2]
+ 126:bsp/can/bsp_can.c ****     }
+ 590              		.loc 1 126 9 is_stmt 1 view .LVU167
+ 126:bsp/can/bsp_can.c ****     }
+ 591              		.loc 1 126 16 is_stmt 0 view .LVU168
+ 592 006c 0020     		movs	r0, #0
+ 593 006e E3E7     		b	.L39
+ 594              	.L47:
+ 595              		.align	2
+ 596              	.L46:
+ 597 0070 00000000 		.word	busy_count.2
+ 598 0074 00000000 		.word	wait_time.1
+ 599              		.cfi_endproc
+ 600              	.LFE241:
+ 602              		.section	.text.CANSetDLC,"ax",%progbits
+ 603              		.align	1
+ 604              		.global	CANSetDLC
+ 605              		.syntax unified
+ 606              		.thumb
+ 607              		.thumb_func
+ 609              	CANSetDLC:
+ 610              	.LVL42:
+ 611              	.LFB242:
+ 132:bsp/can/bsp_can.c ****     // 发送长度错误!检查调用参数是否出错,或出现野指针/越界访问
+ 612              		.loc 1 132 1 is_stmt 1 view -0
+ 613              		.cfi_startproc
+ 614              		@ args = 0, pretend = 0, frame = 0
+ 615              		@ frame_needed = 0, uses_anonymous_args = 0
+ 616              		@ link register save eliminated.
+ 134:bsp/can/bsp_can.c ****         while (1)
+ 617              		.loc 1 134 5 view .LVU170
+ 134:bsp/can/bsp_can.c ****         while (1)
+ 618              		.loc 1 134 20 is_stmt 0 view .LVU171
+ 619 0000 4B1E     		subs	r3, r1, #1
+ 620 0002 DBB2     		uxtb	r3, r3
+ 134:bsp/can/bsp_can.c ****         while (1)
+ 621              		.loc 1 134 8 view .LVU172
+ 622 0004 072B     		cmp	r3, #7
+ 623 0006 00D9     		bls	.L49
+ 624              	.L50:
+ 135:bsp/can/bsp_can.c ****             LOGERROR("[bsp_can] CAN DLC error! check your code or wild pointer");
+ 625              		.loc 1 135 9 is_stmt 1 discriminator 1 view .LVU173
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s 			page 17
+
+
+ 135:bsp/can/bsp_can.c ****             LOGERROR("[bsp_can] CAN DLC error! check your code or wild pointer");
+ 626              		.loc 1 135 15 discriminator 1 view .LVU174
+ 627 0008 FEE7     		b	.L50
+ 628              	.L49:
+ 137:bsp/can/bsp_can.c **** }
+ 629              		.loc 1 137 5 view .LVU175
+ 137:bsp/can/bsp_can.c **** }
+ 630              		.loc 1 137 27 is_stmt 0 view .LVU176
+ 631 000a 4161     		str	r1, [r0, #20]	@ unaligned
+ 138:bsp/can/bsp_can.c **** 
+ 632              		.loc 1 138 1 view .LVU177
+ 633 000c 7047     		bx	lr
+ 634              		.cfi_endproc
+ 635              	.LFE242:
+ 637              		.section	.text.HAL_CAN_RxFifo0MsgPendingCallback,"ax",%progbits
+ 638              		.align	1
+ 639              		.global	HAL_CAN_RxFifo0MsgPendingCallback
+ 640              		.syntax unified
+ 641              		.thumb
+ 642              		.thumb_func
+ 644              	HAL_CAN_RxFifo0MsgPendingCallback:
+ 645              	.LVL43:
+ 646              	.LFB244:
+ 171:bsp/can/bsp_can.c **** 
+ 172:bsp/can/bsp_can.c **** /**
+ 173:bsp/can/bsp_can.c ****  * @brief 注意,STM32的两个CAN设备共享两个FIFO
+ 174:bsp/can/bsp_can.c ****  * 下面两个函数是HAL库中的回调函数,他们被HAL声明为__weak,这里对他们进行�
+ 175:bsp/can/bsp_can.c ****  * 当FIFO0或FIFO1溢出时会调用这两个函数
+ 176:bsp/can/bsp_can.c ****  */
+ 177:bsp/can/bsp_can.c **** // 下面的函数会调用CANFIFOxCallback()来进一步处理来自特定CAN设备的消息
+ 178:bsp/can/bsp_can.c **** 
+ 179:bsp/can/bsp_can.c **** /**
+ 180:bsp/can/bsp_can.c ****  * @brief rx fifo callback. Once FIFO_0 is full,this func would be called
+ 181:bsp/can/bsp_can.c ****  *
+ 182:bsp/can/bsp_can.c ****  * @param hcan CAN handle indicate which device the oddest mesg in FIFO_0 comes from
+ 183:bsp/can/bsp_can.c ****  */
+ 184:bsp/can/bsp_can.c **** void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
+ 185:bsp/can/bsp_can.c **** {
+ 647              		.loc 1 185 1 is_stmt 1 view -0
+ 648              		.cfi_startproc
+ 649              		@ args = 0, pretend = 0, frame = 0
+ 650              		@ frame_needed = 0, uses_anonymous_args = 0
+ 651              		.loc 1 185 1 is_stmt 0 view .LVU179
+ 652 0000 08B5     		push	{r3, lr}
+ 653              	.LCFI13:
+ 654              		.cfi_def_cfa_offset 8
+ 655              		.cfi_offset 3, -8
+ 656              		.cfi_offset 14, -4
+ 186:bsp/can/bsp_can.c ****     CANFIFOxCallback(hcan, CAN_RX_FIFO0); // 调用我们自己写的函数来处理消息
+ 657              		.loc 1 186 5 is_stmt 1 view .LVU180
+ 658 0002 0021     		movs	r1, #0
+ 659 0004 FFF7FEFF 		bl	CANFIFOxCallback
+ 660              	.LVL44:
+ 187:bsp/can/bsp_can.c **** }
+ 661              		.loc 1 187 1 is_stmt 0 view .LVU181
+ 662 0008 08BD     		pop	{r3, pc}
+ 663              		.cfi_endproc
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s 			page 18
+
+
+ 664              	.LFE244:
+ 666              		.section	.text.HAL_CAN_RxFifo1MsgPendingCallback,"ax",%progbits
+ 667              		.align	1
+ 668              		.global	HAL_CAN_RxFifo1MsgPendingCallback
+ 669              		.syntax unified
+ 670              		.thumb
+ 671              		.thumb_func
+ 673              	HAL_CAN_RxFifo1MsgPendingCallback:
+ 674              	.LVL45:
+ 675              	.LFB245:
+ 188:bsp/can/bsp_can.c **** 
+ 189:bsp/can/bsp_can.c **** /**
+ 190:bsp/can/bsp_can.c ****  * @brief rx fifo callback. Once FIFO_1 is full,this func would be called
+ 191:bsp/can/bsp_can.c ****  *
+ 192:bsp/can/bsp_can.c ****  * @param hcan CAN handle indicate which device the oddest mesg in FIFO_1 comes from
+ 193:bsp/can/bsp_can.c ****  */
+ 194:bsp/can/bsp_can.c **** void HAL_CAN_RxFifo1MsgPendingCallback(CAN_HandleTypeDef *hcan)
+ 195:bsp/can/bsp_can.c **** {
+ 676              		.loc 1 195 1 is_stmt 1 view -0
+ 677              		.cfi_startproc
+ 678              		@ args = 0, pretend = 0, frame = 0
+ 679              		@ frame_needed = 0, uses_anonymous_args = 0
+ 680              		.loc 1 195 1 is_stmt 0 view .LVU183
+ 681 0000 08B5     		push	{r3, lr}
+ 682              	.LCFI14:
+ 683              		.cfi_def_cfa_offset 8
+ 684              		.cfi_offset 3, -8
+ 685              		.cfi_offset 14, -4
+ 196:bsp/can/bsp_can.c ****     CANFIFOxCallback(hcan, CAN_RX_FIFO1); // 调用我们自己写的函数来处理消息
+ 686              		.loc 1 196 5 is_stmt 1 view .LVU184
+ 687 0002 0121     		movs	r1, #1
+ 688 0004 FFF7FEFF 		bl	CANFIFOxCallback
+ 689              	.LVL46:
+ 197:bsp/can/bsp_can.c **** }
+ 690              		.loc 1 197 1 is_stmt 0 view .LVU185
+ 691 0008 08BD     		pop	{r3, pc}
+ 692              		.cfi_endproc
+ 693              	.LFE245:
+ 695              		.section	.bss.rxconf.0,"aw",%nobits
+ 696              		.align	2
+ 699              	rxconf.0:
+ 700 0000 00000000 		.space	28
+ 700      00000000 
+ 700      00000000 
+ 700      00000000 
+ 700      00000000 
+ 701              		.section	.bss.wait_time.1,"aw",%nobits
+ 702              		.align	2
+ 705              	wait_time.1:
+ 706 0000 00000000 		.space	4
+ 707              		.section	.bss.busy_count.2,"aw",%nobits
+ 708              		.align	2
+ 711              	busy_count.2:
+ 712 0000 00000000 		.space	4
+ 713              		.section	.data.can2_filter_idx.3,"aw"
+ 716              	can2_filter_idx.3:
+ 717 0000 0E       		.byte	14
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s 			page 19
+
+
+ 718              		.section	.bss.can1_filter_idx.4,"aw",%nobits
+ 721              	can1_filter_idx.4:
+ 722 0000 00       		.space	1
+ 723              		.section	.bss.idx,"aw",%nobits
+ 726              	idx:
+ 727 0000 00       		.space	1
+ 728              		.section	.bss.can_instance,"aw",%nobits
+ 729              		.align	2
+ 732              	can_instance:
+ 733 0000 00000000 		.space	64
+ 733      00000000 
+ 733      00000000 
+ 733      00000000 
+ 733      00000000 
+ 734              		.text
+ 735              	.Letext0:
+ 736              		.file 2 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
+ 737              		.file 3 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
+ 738              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 739              		.file 5 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h"
+ 740              		.file 6 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/inc
+ 741              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 742              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_can.h"
+ 743              		.file 9 "Inc/can.h"
+ 744              		.file 10 "bsp/can/bsp_can.h"
+ 745              		.file 11 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/..
+ 746              		.file 12 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/..
+ 747              		.file 13 "<built-in>"
+ 748              		.file 14 "bsp/dwt/bsp_dwt.h"
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s 			page 20
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 bsp_can.c
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:21     .text.CANServiceInit:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:26     .text.CANServiceInit:00000000 CANServiceInit
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:72     .text.CANServiceInit:00000034 $d
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:78     .text.CANAddFilter:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:83     .text.CANAddFilter:00000000 CANAddFilter
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:175    .text.CANAddFilter:00000054 $d
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:716    .data.can2_filter_idx.3:00000000 can2_filter_idx.3
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:721    .bss.can1_filter_idx.4:00000000 can1_filter_idx.4
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:182    .text.CANFIFOxCallback:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:187    .text.CANFIFOxCallback:00000000 CANFIFOxCallback
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:305    .text.CANFIFOxCallback:0000006c $d
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:699    .bss.rxconf.0:00000000 rxconf.0
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:726    .bss.idx:00000000 idx
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:732    .bss.can_instance:00000000 can_instance
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:312    .text.CANRegister:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:318    .text.CANRegister:00000000 CANRegister
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:475    .text.CANRegister:00000090 $d
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:481    .text.CANTransmit:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:487    .text.CANTransmit:00000000 CANTransmit
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:597    .text.CANTransmit:00000070 $d
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:711    .bss.busy_count.2:00000000 busy_count.2
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:705    .bss.wait_time.1:00000000 wait_time.1
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:603    .text.CANSetDLC:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:609    .text.CANSetDLC:00000000 CANSetDLC
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:638    .text.HAL_CAN_RxFifo0MsgPendingCallback:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:644    .text.HAL_CAN_RxFifo0MsgPendingCallback:00000000 HAL_CAN_RxFifo0MsgPendingCallback
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:667    .text.HAL_CAN_RxFifo1MsgPendingCallback:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:673    .text.HAL_CAN_RxFifo1MsgPendingCallback:00000000 HAL_CAN_RxFifo1MsgPendingCallback
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:696    .bss.rxconf.0:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:702    .bss.wait_time.1:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:708    .bss.busy_count.2:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:722    .bss.can1_filter_idx.4:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:727    .bss.idx:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccmHp4C6.s:729    .bss.can_instance:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_CAN_Start
+HAL_CAN_ActivateNotification
+hcan1
+hcan2
+HAL_CAN_ConfigFilter
+HAL_CAN_GetRxFifoFillLevel
+HAL_CAN_GetRxMessage
+memcpy
+malloc
+memset
+DWT_GetTimeline_ms
+HAL_CAN_GetTxMailboxesFreeLevel
+HAL_CAN_AddTxMessage

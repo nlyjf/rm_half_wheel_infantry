@@ -41,7 +41,12 @@ static void KeyParse()
     //     }
     // }
     //改成位域
-    *(uint16_t *)&imageRoad_rc[TEMP].key[KEY_PRESS] = (uint16_t)(ImageRoad_info->keyboard_value);  //改为此方法，更迅速，为减少延迟
+    imageRoad_rc[TEMP].mouse.x=(int16_t)(imageRoad_info.mouse_x);
+    imageRoad_rc[TEMP].mouse.y=(int16_t)(imageRoad_info.mouse_y);
+    imageRoad_rc[TEMP].mouse.press_l=(uint8_t)(imageRoad_info.mouse_left);
+    imageRoad_rc[TEMP].mouse.press_r=(uint8_t)(imageRoad_info.mouse_right);
+    
+    *(uint16_t *)&imageRoad_rc[TEMP].key[KEY_PRESS] = (uint16_t)(imageRoad_info.keyboard_value);  //改为此方法，更迅速，为减少延迟
     if (imageRoad_rc[TEMP].key[KEY_PRESS].ctrl) // ctrl键按下
         imageRoad_rc[TEMP].key[KEY_PRESS_WITH_CTRL] = imageRoad_rc[TEMP].key[KEY_PRESS];
     else

@@ -140,9 +140,10 @@ void DMMotorTask(void const *argument)
         motor_send_mailbox.torque_des = float_to_uint(pid_ref, DM_T_MIN, DM_T_MAX, 12);
         motor_send_mailbox.Kp = 0;
         motor_send_mailbox.Kd = 0;
-
-        if(motor->stop_flag == MOTOR_STOP)
-            motor_send_mailbox.torque_des = float_to_uint(0, DM_T_MIN, DM_T_MAX, 12);
+        if(motor->stop_flag == MOTOR_ENALBED)
+            DMMotorSetMode(DM_CMD_MOTOR_MODE,motor);
+        else if(motor->stop_flag == MOTOR_STOP)
+            DMMotorSetMode(DM_CMD_RESET_MODE,motor);
 
         motor->motor_can_instance->tx_buff[0] = (uint8_t)(motor_send_mailbox.position_des >> 8);
         motor->motor_can_instance->tx_buff[1] = (uint8_t)(motor_send_mailbox.position_des);

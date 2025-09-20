@@ -28,7 +28,7 @@
             // msys2_shell.cmd在msys的安装目录下，这里要改为你自己的目录
         }
 },
-"makefile.makefilePath": "C:\\Users\\44300\\Desktop\\rm_bubing_base_quanxianglun\\Makefile",
+"makefile.makefilePath": "C:\\Users\\44300\\Desktop\\rm\\quanxianglun\\Makefile",
 "C_Cpp.errorSquiggles": "enabled",
 "makefile.launchConfigurations": [
     {
@@ -36,5 +36,7 @@
         "binaryPath": "C:\\Users\\44300\\Desktop\rm\\rm_bubing_base_quanxianglun\\build\\basic_framework.elf",
         "binaryArgs": []
     }
-]
+],
+"cortex-debug.armToolchainPath": "C:\\ST\\STM32CUBECLT_1.17.0\\GNU-TOOLS-FOR-STM32\\BIN",
+"cortex-debug.openocdPath": "C:\\OPENOCD-20240916-0.12.0\\BIN\\OPENOCD.EXE"
 }
