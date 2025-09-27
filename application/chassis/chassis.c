@@ -48,7 +48,7 @@ static referee_info_t* referee_data; // 用于获取裁判系统的数据
 static Referee_Interactive_info_t ui_data; // UI数据，将底盘中的数据传入此结构体的对应变量中，UI会自动检测是否变化，对应显示UI
 
 static SuperCapInstance *cap;                                       // 超级电容
-static DJIMotorInstance *motor_lf, *motor_rf, *motor_lb, *motor_rb; // left right forward back
+static DJIMotorInstance *str_motor_f, *str_motor_b, *drv_motor_f, *drv_motor_b; //前面两个为舵向电机实例，后面两个为轮向
 
 static float dt = 0;
 /* 用于自旋变速策略的时间变量 */
@@ -56,7 +56,7 @@ static float t=0.3;
 
 /* 私有函数计算的中介变量,设为静态避免参数传递的开销 */
 static float chassis_vx, chassis_vy;     // 将云台系的速度投影到底盘
-static float vt_lf, vt_rf, vt_lb, vt_rb; // 底盘速度解算后的临时输出,待进行限幅
+static float vt_f, vt_b; // 底盘速度解算后的临时输出,待进行限幅
 
 void ChassisInit()
 {
@@ -90,21 +90,22 @@ void ChassisInit()
         .motor_type = M3508,
     };
     //  @todo: 当前还没有设置电机的正反转,仍然需要手动添加reference的正负号,需要电机module的支持,待修改.
-    chassis_motor_config.can_init_config.tx_id = 4;
+    chassis_motor_config.can_init_config.tx_id = 1;
     chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE;
-    motor_lf = DJIMotorInit(&chassis_motor_config);
-
-    chassis_motor_config.can_init_config.tx_id = 3;
-    chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE;//
-    motor_rf = DJIMotorInit(&chassis_motor_config);
+    drv_motor_f = DJIMotorInit(&chassis_motor_config);
 
     chassis_motor_config.can_init_config.tx_id = 2;
     chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE;//
-    motor_lb = DJIMotorInit(&chassis_motor_config);
+    drv_motor_b = DJIMotorInit(&chassis_motor_config);
 
     chassis_motor_config.can_init_config.tx_id = 1;
+    chassis_motor_config.motor_type=M3508;
+    chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE;//
+    str_motor_f = DJIMotorInit(&chassis_motor_config);
+
+    chassis_motor_config.can_init_config.tx_id = 2;
     chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE;
-    motor_rb = DJIMotorInit(&chassis_motor_config);
+    str_motor_b = DJIMotorInit(&chassis_motor_config);
 
     // referee_data = UITaskInit(&huart6,&ui_data); // 裁判系统初始化,会同时初始化UI
     
@@ -138,20 +139,19 @@ void ChassisInit()
 #endif // ONE_BOARD
 }
 
-#define LF_CENTER ((HALF_TRACK_WIDTH + CENTER_GIMBAL_OFFSET_X + HALF_WHEEL_BASE - CENTER_GIMBAL_OFFSET_Y) * DEGREE_2_RAD)
-#define RF_CENTER ((HALF_TRACK_WIDTH - CENTER_GIMBAL_OFFSET_X + HALF_WHEEL_BASE - CENTER_GIMBAL_OFFSET_Y) * DEGREE_2_RAD)
-#define LB_CENTER ((HALF_TRACK_WIDTH + CENTER_GIMBAL_OFFSET_X + HALF_WHEEL_BASE + CENTER_GIMBAL_OFFSET_Y) * DEGREE_2_RAD)
-#define RB_CENTER ((HALF_TRACK_WIDTH - CENTER_GIMBAL_OFFSET_X + HALF_WHEEL_BASE + CENTER_GIMBAL_OFFSET_Y) * DEGREE_2_RAD)
+#define F_CENTER ((HALF_TRACK_WIDTH - CENTER_GIMBAL_OFFSET_Y) * DEGREE_2_RAD)
+#define B_CENTER ((HALF_TRACK_WIDTH + CENTER_GIMBAL_OFFSET_Y) * DEGREE_2_RAD)
+// #define LB_CENTER ((HALF_TRACK_WIDTH + CENTER_GIMBAL_OFFSET_X + HALF_WHEEL_BASE + CENTER_GIMBAL_OFFSET_Y) * DEGREE_2_RAD)
+// #define RB_CENTER ((HALF_TRACK_WIDTH - CENTER_GIMBAL_OFFSET_X + HALF_WHEEL_BASE + CENTER_GIMBAL_OFFSET_Y) * DEGREE_2_RAD)全向轮用的，舵轮不熟
+
 /**
  * @brief 计算每个轮毂电机的输出,正运动学解算
  *        用宏进行预替换减小开销,运动解算具体过程参考教程
  */
-static void MecanumCalculate()
+static void Calculate()
 {
-    vt_lf = -chassis_vx - chassis_vy + chassis_cmd_recv.wz * LF_CENTER;
-    vt_rf = -chassis_vx + chassis_vy + chassis_cmd_recv.wz * RF_CENTER;
-    vt_lb = chassis_vx - chassis_vy + chassis_cmd_recv.wz * LB_CENTER;
-    vt_rb = chassis_vx + chassis_vy + chassis_cmd_recv.wz * RB_CENTER;
+    vt_f=sqrt(pow(chassis_cmd_recv.vy+F_CENTER*chassis_cmd_recv.wz,2)+pow(chassis_cmd_recv.vx,2));
+    vt_b=sqrt(pow(chassis_cmd_recv.vy-B_CENTER*chassis_cmd_recv.wz,2)+pow(chassis_cmd_recv.vx,2));
 }
 // @todo: 随机数生成函数,用于小陀螺
 // int flag=0;
@@ -177,10 +177,10 @@ static void LimitChassisOutput()
     // referee_data->PowerHeatData.chassis_power_buffer;
 
     // 完成功率限制后进行电机参考输入设定
-    DJIMotorSetRef(motor_lf, vt_lf);
-    DJIMotorSetRef(motor_rf, vt_rf);
-    DJIMotorSetRef(motor_lb, vt_lb);
-    DJIMotorSetRef(motor_rb, vt_rb);
+    // DJIMotorSetRef(drv_motor_f, vt_f);目前未实现翎控电机封装
+    // DJIMotorSetRef(drv_motor_b, vt_b);
+    // DJIMotorSetRef(motor_lb, vt_lb);
+    // DJIMotorSetRef(motor_rb, vt_rb);后续改为舵向电机
 }
 
 /**
