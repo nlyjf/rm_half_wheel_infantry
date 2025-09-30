@@ -49,7 +49,7 @@ static Referee_Interactive_info_t ui_data; // UI数据，将底盘中的数据�
 
 static SuperCapInstance *cap;                                       // 超级电容
 static DJIMotorInstance *str_motor_f, *str_motor_b, *drv_motor_f, *drv_motor_b; //前面两个为舵向电机实例，后面两个为轮向
-
+static float Now_Chassis_vx,Now_Chassis_vy,Now_Chassis_wz;          // 底盘当前速度
 static float dt = 0;
 /* 用于自旋变速策略的时间变量 */
 static float t=0.3;
@@ -190,9 +190,18 @@ static void LimitChassisOutput()
  */
 static void EstimateSpeed()
 {
-    // 根据电机速度和陀螺仪的角速度进行解算,还可以利用加速度计判断是否打滑(如果有)
-    // chassis_feedback_data.vx vy wz =
-    //  ...
+    //清零速度变量，开始解算
+    Now_Chassis_vx = 0;
+    Now_Chassis_vy = 0;
+    Now_Chassis_wz = 0;
+
+    for(int i=0 ; i<2 ;i++)
+    {
+        Now_Chassis_vx +=drv_motor_f->measure.speed_aps*RADIUS_WHEEL;//单位未统一
+
+    }
+
+
 }
 
 /* 机器人底盘控制核心任务 */
