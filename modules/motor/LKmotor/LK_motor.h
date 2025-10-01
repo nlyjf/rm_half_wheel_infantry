@@ -47,7 +47,6 @@ typedef struct
     PIDInstance speed_PID;
     PIDInstance angle_PID;
     float pid_ref;
-
     Motor_Working_Type_e stop_flag; // 启停标志
 
     CANInstance *motor_can_ins;

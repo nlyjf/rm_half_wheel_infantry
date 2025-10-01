@@ -1,0 +1,2982 @@
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"ins_task.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "modules/imu/ins_task.c"
+  20              		.section	.text.IMUPWMSet,"ax",%progbits
+  21              		.align	1
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	IMUPWMSet:
+  27              	.LVL0:
+  28              	.LFB276:
+   1:modules/imu/ins_task.c **** /**
+   2:modules/imu/ins_task.c ****  ******************************************************************************
+   3:modules/imu/ins_task.c ****  * @file    ins_task.c
+   4:modules/imu/ins_task.c ****  * @author  Wang Hongxi
+   5:modules/imu/ins_task.c ****  * @author  annotation and modificaiton by neozng
+   6:modules/imu/ins_task.c ****  * @version V2.0.0
+   7:modules/imu/ins_task.c ****  * @date    2022/2/23
+   8:modules/imu/ins_task.c ****  * @brief
+   9:modules/imu/ins_task.c ****  ******************************************************************************
+  10:modules/imu/ins_task.c ****  * @attention
+  11:modules/imu/ins_task.c ****  *
+  12:modules/imu/ins_task.c ****  ******************************************************************************
+  13:modules/imu/ins_task.c ****  */
+  14:modules/imu/ins_task.c **** #include "ins_task.h"
+  15:modules/imu/ins_task.c **** #include "controller.h"
+  16:modules/imu/ins_task.c **** #include "QuaternionEKF.h"
+  17:modules/imu/ins_task.c **** #include "spi.h"
+  18:modules/imu/ins_task.c **** #include "tim.h"
+  19:modules/imu/ins_task.c **** #include "user_lib.h"
+  20:modules/imu/ins_task.c **** #include "general_def.h"
+  21:modules/imu/ins_task.c **** #include "master_process.h"
+  22:modules/imu/ins_task.c **** #include "vision.h"
+  23:modules/imu/ins_task.c **** 
+  24:modules/imu/ins_task.c **** static INS_t INS;
+  25:modules/imu/ins_task.c **** static IMU_Param_t IMU_Param;
+  26:modules/imu/ins_task.c **** static PIDInstance TempCtrl = {0};
+  27:modules/imu/ins_task.c **** 
+  28:modules/imu/ins_task.c **** const float xb[3] = {1, 0, 0};
+  29:modules/imu/ins_task.c **** const float yb[3] = {0, 1, 0};
+  30:modules/imu/ins_task.c **** const float zb[3] = {0, 0, 1};
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 2
+
+
+  31:modules/imu/ins_task.c **** 
+  32:modules/imu/ins_task.c **** // 用于获取两次采样之间的时间间隔
+  33:modules/imu/ins_task.c **** static uint32_t INS_DWT_Count = 0;
+  34:modules/imu/ins_task.c **** static float dt = 0, t = 0;
+  35:modules/imu/ins_task.c **** static float RefTemp = 40; // 恒温设定温度
+  36:modules/imu/ins_task.c **** 
+  37:modules/imu/ins_task.c **** static void IMU_Param_Correction(IMU_Param_t *param, float gyro[3], float accel[3]);
+  38:modules/imu/ins_task.c **** 
+  39:modules/imu/ins_task.c **** static void IMUPWMSet(uint16_t pwm)
+  40:modules/imu/ins_task.c **** {
+  29              		.loc 1 40 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  41:modules/imu/ins_task.c ****     __HAL_TIM_SetCompare(&htim10, TIM_CHANNEL_1, pwm);
+  34              		.loc 1 41 5 view .LVU1
+  35 0000 014B     		ldr	r3, .L2
+  36 0002 1B68     		ldr	r3, [r3]
+  37 0004 5863     		str	r0, [r3, #52]
+  42:modules/imu/ins_task.c **** }
+  38              		.loc 1 42 1 is_stmt 0 view .LVU2
+  39 0006 7047     		bx	lr
+  40              	.L3:
+  41              		.align	2
+  42              	.L2:
+  43 0008 00000000 		.word	htim10
+  44              		.cfi_endproc
+  45              	.LFE276:
+  47              		.section	.text.InitQuaternion,"ax",%progbits
+  48              		.align	1
+  49              		.syntax unified
+  50              		.thumb
+  51              		.thumb_func
+  53              	InitQuaternion:
+  54              	.LVL1:
+  55              	.LFB278:
+  43:modules/imu/ins_task.c **** 
+  44:modules/imu/ins_task.c **** /**
+  45:modules/imu/ins_task.c ****  * @brief 温度控制
+  46:modules/imu/ins_task.c ****  *
+  47:modules/imu/ins_task.c ****  */
+  48:modules/imu/ins_task.c **** static void IMU_Temperature_Ctrl(void)
+  49:modules/imu/ins_task.c **** {
+  50:modules/imu/ins_task.c ****     PIDCalculate(&TempCtrl, BMI088.Temperature, RefTemp);
+  51:modules/imu/ins_task.c ****     IMUPWMSet(float_constrain(float_rounding(TempCtrl.Output), 0, UINT32_MAX));
+  52:modules/imu/ins_task.c **** }
+  53:modules/imu/ins_task.c **** 
+  54:modules/imu/ins_task.c **** // 使用加速度计的数据初始化Roll和Pitch,而Yaw置0,这样可以避免在初始时候的
+  55:modules/imu/ins_task.c **** static void InitQuaternion(float *init_q4)
+  56:modules/imu/ins_task.c **** {
+  56              		.loc 1 56 1 is_stmt 1 view -0
+  57              		.cfi_startproc
+  58              		@ args = 0, pretend = 0, frame = 40
+  59              		@ frame_needed = 0, uses_anonymous_args = 0
+  60              		.loc 1 56 1 is_stmt 0 view .LVU4
+  61 0000 70B5     		push	{r4, r5, r6, lr}
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 3
+
+
+  62              	.LCFI0:
+  63              		.cfi_def_cfa_offset 16
+  64              		.cfi_offset 4, -16
+  65              		.cfi_offset 5, -12
+  66              		.cfi_offset 6, -8
+  67              		.cfi_offset 14, -4
+  68 0002 2DED028B 		vpush.64	{d8}
+  69              	.LCFI1:
+  70              		.cfi_def_cfa_offset 24
+  71              		.cfi_offset 80, -24
+  72              		.cfi_offset 81, -20
+  73 0006 8AB0     		sub	sp, sp, #40
+  74              	.LCFI2:
+  75              		.cfi_def_cfa_offset 64
+  76 0008 0646     		mov	r6, r0
+  57:modules/imu/ins_task.c ****     float acc_init[3] = {0};
+  77              		.loc 1 57 5 is_stmt 1 view .LVU5
+  78              		.loc 1 57 11 is_stmt 0 view .LVU6
+  79 000a 0024     		movs	r4, #0
+  80 000c 0794     		str	r4, [sp, #28]
+  81 000e 0894     		str	r4, [sp, #32]
+  82 0010 0994     		str	r4, [sp, #36]
+  58:modules/imu/ins_task.c ****     float gravity_norm[3] = {0, 0, 1}; // 导航系重力加速度矢量,归一化后为(0,0,1)
+  83              		.loc 1 58 5 is_stmt 1 view .LVU7
+  84              		.loc 1 58 11 is_stmt 0 view .LVU8
+  85 0012 0023     		movs	r3, #0
+  86 0014 0493     		str	r3, [sp, #16]	@ float
+  87 0016 0593     		str	r3, [sp, #20]	@ float
+  88 0018 4FF07E53 		mov	r3, #1065353216
+  89 001c 0693     		str	r3, [sp, #24]	@ float
+  59:modules/imu/ins_task.c ****     float axis_rot[3] = {0};           // 旋转轴
+  90              		.loc 1 59 5 is_stmt 1 view .LVU9
+  91              		.loc 1 59 11 is_stmt 0 view .LVU10
+  92 001e 0194     		str	r4, [sp, #4]
+  93 0020 0294     		str	r4, [sp, #8]
+  94 0022 0394     		str	r4, [sp, #12]
+  60:modules/imu/ins_task.c ****     // 读取100次加速度计数据,取平均值作为初始值
+  61:modules/imu/ins_task.c ****     for (uint8_t i = 0; i < 100; ++i)
+  95              		.loc 1 61 5 is_stmt 1 view .LVU11
+  96              	.LBB2:
+  97              		.loc 1 61 10 view .LVU12
+  98              	.LVL2:
+  99              		.loc 1 61 5 is_stmt 0 view .LVU13
+ 100 0024 21E0     		b	.L5
+ 101              	.LVL3:
+ 102              	.L6:
+  62:modules/imu/ins_task.c ****     {
+  63:modules/imu/ins_task.c ****         BMI088_Read(&BMI088);
+ 103              		.loc 1 63 9 is_stmt 1 discriminator 3 view .LVU14
+ 104 0026 354D     		ldr	r5, .L12
+ 105 0028 2846     		mov	r0, r5
+ 106 002a FFF7FEFF 		bl	BMI088_Read
+ 107              	.LVL4:
+  64:modules/imu/ins_task.c ****         acc_init[X] += BMI088.Accel[X];
+ 108              		.loc 1 64 9 discriminator 3 view .LVU15
+ 109              		.loc 1 64 36 is_stmt 0 discriminator 3 view .LVU16
+ 110 002e 95ED007A 		vldr.32	s14, [r5]
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 4
+
+
+ 111              		.loc 1 64 21 discriminator 3 view .LVU17
+ 112 0032 DDED077A 		vldr.32	s15, [sp, #28]
+ 113 0036 77EE877A 		vadd.f32	s15, s15, s14
+ 114 003a CDED077A 		vstr.32	s15, [sp, #28]
+  65:modules/imu/ins_task.c ****         acc_init[Y] += BMI088.Accel[Y];
+ 115              		.loc 1 65 9 is_stmt 1 discriminator 3 view .LVU18
+ 116              		.loc 1 65 36 is_stmt 0 discriminator 3 view .LVU19
+ 117 003e 95ED017A 		vldr.32	s14, [r5, #4]
+ 118              		.loc 1 65 21 discriminator 3 view .LVU20
+ 119 0042 DDED087A 		vldr.32	s15, [sp, #32]
+ 120 0046 77EE877A 		vadd.f32	s15, s15, s14
+ 121 004a CDED087A 		vstr.32	s15, [sp, #32]
+  66:modules/imu/ins_task.c ****         acc_init[Z] += BMI088.Accel[Z];
+ 122              		.loc 1 66 9 is_stmt 1 discriminator 3 view .LVU21
+ 123              		.loc 1 66 36 is_stmt 0 discriminator 3 view .LVU22
+ 124 004e 95ED027A 		vldr.32	s14, [r5, #8]
+ 125              		.loc 1 66 21 discriminator 3 view .LVU23
+ 126 0052 DDED097A 		vldr.32	s15, [sp, #36]
+ 127 0056 77EE877A 		vadd.f32	s15, s15, s14
+ 128 005a CDED097A 		vstr.32	s15, [sp, #36]
+  67:modules/imu/ins_task.c ****         DWT_Delay(0.001);
+ 129              		.loc 1 67 9 is_stmt 1 discriminator 3 view .LVU24
+ 130 005e 9FED280A 		vldr.32	s0, .L12+4
+ 131 0062 FFF7FEFF 		bl	DWT_Delay
+ 132              	.LVL5:
+  61:modules/imu/ins_task.c ****     {
+ 133              		.loc 1 61 34 discriminator 3 view .LVU25
+ 134 0066 0134     		adds	r4, r4, #1
+ 135              	.LVL6:
+  61:modules/imu/ins_task.c ****     {
+ 136              		.loc 1 61 34 is_stmt 0 discriminator 3 view .LVU26
+ 137 0068 E4B2     		uxtb	r4, r4
+ 138              	.LVL7:
+ 139              	.L5:
+  61:modules/imu/ins_task.c ****     {
+ 140              		.loc 1 61 27 is_stmt 1 discriminator 1 view .LVU27
+ 141 006a 632C     		cmp	r4, #99
+ 142 006c DBD9     		bls	.L6
+ 143              	.LBE2:
+ 144              	.LBB3:
+  68:modules/imu/ins_task.c ****     }
+  69:modules/imu/ins_task.c ****     for (uint8_t i = 0; i < 3; ++i)
+ 145              		.loc 1 69 18 is_stmt 0 view .LVU28
+ 146 006e 0023     		movs	r3, #0
+ 147 0070 0CE0     		b	.L7
+ 148              	.LVL8:
+ 149              	.L8:
+  70:modules/imu/ins_task.c ****         acc_init[i] /= 100;
+ 150              		.loc 1 70 9 is_stmt 1 discriminator 3 view .LVU29
+ 151              		.loc 1 70 17 is_stmt 0 discriminator 3 view .LVU30
+ 152 0072 0AAA     		add	r2, sp, #40
+ 153 0074 02EB8302 		add	r2, r2, r3, lsl #2
+ 154 0078 52ED036A 		vldr.32	s13, [r2, #-12]
+ 155              		.loc 1 70 21 discriminator 3 view .LVU31
+ 156 007c 9FED217A 		vldr.32	s14, .L12+8
+ 157 0080 C6EE877A 		vdiv.f32	s15, s13, s14
+ 158 0084 42ED037A 		vstr.32	s15, [r2, #-12]
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 5
+
+
+  69:modules/imu/ins_task.c ****         acc_init[i] /= 100;
+ 159              		.loc 1 69 32 is_stmt 1 discriminator 3 view .LVU32
+ 160 0088 0133     		adds	r3, r3, #1
+ 161              	.LVL9:
+  69:modules/imu/ins_task.c ****         acc_init[i] /= 100;
+ 162              		.loc 1 69 32 is_stmt 0 discriminator 3 view .LVU33
+ 163 008a DBB2     		uxtb	r3, r3
+ 164              	.LVL10:
+ 165              	.L7:
+  69:modules/imu/ins_task.c ****         acc_init[i] /= 100;
+ 166              		.loc 1 69 27 is_stmt 1 discriminator 1 view .LVU34
+ 167 008c 022B     		cmp	r3, #2
+ 168 008e F0D9     		bls	.L8
+ 169              	.LBE3:
+  71:modules/imu/ins_task.c ****     Norm3d(acc_init);
+ 170              		.loc 1 71 5 view .LVU35
+ 171 0090 07A8     		add	r0, sp, #28
+ 172 0092 FFF7FEFF 		bl	Norm3d
+ 173              	.LVL11:
+  72:modules/imu/ins_task.c ****     // 计算原始加速度矢量和导航系重力加速度矢量的夹角
+  73:modules/imu/ins_task.c ****     float angle = acosf(Dot3d(acc_init, gravity_norm));
+ 174              		.loc 1 73 5 view .LVU36
+ 175              		.loc 1 73 19 is_stmt 0 view .LVU37
+ 176 0096 04A9     		add	r1, sp, #16
+ 177 0098 07A8     		add	r0, sp, #28
+ 178 009a FFF7FEFF 		bl	Dot3d
+ 179              	.LVL12:
+ 180 009e FFF7FEFF 		bl	acosf
+ 181              	.LVL13:
+ 182 00a2 B0EE408A 		vmov.f32	s16, s0
+ 183              	.LVL14:
+  74:modules/imu/ins_task.c ****     Cross3d(acc_init, gravity_norm, axis_rot);
+ 184              		.loc 1 74 5 is_stmt 1 view .LVU38
+ 185 00a6 01AA     		add	r2, sp, #4
+ 186 00a8 04A9     		add	r1, sp, #16
+ 187 00aa 07A8     		add	r0, sp, #28
+ 188 00ac FFF7FEFF 		bl	Cross3d
+ 189              	.LVL15:
+  75:modules/imu/ins_task.c ****     Norm3d(axis_rot);
+ 190              		.loc 1 75 5 view .LVU39
+ 191 00b0 01A8     		add	r0, sp, #4
+ 192 00b2 FFF7FEFF 		bl	Norm3d
+ 193              	.LVL16:
+  76:modules/imu/ins_task.c ****     init_q4[0] = cosf(angle / 2.0f);
+ 194              		.loc 1 76 5 view .LVU40
+ 195              		.loc 1 76 18 is_stmt 0 view .LVU41
+ 196 00b6 F6EE007A 		vmov.f32	s15, #5.0e-1
+ 197 00ba 28EE278A 		vmul.f32	s16, s16, s15
+ 198              	.LVL17:
+ 199              		.loc 1 76 18 view .LVU42
+ 200 00be B0EE480A 		vmov.f32	s0, s16
+ 201 00c2 FFF7FEFF 		bl	cosf
+ 202              	.LVL18:
+ 203              		.loc 1 76 16 view .LVU43
+ 204 00c6 86ED000A 		vstr.32	s0, [r6]
+  77:modules/imu/ins_task.c ****     for (uint8_t i = 0; i < 2; ++i)
+ 205              		.loc 1 77 5 is_stmt 1 view .LVU44
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 6
+
+
+ 206              	.LBB4:
+ 207              		.loc 1 77 10 view .LVU45
+ 208              	.LVL19:
+ 209              		.loc 1 77 18 is_stmt 0 view .LVU46
+ 210 00ca 0024     		movs	r4, #0
+ 211              	.LVL20:
+ 212              		.loc 1 77 5 view .LVU47
+ 213 00cc 10E0     		b	.L9
+ 214              	.LVL21:
+ 215              	.L10:
+  78:modules/imu/ins_task.c ****         init_q4[i + 1] = axis_rot[i] * sinf(angle / 2.0f); // 轴角公式,第三轴为0(没有z轴
+ 216              		.loc 1 78 9 is_stmt 1 discriminator 3 view .LVU48
+ 217              		.loc 1 78 34 is_stmt 0 discriminator 3 view .LVU49
+ 218 00ce 0AAB     		add	r3, sp, #40
+ 219 00d0 03EB8403 		add	r3, r3, r4, lsl #2
+ 220 00d4 53ED098A 		vldr.32	s17, [r3, #-36]
+ 221              		.loc 1 78 40 discriminator 3 view .LVU50
+ 222 00d8 B0EE480A 		vmov.f32	s0, s16
+ 223 00dc FFF7FEFF 		bl	sinf
+ 224              	.LVL22:
+ 225              		.loc 1 78 16 discriminator 3 view .LVU51
+ 226 00e0 0134     		adds	r4, r4, #1
+ 227              	.LVL23:
+ 228              		.loc 1 78 16 discriminator 3 view .LVU52
+ 229 00e2 06EB8403 		add	r3, r6, r4, lsl #2
+ 230              		.loc 1 78 38 discriminator 3 view .LVU53
+ 231 00e6 68EE808A 		vmul.f32	s17, s17, s0
+ 232              		.loc 1 78 24 discriminator 3 view .LVU54
+ 233 00ea C3ED008A 		vstr.32	s17, [r3]
+  77:modules/imu/ins_task.c ****     for (uint8_t i = 0; i < 2; ++i)
+ 234              		.loc 1 77 32 is_stmt 1 discriminator 3 view .LVU55
+ 235 00ee E4B2     		uxtb	r4, r4
+ 236              	.LVL24:
+ 237              	.L9:
+  77:modules/imu/ins_task.c ****     for (uint8_t i = 0; i < 2; ++i)
+ 238              		.loc 1 77 27 discriminator 1 view .LVU56
+ 239 00f0 012C     		cmp	r4, #1
+ 240 00f2 ECD9     		bls	.L10
+ 241              	.LBE4:
+  79:modules/imu/ins_task.c **** }
+ 242              		.loc 1 79 1 is_stmt 0 view .LVU57
+ 243 00f4 0AB0     		add	sp, sp, #40
+ 244              	.LCFI3:
+ 245              		.cfi_def_cfa_offset 24
+ 246              		@ sp needed
+ 247 00f6 BDEC028B 		vldm	sp!, {d8}
+ 248              	.LCFI4:
+ 249              		.cfi_restore 80
+ 250              		.cfi_restore 81
+ 251              		.cfi_def_cfa_offset 16
+ 252 00fa 70BD     		pop	{r4, r5, r6, pc}
+ 253              	.LVL25:
+ 254              	.L13:
+ 255              		.loc 1 79 1 view .LVU58
+ 256              		.align	2
+ 257              	.L12:
+ 258 00fc 00000000 		.word	BMI088
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 7
+
+
+ 259 0100 6F12833A 		.word	981668463
+ 260 0104 0000C842 		.word	1120403456
+ 261              		.cfi_endproc
+ 262              	.LFE278:
+ 264              		.section	.text.IMU_Param_Correction,"ax",%progbits
+ 265              		.align	1
+ 266              		.syntax unified
+ 267              		.thumb
+ 268              		.thumb_func
+ 270              	IMU_Param_Correction:
+ 271              	.LVL26:
+ 272              	.LFB283:
+  80:modules/imu/ins_task.c **** 
+  81:modules/imu/ins_task.c **** attitude_t *INS_Init(void)
+  82:modules/imu/ins_task.c **** {
+  83:modules/imu/ins_task.c ****     if (!INS.init)
+  84:modules/imu/ins_task.c ****         INS.init = 1;
+  85:modules/imu/ins_task.c ****     else
+  86:modules/imu/ins_task.c ****         return (attitude_t *)&INS.Gyro;
+  87:modules/imu/ins_task.c **** 
+  88:modules/imu/ins_task.c ****     HAL_TIM_PWM_Start(&htim10, TIM_CHANNEL_1);
+  89:modules/imu/ins_task.c **** 
+  90:modules/imu/ins_task.c ****     while (BMI088Init(&hspi1, 1) != BMI088_NO_ERROR)
+  91:modules/imu/ins_task.c ****         ;
+  92:modules/imu/ins_task.c ****     IMU_Param.scale[X] = 1;
+  93:modules/imu/ins_task.c ****     IMU_Param.scale[Y] = 1;
+  94:modules/imu/ins_task.c ****     IMU_Param.scale[Z] = 1;
+  95:modules/imu/ins_task.c ****     IMU_Param.Yaw = 0;
+  96:modules/imu/ins_task.c ****     IMU_Param.Pitch = 0;
+  97:modules/imu/ins_task.c ****     IMU_Param.Roll = 0;
+  98:modules/imu/ins_task.c ****     IMU_Param.flag = 1;
+  99:modules/imu/ins_task.c **** 
+ 100:modules/imu/ins_task.c ****     float init_quaternion[4] = {0};
+ 101:modules/imu/ins_task.c ****     InitQuaternion(init_quaternion);
+ 102:modules/imu/ins_task.c ****     IMU_QuaternionEKF_Init(init_quaternion, 10, 0.001, 1000000, 1, 0);
+ 103:modules/imu/ins_task.c ****     // imu heat init
+ 104:modules/imu/ins_task.c ****     PID_Init_Config_s config = {.MaxOut = 2000,
+ 105:modules/imu/ins_task.c ****                                 .IntegralLimit = 300,
+ 106:modules/imu/ins_task.c ****                                 .DeadBand = 0,
+ 107:modules/imu/ins_task.c ****                                 .Kp = 1000,
+ 108:modules/imu/ins_task.c ****                                 .Ki = 20,
+ 109:modules/imu/ins_task.c ****                                 .Kd = 0,
+ 110:modules/imu/ins_task.c ****                                 .Improve = 0x01}; // enable integratiaon limit
+ 111:modules/imu/ins_task.c ****     PIDInit(&TempCtrl, &config);
+ 112:modules/imu/ins_task.c **** 
+ 113:modules/imu/ins_task.c ****     // noise of accel is relatively big and of high freq,thus lpf is used
+ 114:modules/imu/ins_task.c ****     INS.AccelLPF = 0.0085;
+ 115:modules/imu/ins_task.c ****     DWT_GetDeltaT(&INS_DWT_Count);
+ 116:modules/imu/ins_task.c ****     return (attitude_t *)&INS.Gyro; // @todo: 这里偷懒了,不要这样做! 修改INT_t结构体
+ 117:modules/imu/ins_task.c **** }
+ 118:modules/imu/ins_task.c **** 
+ 119:modules/imu/ins_task.c **** /* 注意以1kHz的频率运行此任务 */
+ 120:modules/imu/ins_task.c **** void INS_Task(void)
+ 121:modules/imu/ins_task.c **** {
+ 122:modules/imu/ins_task.c ****     static uint32_t count = 0;
+ 123:modules/imu/ins_task.c ****     const float gravity[3] = {0, 0, 9.81f};
+ 124:modules/imu/ins_task.c **** 
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 8
+
+
+ 125:modules/imu/ins_task.c ****     dt = DWT_GetDeltaT(&INS_DWT_Count);
+ 126:modules/imu/ins_task.c ****     t += dt;
+ 127:modules/imu/ins_task.c **** 
+ 128:modules/imu/ins_task.c ****     // ins update
+ 129:modules/imu/ins_task.c ****     if ((count % 1) == 0)
+ 130:modules/imu/ins_task.c ****     {
+ 131:modules/imu/ins_task.c ****         BMI088_Read(&BMI088);
+ 132:modules/imu/ins_task.c **** 
+ 133:modules/imu/ins_task.c ****         INS.Accel[X] = BMI088.Accel[X];
+ 134:modules/imu/ins_task.c ****         INS.Accel[Y] = BMI088.Accel[Y];
+ 135:modules/imu/ins_task.c ****         INS.Accel[Z] = BMI088.Accel[Z];
+ 136:modules/imu/ins_task.c ****         INS.Gyro[X] = BMI088.Gyro[X];
+ 137:modules/imu/ins_task.c ****         INS.Gyro[Y] = BMI088.Gyro[Y];
+ 138:modules/imu/ins_task.c ****         INS.Gyro[Z] = BMI088.Gyro[Z];
+ 139:modules/imu/ins_task.c **** 
+ 140:modules/imu/ins_task.c ****         // demo function,用于修正安装误差,可以不管,本demo暂时没用
+ 141:modules/imu/ins_task.c ****         IMU_Param_Correction(&IMU_Param, INS.Gyro, INS.Accel);
+ 142:modules/imu/ins_task.c **** 
+ 143:modules/imu/ins_task.c ****         // 计算重力加速度矢量和b系的XY两轴的夹角,可用作功能扩展,本demo暂�
+ 144:modules/imu/ins_task.c ****         // INS.atanxz = -atan2f(INS.Accel[X], INS.Accel[Z]) * 180 / PI;
+ 145:modules/imu/ins_task.c ****         // INS.atanyz = atan2f(INS.Accel[Y], INS.Accel[Z]) * 180 / PI;
+ 146:modules/imu/ins_task.c **** 
+ 147:modules/imu/ins_task.c ****         // 核心函数,EKF更新四元数
+ 148:modules/imu/ins_task.c ****         IMU_QuaternionEKF_Update(INS.Gyro[X], INS.Gyro[Y], INS.Gyro[Z], INS.Accel[X], INS.Accel[Y],
+ 149:modules/imu/ins_task.c **** 
+ 150:modules/imu/ins_task.c ****         memcpy(INS.q, QEKF_INS.q, sizeof(QEKF_INS.q));
+ 151:modules/imu/ins_task.c **** 
+ 152:modules/imu/ins_task.c ****         // 机体系基向量转换到导航坐标系，本例选取惯性系为导航系
+ 153:modules/imu/ins_task.c ****         BodyFrameToEarthFrame(xb, INS.xn, INS.q);
+ 154:modules/imu/ins_task.c ****         BodyFrameToEarthFrame(yb, INS.yn, INS.q);
+ 155:modules/imu/ins_task.c ****         BodyFrameToEarthFrame(zb, INS.zn, INS.q);
+ 156:modules/imu/ins_task.c **** 
+ 157:modules/imu/ins_task.c ****         // 将重力从导航坐标系n转换到机体系b,随后根据加速度计数据计算运�
+ 158:modules/imu/ins_task.c ****         float gravity_b[3];
+ 159:modules/imu/ins_task.c ****         EarthFrameToBodyFrame(gravity, gravity_b, INS.q);
+ 160:modules/imu/ins_task.c ****         for (uint8_t i = 0; i < 3; ++i) // 同样过一个低通滤波
+ 161:modules/imu/ins_task.c ****         {
+ 162:modules/imu/ins_task.c ****             INS.MotionAccel_b[i] = (INS.Accel[i] - gravity_b[i]) * dt / (INS.AccelLPF + dt) + INS.M
+ 163:modules/imu/ins_task.c ****         }
+ 164:modules/imu/ins_task.c ****         BodyFrameToEarthFrame(INS.MotionAccel_b, INS.MotionAccel_n, INS.q); // 转换回导航系n
+ 165:modules/imu/ins_task.c **** 
+ 166:modules/imu/ins_task.c ****         INS.Yaw = QEKF_INS.Yaw;
+ 167:modules/imu/ins_task.c ****         INS.Pitch = QEKF_INS.Pitch;
+ 168:modules/imu/ins_task.c ****         INS.Roll = QEKF_INS.Roll;
+ 169:modules/imu/ins_task.c ****         INS.YawTotalAngle = QEKF_INS.YawTotalAngle;
+ 170:modules/imu/ins_task.c **** 
+ 171:modules/imu/ins_task.c ****         //VisionSetAltitude(INS.Yaw, INS.Pitch, INS.Roll);
+ 172:modules/imu/ins_task.c ****         //GetMeasure(INS.Yaw, INS.Pitch);
+ 173:modules/imu/ins_task.c ****     }
+ 174:modules/imu/ins_task.c **** 
+ 175:modules/imu/ins_task.c ****     // temperature control
+ 176:modules/imu/ins_task.c ****     if ((count % 2) == 0)
+ 177:modules/imu/ins_task.c ****     {
+ 178:modules/imu/ins_task.c ****         // 500hz
+ 179:modules/imu/ins_task.c ****         IMU_Temperature_Ctrl();
+ 180:modules/imu/ins_task.c ****     }
+ 181:modules/imu/ins_task.c **** 
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 9
+
+
+ 182:modules/imu/ins_task.c ****     if ((count++ % 1000) == 0)
+ 183:modules/imu/ins_task.c ****     {
+ 184:modules/imu/ins_task.c ****         // 1Hz 可以加入monitor函数,检查IMU是否正常运行/离线
+ 185:modules/imu/ins_task.c ****     }
+ 186:modules/imu/ins_task.c **** }
+ 187:modules/imu/ins_task.c **** 
+ 188:modules/imu/ins_task.c **** /**
+ 189:modules/imu/ins_task.c ****  * @brief          Transform 3dvector from BodyFrame to EarthFrame
+ 190:modules/imu/ins_task.c ****  * @param[1]       vector in BodyFrame
+ 191:modules/imu/ins_task.c ****  * @param[2]       vector in EarthFrame
+ 192:modules/imu/ins_task.c ****  * @param[3]       quaternion
+ 193:modules/imu/ins_task.c ****  */
+ 194:modules/imu/ins_task.c **** void BodyFrameToEarthFrame(const float *vecBF, float *vecEF, float *q)
+ 195:modules/imu/ins_task.c **** {
+ 196:modules/imu/ins_task.c ****     vecEF[0] = 2.0f * ((0.5f - q[2] * q[2] - q[3] * q[3]) * vecBF[0] +
+ 197:modules/imu/ins_task.c ****                        (q[1] * q[2] - q[0] * q[3]) * vecBF[1] +
+ 198:modules/imu/ins_task.c ****                        (q[1] * q[3] + q[0] * q[2]) * vecBF[2]);
+ 199:modules/imu/ins_task.c **** 
+ 200:modules/imu/ins_task.c ****     vecEF[1] = 2.0f * ((q[1] * q[2] + q[0] * q[3]) * vecBF[0] +
+ 201:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecBF[1] +
+ 202:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecBF[2]);
+ 203:modules/imu/ins_task.c **** 
+ 204:modules/imu/ins_task.c ****     vecEF[2] = 2.0f * ((q[1] * q[3] - q[0] * q[2]) * vecBF[0] +
+ 205:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecBF[1] +
+ 206:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[2] * q[2]) * vecBF[2]);
+ 207:modules/imu/ins_task.c **** }
+ 208:modules/imu/ins_task.c **** 
+ 209:modules/imu/ins_task.c **** /**
+ 210:modules/imu/ins_task.c ****  * @brief          Transform 3dvector from EarthFrame to BodyFrame
+ 211:modules/imu/ins_task.c ****  * @param[1]       vector in EarthFrame
+ 212:modules/imu/ins_task.c ****  * @param[2]       vector in BodyFrame
+ 213:modules/imu/ins_task.c ****  * @param[3]       quaternion
+ 214:modules/imu/ins_task.c ****  */
+ 215:modules/imu/ins_task.c **** void EarthFrameToBodyFrame(const float *vecEF, float *vecBF, float *q)
+ 216:modules/imu/ins_task.c **** {
+ 217:modules/imu/ins_task.c ****     vecBF[0] = 2.0f * ((0.5f - q[2] * q[2] - q[3] * q[3]) * vecEF[0] +
+ 218:modules/imu/ins_task.c ****                        (q[1] * q[2] + q[0] * q[3]) * vecEF[1] +
+ 219:modules/imu/ins_task.c ****                        (q[1] * q[3] - q[0] * q[2]) * vecEF[2]);
+ 220:modules/imu/ins_task.c **** 
+ 221:modules/imu/ins_task.c ****     vecBF[1] = 2.0f * ((q[1] * q[2] - q[0] * q[3]) * vecEF[0] +
+ 222:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecEF[1] +
+ 223:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecEF[2]);
+ 224:modules/imu/ins_task.c **** 
+ 225:modules/imu/ins_task.c ****     vecBF[2] = 2.0f * ((q[1] * q[3] + q[0] * q[2]) * vecEF[0] +
+ 226:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecEF[1] +
+ 227:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[2] * q[2]) * vecEF[2]);
+ 228:modules/imu/ins_task.c **** }
+ 229:modules/imu/ins_task.c **** 
+ 230:modules/imu/ins_task.c **** /**
+ 231:modules/imu/ins_task.c ****  * @brief reserved.用于修正IMU安装误差与标度因数误差,即陀螺仪轴和云台轴的�
+ 232:modules/imu/ins_task.c ****  *
+ 233:modules/imu/ins_task.c ****  *
+ 234:modules/imu/ins_task.c ****  * @param param IMU参数
+ 235:modules/imu/ins_task.c ****  * @param gyro  角速度
+ 236:modules/imu/ins_task.c ****  * @param accel 加速度
+ 237:modules/imu/ins_task.c ****  */
+ 238:modules/imu/ins_task.c **** static void IMU_Param_Correction(IMU_Param_t *param, float gyro[3], float accel[3])
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 10
+
+
+ 239:modules/imu/ins_task.c **** {
+ 273              		.loc 1 239 1 is_stmt 1 view -0
+ 274              		.cfi_startproc
+ 275              		@ args = 0, pretend = 0, frame = 24
+ 276              		@ frame_needed = 0, uses_anonymous_args = 0
+ 277              		.loc 1 239 1 is_stmt 0 view .LVU60
+ 278 0000 70B5     		push	{r4, r5, r6, lr}
+ 279              	.LCFI5:
+ 280              		.cfi_def_cfa_offset 16
+ 281              		.cfi_offset 4, -16
+ 282              		.cfi_offset 5, -12
+ 283              		.cfi_offset 6, -8
+ 284              		.cfi_offset 14, -4
+ 285 0002 2DED068B 		vpush.64	{d8, d9, d10}
+ 286              	.LCFI6:
+ 287              		.cfi_def_cfa_offset 40
+ 288              		.cfi_offset 80, -40
+ 289              		.cfi_offset 81, -36
+ 290              		.cfi_offset 82, -32
+ 291              		.cfi_offset 83, -28
+ 292              		.cfi_offset 84, -24
+ 293              		.cfi_offset 85, -20
+ 294 0006 86B0     		sub	sp, sp, #24
+ 295              	.LCFI7:
+ 296              		.cfi_def_cfa_offset 64
+ 297 0008 0446     		mov	r4, r0
+ 298 000a 0D46     		mov	r5, r1
+ 299 000c 1646     		mov	r6, r2
+ 240:modules/imu/ins_task.c ****     static float lastYawOffset, lastPitchOffset, lastRollOffset;
+ 300              		.loc 1 240 5 is_stmt 1 view .LVU61
+ 241:modules/imu/ins_task.c ****     static float c_11, c_12, c_13, c_21, c_22, c_23, c_31, c_32, c_33;
+ 301              		.loc 1 241 5 view .LVU62
+ 242:modules/imu/ins_task.c ****     float cosPitch, cosYaw, cosRoll, sinPitch, sinYaw, sinRoll;
+ 302              		.loc 1 242 5 view .LVU63
+ 243:modules/imu/ins_task.c **** 
+ 244:modules/imu/ins_task.c ****     if (fabsf(param->Yaw - lastYawOffset) > 0.001f ||
+ 303              		.loc 1 244 5 view .LVU64
+ 304              		.loc 1 244 20 is_stmt 0 view .LVU65
+ 305 000e 90ED040A 		vldr.32	s0, [r0, #16]
+ 306              		.loc 1 244 26 view .LVU66
+ 307 0012 9F4B     		ldr	r3, .L22
+ 308 0014 D3ED007A 		vldr.32	s15, [r3]
+ 309 0018 70EE677A 		vsub.f32	s15, s0, s15
+ 310              		.loc 1 244 9 view .LVU67
+ 311 001c F0EEE77A 		vabs.f32	s15, s15
+ 312              		.loc 1 244 8 view .LVU68
+ 313 0020 9FED9C7A 		vldr.32	s14, .L22+4
+ 314 0024 F4EEC77A 		vcmpe.f32	s15, s14
+ 315 0028 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 316 002c 22DC     		bgt	.L15
+ 245:modules/imu/ins_task.c ****         fabsf(param->Pitch - lastPitchOffset) > 0.001f ||
+ 317              		.loc 1 245 20 discriminator 1 view .LVU69
+ 318 002e D0ED057A 		vldr.32	s15, [r0, #20]
+ 319              		.loc 1 245 28 discriminator 1 view .LVU70
+ 320 0032 994B     		ldr	r3, .L22+8
+ 321 0034 93ED007A 		vldr.32	s14, [r3]
+ 322 0038 77EEC77A 		vsub.f32	s15, s15, s14
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 11
+
+
+ 323              		.loc 1 245 9 discriminator 1 view .LVU71
+ 324 003c F0EEE77A 		vabs.f32	s15, s15
+ 244:modules/imu/ins_task.c ****         fabsf(param->Pitch - lastPitchOffset) > 0.001f ||
+ 325              		.loc 1 244 52 discriminator 1 view .LVU72
+ 326 0040 9FED947A 		vldr.32	s14, .L22+4
+ 327 0044 F4EEC77A 		vcmpe.f32	s15, s14
+ 328 0048 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 329 004c 12DC     		bgt	.L15
+ 246:modules/imu/ins_task.c ****         fabsf(param->Roll - lastRollOffset) > 0.001f || param->flag)
+ 330              		.loc 1 246 20 view .LVU73
+ 331 004e D0ED067A 		vldr.32	s15, [r0, #24]
+ 332              		.loc 1 246 27 view .LVU74
+ 333 0052 924B     		ldr	r3, .L22+12
+ 334 0054 93ED007A 		vldr.32	s14, [r3]
+ 335 0058 77EEC77A 		vsub.f32	s15, s15, s14
+ 336              		.loc 1 246 9 view .LVU75
+ 337 005c F0EEE77A 		vabs.f32	s15, s15
+ 245:modules/imu/ins_task.c ****         fabsf(param->Pitch - lastPitchOffset) > 0.001f ||
+ 338              		.loc 1 245 56 view .LVU76
+ 339 0060 9FED8C7A 		vldr.32	s14, .L22+4
+ 340 0064 F4EEC77A 		vcmpe.f32	s15, s14
+ 341 0068 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 342 006c 02DC     		bgt	.L15
+ 343              		.loc 1 246 62 view .LVU77
+ 344 006e 0378     		ldrb	r3, [r0]	@ zero_extendqisi2
+ 345              		.loc 1 246 54 view .LVU78
+ 346 0070 002B     		cmp	r3, #0
+ 347 0072 6ED0     		beq	.L16
+ 348              	.L15:
+ 247:modules/imu/ins_task.c ****     {
+ 248:modules/imu/ins_task.c ****         cosYaw = arm_cos_f32(param->Yaw / 57.295779513f);
+ 349              		.loc 1 248 9 is_stmt 1 view .LVU79
+ 350              		.loc 1 248 18 is_stmt 0 view .LVU80
+ 351 0074 9FED8AAA 		vldr.32	s20, .L22+16
+ 352 0078 80EE0A0A 		vdiv.f32	s0, s0, s20
+ 353 007c FFF7FEFF 		bl	arm_cos_f32
+ 354              	.LVL27:
+ 355              		.loc 1 248 18 view .LVU81
+ 356 0080 B0EE409A 		vmov.f32	s18, s0
+ 357              	.LVL28:
+ 249:modules/imu/ins_task.c ****         cosPitch = arm_cos_f32(param->Pitch / 57.295779513f);
+ 358              		.loc 1 249 9 is_stmt 1 view .LVU82
+ 359              		.loc 1 249 37 is_stmt 0 view .LVU83
+ 360 0084 94ED050A 		vldr.32	s0, [r4, #20]
+ 361              	.LVL29:
+ 362              		.loc 1 249 20 view .LVU84
+ 363 0088 80EE0A0A 		vdiv.f32	s0, s0, s20
+ 364 008c FFF7FEFF 		bl	arm_cos_f32
+ 365              	.LVL30:
+ 366 0090 F0EE408A 		vmov.f32	s17, s0
+ 367              	.LVL31:
+ 250:modules/imu/ins_task.c ****         cosRoll = arm_cos_f32(param->Roll / 57.295779513f);
+ 368              		.loc 1 250 9 is_stmt 1 view .LVU85
+ 369              		.loc 1 250 36 is_stmt 0 view .LVU86
+ 370 0094 94ED060A 		vldr.32	s0, [r4, #24]
+ 371              	.LVL32:
+ 372              		.loc 1 250 19 view .LVU87
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 12
+
+
+ 373 0098 80EE0A0A 		vdiv.f32	s0, s0, s20
+ 374 009c FFF7FEFF 		bl	arm_cos_f32
+ 375              	.LVL33:
+ 376 00a0 F0EE40AA 		vmov.f32	s21, s0
+ 377              	.LVL34:
+ 251:modules/imu/ins_task.c ****         sinYaw = arm_sin_f32(param->Yaw / 57.295779513f);
+ 378              		.loc 1 251 9 is_stmt 1 view .LVU88
+ 379              		.loc 1 251 35 is_stmt 0 view .LVU89
+ 380 00a4 94ED040A 		vldr.32	s0, [r4, #16]
+ 381              	.LVL35:
+ 382              		.loc 1 251 18 view .LVU90
+ 383 00a8 80EE0A0A 		vdiv.f32	s0, s0, s20
+ 384 00ac FFF7FEFF 		bl	arm_sin_f32
+ 385              	.LVL36:
+ 386 00b0 B0EE408A 		vmov.f32	s16, s0
+ 387              	.LVL37:
+ 252:modules/imu/ins_task.c ****         sinPitch = arm_sin_f32(param->Pitch / 57.295779513f);
+ 388              		.loc 1 252 9 is_stmt 1 view .LVU91
+ 389              		.loc 1 252 37 is_stmt 0 view .LVU92
+ 390 00b4 94ED050A 		vldr.32	s0, [r4, #20]
+ 391              	.LVL38:
+ 392              		.loc 1 252 20 view .LVU93
+ 393 00b8 80EE0A0A 		vdiv.f32	s0, s0, s20
+ 394 00bc FFF7FEFF 		bl	arm_sin_f32
+ 395              	.LVL39:
+ 396 00c0 F0EE409A 		vmov.f32	s19, s0
+ 397              	.LVL40:
+ 253:modules/imu/ins_task.c ****         sinRoll = arm_sin_f32(param->Roll / 57.295779513f);
+ 398              		.loc 1 253 9 is_stmt 1 view .LVU94
+ 399              		.loc 1 253 36 is_stmt 0 view .LVU95
+ 400 00c4 94ED060A 		vldr.32	s0, [r4, #24]
+ 401              	.LVL41:
+ 402              		.loc 1 253 19 view .LVU96
+ 403 00c8 80EE0A0A 		vdiv.f32	s0, s0, s20
+ 404 00cc FFF7FEFF 		bl	arm_sin_f32
+ 405              	.LVL42:
+ 254:modules/imu/ins_task.c **** 
+ 255:modules/imu/ins_task.c ****         // 1.yaw(alpha) 2.pitch(beta) 3.roll(gamma)
+ 256:modules/imu/ins_task.c ****         c_11 = cosYaw * cosRoll + sinYaw * sinPitch * sinRoll;
+ 406              		.loc 1 256 9 is_stmt 1 view .LVU97
+ 407              		.loc 1 256 23 is_stmt 0 view .LVU98
+ 408 00d0 69EE2A6A 		vmul.f32	s13, s18, s21
+ 409              		.loc 1 256 42 view .LVU99
+ 410 00d4 28EE297A 		vmul.f32	s14, s16, s19
+ 411              		.loc 1 256 53 view .LVU100
+ 412 00d8 27EE007A 		vmul.f32	s14, s14, s0
+ 413              		.loc 1 256 33 view .LVU101
+ 414 00dc 36EE877A 		vadd.f32	s14, s13, s14
+ 415              		.loc 1 256 14 view .LVU102
+ 416 00e0 704B     		ldr	r3, .L22+20
+ 417 00e2 83ED007A 		vstr.32	s14, [r3]
+ 257:modules/imu/ins_task.c ****         c_12 = cosPitch * sinYaw;
+ 418              		.loc 1 257 9 is_stmt 1 view .LVU103
+ 419              		.loc 1 257 25 is_stmt 0 view .LVU104
+ 420 00e6 28EE887A 		vmul.f32	s14, s17, s16
+ 421              		.loc 1 257 14 view .LVU105
+ 422 00ea 6F4B     		ldr	r3, .L22+24
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 13
+
+
+ 423 00ec 83ED007A 		vstr.32	s14, [r3]
+ 258:modules/imu/ins_task.c ****         c_13 = cosYaw * sinRoll - cosRoll * sinYaw * sinPitch;
+ 424              		.loc 1 258 9 is_stmt 1 view .LVU106
+ 425              		.loc 1 258 23 is_stmt 0 view .LVU107
+ 426 00f0 29EE007A 		vmul.f32	s14, s18, s0
+ 427              		.loc 1 258 43 view .LVU108
+ 428 00f4 2AEE886A 		vmul.f32	s12, s21, s16
+ 429              		.loc 1 258 52 view .LVU109
+ 430 00f8 66EE295A 		vmul.f32	s11, s12, s19
+ 431              		.loc 1 258 33 view .LVU110
+ 432 00fc 37EE657A 		vsub.f32	s14, s14, s11
+ 433              		.loc 1 258 14 view .LVU111
+ 434 0100 6A4B     		ldr	r3, .L22+28
+ 435 0102 83ED007A 		vstr.32	s14, [r3]
+ 259:modules/imu/ins_task.c ****         c_21 = cosYaw * sinPitch * sinRoll - cosRoll * sinYaw;
+ 436              		.loc 1 259 9 is_stmt 1 view .LVU112
+ 437              		.loc 1 259 23 is_stmt 0 view .LVU113
+ 438 0106 29EE297A 		vmul.f32	s14, s18, s19
+ 439              		.loc 1 259 34 view .LVU114
+ 440 010a 27EE007A 		vmul.f32	s14, s14, s0
+ 441              		.loc 1 259 44 view .LVU115
+ 442 010e 37EE467A 		vsub.f32	s14, s14, s12
+ 443              		.loc 1 259 14 view .LVU116
+ 444 0112 674B     		ldr	r3, .L22+32
+ 445 0114 83ED007A 		vstr.32	s14, [r3]
+ 260:modules/imu/ins_task.c ****         c_22 = cosYaw * cosPitch;
+ 446              		.loc 1 260 9 is_stmt 1 view .LVU117
+ 447              		.loc 1 260 23 is_stmt 0 view .LVU118
+ 448 0118 29EE289A 		vmul.f32	s18, s18, s17
+ 449              	.LVL43:
+ 450              		.loc 1 260 14 view .LVU119
+ 451 011c 654B     		ldr	r3, .L22+36
+ 452 011e 83ED009A 		vstr.32	s18, [r3]
+ 261:modules/imu/ins_task.c ****         c_23 = -sinYaw * sinRoll - cosYaw * cosRoll * sinPitch;
+ 453              		.loc 1 261 9 is_stmt 1 view .LVU120
+ 454              		.loc 1 261 24 is_stmt 0 view .LVU121
+ 455 0122 28EE408A 		vnmul.f32	s16, s16, s0
+ 456              	.LVL44:
+ 457              		.loc 1 261 53 view .LVU122
+ 458 0126 66EEA96A 		vmul.f32	s13, s13, s19
+ 459              		.loc 1 261 34 view .LVU123
+ 460 012a 38EE668A 		vsub.f32	s16, s16, s13
+ 461              		.loc 1 261 14 view .LVU124
+ 462 012e 624B     		ldr	r3, .L22+40
+ 463 0130 83ED008A 		vstr.32	s16, [r3]
+ 262:modules/imu/ins_task.c ****         c_31 = -cosPitch * sinRoll;
+ 464              		.loc 1 262 9 is_stmt 1 view .LVU125
+ 465              		.loc 1 262 26 is_stmt 0 view .LVU126
+ 466 0134 68EEC07A 		vnmul.f32	s15, s17, s0
+ 467              		.loc 1 262 14 view .LVU127
+ 468 0138 604B     		ldr	r3, .L22+44
+ 469 013a C3ED007A 		vstr.32	s15, [r3]
+ 263:modules/imu/ins_task.c ****         c_32 = sinPitch;
+ 470              		.loc 1 263 9 is_stmt 1 view .LVU128
+ 471              		.loc 1 263 14 is_stmt 0 view .LVU129
+ 472 013e 604B     		ldr	r3, .L22+48
+ 473 0140 C3ED009A 		vstr.32	s19, [r3]
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 14
+
+
+ 264:modules/imu/ins_task.c ****         c_33 = cosPitch * cosRoll;
+ 474              		.loc 1 264 9 is_stmt 1 view .LVU130
+ 475              		.loc 1 264 25 is_stmt 0 view .LVU131
+ 476 0144 68EEAA8A 		vmul.f32	s17, s17, s21
+ 477              	.LVL45:
+ 478              		.loc 1 264 14 view .LVU132
+ 479 0148 5E4B     		ldr	r3, .L22+52
+ 480 014a C3ED008A 		vstr.32	s17, [r3]
+ 265:modules/imu/ins_task.c ****         param->flag = 0;
+ 481              		.loc 1 265 9 is_stmt 1 view .LVU133
+ 482              		.loc 1 265 21 is_stmt 0 view .LVU134
+ 483 014e 0023     		movs	r3, #0
+ 484 0150 2370     		strb	r3, [r4]
+ 485              	.LVL46:
+ 486              	.L16:
+ 239:modules/imu/ins_task.c ****     static float lastYawOffset, lastPitchOffset, lastRollOffset;
+ 487              		.loc 1 239 1 discriminator 1 view .LVU135
+ 488 0152 0023     		movs	r3, #0
+ 489 0154 10E0     		b	.L17
+ 490              	.LVL47:
+ 491              	.L18:
+ 492              	.LBB5:
+ 266:modules/imu/ins_task.c ****     }
+ 267:modules/imu/ins_task.c ****     float gyro_temp[3];
+ 268:modules/imu/ins_task.c ****     for (uint8_t i = 0; i < 3; ++i)
+ 269:modules/imu/ins_task.c ****         gyro_temp[i] = gyro[i] * param->scale[i];
+ 493              		.loc 1 269 9 is_stmt 1 discriminator 3 view .LVU136
+ 494              		.loc 1 269 28 is_stmt 0 discriminator 3 view .LVU137
+ 495 0156 05EB8302 		add	r2, r5, r3, lsl #2
+ 496 015a D2ED007A 		vldr.32	s15, [r2]
+ 497              		.loc 1 269 46 discriminator 3 view .LVU138
+ 498 015e 04EB8302 		add	r2, r4, r3, lsl #2
+ 499 0162 92ED017A 		vldr.32	s14, [r2, #4]
+ 500              		.loc 1 269 32 discriminator 3 view .LVU139
+ 501 0166 67EE877A 		vmul.f32	s15, s15, s14
+ 502              		.loc 1 269 22 discriminator 3 view .LVU140
+ 503 016a 06AA     		add	r2, sp, #24
+ 504 016c 02EB8302 		add	r2, r2, r3, lsl #2
+ 505 0170 42ED037A 		vstr.32	s15, [r2, #-12]
+ 268:modules/imu/ins_task.c ****         gyro_temp[i] = gyro[i] * param->scale[i];
+ 506              		.loc 1 268 32 is_stmt 1 discriminator 3 view .LVU141
+ 507 0174 0133     		adds	r3, r3, #1
+ 508              	.LVL48:
+ 268:modules/imu/ins_task.c ****         gyro_temp[i] = gyro[i] * param->scale[i];
+ 509              		.loc 1 268 32 is_stmt 0 discriminator 3 view .LVU142
+ 510 0176 DBB2     		uxtb	r3, r3
+ 511              	.LVL49:
+ 512              	.L17:
+ 268:modules/imu/ins_task.c ****         gyro_temp[i] = gyro[i] * param->scale[i];
+ 513              		.loc 1 268 27 is_stmt 1 discriminator 1 view .LVU143
+ 514 0178 022B     		cmp	r3, #2
+ 515 017a ECD9     		bls	.L18
+ 516              	.LBE5:
+ 270:modules/imu/ins_task.c **** 
+ 271:modules/imu/ins_task.c ****     gyro[X] = c_11 * gyro_temp[X] +
+ 517              		.loc 1 271 5 view .LVU144
+ 518              		.loc 1 271 31 is_stmt 0 view .LVU145
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 15
+
+
+ 519 017c DDED037A 		vldr.32	s15, [sp, #12]
+ 520              		.loc 1 271 20 view .LVU146
+ 521 0180 484B     		ldr	r3, .L22+20
+ 522              	.LVL50:
+ 523              		.loc 1 271 20 view .LVU147
+ 524 0182 93ED006A 		vldr.32	s12, [r3]
+ 525 0186 27EE867A 		vmul.f32	s14, s15, s12
+ 272:modules/imu/ins_task.c ****               c_12 * gyro_temp[Y] +
+ 526              		.loc 1 272 31 view .LVU148
+ 527 018a 9DED045A 		vldr.32	s10, [sp, #16]
+ 528              		.loc 1 272 20 view .LVU149
+ 529 018e 464B     		ldr	r3, .L22+24
+ 530 0190 D3ED002A 		vldr.32	s5, [r3]
+ 531 0194 65EE226A 		vmul.f32	s13, s10, s5
+ 271:modules/imu/ins_task.c ****               c_12 * gyro_temp[Y] +
+ 532              		.loc 1 271 35 view .LVU150
+ 533 0198 37EE267A 		vadd.f32	s14, s14, s13
+ 273:modules/imu/ins_task.c ****               c_13 * gyro_temp[Z];
+ 534              		.loc 1 273 31 view .LVU151
+ 535 019c DDED055A 		vldr.32	s11, [sp, #20]
+ 536              		.loc 1 273 20 view .LVU152
+ 537 01a0 424B     		ldr	r3, .L22+28
+ 538 01a2 93ED003A 		vldr.32	s6, [r3]
+ 539 01a6 65EE836A 		vmul.f32	s13, s11, s6
+ 272:modules/imu/ins_task.c ****               c_12 * gyro_temp[Y] +
+ 540              		.loc 1 272 35 view .LVU153
+ 541 01aa 37EE267A 		vadd.f32	s14, s14, s13
+ 271:modules/imu/ins_task.c ****               c_12 * gyro_temp[Y] +
+ 542              		.loc 1 271 13 view .LVU154
+ 543 01ae 85ED007A 		vstr.32	s14, [r5]
+ 274:modules/imu/ins_task.c ****     gyro[Y] = c_21 * gyro_temp[X] +
+ 544              		.loc 1 274 5 is_stmt 1 view .LVU155
+ 545              		.loc 1 274 20 is_stmt 0 view .LVU156
+ 546 01b2 3F4B     		ldr	r3, .L22+32
+ 547 01b4 D3ED006A 		vldr.32	s13, [r3]
+ 548 01b8 27EEA67A 		vmul.f32	s14, s15, s13
+ 275:modules/imu/ins_task.c ****               c_22 * gyro_temp[Y] +
+ 549              		.loc 1 275 20 view .LVU157
+ 550 01bc 3D4B     		ldr	r3, .L22+36
+ 551 01be D3ED003A 		vldr.32	s7, [r3]
+ 552 01c2 65EE234A 		vmul.f32	s9, s10, s7
+ 274:modules/imu/ins_task.c ****     gyro[Y] = c_21 * gyro_temp[X] +
+ 553              		.loc 1 274 35 view .LVU158
+ 554 01c6 37EE247A 		vadd.f32	s14, s14, s9
+ 276:modules/imu/ins_task.c ****               c_23 * gyro_temp[Z];
+ 555              		.loc 1 276 20 view .LVU159
+ 556 01ca 3B4B     		ldr	r3, .L22+40
+ 557 01cc 93ED004A 		vldr.32	s8, [r3]
+ 558 01d0 65EE844A 		vmul.f32	s9, s11, s8
+ 275:modules/imu/ins_task.c ****               c_22 * gyro_temp[Y] +
+ 559              		.loc 1 275 35 view .LVU160
+ 560 01d4 37EE247A 		vadd.f32	s14, s14, s9
+ 274:modules/imu/ins_task.c ****     gyro[Y] = c_21 * gyro_temp[X] +
+ 561              		.loc 1 274 13 view .LVU161
+ 562 01d8 85ED017A 		vstr.32	s14, [r5, #4]
+ 277:modules/imu/ins_task.c ****     gyro[Z] = c_31 * gyro_temp[X] +
+ 563              		.loc 1 277 5 is_stmt 1 view .LVU162
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 16
+
+
+ 564              		.loc 1 277 20 is_stmt 0 view .LVU163
+ 565 01dc 374B     		ldr	r3, .L22+44
+ 566 01de 93ED007A 		vldr.32	s14, [r3]
+ 567 01e2 67EE877A 		vmul.f32	s15, s15, s14
+ 278:modules/imu/ins_task.c ****               c_32 * gyro_temp[Y] +
+ 568              		.loc 1 278 20 view .LVU164
+ 569 01e6 364B     		ldr	r3, .L22+48
+ 570 01e8 D3ED004A 		vldr.32	s9, [r3]
+ 571 01ec 25EE245A 		vmul.f32	s10, s10, s9
+ 277:modules/imu/ins_task.c ****     gyro[Z] = c_31 * gyro_temp[X] +
+ 572              		.loc 1 277 35 view .LVU165
+ 573 01f0 77EE857A 		vadd.f32	s15, s15, s10
+ 279:modules/imu/ins_task.c ****               c_33 * gyro_temp[Z];
+ 574              		.loc 1 279 20 view .LVU166
+ 575 01f4 334B     		ldr	r3, .L22+52
+ 576 01f6 93ED005A 		vldr.32	s10, [r3]
+ 577 01fa 65EE855A 		vmul.f32	s11, s11, s10
+ 278:modules/imu/ins_task.c ****               c_32 * gyro_temp[Y] +
+ 578              		.loc 1 278 35 view .LVU167
+ 579 01fe 77EEA57A 		vadd.f32	s15, s15, s11
+ 277:modules/imu/ins_task.c ****     gyro[Z] = c_31 * gyro_temp[X] +
+ 580              		.loc 1 277 13 view .LVU168
+ 581 0202 C5ED027A 		vstr.32	s15, [r5, #8]
+ 280:modules/imu/ins_task.c **** 
+ 281:modules/imu/ins_task.c ****     float accel_temp[3];
+ 582              		.loc 1 281 5 is_stmt 1 view .LVU169
+ 282:modules/imu/ins_task.c ****     for (uint8_t i = 0; i < 3; ++i)
+ 583              		.loc 1 282 5 view .LVU170
+ 584              	.LBB6:
+ 585              		.loc 1 282 10 view .LVU171
+ 586              	.LVL51:
+ 587              		.loc 1 282 18 is_stmt 0 view .LVU172
+ 588 0206 0023     		movs	r3, #0
+ 589              		.loc 1 282 5 view .LVU173
+ 590 0208 09E0     		b	.L19
+ 591              	.LVL52:
+ 592              	.L20:
+ 283:modules/imu/ins_task.c ****         accel_temp[i] = accel[i];
+ 593              		.loc 1 283 9 is_stmt 1 discriminator 3 view .LVU174
+ 594              		.loc 1 283 30 is_stmt 0 discriminator 3 view .LVU175
+ 595 020a 06EB8302 		add	r2, r6, r3, lsl #2
+ 596 020e 1168     		ldr	r1, [r2]	@ float
+ 597              		.loc 1 283 23 discriminator 3 view .LVU176
+ 598 0210 06AA     		add	r2, sp, #24
+ 599 0212 02EB8302 		add	r2, r2, r3, lsl #2
+ 600 0216 42F8181C 		str	r1, [r2, #-24]	@ float
+ 282:modules/imu/ins_task.c ****     for (uint8_t i = 0; i < 3; ++i)
+ 601              		.loc 1 282 32 is_stmt 1 discriminator 3 view .LVU177
+ 602 021a 0133     		adds	r3, r3, #1
+ 603              	.LVL53:
+ 282:modules/imu/ins_task.c ****     for (uint8_t i = 0; i < 3; ++i)
+ 604              		.loc 1 282 32 is_stmt 0 discriminator 3 view .LVU178
+ 605 021c DBB2     		uxtb	r3, r3
+ 606              	.LVL54:
+ 607              	.L19:
+ 282:modules/imu/ins_task.c ****     for (uint8_t i = 0; i < 3; ++i)
+ 608              		.loc 1 282 27 is_stmt 1 discriminator 1 view .LVU179
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 17
+
+
+ 609 021e 022B     		cmp	r3, #2
+ 610 0220 F3D9     		bls	.L20
+ 611              	.LBE6:
+ 284:modules/imu/ins_task.c **** 
+ 285:modules/imu/ins_task.c ****     accel[X] = c_11 * accel_temp[X] +
+ 612              		.loc 1 285 5 view .LVU180
+ 613              		.loc 1 285 33 is_stmt 0 view .LVU181
+ 614 0222 9DED002A 		vldr.32	s4, [sp]
+ 615              		.loc 1 285 21 view .LVU182
+ 616 0226 26EE026A 		vmul.f32	s12, s12, s4
+ 286:modules/imu/ins_task.c ****                c_12 * accel_temp[Y] +
+ 617              		.loc 1 286 33 view .LVU183
+ 618 022a DDED015A 		vldr.32	s11, [sp, #4]
+ 619              		.loc 1 286 21 view .LVU184
+ 620 022e 62EEA52A 		vmul.f32	s5, s5, s11
+ 285:modules/imu/ins_task.c ****                c_12 * accel_temp[Y] +
+ 621              		.loc 1 285 37 view .LVU185
+ 622 0232 36EE226A 		vadd.f32	s12, s12, s5
+ 287:modules/imu/ins_task.c ****                c_13 * accel_temp[Z];
+ 623              		.loc 1 287 33 view .LVU186
+ 624 0236 DDED027A 		vldr.32	s15, [sp, #8]
+ 625              		.loc 1 287 21 view .LVU187
+ 626 023a 23EE273A 		vmul.f32	s6, s6, s15
+ 286:modules/imu/ins_task.c ****                c_12 * accel_temp[Y] +
+ 627              		.loc 1 286 37 view .LVU188
+ 628 023e 36EE036A 		vadd.f32	s12, s12, s6
+ 285:modules/imu/ins_task.c ****                c_12 * accel_temp[Y] +
+ 629              		.loc 1 285 14 view .LVU189
+ 630 0242 86ED006A 		vstr.32	s12, [r6]
+ 288:modules/imu/ins_task.c ****     accel[Y] = c_21 * accel_temp[X] +
+ 631              		.loc 1 288 5 is_stmt 1 view .LVU190
+ 632              		.loc 1 288 21 is_stmt 0 view .LVU191
+ 633 0246 66EE826A 		vmul.f32	s13, s13, s4
+ 289:modules/imu/ins_task.c ****                c_22 * accel_temp[Y] +
+ 634              		.loc 1 289 21 view .LVU192
+ 635 024a 63EEA53A 		vmul.f32	s7, s7, s11
+ 288:modules/imu/ins_task.c ****     accel[Y] = c_21 * accel_temp[X] +
+ 636              		.loc 1 288 37 view .LVU193
+ 637 024e 76EEA36A 		vadd.f32	s13, s13, s7
+ 290:modules/imu/ins_task.c ****                c_23 * accel_temp[Z];
+ 638              		.loc 1 290 21 view .LVU194
+ 639 0252 24EE274A 		vmul.f32	s8, s8, s15
+ 289:modules/imu/ins_task.c ****                c_22 * accel_temp[Y] +
+ 640              		.loc 1 289 37 view .LVU195
+ 641 0256 76EE846A 		vadd.f32	s13, s13, s8
+ 288:modules/imu/ins_task.c ****     accel[Y] = c_21 * accel_temp[X] +
+ 642              		.loc 1 288 14 view .LVU196
+ 643 025a C6ED016A 		vstr.32	s13, [r6, #4]
+ 291:modules/imu/ins_task.c ****     accel[Z] = c_31 * accel_temp[X] +
+ 644              		.loc 1 291 5 is_stmt 1 view .LVU197
+ 645              		.loc 1 291 21 is_stmt 0 view .LVU198
+ 646 025e 27EE027A 		vmul.f32	s14, s14, s4
+ 292:modules/imu/ins_task.c ****                c_32 * accel_temp[Y] +
+ 647              		.loc 1 292 21 view .LVU199
+ 648 0262 64EEA54A 		vmul.f32	s9, s9, s11
+ 291:modules/imu/ins_task.c ****     accel[Z] = c_31 * accel_temp[X] +
+ 649              		.loc 1 291 37 view .LVU200
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 18
+
+
+ 650 0266 37EE247A 		vadd.f32	s14, s14, s9
+ 293:modules/imu/ins_task.c ****                c_33 * accel_temp[Z];
+ 651              		.loc 1 293 21 view .LVU201
+ 652 026a 25EE275A 		vmul.f32	s10, s10, s15
+ 292:modules/imu/ins_task.c ****                c_32 * accel_temp[Y] +
+ 653              		.loc 1 292 37 view .LVU202
+ 654 026e 37EE057A 		vadd.f32	s14, s14, s10
+ 291:modules/imu/ins_task.c ****     accel[Z] = c_31 * accel_temp[X] +
+ 655              		.loc 1 291 14 view .LVU203
+ 656 0272 86ED027A 		vstr.32	s14, [r6, #8]
+ 294:modules/imu/ins_task.c **** 
+ 295:modules/imu/ins_task.c ****     lastYawOffset = param->Yaw;
+ 657              		.loc 1 295 5 is_stmt 1 view .LVU204
+ 658              		.loc 1 295 26 is_stmt 0 view .LVU205
+ 659 0276 2269     		ldr	r2, [r4, #16]	@ float
+ 660              		.loc 1 295 19 view .LVU206
+ 661 0278 054B     		ldr	r3, .L22
+ 662              	.LVL55:
+ 663              		.loc 1 295 19 view .LVU207
+ 664 027a 1A60     		str	r2, [r3]	@ float
+ 296:modules/imu/ins_task.c ****     lastPitchOffset = param->Pitch;
+ 665              		.loc 1 296 5 is_stmt 1 view .LVU208
+ 666              		.loc 1 296 28 is_stmt 0 view .LVU209
+ 667 027c 6269     		ldr	r2, [r4, #20]	@ float
+ 668              		.loc 1 296 21 view .LVU210
+ 669 027e 064B     		ldr	r3, .L22+8
+ 670 0280 1A60     		str	r2, [r3]	@ float
+ 297:modules/imu/ins_task.c ****     lastRollOffset = param->Roll;
+ 671              		.loc 1 297 5 is_stmt 1 view .LVU211
+ 672              		.loc 1 297 27 is_stmt 0 view .LVU212
+ 673 0282 A269     		ldr	r2, [r4, #24]	@ float
+ 674              		.loc 1 297 20 view .LVU213
+ 675 0284 054B     		ldr	r3, .L22+12
+ 676 0286 1A60     		str	r2, [r3]	@ float
+ 298:modules/imu/ins_task.c **** }
+ 677              		.loc 1 298 1 view .LVU214
+ 678 0288 06B0     		add	sp, sp, #24
+ 679              	.LCFI8:
+ 680              		.cfi_def_cfa_offset 40
+ 681              		@ sp needed
+ 682 028a BDEC068B 		vldm	sp!, {d8-d10}
+ 683              	.LCFI9:
+ 684              		.cfi_restore 84
+ 685              		.cfi_restore 85
+ 686              		.cfi_restore 82
+ 687              		.cfi_restore 83
+ 688              		.cfi_restore 80
+ 689              		.cfi_restore 81
+ 690              		.cfi_def_cfa_offset 16
+ 691 028e 70BD     		pop	{r4, r5, r6, pc}
+ 692              	.LVL56:
+ 693              	.L23:
+ 694              		.loc 1 298 1 view .LVU215
+ 695              		.align	2
+ 696              	.L22:
+ 697 0290 00000000 		.word	lastYawOffset.11
+ 698 0294 6F12833A 		.word	981668463
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 19
+
+
+ 699 0298 00000000 		.word	lastPitchOffset.10
+ 700 029c 00000000 		.word	lastRollOffset.9
+ 701 02a0 E12E6542 		.word	1113927393
+ 702 02a4 00000000 		.word	c_11.8
+ 703 02a8 00000000 		.word	c_12.7
+ 704 02ac 00000000 		.word	c_13.6
+ 705 02b0 00000000 		.word	c_21.5
+ 706 02b4 00000000 		.word	c_22.4
+ 707 02b8 00000000 		.word	c_23.3
+ 708 02bc 00000000 		.word	c_31.2
+ 709 02c0 00000000 		.word	c_32.1
+ 710 02c4 00000000 		.word	c_33.0
+ 711              		.cfi_endproc
+ 712              	.LFE283:
+ 714              		.section	.text.IMU_Temperature_Ctrl,"ax",%progbits
+ 715              		.align	1
+ 716              		.syntax unified
+ 717              		.thumb
+ 718              		.thumb_func
+ 720              	IMU_Temperature_Ctrl:
+ 721              	.LFB277:
+  49:modules/imu/ins_task.c ****     PIDCalculate(&TempCtrl, BMI088.Temperature, RefTemp);
+ 722              		.loc 1 49 1 is_stmt 1 view -0
+ 723              		.cfi_startproc
+ 724              		@ args = 0, pretend = 0, frame = 0
+ 725              		@ frame_needed = 0, uses_anonymous_args = 0
+ 726 0000 10B5     		push	{r4, lr}
+ 727              	.LCFI10:
+ 728              		.cfi_def_cfa_offset 8
+ 729              		.cfi_offset 4, -8
+ 730              		.cfi_offset 14, -4
+  50:modules/imu/ins_task.c ****     IMUPWMSet(float_constrain(float_rounding(TempCtrl.Output), 0, UINT32_MAX));
+ 731              		.loc 1 50 5 view .LVU217
+ 732 0002 0F4C     		ldr	r4, .L26
+ 733 0004 DFED0F0A 		vldr.32	s1, .L26+4
+ 734 0008 0F4B     		ldr	r3, .L26+8
+ 735 000a 93ED070A 		vldr.32	s0, [r3, #28]
+ 736 000e 2046     		mov	r0, r4
+ 737 0010 FFF7FEFF 		bl	PIDCalculate
+ 738              	.LVL57:
+  51:modules/imu/ins_task.c **** }
+ 739              		.loc 1 51 5 view .LVU218
+  51:modules/imu/ins_task.c **** }
+ 740              		.loc 1 51 31 is_stmt 0 view .LVU219
+ 741 0014 94ED170A 		vldr.32	s0, [r4, #92]
+ 742 0018 FFF7FEFF 		bl	float_rounding
+ 743              	.LVL58:
+ 744 001c 00EE100A 		vmov	s0, r0	@ int
+  51:modules/imu/ins_task.c **** }
+ 745              		.loc 1 51 15 view .LVU220
+ 746 0020 9FED0A1A 		vldr.32	s2, .L26+12
+ 747 0024 DFED0A0A 		vldr.32	s1, .L26+16
+ 748 0028 B8EEC00A 		vcvt.f32.s32	s0, s0
+ 749 002c FFF7FEFF 		bl	float_constrain
+ 750              	.LVL59:
+  51:modules/imu/ins_task.c **** }
+ 751              		.loc 1 51 5 view .LVU221
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 20
+
+
+ 752 0030 BCEEC00A 		vcvt.u32.f32	s0, s0
+ 753 0034 10EE103A 		vmov	r3, s0	@ int
+ 754 0038 98B2     		uxth	r0, r3
+ 755 003a FFF7FEFF 		bl	IMUPWMSet
+ 756              	.LVL60:
+  52:modules/imu/ins_task.c **** 
+ 757              		.loc 1 52 1 view .LVU222
+ 758 003e 10BD     		pop	{r4, pc}
+ 759              	.L27:
+ 760              		.align	2
+ 761              	.L26:
+ 762 0040 00000000 		.word	TempCtrl
+ 763 0044 00002042 		.word	1109393408
+ 764 0048 00000000 		.word	BMI088
+ 765 004c 0000804F 		.word	1333788672
+ 766 0050 00000000 		.word	0
+ 767              		.cfi_endproc
+ 768              	.LFE277:
+ 770              		.section	.text.INS_Init,"ax",%progbits
+ 771              		.align	1
+ 772              		.global	INS_Init
+ 773              		.syntax unified
+ 774              		.thumb
+ 775              		.thumb_func
+ 777              	INS_Init:
+ 778              	.LFB279:
+  82:modules/imu/ins_task.c ****     if (!INS.init)
+ 779              		.loc 1 82 1 is_stmt 1 view -0
+ 780              		.cfi_startproc
+ 781              		@ args = 0, pretend = 0, frame = 64
+ 782              		@ frame_needed = 0, uses_anonymous_args = 0
+  83:modules/imu/ins_task.c ****         INS.init = 1;
+ 783              		.loc 1 83 5 view .LVU224
+  83:modules/imu/ins_task.c ****         INS.init = 1;
+ 784              		.loc 1 83 13 is_stmt 0 view .LVU225
+ 785 0000 2E4B     		ldr	r3, .L36
+ 786 0002 93F87830 		ldrb	r3, [r3, #120]	@ zero_extendqisi2
+  83:modules/imu/ins_task.c ****         INS.init = 1;
+ 787              		.loc 1 83 8 view .LVU226
+ 788 0006 0BB1     		cbz	r3, .L35
+ 117:modules/imu/ins_task.c **** 
+ 789              		.loc 1 117 1 view .LVU227
+ 790 0008 2D48     		ldr	r0, .L36+4
+ 791 000a 7047     		bx	lr
+ 792              	.L35:
+  82:modules/imu/ins_task.c ****     if (!INS.init)
+ 793              		.loc 1 82 1 view .LVU228
+ 794 000c 30B5     		push	{r4, r5, lr}
+ 795              	.LCFI11:
+ 796              		.cfi_def_cfa_offset 12
+ 797              		.cfi_offset 4, -12
+ 798              		.cfi_offset 5, -8
+ 799              		.cfi_offset 14, -4
+ 800 000e 2DED028B 		vpush.64	{d8}
+ 801              	.LCFI12:
+ 802              		.cfi_def_cfa_offset 20
+ 803              		.cfi_offset 80, -20
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 21
+
+
+ 804              		.cfi_offset 81, -16
+ 805 0012 91B0     		sub	sp, sp, #68
+ 806              	.LCFI13:
+ 807              		.cfi_def_cfa_offset 88
+  84:modules/imu/ins_task.c ****     else
+ 808              		.loc 1 84 9 is_stmt 1 view .LVU229
+  84:modules/imu/ins_task.c ****     else
+ 809              		.loc 1 84 18 is_stmt 0 view .LVU230
+ 810 0014 294B     		ldr	r3, .L36
+ 811 0016 0122     		movs	r2, #1
+ 812 0018 83F87820 		strb	r2, [r3, #120]
+  88:modules/imu/ins_task.c **** 
+ 813              		.loc 1 88 5 is_stmt 1 view .LVU231
+ 814 001c 0021     		movs	r1, #0
+ 815 001e 2948     		ldr	r0, .L36+8
+ 816 0020 FFF7FEFF 		bl	HAL_TIM_PWM_Start
+ 817              	.LVL61:
+  90:modules/imu/ins_task.c ****         ;
+ 818              		.loc 1 90 5 view .LVU232
+ 819              	.L30:
+  90:modules/imu/ins_task.c ****         ;
+ 820              		.loc 1 90 34 discriminator 1 view .LVU233
+  90:modules/imu/ins_task.c ****         ;
+ 821              		.loc 1 90 12 is_stmt 0 discriminator 1 view .LVU234
+ 822 0024 0121     		movs	r1, #1
+ 823 0026 2848     		ldr	r0, .L36+12
+ 824 0028 FFF7FEFF 		bl	BMI088Init
+ 825              	.LVL62:
+  90:modules/imu/ins_task.c ****         ;
+ 826              		.loc 1 90 34 discriminator 1 view .LVU235
+ 827 002c 0028     		cmp	r0, #0
+ 828 002e F9D1     		bne	.L30
+  92:modules/imu/ins_task.c ****     IMU_Param.scale[Y] = 1;
+ 829              		.loc 1 92 5 is_stmt 1 view .LVU236
+  92:modules/imu/ins_task.c ****     IMU_Param.scale[Y] = 1;
+ 830              		.loc 1 92 24 is_stmt 0 view .LVU237
+ 831 0030 264B     		ldr	r3, .L36+16
+ 832 0032 B7EE008A 		vmov.f32	s16, #1.0e+0
+ 833 0036 83ED018A 		vstr.32	s16, [r3, #4]
+  93:modules/imu/ins_task.c ****     IMU_Param.scale[Z] = 1;
+ 834              		.loc 1 93 5 is_stmt 1 view .LVU238
+  93:modules/imu/ins_task.c ****     IMU_Param.scale[Z] = 1;
+ 835              		.loc 1 93 24 is_stmt 0 view .LVU239
+ 836 003a 83ED028A 		vstr.32	s16, [r3, #8]
+  94:modules/imu/ins_task.c ****     IMU_Param.Yaw = 0;
+ 837              		.loc 1 94 5 is_stmt 1 view .LVU240
+  94:modules/imu/ins_task.c ****     IMU_Param.Yaw = 0;
+ 838              		.loc 1 94 24 is_stmt 0 view .LVU241
+ 839 003e 83ED038A 		vstr.32	s16, [r3, #12]
+  95:modules/imu/ins_task.c ****     IMU_Param.Pitch = 0;
+ 840              		.loc 1 95 5 is_stmt 1 view .LVU242
+  95:modules/imu/ins_task.c ****     IMU_Param.Pitch = 0;
+ 841              		.loc 1 95 19 is_stmt 0 view .LVU243
+ 842 0042 DFED238A 		vldr.32	s17, .L36+20
+ 843 0046 C3ED048A 		vstr.32	s17, [r3, #16]
+  96:modules/imu/ins_task.c ****     IMU_Param.Roll = 0;
+ 844              		.loc 1 96 5 is_stmt 1 view .LVU244
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 22
+
+
+  96:modules/imu/ins_task.c ****     IMU_Param.Roll = 0;
+ 845              		.loc 1 96 21 is_stmt 0 view .LVU245
+ 846 004a C3ED058A 		vstr.32	s17, [r3, #20]
+  97:modules/imu/ins_task.c ****     IMU_Param.flag = 1;
+ 847              		.loc 1 97 5 is_stmt 1 view .LVU246
+  97:modules/imu/ins_task.c ****     IMU_Param.flag = 1;
+ 848              		.loc 1 97 20 is_stmt 0 view .LVU247
+ 849 004e C3ED068A 		vstr.32	s17, [r3, #24]
+  98:modules/imu/ins_task.c **** 
+ 850              		.loc 1 98 5 is_stmt 1 view .LVU248
+  98:modules/imu/ins_task.c **** 
+ 851              		.loc 1 98 20 is_stmt 0 view .LVU249
+ 852 0052 0125     		movs	r5, #1
+ 853 0054 1D70     		strb	r5, [r3]
+ 100:modules/imu/ins_task.c ****     InitQuaternion(init_quaternion);
+ 854              		.loc 1 100 5 is_stmt 1 view .LVU250
+ 100:modules/imu/ins_task.c ****     InitQuaternion(init_quaternion);
+ 855              		.loc 1 100 11 is_stmt 0 view .LVU251
+ 856 0056 0024     		movs	r4, #0
+ 857 0058 0C94     		str	r4, [sp, #48]
+ 858 005a 0D94     		str	r4, [sp, #52]
+ 859 005c 0E94     		str	r4, [sp, #56]
+ 860 005e 0F94     		str	r4, [sp, #60]
+ 101:modules/imu/ins_task.c ****     IMU_QuaternionEKF_Init(init_quaternion, 10, 0.001, 1000000, 1, 0);
+ 861              		.loc 1 101 5 is_stmt 1 view .LVU252
+ 862 0060 0CA8     		add	r0, sp, #48
+ 863 0062 FFF7FEFF 		bl	InitQuaternion
+ 864              	.LVL63:
+ 102:modules/imu/ins_task.c ****     // imu heat init
+ 865              		.loc 1 102 5 view .LVU253
+ 866 0066 B0EE682A 		vmov.f32	s4, s17
+ 867 006a F0EE481A 		vmov.f32	s3, s16
+ 868 006e 9FED191A 		vldr.32	s2, .L36+24
+ 869 0072 DFED190A 		vldr.32	s1, .L36+28
+ 870 0076 B2EE040A 		vmov.f32	s0, #1.0e+1
+ 871 007a 0CA8     		add	r0, sp, #48
+ 872 007c FFF7FEFF 		bl	IMU_QuaternionEKF_Init
+ 873              	.LVL64:
+ 104:modules/imu/ins_task.c ****                                 .IntegralLimit = 300,
+ 874              		.loc 1 104 5 view .LVU254
+ 104:modules/imu/ins_task.c ****                                 .IntegralLimit = 300,
+ 875              		.loc 1 104 23 is_stmt 0 view .LVU255
+ 876 0080 2C22     		movs	r2, #44
+ 877 0082 2146     		mov	r1, r4
+ 878 0084 01A8     		add	r0, sp, #4
+ 879 0086 FFF7FEFF 		bl	memset
+ 880              	.LVL65:
+ 881 008a 144B     		ldr	r3, .L36+32
+ 882 008c 0193     		str	r3, [sp, #4]	@ float
+ 883 008e 144B     		ldr	r3, .L36+36
+ 884 0090 0293     		str	r3, [sp, #8]	@ float
+ 885 0092 144B     		ldr	r3, .L36+40
+ 886 0094 0493     		str	r3, [sp, #16]	@ float
+ 887 0096 8DF81850 		strb	r5, [sp, #24]
+ 888 009a 134B     		ldr	r3, .L36+44
+ 889 009c 0793     		str	r3, [sp, #28]	@ float
+ 111:modules/imu/ins_task.c **** 
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 23
+
+
+ 890              		.loc 1 111 5 is_stmt 1 view .LVU256
+ 891 009e 01A9     		add	r1, sp, #4
+ 892 00a0 1248     		ldr	r0, .L36+48
+ 893 00a2 FFF7FEFF 		bl	PIDInit
+ 894              	.LVL66:
+ 114:modules/imu/ins_task.c ****     DWT_GetDeltaT(&INS_DWT_Count);
+ 895              		.loc 1 114 5 view .LVU257
+ 114:modules/imu/ins_task.c ****     DWT_GetDeltaT(&INS_DWT_Count);
+ 896              		.loc 1 114 18 is_stmt 0 view .LVU258
+ 897 00a6 054B     		ldr	r3, .L36
+ 898 00a8 114A     		ldr	r2, .L36+52
+ 899 00aa 9A62     		str	r2, [r3, #40]	@ float
+ 115:modules/imu/ins_task.c ****     return (attitude_t *)&INS.Gyro; // @todo: 这里偷懒了,不要这样做! 修改INT_t结构体
+ 900              		.loc 1 115 5 is_stmt 1 view .LVU259
+ 901 00ac 1148     		ldr	r0, .L36+56
+ 902 00ae FFF7FEFF 		bl	DWT_GetDeltaT
+ 903              	.LVL67:
+ 116:modules/imu/ins_task.c **** }
+ 904              		.loc 1 116 5 view .LVU260
+ 117:modules/imu/ins_task.c **** 
+ 905              		.loc 1 117 1 is_stmt 0 view .LVU261
+ 906 00b2 0348     		ldr	r0, .L36+4
+ 907 00b4 11B0     		add	sp, sp, #68
+ 908              	.LCFI14:
+ 909              		.cfi_def_cfa_offset 20
+ 910              		@ sp needed
+ 911 00b6 BDEC028B 		vldm	sp!, {d8}
+ 912              	.LCFI15:
+ 913              		.cfi_restore 80
+ 914              		.cfi_restore 81
+ 915              		.cfi_def_cfa_offset 12
+ 916 00ba 30BD     		pop	{r4, r5, pc}
+ 917              	.L37:
+ 918              		.align	2
+ 919              	.L36:
+ 920 00bc 00000000 		.word	INS
+ 921 00c0 50000000 		.word	INS+80
+ 922 00c4 00000000 		.word	htim10
+ 923 00c8 00000000 		.word	hspi1
+ 924 00cc 00000000 		.word	IMU_Param
+ 925 00d0 00000000 		.word	0
+ 926 00d4 00247449 		.word	1232348160
+ 927 00d8 6F12833A 		.word	981668463
+ 928 00dc 00007A44 		.word	1148846080
+ 929 00e0 0000A041 		.word	1101004800
+ 930 00e4 0000FA44 		.word	1157234688
+ 931 00e8 00009643 		.word	1133903872
+ 932 00ec 00000000 		.word	TempCtrl
+ 933 00f0 96430B3C 		.word	1007371158
+ 934 00f4 00000000 		.word	INS_DWT_Count
+ 935              		.cfi_endproc
+ 936              	.LFE279:
+ 938              		.section	.text.BodyFrameToEarthFrame,"ax",%progbits
+ 939              		.align	1
+ 940              		.global	BodyFrameToEarthFrame
+ 941              		.syntax unified
+ 942              		.thumb
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 24
+
+
+ 943              		.thumb_func
+ 945              	BodyFrameToEarthFrame:
+ 946              	.LVL68:
+ 947              	.LFB281:
+ 195:modules/imu/ins_task.c ****     vecEF[0] = 2.0f * ((0.5f - q[2] * q[2] - q[3] * q[3]) * vecBF[0] +
+ 948              		.loc 1 195 1 is_stmt 1 view -0
+ 949              		.cfi_startproc
+ 950              		@ args = 0, pretend = 0, frame = 0
+ 951              		@ frame_needed = 0, uses_anonymous_args = 0
+ 952              		@ link register save eliminated.
+ 196:modules/imu/ins_task.c ****                        (q[1] * q[2] - q[0] * q[3]) * vecBF[1] +
+ 953              		.loc 1 196 5 view .LVU263
+ 196:modules/imu/ins_task.c ****                        (q[1] * q[2] - q[0] * q[3]) * vecBF[1] +
+ 954              		.loc 1 196 33 is_stmt 0 view .LVU264
+ 955 0000 92ED026A 		vldr.32	s12, [r2, #8]
+ 196:modules/imu/ins_task.c ****                        (q[1] * q[2] - q[0] * q[3]) * vecBF[1] +
+ 956              		.loc 1 196 37 view .LVU265
+ 957 0004 66EE067A 		vmul.f32	s15, s12, s12
+ 196:modules/imu/ins_task.c ****                        (q[1] * q[2] - q[0] * q[3]) * vecBF[1] +
+ 958              		.loc 1 196 30 view .LVU266
+ 959 0008 F6EE006A 		vmov.f32	s13, #5.0e-1
+ 960 000c 76EEE77A 		vsub.f32	s15, s13, s15
+ 196:modules/imu/ins_task.c ****                        (q[1] * q[2] - q[0] * q[3]) * vecBF[1] +
+ 961              		.loc 1 196 47 view .LVU267
+ 962 0010 92ED037A 		vldr.32	s14, [r2, #12]
+ 196:modules/imu/ins_task.c ****                        (q[1] * q[2] - q[0] * q[3]) * vecBF[1] +
+ 963              		.loc 1 196 51 view .LVU268
+ 964 0014 67EE075A 		vmul.f32	s11, s14, s14
+ 196:modules/imu/ins_task.c ****                        (q[1] * q[2] - q[0] * q[3]) * vecBF[1] +
+ 965              		.loc 1 196 44 view .LVU269
+ 966 0018 77EEE57A 		vsub.f32	s15, s15, s11
+ 196:modules/imu/ins_task.c ****                        (q[1] * q[2] - q[0] * q[3]) * vecBF[1] +
+ 967              		.loc 1 196 66 view .LVU270
+ 968 001c D0ED005A 		vldr.32	s11, [r0]
+ 196:modules/imu/ins_task.c ****                        (q[1] * q[2] - q[0] * q[3]) * vecBF[1] +
+ 969              		.loc 1 196 59 view .LVU271
+ 970 0020 67EEA57A 		vmul.f32	s15, s15, s11
+ 197:modules/imu/ins_task.c ****                        (q[1] * q[3] + q[0] * q[2]) * vecBF[2]);
+ 971              		.loc 1 197 26 view .LVU272
+ 972 0024 D2ED014A 		vldr.32	s9, [r2, #4]
+ 197:modules/imu/ins_task.c ****                        (q[1] * q[3] + q[0] * q[2]) * vecBF[2]);
+ 973              		.loc 1 197 30 view .LVU273
+ 974 0028 66EE245A 		vmul.f32	s11, s12, s9
+ 197:modules/imu/ins_task.c ****                        (q[1] * q[3] + q[0] * q[2]) * vecBF[2]);
+ 975              		.loc 1 197 40 view .LVU274
+ 976 002c 92ED005A 		vldr.32	s10, [r2]
+ 197:modules/imu/ins_task.c ****                        (q[1] * q[3] + q[0] * q[2]) * vecBF[2]);
+ 977              		.loc 1 197 44 view .LVU275
+ 978 0030 27EE054A 		vmul.f32	s8, s14, s10
+ 197:modules/imu/ins_task.c ****                        (q[1] * q[3] + q[0] * q[2]) * vecBF[2]);
+ 979              		.loc 1 197 37 view .LVU276
+ 980 0034 75EEC45A 		vsub.f32	s11, s11, s8
+ 197:modules/imu/ins_task.c ****                        (q[1] * q[3] + q[0] * q[2]) * vecBF[2]);
+ 981              		.loc 1 197 59 view .LVU277
+ 982 0038 90ED014A 		vldr.32	s8, [r0, #4]
+ 197:modules/imu/ins_task.c ****                        (q[1] * q[3] + q[0] * q[2]) * vecBF[2]);
+ 983              		.loc 1 197 52 view .LVU278
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 25
+
+
+ 984 003c 65EE845A 		vmul.f32	s11, s11, s8
+ 196:modules/imu/ins_task.c ****                        (q[1] * q[2] - q[0] * q[3]) * vecBF[1] +
+ 985              		.loc 1 196 70 view .LVU279
+ 986 0040 77EEA57A 		vadd.f32	s15, s15, s11
+ 198:modules/imu/ins_task.c **** 
+ 987              		.loc 1 198 30 view .LVU280
+ 988 0044 27EE247A 		vmul.f32	s14, s14, s9
+ 198:modules/imu/ins_task.c **** 
+ 989              		.loc 1 198 44 view .LVU281
+ 990 0048 26EE056A 		vmul.f32	s12, s12, s10
+ 198:modules/imu/ins_task.c **** 
+ 991              		.loc 1 198 37 view .LVU282
+ 992 004c 37EE067A 		vadd.f32	s14, s14, s12
+ 198:modules/imu/ins_task.c **** 
+ 993              		.loc 1 198 59 view .LVU283
+ 994 0050 90ED026A 		vldr.32	s12, [r0, #8]
+ 198:modules/imu/ins_task.c **** 
+ 995              		.loc 1 198 52 view .LVU284
+ 996 0054 27EE067A 		vmul.f32	s14, s14, s12
+ 197:modules/imu/ins_task.c ****                        (q[1] * q[3] + q[0] * q[2]) * vecBF[2]);
+ 997              		.loc 1 197 63 view .LVU285
+ 998 0058 77EE877A 		vadd.f32	s15, s15, s14
+ 196:modules/imu/ins_task.c ****                        (q[1] * q[2] - q[0] * q[3]) * vecBF[1] +
+ 999              		.loc 1 196 21 view .LVU286
+ 1000 005c 77EEA77A 		vadd.f32	s15, s15, s15
+ 196:modules/imu/ins_task.c ****                        (q[1] * q[2] - q[0] * q[3]) * vecBF[1] +
+ 1001              		.loc 1 196 14 view .LVU287
+ 1002 0060 C1ED007A 		vstr.32	s15, [r1]
+ 200:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecBF[1] +
+ 1003              		.loc 1 200 5 is_stmt 1 view .LVU288
+ 200:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecBF[1] +
+ 1004              		.loc 1 200 26 is_stmt 0 view .LVU289
+ 1005 0064 D2ED015A 		vldr.32	s11, [r2, #4]
+ 200:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecBF[1] +
+ 1006              		.loc 1 200 33 view .LVU290
+ 1007 0068 92ED027A 		vldr.32	s14, [r2, #8]
+ 200:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecBF[1] +
+ 1008              		.loc 1 200 30 view .LVU291
+ 1009 006c 65EE877A 		vmul.f32	s15, s11, s14
+ 200:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecBF[1] +
+ 1010              		.loc 1 200 40 view .LVU292
+ 1011 0070 D2ED004A 		vldr.32	s9, [r2]
+ 200:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecBF[1] +
+ 1012              		.loc 1 200 47 view .LVU293
+ 1013 0074 92ED035A 		vldr.32	s10, [r2, #12]
+ 200:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecBF[1] +
+ 1014              		.loc 1 200 44 view .LVU294
+ 1015 0078 24EE856A 		vmul.f32	s12, s9, s10
+ 200:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecBF[1] +
+ 1016              		.loc 1 200 37 view .LVU295
+ 1017 007c 77EE867A 		vadd.f32	s15, s15, s12
+ 200:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecBF[1] +
+ 1018              		.loc 1 200 59 view .LVU296
+ 1019 0080 90ED006A 		vldr.32	s12, [r0]
+ 200:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecBF[1] +
+ 1020              		.loc 1 200 52 view .LVU297
+ 1021 0084 67EE867A 		vmul.f32	s15, s15, s12
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 26
+
+
+ 201:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecBF[2]);
+ 1022              		.loc 1 201 37 view .LVU298
+ 1023 0088 25EEA56A 		vmul.f32	s12, s11, s11
+ 201:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecBF[2]);
+ 1024              		.loc 1 201 30 view .LVU299
+ 1025 008c 36EEC66A 		vsub.f32	s12, s13, s12
+ 201:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecBF[2]);
+ 1026              		.loc 1 201 51 view .LVU300
+ 1027 0090 25EE054A 		vmul.f32	s8, s10, s10
+ 201:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecBF[2]);
+ 1028              		.loc 1 201 44 view .LVU301
+ 1029 0094 36EE446A 		vsub.f32	s12, s12, s8
+ 201:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecBF[2]);
+ 1030              		.loc 1 201 66 view .LVU302
+ 1031 0098 90ED014A 		vldr.32	s8, [r0, #4]
+ 201:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecBF[2]);
+ 1032              		.loc 1 201 59 view .LVU303
+ 1033 009c 26EE046A 		vmul.f32	s12, s12, s8
+ 200:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecBF[1] +
+ 1034              		.loc 1 200 63 view .LVU304
+ 1035 00a0 77EE867A 		vadd.f32	s15, s15, s12
+ 202:modules/imu/ins_task.c **** 
+ 1036              		.loc 1 202 30 view .LVU305
+ 1037 00a4 27EE057A 		vmul.f32	s14, s14, s10
+ 202:modules/imu/ins_task.c **** 
+ 1038              		.loc 1 202 44 view .LVU306
+ 1039 00a8 65EEA45A 		vmul.f32	s11, s11, s9
+ 202:modules/imu/ins_task.c **** 
+ 1040              		.loc 1 202 37 view .LVU307
+ 1041 00ac 37EE657A 		vsub.f32	s14, s14, s11
+ 202:modules/imu/ins_task.c **** 
+ 1042              		.loc 1 202 59 view .LVU308
+ 1043 00b0 90ED026A 		vldr.32	s12, [r0, #8]
+ 202:modules/imu/ins_task.c **** 
+ 1044              		.loc 1 202 52 view .LVU309
+ 1045 00b4 27EE067A 		vmul.f32	s14, s14, s12
+ 201:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecBF[2]);
+ 1046              		.loc 1 201 70 view .LVU310
+ 1047 00b8 77EE877A 		vadd.f32	s15, s15, s14
+ 200:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecBF[1] +
+ 1048              		.loc 1 200 21 view .LVU311
+ 1049 00bc 77EEA77A 		vadd.f32	s15, s15, s15
+ 200:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecBF[1] +
+ 1050              		.loc 1 200 14 view .LVU312
+ 1051 00c0 C1ED017A 		vstr.32	s15, [r1, #4]
+ 204:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecBF[1] +
+ 1052              		.loc 1 204 5 is_stmt 1 view .LVU313
+ 204:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecBF[1] +
+ 1053              		.loc 1 204 26 is_stmt 0 view .LVU314
+ 1054 00c4 D2ED015A 		vldr.32	s11, [r2, #4]
+ 204:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecBF[1] +
+ 1055              		.loc 1 204 33 view .LVU315
+ 1056 00c8 92ED037A 		vldr.32	s14, [r2, #12]
+ 204:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecBF[1] +
+ 1057              		.loc 1 204 30 view .LVU316
+ 1058 00cc 65EE877A 		vmul.f32	s15, s11, s14
+ 204:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecBF[1] +
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 27
+
+
+ 1059              		.loc 1 204 40 view .LVU317
+ 1060 00d0 92ED005A 		vldr.32	s10, [r2]
+ 204:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecBF[1] +
+ 1061              		.loc 1 204 47 view .LVU318
+ 1062 00d4 92ED026A 		vldr.32	s12, [r2, #8]
+ 204:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecBF[1] +
+ 1063              		.loc 1 204 44 view .LVU319
+ 1064 00d8 65EE064A 		vmul.f32	s9, s10, s12
+ 204:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecBF[1] +
+ 1065              		.loc 1 204 37 view .LVU320
+ 1066 00dc 77EEE47A 		vsub.f32	s15, s15, s9
+ 204:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecBF[1] +
+ 1067              		.loc 1 204 59 view .LVU321
+ 1068 00e0 D0ED004A 		vldr.32	s9, [r0]
+ 204:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecBF[1] +
+ 1069              		.loc 1 204 52 view .LVU322
+ 1070 00e4 67EEA47A 		vmul.f32	s15, s15, s9
+ 205:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[2] * q[2]) * vecBF[2]);
+ 1071              		.loc 1 205 30 view .LVU323
+ 1072 00e8 27EE067A 		vmul.f32	s14, s14, s12
+ 205:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[2] * q[2]) * vecBF[2]);
+ 1073              		.loc 1 205 44 view .LVU324
+ 1074 00ec 25EE855A 		vmul.f32	s10, s11, s10
+ 205:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[2] * q[2]) * vecBF[2]);
+ 1075              		.loc 1 205 37 view .LVU325
+ 1076 00f0 37EE057A 		vadd.f32	s14, s14, s10
+ 205:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[2] * q[2]) * vecBF[2]);
+ 1077              		.loc 1 205 59 view .LVU326
+ 1078 00f4 90ED015A 		vldr.32	s10, [r0, #4]
+ 205:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[2] * q[2]) * vecBF[2]);
+ 1079              		.loc 1 205 52 view .LVU327
+ 1080 00f8 27EE057A 		vmul.f32	s14, s14, s10
+ 204:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecBF[1] +
+ 1081              		.loc 1 204 63 view .LVU328
+ 1082 00fc 77EE877A 		vadd.f32	s15, s15, s14
+ 206:modules/imu/ins_task.c **** }
+ 1083              		.loc 1 206 37 view .LVU329
+ 1084 0100 65EEA55A 		vmul.f32	s11, s11, s11
+ 206:modules/imu/ins_task.c **** }
+ 1085              		.loc 1 206 30 view .LVU330
+ 1086 0104 76EEE56A 		vsub.f32	s13, s13, s11
+ 206:modules/imu/ins_task.c **** }
+ 1087              		.loc 1 206 51 view .LVU331
+ 1088 0108 26EE066A 		vmul.f32	s12, s12, s12
+ 206:modules/imu/ins_task.c **** }
+ 1089              		.loc 1 206 44 view .LVU332
+ 1090 010c 76EEC66A 		vsub.f32	s13, s13, s12
+ 206:modules/imu/ins_task.c **** }
+ 1091              		.loc 1 206 66 view .LVU333
+ 1092 0110 90ED027A 		vldr.32	s14, [r0, #8]
+ 206:modules/imu/ins_task.c **** }
+ 1093              		.loc 1 206 59 view .LVU334
+ 1094 0114 66EE876A 		vmul.f32	s13, s13, s14
+ 205:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[2] * q[2]) * vecBF[2]);
+ 1095              		.loc 1 205 63 view .LVU335
+ 1096 0118 77EEA67A 		vadd.f32	s15, s15, s13
+ 204:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecBF[1] +
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 28
+
+
+ 1097              		.loc 1 204 21 view .LVU336
+ 1098 011c 77EEA77A 		vadd.f32	s15, s15, s15
+ 204:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecBF[1] +
+ 1099              		.loc 1 204 14 view .LVU337
+ 1100 0120 C1ED027A 		vstr.32	s15, [r1, #8]
+ 207:modules/imu/ins_task.c **** 
+ 1101              		.loc 1 207 1 view .LVU338
+ 1102 0124 7047     		bx	lr
+ 1103              		.cfi_endproc
+ 1104              	.LFE281:
+ 1106              		.section	.text.EarthFrameToBodyFrame,"ax",%progbits
+ 1107              		.align	1
+ 1108              		.global	EarthFrameToBodyFrame
+ 1109              		.syntax unified
+ 1110              		.thumb
+ 1111              		.thumb_func
+ 1113              	EarthFrameToBodyFrame:
+ 1114              	.LVL69:
+ 1115              	.LFB282:
+ 216:modules/imu/ins_task.c ****     vecBF[0] = 2.0f * ((0.5f - q[2] * q[2] - q[3] * q[3]) * vecEF[0] +
+ 1116              		.loc 1 216 1 is_stmt 1 view -0
+ 1117              		.cfi_startproc
+ 1118              		@ args = 0, pretend = 0, frame = 0
+ 1119              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1120              		@ link register save eliminated.
+ 217:modules/imu/ins_task.c ****                        (q[1] * q[2] + q[0] * q[3]) * vecEF[1] +
+ 1121              		.loc 1 217 5 view .LVU340
+ 217:modules/imu/ins_task.c ****                        (q[1] * q[2] + q[0] * q[3]) * vecEF[1] +
+ 1122              		.loc 1 217 33 is_stmt 0 view .LVU341
+ 1123 0000 92ED026A 		vldr.32	s12, [r2, #8]
+ 217:modules/imu/ins_task.c ****                        (q[1] * q[2] + q[0] * q[3]) * vecEF[1] +
+ 1124              		.loc 1 217 37 view .LVU342
+ 1125 0004 66EE067A 		vmul.f32	s15, s12, s12
+ 217:modules/imu/ins_task.c ****                        (q[1] * q[2] + q[0] * q[3]) * vecEF[1] +
+ 1126              		.loc 1 217 30 view .LVU343
+ 1127 0008 F6EE006A 		vmov.f32	s13, #5.0e-1
+ 1128 000c 76EEE77A 		vsub.f32	s15, s13, s15
+ 217:modules/imu/ins_task.c ****                        (q[1] * q[2] + q[0] * q[3]) * vecEF[1] +
+ 1129              		.loc 1 217 47 view .LVU344
+ 1130 0010 92ED037A 		vldr.32	s14, [r2, #12]
+ 217:modules/imu/ins_task.c ****                        (q[1] * q[2] + q[0] * q[3]) * vecEF[1] +
+ 1131              		.loc 1 217 51 view .LVU345
+ 1132 0014 67EE075A 		vmul.f32	s11, s14, s14
+ 217:modules/imu/ins_task.c ****                        (q[1] * q[2] + q[0] * q[3]) * vecEF[1] +
+ 1133              		.loc 1 217 44 view .LVU346
+ 1134 0018 77EEE57A 		vsub.f32	s15, s15, s11
+ 217:modules/imu/ins_task.c ****                        (q[1] * q[2] + q[0] * q[3]) * vecEF[1] +
+ 1135              		.loc 1 217 66 view .LVU347
+ 1136 001c D0ED005A 		vldr.32	s11, [r0]
+ 217:modules/imu/ins_task.c ****                        (q[1] * q[2] + q[0] * q[3]) * vecEF[1] +
+ 1137              		.loc 1 217 59 view .LVU348
+ 1138 0020 67EEA57A 		vmul.f32	s15, s15, s11
+ 218:modules/imu/ins_task.c ****                        (q[1] * q[3] - q[0] * q[2]) * vecEF[2]);
+ 1139              		.loc 1 218 26 view .LVU349
+ 1140 0024 D2ED014A 		vldr.32	s9, [r2, #4]
+ 218:modules/imu/ins_task.c ****                        (q[1] * q[3] - q[0] * q[2]) * vecEF[2]);
+ 1141              		.loc 1 218 30 view .LVU350
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 29
+
+
+ 1142 0028 66EE245A 		vmul.f32	s11, s12, s9
+ 218:modules/imu/ins_task.c ****                        (q[1] * q[3] - q[0] * q[2]) * vecEF[2]);
+ 1143              		.loc 1 218 40 view .LVU351
+ 1144 002c 92ED005A 		vldr.32	s10, [r2]
+ 218:modules/imu/ins_task.c ****                        (q[1] * q[3] - q[0] * q[2]) * vecEF[2]);
+ 1145              		.loc 1 218 44 view .LVU352
+ 1146 0030 27EE054A 		vmul.f32	s8, s14, s10
+ 218:modules/imu/ins_task.c ****                        (q[1] * q[3] - q[0] * q[2]) * vecEF[2]);
+ 1147              		.loc 1 218 37 view .LVU353
+ 1148 0034 75EE845A 		vadd.f32	s11, s11, s8
+ 218:modules/imu/ins_task.c ****                        (q[1] * q[3] - q[0] * q[2]) * vecEF[2]);
+ 1149              		.loc 1 218 59 view .LVU354
+ 1150 0038 90ED014A 		vldr.32	s8, [r0, #4]
+ 218:modules/imu/ins_task.c ****                        (q[1] * q[3] - q[0] * q[2]) * vecEF[2]);
+ 1151              		.loc 1 218 52 view .LVU355
+ 1152 003c 65EE845A 		vmul.f32	s11, s11, s8
+ 217:modules/imu/ins_task.c ****                        (q[1] * q[2] + q[0] * q[3]) * vecEF[1] +
+ 1153              		.loc 1 217 70 view .LVU356
+ 1154 0040 77EEA57A 		vadd.f32	s15, s15, s11
+ 219:modules/imu/ins_task.c **** 
+ 1155              		.loc 1 219 30 view .LVU357
+ 1156 0044 27EE247A 		vmul.f32	s14, s14, s9
+ 219:modules/imu/ins_task.c **** 
+ 1157              		.loc 1 219 44 view .LVU358
+ 1158 0048 26EE056A 		vmul.f32	s12, s12, s10
+ 219:modules/imu/ins_task.c **** 
+ 1159              		.loc 1 219 37 view .LVU359
+ 1160 004c 37EE467A 		vsub.f32	s14, s14, s12
+ 219:modules/imu/ins_task.c **** 
+ 1161              		.loc 1 219 59 view .LVU360
+ 1162 0050 90ED026A 		vldr.32	s12, [r0, #8]
+ 219:modules/imu/ins_task.c **** 
+ 1163              		.loc 1 219 52 view .LVU361
+ 1164 0054 27EE067A 		vmul.f32	s14, s14, s12
+ 218:modules/imu/ins_task.c ****                        (q[1] * q[3] - q[0] * q[2]) * vecEF[2]);
+ 1165              		.loc 1 218 63 view .LVU362
+ 1166 0058 77EE877A 		vadd.f32	s15, s15, s14
+ 217:modules/imu/ins_task.c ****                        (q[1] * q[2] + q[0] * q[3]) * vecEF[1] +
+ 1167              		.loc 1 217 21 view .LVU363
+ 1168 005c 77EEA77A 		vadd.f32	s15, s15, s15
+ 217:modules/imu/ins_task.c ****                        (q[1] * q[2] + q[0] * q[3]) * vecEF[1] +
+ 1169              		.loc 1 217 14 view .LVU364
+ 1170 0060 C1ED007A 		vstr.32	s15, [r1]
+ 221:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecEF[1] +
+ 1171              		.loc 1 221 5 is_stmt 1 view .LVU365
+ 221:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecEF[1] +
+ 1172              		.loc 1 221 26 is_stmt 0 view .LVU366
+ 1173 0064 D2ED015A 		vldr.32	s11, [r2, #4]
+ 221:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecEF[1] +
+ 1174              		.loc 1 221 33 view .LVU367
+ 1175 0068 92ED027A 		vldr.32	s14, [r2, #8]
+ 221:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecEF[1] +
+ 1176              		.loc 1 221 30 view .LVU368
+ 1177 006c 65EE877A 		vmul.f32	s15, s11, s14
+ 221:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecEF[1] +
+ 1178              		.loc 1 221 40 view .LVU369
+ 1179 0070 D2ED004A 		vldr.32	s9, [r2]
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 30
+
+
+ 221:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecEF[1] +
+ 1180              		.loc 1 221 47 view .LVU370
+ 1181 0074 92ED035A 		vldr.32	s10, [r2, #12]
+ 221:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecEF[1] +
+ 1182              		.loc 1 221 44 view .LVU371
+ 1183 0078 24EE856A 		vmul.f32	s12, s9, s10
+ 221:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecEF[1] +
+ 1184              		.loc 1 221 37 view .LVU372
+ 1185 007c 77EEC67A 		vsub.f32	s15, s15, s12
+ 221:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecEF[1] +
+ 1186              		.loc 1 221 59 view .LVU373
+ 1187 0080 90ED006A 		vldr.32	s12, [r0]
+ 221:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecEF[1] +
+ 1188              		.loc 1 221 52 view .LVU374
+ 1189 0084 67EE867A 		vmul.f32	s15, s15, s12
+ 222:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecEF[2]);
+ 1190              		.loc 1 222 37 view .LVU375
+ 1191 0088 25EEA56A 		vmul.f32	s12, s11, s11
+ 222:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecEF[2]);
+ 1192              		.loc 1 222 30 view .LVU376
+ 1193 008c 36EEC66A 		vsub.f32	s12, s13, s12
+ 222:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecEF[2]);
+ 1194              		.loc 1 222 51 view .LVU377
+ 1195 0090 25EE054A 		vmul.f32	s8, s10, s10
+ 222:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecEF[2]);
+ 1196              		.loc 1 222 44 view .LVU378
+ 1197 0094 36EE446A 		vsub.f32	s12, s12, s8
+ 222:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecEF[2]);
+ 1198              		.loc 1 222 66 view .LVU379
+ 1199 0098 90ED014A 		vldr.32	s8, [r0, #4]
+ 222:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecEF[2]);
+ 1200              		.loc 1 222 59 view .LVU380
+ 1201 009c 26EE046A 		vmul.f32	s12, s12, s8
+ 221:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecEF[1] +
+ 1202              		.loc 1 221 63 view .LVU381
+ 1203 00a0 77EE867A 		vadd.f32	s15, s15, s12
+ 223:modules/imu/ins_task.c **** 
+ 1204              		.loc 1 223 30 view .LVU382
+ 1205 00a4 27EE057A 		vmul.f32	s14, s14, s10
+ 223:modules/imu/ins_task.c **** 
+ 1206              		.loc 1 223 44 view .LVU383
+ 1207 00a8 65EEA45A 		vmul.f32	s11, s11, s9
+ 223:modules/imu/ins_task.c **** 
+ 1208              		.loc 1 223 37 view .LVU384
+ 1209 00ac 37EE257A 		vadd.f32	s14, s14, s11
+ 223:modules/imu/ins_task.c **** 
+ 1210              		.loc 1 223 59 view .LVU385
+ 1211 00b0 90ED026A 		vldr.32	s12, [r0, #8]
+ 223:modules/imu/ins_task.c **** 
+ 1212              		.loc 1 223 52 view .LVU386
+ 1213 00b4 27EE067A 		vmul.f32	s14, s14, s12
+ 222:modules/imu/ins_task.c ****                        (q[2] * q[3] + q[0] * q[1]) * vecEF[2]);
+ 1214              		.loc 1 222 70 view .LVU387
+ 1215 00b8 77EE877A 		vadd.f32	s15, s15, s14
+ 221:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecEF[1] +
+ 1216              		.loc 1 221 21 view .LVU388
+ 1217 00bc 77EEA77A 		vadd.f32	s15, s15, s15
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 31
+
+
+ 221:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[3] * q[3]) * vecEF[1] +
+ 1218              		.loc 1 221 14 view .LVU389
+ 1219 00c0 C1ED017A 		vstr.32	s15, [r1, #4]
+ 225:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecEF[1] +
+ 1220              		.loc 1 225 5 is_stmt 1 view .LVU390
+ 225:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecEF[1] +
+ 1221              		.loc 1 225 26 is_stmt 0 view .LVU391
+ 1222 00c4 D2ED015A 		vldr.32	s11, [r2, #4]
+ 225:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecEF[1] +
+ 1223              		.loc 1 225 33 view .LVU392
+ 1224 00c8 92ED037A 		vldr.32	s14, [r2, #12]
+ 225:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecEF[1] +
+ 1225              		.loc 1 225 30 view .LVU393
+ 1226 00cc 65EE877A 		vmul.f32	s15, s11, s14
+ 225:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecEF[1] +
+ 1227              		.loc 1 225 40 view .LVU394
+ 1228 00d0 92ED005A 		vldr.32	s10, [r2]
+ 225:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecEF[1] +
+ 1229              		.loc 1 225 47 view .LVU395
+ 1230 00d4 92ED026A 		vldr.32	s12, [r2, #8]
+ 225:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecEF[1] +
+ 1231              		.loc 1 225 44 view .LVU396
+ 1232 00d8 65EE064A 		vmul.f32	s9, s10, s12
+ 225:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecEF[1] +
+ 1233              		.loc 1 225 37 view .LVU397
+ 1234 00dc 77EEA47A 		vadd.f32	s15, s15, s9
+ 225:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecEF[1] +
+ 1235              		.loc 1 225 59 view .LVU398
+ 1236 00e0 D0ED004A 		vldr.32	s9, [r0]
+ 225:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecEF[1] +
+ 1237              		.loc 1 225 52 view .LVU399
+ 1238 00e4 67EEA47A 		vmul.f32	s15, s15, s9
+ 226:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[2] * q[2]) * vecEF[2]);
+ 1239              		.loc 1 226 30 view .LVU400
+ 1240 00e8 27EE067A 		vmul.f32	s14, s14, s12
+ 226:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[2] * q[2]) * vecEF[2]);
+ 1241              		.loc 1 226 44 view .LVU401
+ 1242 00ec 25EE855A 		vmul.f32	s10, s11, s10
+ 226:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[2] * q[2]) * vecEF[2]);
+ 1243              		.loc 1 226 37 view .LVU402
+ 1244 00f0 37EE457A 		vsub.f32	s14, s14, s10
+ 226:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[2] * q[2]) * vecEF[2]);
+ 1245              		.loc 1 226 59 view .LVU403
+ 1246 00f4 90ED015A 		vldr.32	s10, [r0, #4]
+ 226:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[2] * q[2]) * vecEF[2]);
+ 1247              		.loc 1 226 52 view .LVU404
+ 1248 00f8 27EE057A 		vmul.f32	s14, s14, s10
+ 225:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecEF[1] +
+ 1249              		.loc 1 225 63 view .LVU405
+ 1250 00fc 77EE877A 		vadd.f32	s15, s15, s14
+ 227:modules/imu/ins_task.c **** }
+ 1251              		.loc 1 227 37 view .LVU406
+ 1252 0100 65EEA55A 		vmul.f32	s11, s11, s11
+ 227:modules/imu/ins_task.c **** }
+ 1253              		.loc 1 227 30 view .LVU407
+ 1254 0104 76EEE56A 		vsub.f32	s13, s13, s11
+ 227:modules/imu/ins_task.c **** }
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 32
+
+
+ 1255              		.loc 1 227 51 view .LVU408
+ 1256 0108 26EE066A 		vmul.f32	s12, s12, s12
+ 227:modules/imu/ins_task.c **** }
+ 1257              		.loc 1 227 44 view .LVU409
+ 1258 010c 76EEC66A 		vsub.f32	s13, s13, s12
+ 227:modules/imu/ins_task.c **** }
+ 1259              		.loc 1 227 66 view .LVU410
+ 1260 0110 90ED027A 		vldr.32	s14, [r0, #8]
+ 227:modules/imu/ins_task.c **** }
+ 1261              		.loc 1 227 59 view .LVU411
+ 1262 0114 66EE876A 		vmul.f32	s13, s13, s14
+ 226:modules/imu/ins_task.c ****                        (0.5f - q[1] * q[1] - q[2] * q[2]) * vecEF[2]);
+ 1263              		.loc 1 226 63 view .LVU412
+ 1264 0118 77EEA67A 		vadd.f32	s15, s15, s13
+ 225:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecEF[1] +
+ 1265              		.loc 1 225 21 view .LVU413
+ 1266 011c 77EEA77A 		vadd.f32	s15, s15, s15
+ 225:modules/imu/ins_task.c ****                        (q[2] * q[3] - q[0] * q[1]) * vecEF[1] +
+ 1267              		.loc 1 225 14 view .LVU414
+ 1268 0120 C1ED027A 		vstr.32	s15, [r1, #8]
+ 228:modules/imu/ins_task.c **** 
+ 1269              		.loc 1 228 1 view .LVU415
+ 1270 0124 7047     		bx	lr
+ 1271              		.cfi_endproc
+ 1272              	.LFE282:
+ 1274              		.section	.text.INS_Task,"ax",%progbits
+ 1275              		.align	1
+ 1276              		.global	INS_Task
+ 1277              		.syntax unified
+ 1278              		.thumb
+ 1279              		.thumb_func
+ 1281              	INS_Task:
+ 1282              	.LFB280:
+ 121:modules/imu/ins_task.c ****     static uint32_t count = 0;
+ 1283              		.loc 1 121 1 is_stmt 1 view -0
+ 1284              		.cfi_startproc
+ 1285              		@ args = 0, pretend = 0, frame = 24
+ 1286              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1287 0000 70B5     		push	{r4, r5, r6, lr}
+ 1288              	.LCFI16:
+ 1289              		.cfi_def_cfa_offset 16
+ 1290              		.cfi_offset 4, -16
+ 1291              		.cfi_offset 5, -12
+ 1292              		.cfi_offset 6, -8
+ 1293              		.cfi_offset 14, -4
+ 1294 0002 86B0     		sub	sp, sp, #24
+ 1295              	.LCFI17:
+ 1296              		.cfi_def_cfa_offset 40
+ 122:modules/imu/ins_task.c ****     const float gravity[3] = {0, 0, 9.81f};
+ 1297              		.loc 1 122 5 view .LVU417
+ 123:modules/imu/ins_task.c **** 
+ 1298              		.loc 1 123 5 view .LVU418
+ 123:modules/imu/ins_task.c **** 
+ 1299              		.loc 1 123 17 is_stmt 0 view .LVU419
+ 1300 0004 0023     		movs	r3, #0
+ 1301 0006 0393     		str	r3, [sp, #12]	@ float
+ 1302 0008 0493     		str	r3, [sp, #16]	@ float
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 33
+
+
+ 1303 000a 504B     		ldr	r3, .L46
+ 1304 000c 0593     		str	r3, [sp, #20]	@ float
+ 125:modules/imu/ins_task.c ****     t += dt;
+ 1305              		.loc 1 125 5 is_stmt 1 view .LVU420
+ 125:modules/imu/ins_task.c ****     t += dt;
+ 1306              		.loc 1 125 10 is_stmt 0 view .LVU421
+ 1307 000e 5048     		ldr	r0, .L46+4
+ 1308 0010 FFF7FEFF 		bl	DWT_GetDeltaT
+ 1309              	.LVL70:
+ 125:modules/imu/ins_task.c ****     t += dt;
+ 1310              		.loc 1 125 8 view .LVU422
+ 1311 0014 4F4E     		ldr	r6, .L46+8
+ 1312 0016 86ED000A 		vstr.32	s0, [r6]
+ 126:modules/imu/ins_task.c **** 
+ 1313              		.loc 1 126 5 is_stmt 1 view .LVU423
+ 126:modules/imu/ins_task.c **** 
+ 1314              		.loc 1 126 7 is_stmt 0 view .LVU424
+ 1315 001a 4F4B     		ldr	r3, .L46+12
+ 1316 001c D3ED007A 		vldr.32	s15, [r3]
+ 1317 0020 77EE807A 		vadd.f32	s15, s15, s0
+ 1318 0024 C3ED007A 		vstr.32	s15, [r3]
+ 129:modules/imu/ins_task.c ****     {
+ 1319              		.loc 1 129 5 is_stmt 1 view .LVU425
+ 1320              	.LBB7:
+ 131:modules/imu/ins_task.c **** 
+ 1321              		.loc 1 131 9 view .LVU426
+ 1322 0028 4C4D     		ldr	r5, .L46+16
+ 1323 002a 2846     		mov	r0, r5
+ 1324 002c FFF7FEFF 		bl	BMI088_Read
+ 1325              	.LVL71:
+ 133:modules/imu/ins_task.c ****         INS.Accel[Y] = BMI088.Accel[Y];
+ 1326              		.loc 1 133 9 view .LVU427
+ 133:modules/imu/ins_task.c ****         INS.Accel[Y] = BMI088.Accel[Y];
+ 1327              		.loc 1 133 36 is_stmt 0 view .LVU428
+ 1328 0030 2B68     		ldr	r3, [r5]	@ float
+ 133:modules/imu/ins_task.c ****         INS.Accel[Y] = BMI088.Accel[Y];
+ 1329              		.loc 1 133 22 view .LVU429
+ 1330 0032 4B4C     		ldr	r4, .L46+20
+ 1331 0034 E365     		str	r3, [r4, #92]	@ float
+ 134:modules/imu/ins_task.c ****         INS.Accel[Z] = BMI088.Accel[Z];
+ 1332              		.loc 1 134 9 is_stmt 1 view .LVU430
+ 134:modules/imu/ins_task.c ****         INS.Accel[Z] = BMI088.Accel[Z];
+ 1333              		.loc 1 134 36 is_stmt 0 view .LVU431
+ 1334 0036 6B68     		ldr	r3, [r5, #4]	@ float
+ 134:modules/imu/ins_task.c ****         INS.Accel[Z] = BMI088.Accel[Z];
+ 1335              		.loc 1 134 22 view .LVU432
+ 1336 0038 2366     		str	r3, [r4, #96]	@ float
+ 135:modules/imu/ins_task.c ****         INS.Gyro[X] = BMI088.Gyro[X];
+ 1337              		.loc 1 135 9 is_stmt 1 view .LVU433
+ 135:modules/imu/ins_task.c ****         INS.Gyro[X] = BMI088.Gyro[X];
+ 1338              		.loc 1 135 36 is_stmt 0 view .LVU434
+ 1339 003a AB68     		ldr	r3, [r5, #8]	@ float
+ 135:modules/imu/ins_task.c ****         INS.Gyro[X] = BMI088.Gyro[X];
+ 1340              		.loc 1 135 22 view .LVU435
+ 1341 003c 6366     		str	r3, [r4, #100]	@ float
+ 136:modules/imu/ins_task.c ****         INS.Gyro[Y] = BMI088.Gyro[Y];
+ 1342              		.loc 1 136 9 is_stmt 1 view .LVU436
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 34
+
+
+ 136:modules/imu/ins_task.c ****         INS.Gyro[Y] = BMI088.Gyro[Y];
+ 1343              		.loc 1 136 34 is_stmt 0 view .LVU437
+ 1344 003e EB68     		ldr	r3, [r5, #12]	@ float
+ 136:modules/imu/ins_task.c ****         INS.Gyro[Y] = BMI088.Gyro[Y];
+ 1345              		.loc 1 136 21 view .LVU438
+ 1346 0040 2365     		str	r3, [r4, #80]	@ float
+ 137:modules/imu/ins_task.c ****         INS.Gyro[Z] = BMI088.Gyro[Z];
+ 1347              		.loc 1 137 9 is_stmt 1 view .LVU439
+ 137:modules/imu/ins_task.c ****         INS.Gyro[Z] = BMI088.Gyro[Z];
+ 1348              		.loc 1 137 34 is_stmt 0 view .LVU440
+ 1349 0042 2B69     		ldr	r3, [r5, #16]	@ float
+ 137:modules/imu/ins_task.c ****         INS.Gyro[Z] = BMI088.Gyro[Z];
+ 1350              		.loc 1 137 21 view .LVU441
+ 1351 0044 6365     		str	r3, [r4, #84]	@ float
+ 138:modules/imu/ins_task.c **** 
+ 1352              		.loc 1 138 9 is_stmt 1 view .LVU442
+ 138:modules/imu/ins_task.c **** 
+ 1353              		.loc 1 138 34 is_stmt 0 view .LVU443
+ 1354 0046 6B69     		ldr	r3, [r5, #20]	@ float
+ 138:modules/imu/ins_task.c **** 
+ 1355              		.loc 1 138 21 view .LVU444
+ 1356 0048 A365     		str	r3, [r4, #88]	@ float
+ 141:modules/imu/ins_task.c **** 
+ 1357              		.loc 1 141 9 is_stmt 1 view .LVU445
+ 1358 004a 04F15C02 		add	r2, r4, #92
+ 1359 004e 04F15001 		add	r1, r4, #80
+ 1360 0052 4448     		ldr	r0, .L46+24
+ 1361 0054 FFF7FEFF 		bl	IMU_Param_Correction
+ 1362              	.LVL72:
+ 148:modules/imu/ins_task.c **** 
+ 1363              		.loc 1 148 9 view .LVU446
+ 1364 0058 96ED003A 		vldr.32	s6, [r6]
+ 1365 005c D4ED192A 		vldr.32	s5, [r4, #100]
+ 1366 0060 94ED182A 		vldr.32	s4, [r4, #96]
+ 1367 0064 D4ED171A 		vldr.32	s3, [r4, #92]
+ 1368 0068 94ED161A 		vldr.32	s2, [r4, #88]
+ 1369 006c D4ED150A 		vldr.32	s1, [r4, #84]
+ 1370 0070 94ED140A 		vldr.32	s0, [r4, #80]
+ 1371 0074 FFF7FEFF 		bl	IMU_QuaternionEKF_Update
+ 1372              	.LVL73:
+ 150:modules/imu/ins_task.c **** 
+ 1373              		.loc 1 150 9 view .LVU447
+ 1374 0078 3B4B     		ldr	r3, .L46+28
+ 1375 007a 0FCB     		ldm	r3, {r0, r1, r2, r3}
+ 1376 007c 84E80F00 		stm	r4, {r0, r1, r2, r3}
+ 153:modules/imu/ins_task.c ****         BodyFrameToEarthFrame(yb, INS.yn, INS.q);
+ 1377              		.loc 1 153 9 view .LVU448
+ 1378 0080 2246     		mov	r2, r4
+ 1379 0082 04F12C01 		add	r1, r4, #44
+ 1380 0086 3948     		ldr	r0, .L46+32
+ 1381 0088 FFF7FEFF 		bl	BodyFrameToEarthFrame
+ 1382              	.LVL74:
+ 154:modules/imu/ins_task.c ****         BodyFrameToEarthFrame(zb, INS.zn, INS.q);
+ 1383              		.loc 1 154 9 view .LVU449
+ 1384 008c 2246     		mov	r2, r4
+ 1385 008e 04F13801 		add	r1, r4, #56
+ 1386 0092 3748     		ldr	r0, .L46+36
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 35
+
+
+ 1387 0094 FFF7FEFF 		bl	BodyFrameToEarthFrame
+ 1388              	.LVL75:
+ 155:modules/imu/ins_task.c **** 
+ 1389              		.loc 1 155 9 view .LVU450
+ 1390 0098 2246     		mov	r2, r4
+ 1391 009a 04F14401 		add	r1, r4, #68
+ 1392 009e 3548     		ldr	r0, .L46+40
+ 1393 00a0 FFF7FEFF 		bl	BodyFrameToEarthFrame
+ 1394              	.LVL76:
+ 158:modules/imu/ins_task.c ****         EarthFrameToBodyFrame(gravity, gravity_b, INS.q);
+ 1395              		.loc 1 158 9 view .LVU451
+ 159:modules/imu/ins_task.c ****         for (uint8_t i = 0; i < 3; ++i) // 同样过一个低通滤波
+ 1396              		.loc 1 159 9 view .LVU452
+ 1397 00a4 2246     		mov	r2, r4
+ 1398 00a6 6946     		mov	r1, sp
+ 1399 00a8 03A8     		add	r0, sp, #12
+ 1400 00aa FFF7FEFF 		bl	EarthFrameToBodyFrame
+ 1401              	.LVL77:
+ 160:modules/imu/ins_task.c ****         {
+ 1402              		.loc 1 160 9 view .LVU453
+ 1403              	.LBB8:
+ 160:modules/imu/ins_task.c ****         {
+ 1404              		.loc 1 160 14 view .LVU454
+ 160:modules/imu/ins_task.c ****         {
+ 1405              		.loc 1 160 22 is_stmt 0 view .LVU455
+ 1406 00ae 0023     		movs	r3, #0
+ 160:modules/imu/ins_task.c ****         {
+ 1407              		.loc 1 160 9 view .LVU456
+ 1408 00b0 27E0     		b	.L41
+ 1409              	.LVL78:
+ 1410              	.L42:
+ 162:modules/imu/ins_task.c ****         }
+ 1411              		.loc 1 162 13 is_stmt 1 discriminator 3 view .LVU457
+ 162:modules/imu/ins_task.c ****         }
+ 1412              		.loc 1 162 46 is_stmt 0 discriminator 3 view .LVU458
+ 1413 00b2 2B4A     		ldr	r2, .L46+20
+ 1414 00b4 03F11601 		add	r1, r3, #22
+ 1415 00b8 02EB8101 		add	r1, r2, r1, lsl #2
+ 1416 00bc 91ED017A 		vldr.32	s14, [r1, #4]
+ 162:modules/imu/ins_task.c ****         }
+ 1417              		.loc 1 162 61 discriminator 3 view .LVU459
+ 1418 00c0 06A9     		add	r1, sp, #24
+ 1419 00c2 01EB8301 		add	r1, r1, r3, lsl #2
+ 1420 00c6 51ED067A 		vldr.32	s15, [r1, #-24]
+ 162:modules/imu/ins_task.c ****         }
+ 1421              		.loc 1 162 50 discriminator 3 view .LVU460
+ 1422 00ca 37EE677A 		vsub.f32	s14, s14, s15
+ 162:modules/imu/ins_task.c ****         }
+ 1423              		.loc 1 162 66 discriminator 3 view .LVU461
+ 1424 00ce 2149     		ldr	r1, .L46+8
+ 1425 00d0 D1ED007A 		vldr.32	s15, [r1]
+ 1426 00d4 27EE277A 		vmul.f32	s14, s14, s15
+ 162:modules/imu/ins_task.c ****         }
+ 1427              		.loc 1 162 77 discriminator 3 view .LVU462
+ 1428 00d8 D2ED0A6A 		vldr.32	s13, [r2, #40]
+ 162:modules/imu/ins_task.c ****         }
+ 1429              		.loc 1 162 87 discriminator 3 view .LVU463
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 36
+
+
+ 1430 00dc 77EEA67A 		vadd.f32	s15, s15, s13
+ 162:modules/imu/ins_task.c ****         }
+ 1431              		.loc 1 162 71 discriminator 3 view .LVU464
+ 1432 00e0 87EE276A 		vdiv.f32	s12, s14, s15
+ 162:modules/imu/ins_task.c ****         }
+ 1433              		.loc 1 162 112 discriminator 3 view .LVU465
+ 1434 00e4 191D     		adds	r1, r3, #4
+ 1435 00e6 02EB8102 		add	r2, r2, r1, lsl #2
+ 1436 00ea 92ED007A 		vldr.32	s14, [r2]
+ 162:modules/imu/ins_task.c ****         }
+ 1437              		.loc 1 162 116 discriminator 3 view .LVU466
+ 1438 00ee 66EE876A 		vmul.f32	s13, s13, s14
+ 162:modules/imu/ins_task.c ****         }
+ 1439              		.loc 1 162 131 discriminator 3 view .LVU467
+ 1440 00f2 86EEA77A 		vdiv.f32	s14, s13, s15
+ 162:modules/imu/ins_task.c ****         }
+ 1441              		.loc 1 162 93 discriminator 3 view .LVU468
+ 1442 00f6 76EE077A 		vadd.f32	s15, s12, s14
+ 162:modules/imu/ins_task.c ****         }
+ 1443              		.loc 1 162 34 discriminator 3 view .LVU469
+ 1444 00fa C2ED007A 		vstr.32	s15, [r2]
+ 160:modules/imu/ins_task.c ****         {
+ 1445              		.loc 1 160 36 is_stmt 1 discriminator 3 view .LVU470
+ 1446 00fe 0133     		adds	r3, r3, #1
+ 1447              	.LVL79:
+ 160:modules/imu/ins_task.c ****         {
+ 1448              		.loc 1 160 36 is_stmt 0 discriminator 3 view .LVU471
+ 1449 0100 DBB2     		uxtb	r3, r3
+ 1450              	.LVL80:
+ 1451              	.L41:
+ 160:modules/imu/ins_task.c ****         {
+ 1452              		.loc 1 160 31 is_stmt 1 discriminator 1 view .LVU472
+ 1453 0102 022B     		cmp	r3, #2
+ 1454 0104 D5D9     		bls	.L42
+ 1455              	.LBE8:
+ 164:modules/imu/ins_task.c **** 
+ 1456              		.loc 1 164 9 view .LVU473
+ 1457 0106 164C     		ldr	r4, .L46+20
+ 1458 0108 2246     		mov	r2, r4
+ 1459 010a 04F11C01 		add	r1, r4, #28
+ 1460 010e 04F11000 		add	r0, r4, #16
+ 1461 0112 FFF7FEFF 		bl	BodyFrameToEarthFrame
+ 1462              	.LVL81:
+ 166:modules/imu/ins_task.c ****         INS.Pitch = QEKF_INS.Pitch;
+ 1463              		.loc 1 166 9 view .LVU474
+ 166:modules/imu/ins_task.c ****         INS.Pitch = QEKF_INS.Pitch;
+ 1464              		.loc 1 166 27 is_stmt 0 view .LVU475
+ 1465 0116 184B     		ldr	r3, .L46+44
+ 1466 0118 D3F8A821 		ldr	r2, [r3, #424]	@ float
+ 166:modules/imu/ins_task.c ****         INS.Pitch = QEKF_INS.Pitch;
+ 1467              		.loc 1 166 17 view .LVU476
+ 1468 011c 2267     		str	r2, [r4, #112]	@ float
+ 167:modules/imu/ins_task.c ****         INS.Roll = QEKF_INS.Roll;
+ 1469              		.loc 1 167 9 is_stmt 1 view .LVU477
+ 167:modules/imu/ins_task.c ****         INS.Roll = QEKF_INS.Roll;
+ 1470              		.loc 1 167 29 is_stmt 0 view .LVU478
+ 1471 011e D3F8A421 		ldr	r2, [r3, #420]	@ float
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 37
+
+
+ 167:modules/imu/ins_task.c ****         INS.Roll = QEKF_INS.Roll;
+ 1472              		.loc 1 167 19 view .LVU479
+ 1473 0122 E266     		str	r2, [r4, #108]	@ float
+ 168:modules/imu/ins_task.c ****         INS.YawTotalAngle = QEKF_INS.YawTotalAngle;
+ 1474              		.loc 1 168 9 is_stmt 1 view .LVU480
+ 168:modules/imu/ins_task.c ****         INS.YawTotalAngle = QEKF_INS.YawTotalAngle;
+ 1475              		.loc 1 168 28 is_stmt 0 view .LVU481
+ 1476 0124 D3F8A021 		ldr	r2, [r3, #416]	@ float
+ 168:modules/imu/ins_task.c ****         INS.YawTotalAngle = QEKF_INS.YawTotalAngle;
+ 1477              		.loc 1 168 18 view .LVU482
+ 1478 0128 A266     		str	r2, [r4, #104]	@ float
+ 169:modules/imu/ins_task.c **** 
+ 1479              		.loc 1 169 9 is_stmt 1 view .LVU483
+ 169:modules/imu/ins_task.c **** 
+ 1480              		.loc 1 169 37 is_stmt 0 view .LVU484
+ 1481 012a D3F8AC31 		ldr	r3, [r3, #428]	@ float
+ 169:modules/imu/ins_task.c **** 
+ 1482              		.loc 1 169 27 view .LVU485
+ 1483 012e 6367     		str	r3, [r4, #116]	@ float
+ 1484              	.LBE7:
+ 176:modules/imu/ins_task.c ****     {
+ 1485              		.loc 1 176 5 is_stmt 1 view .LVU486
+ 176:modules/imu/ins_task.c ****     {
+ 1486              		.loc 1 176 16 is_stmt 0 view .LVU487
+ 1487 0130 124B     		ldr	r3, .L46+48
+ 1488 0132 1B68     		ldr	r3, [r3]
+ 176:modules/imu/ins_task.c ****     {
+ 1489              		.loc 1 176 8 view .LVU488
+ 1490 0134 13F0010F 		tst	r3, #1
+ 1491 0138 05D0     		beq	.L45
+ 1492              	.L43:
+ 182:modules/imu/ins_task.c ****     {
+ 1493              		.loc 1 182 5 is_stmt 1 view .LVU489
+ 182:modules/imu/ins_task.c ****     {
+ 1494              		.loc 1 182 15 is_stmt 0 view .LVU490
+ 1495 013a 104A     		ldr	r2, .L46+48
+ 1496 013c 1368     		ldr	r3, [r2]
+ 1497 013e 0133     		adds	r3, r3, #1
+ 1498 0140 1360     		str	r3, [r2]
+ 185:modules/imu/ins_task.c **** }
+ 1499              		.loc 1 185 5 is_stmt 1 view .LVU491
+ 186:modules/imu/ins_task.c **** 
+ 1500              		.loc 1 186 1 is_stmt 0 view .LVU492
+ 1501 0142 06B0     		add	sp, sp, #24
+ 1502              	.LCFI18:
+ 1503              		.cfi_remember_state
+ 1504              		.cfi_def_cfa_offset 16
+ 1505              		@ sp needed
+ 1506 0144 70BD     		pop	{r4, r5, r6, pc}
+ 1507              	.L45:
+ 1508              	.LCFI19:
+ 1509              		.cfi_restore_state
+ 179:modules/imu/ins_task.c ****     }
+ 1510              		.loc 1 179 9 is_stmt 1 view .LVU493
+ 1511 0146 FFF7FEFF 		bl	IMU_Temperature_Ctrl
+ 1512              	.LVL82:
+ 1513 014a F6E7     		b	.L43
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 38
+
+
+ 1514              	.L47:
+ 1515              		.align	2
+ 1516              	.L46:
+ 1517 014c C3F51C41 		.word	1092416963
+ 1518 0150 00000000 		.word	INS_DWT_Count
+ 1519 0154 00000000 		.word	dt
+ 1520 0158 00000000 		.word	t
+ 1521 015c 00000000 		.word	BMI088
+ 1522 0160 00000000 		.word	INS
+ 1523 0164 00000000 		.word	IMU_Param
+ 1524 0168 50010000 		.word	QEKF_INS+336
+ 1525 016c 00000000 		.word	xb
+ 1526 0170 00000000 		.word	yb
+ 1527 0174 00000000 		.word	zb
+ 1528 0178 00000000 		.word	QEKF_INS
+ 1529 017c 00000000 		.word	count.12
+ 1530              		.cfi_endproc
+ 1531              	.LFE280:
+ 1533              		.section	.text.QuaternionUpdate,"ax",%progbits
+ 1534              		.align	1
+ 1535              		.global	QuaternionUpdate
+ 1536              		.syntax unified
+ 1537              		.thumb
+ 1538              		.thumb_func
+ 1540              	QuaternionUpdate:
+ 1541              	.LVL83:
+ 1542              	.LFB284:
+ 299:modules/imu/ins_task.c **** 
+ 300:modules/imu/ins_task.c **** //------------------------------------functions below are not used in this demo--------------------
+ 301:modules/imu/ins_task.c **** //----------------------------------you can read them for learning or programming------------------
+ 302:modules/imu/ins_task.c **** //----------------------------------they could also be helpful for further design------------------
+ 303:modules/imu/ins_task.c **** 
+ 304:modules/imu/ins_task.c **** /**
+ 305:modules/imu/ins_task.c ****  * @brief        Update quaternion
+ 306:modules/imu/ins_task.c ****  */
+ 307:modules/imu/ins_task.c **** void QuaternionUpdate(float *q, float gx, float gy, float gz, float dt)
+ 308:modules/imu/ins_task.c **** {
+ 1543              		.loc 1 308 1 view -0
+ 1544              		.cfi_startproc
+ 1545              		@ args = 0, pretend = 0, frame = 0
+ 1546              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1547              		@ link register save eliminated.
+ 309:modules/imu/ins_task.c ****     float qa, qb, qc;
+ 1548              		.loc 1 309 5 view .LVU495
+ 310:modules/imu/ins_task.c **** 
+ 311:modules/imu/ins_task.c ****     gx *= 0.5f * dt;
+ 1549              		.loc 1 311 5 view .LVU496
+ 1550              		.loc 1 311 16 is_stmt 0 view .LVU497
+ 1551 0000 F6EE007A 		vmov.f32	s15, #5.0e-1
+ 1552 0004 61EEA71A 		vmul.f32	s3, s3, s15
+ 1553              	.LVL84:
+ 1554              		.loc 1 311 8 view .LVU498
+ 1555 0008 21EE800A 		vmul.f32	s0, s3, s0
+ 1556              	.LVL85:
+ 312:modules/imu/ins_task.c ****     gy *= 0.5f * dt;
+ 1557              		.loc 1 312 5 is_stmt 1 view .LVU499
+ 1558              		.loc 1 312 8 is_stmt 0 view .LVU500
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 39
+
+
+ 1559 000c 61EEA00A 		vmul.f32	s1, s3, s1
+ 1560              	.LVL86:
+ 313:modules/imu/ins_task.c ****     gz *= 0.5f * dt;
+ 1561              		.loc 1 313 5 is_stmt 1 view .LVU501
+ 1562              		.loc 1 313 8 is_stmt 0 view .LVU502
+ 1563 0010 21EE811A 		vmul.f32	s2, s3, s2
+ 1564              	.LVL87:
+ 314:modules/imu/ins_task.c ****     qa = q[0];
+ 1565              		.loc 1 314 5 is_stmt 1 view .LVU503
+ 1566              		.loc 1 314 8 is_stmt 0 view .LVU504
+ 1567 0014 D0ED005A 		vldr.32	s11, [r0]
+ 1568              	.LVL88:
+ 315:modules/imu/ins_task.c ****     qb = q[1];
+ 1569              		.loc 1 315 5 is_stmt 1 view .LVU505
+ 1570              		.loc 1 315 8 is_stmt 0 view .LVU506
+ 1571 0018 90ED016A 		vldr.32	s12, [r0, #4]
+ 1572              	.LVL89:
+ 316:modules/imu/ins_task.c ****     qc = q[2];
+ 1573              		.loc 1 316 5 is_stmt 1 view .LVU507
+ 1574              		.loc 1 316 8 is_stmt 0 view .LVU508
+ 1575 001c D0ED026A 		vldr.32	s13, [r0, #8]
+ 1576              	.LVL90:
+ 317:modules/imu/ins_task.c ****     q[0] += (-qb * gx - qc * gy - q[3] * gz);
+ 1577              		.loc 1 317 5 is_stmt 1 view .LVU509
+ 1578              		.loc 1 317 18 is_stmt 0 view .LVU510
+ 1579 0020 66EE407A 		vnmul.f32	s15, s12, s0
+ 1580              		.loc 1 317 28 view .LVU511
+ 1581 0024 20EEA67A 		vmul.f32	s14, s1, s13
+ 1582              		.loc 1 317 23 view .LVU512
+ 1583 0028 77EEC77A 		vsub.f32	s15, s15, s14
+ 1584              		.loc 1 317 36 view .LVU513
+ 1585 002c 90ED037A 		vldr.32	s14, [r0, #12]
+ 1586              		.loc 1 317 40 view .LVU514
+ 1587 0030 27EE015A 		vmul.f32	s10, s14, s2
+ 1588              		.loc 1 317 33 view .LVU515
+ 1589 0034 77EEC57A 		vsub.f32	s15, s15, s10
+ 1590              		.loc 1 317 10 view .LVU516
+ 1591 0038 77EEA57A 		vadd.f32	s15, s15, s11
+ 1592 003c C0ED007A 		vstr.32	s15, [r0]
+ 318:modules/imu/ins_task.c ****     q[1] += (qa * gx + qc * gz - q[3] * gy);
+ 1593              		.loc 1 318 5 is_stmt 1 view .LVU517
+ 1594              		.loc 1 318 17 is_stmt 0 view .LVU518
+ 1595 0040 60EE257A 		vmul.f32	s15, s0, s11
+ 1596              		.loc 1 318 27 view .LVU519
+ 1597 0044 21EE265A 		vmul.f32	s10, s2, s13
+ 1598              		.loc 1 318 22 view .LVU520
+ 1599 0048 77EE857A 		vadd.f32	s15, s15, s10
+ 1600              		.loc 1 318 39 view .LVU521
+ 1601 004c 27EE205A 		vmul.f32	s10, s14, s1
+ 1602              		.loc 1 318 32 view .LVU522
+ 1603 0050 77EEC57A 		vsub.f32	s15, s15, s10
+ 1604              		.loc 1 318 10 view .LVU523
+ 1605 0054 77EE867A 		vadd.f32	s15, s15, s12
+ 1606 0058 C0ED017A 		vstr.32	s15, [r0, #4]
+ 319:modules/imu/ins_task.c ****     q[2] += (qa * gy - qb * gz + q[3] * gx);
+ 1607              		.loc 1 319 5 is_stmt 1 view .LVU524
+ 1608              		.loc 1 319 17 is_stmt 0 view .LVU525
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 40
+
+
+ 1609 005c 60EEA57A 		vmul.f32	s15, s1, s11
+ 1610              		.loc 1 319 27 view .LVU526
+ 1611 0060 21EE065A 		vmul.f32	s10, s2, s12
+ 1612              		.loc 1 319 22 view .LVU527
+ 1613 0064 77EEC57A 		vsub.f32	s15, s15, s10
+ 1614              		.loc 1 319 39 view .LVU528
+ 1615 0068 27EE005A 		vmul.f32	s10, s14, s0
+ 1616              		.loc 1 319 32 view .LVU529
+ 1617 006c 77EE857A 		vadd.f32	s15, s15, s10
+ 1618              		.loc 1 319 10 view .LVU530
+ 1619 0070 77EEA67A 		vadd.f32	s15, s15, s13
+ 1620 0074 C0ED027A 		vstr.32	s15, [r0, #8]
+ 320:modules/imu/ins_task.c ****     q[3] += (qa * gz + qb * gy - qc * gx);
+ 1621              		.loc 1 320 5 is_stmt 1 view .LVU531
+ 1622              		.loc 1 320 17 is_stmt 0 view .LVU532
+ 1623 0078 21EE251A 		vmul.f32	s2, s2, s11
+ 1624              	.LVL91:
+ 1625              		.loc 1 320 27 view .LVU533
+ 1626 007c 60EE860A 		vmul.f32	s1, s1, s12
+ 1627              	.LVL92:
+ 1628              		.loc 1 320 22 view .LVU534
+ 1629 0080 31EE201A 		vadd.f32	s2, s2, s1
+ 1630              		.loc 1 320 37 view .LVU535
+ 1631 0084 20EE260A 		vmul.f32	s0, s0, s13
+ 1632              	.LVL93:
+ 1633              		.loc 1 320 32 view .LVU536
+ 1634 0088 31EE401A 		vsub.f32	s2, s2, s0
+ 1635              		.loc 1 320 10 view .LVU537
+ 1636 008c 37EE017A 		vadd.f32	s14, s14, s2
+ 1637 0090 80ED037A 		vstr.32	s14, [r0, #12]
+ 321:modules/imu/ins_task.c **** }
+ 1638              		.loc 1 321 1 view .LVU538
+ 1639 0094 7047     		bx	lr
+ 1640              		.cfi_endproc
+ 1641              	.LFE284:
+ 1643              		.section	.text.QuaternionToEularAngle,"ax",%progbits
+ 1644              		.align	1
+ 1645              		.global	QuaternionToEularAngle
+ 1646              		.syntax unified
+ 1647              		.thumb
+ 1648              		.thumb_func
+ 1650              	QuaternionToEularAngle:
+ 1651              	.LVL94:
+ 1652              	.LFB285:
+ 322:modules/imu/ins_task.c **** 
+ 323:modules/imu/ins_task.c **** /**
+ 324:modules/imu/ins_task.c ****  * @brief        Convert quaternion to eular angle
+ 325:modules/imu/ins_task.c ****  */
+ 326:modules/imu/ins_task.c **** void QuaternionToEularAngle(float *q, float *Yaw, float *Pitch, float *Roll)
+ 327:modules/imu/ins_task.c **** {
+ 1653              		.loc 1 327 1 is_stmt 1 view -0
+ 1654              		.cfi_startproc
+ 1655              		@ args = 0, pretend = 0, frame = 0
+ 1656              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1657              		.loc 1 327 1 is_stmt 0 view .LVU540
+ 1658 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+ 1659              	.LCFI20:
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 41
+
+
+ 1660              		.cfi_def_cfa_offset 24
+ 1661              		.cfi_offset 3, -24
+ 1662              		.cfi_offset 4, -20
+ 1663              		.cfi_offset 5, -16
+ 1664              		.cfi_offset 6, -12
+ 1665              		.cfi_offset 7, -8
+ 1666              		.cfi_offset 14, -4
+ 1667 0002 2DED028B 		vpush.64	{d8}
+ 1668              	.LCFI21:
+ 1669              		.cfi_def_cfa_offset 32
+ 1670              		.cfi_offset 80, -32
+ 1671              		.cfi_offset 81, -28
+ 1672 0006 0446     		mov	r4, r0
+ 1673 0008 0F46     		mov	r7, r1
+ 1674 000a 1646     		mov	r6, r2
+ 1675 000c 1D46     		mov	r5, r3
+ 328:modules/imu/ins_task.c ****     *Yaw = atan2f(2.0f * (q[0] * q[3] + q[1] * q[2]), 2.0f * (q[0] * q[0] + q[1] * q[1]) - 1.0f) * 
+ 1676              		.loc 1 328 5 is_stmt 1 view .LVU541
+ 1677              		.loc 1 328 28 is_stmt 0 view .LVU542
+ 1678 000e D0ED000A 		vldr.32	s1, [r0]
+ 1679              		.loc 1 328 35 view .LVU543
+ 1680 0012 90ED030A 		vldr.32	s0, [r0, #12]
+ 1681              		.loc 1 328 32 view .LVU544
+ 1682 0016 20EE800A 		vmul.f32	s0, s1, s0
+ 1683              		.loc 1 328 42 view .LVU545
+ 1684 001a D0ED017A 		vldr.32	s15, [r0, #4]
+ 1685              		.loc 1 328 49 view .LVU546
+ 1686 001e 90ED027A 		vldr.32	s14, [r0, #8]
+ 1687              		.loc 1 328 46 view .LVU547
+ 1688 0022 27EE877A 		vmul.f32	s14, s15, s14
+ 1689              		.loc 1 328 39 view .LVU548
+ 1690 0026 30EE070A 		vadd.f32	s0, s0, s14
+ 1691              		.loc 1 328 68 view .LVU549
+ 1692 002a 60EEA00A 		vmul.f32	s1, s1, s1
+ 1693              		.loc 1 328 82 view .LVU550
+ 1694 002e 67EEA77A 		vmul.f32	s15, s15, s15
+ 1695              		.loc 1 328 75 view .LVU551
+ 1696 0032 70EEA70A 		vadd.f32	s1, s1, s15
+ 1697              		.loc 1 328 60 view .LVU552
+ 1698 0036 70EEA00A 		vadd.f32	s1, s1, s1
+ 1699              		.loc 1 328 12 view .LVU553
+ 1700 003a F7EE008A 		vmov.f32	s17, #1.0e+0
+ 1701 003e 70EEE80A 		vsub.f32	s1, s1, s17
+ 1702 0042 30EE000A 		vadd.f32	s0, s0, s0
+ 1703 0046 FFF7FEFF 		bl	atan2f
+ 1704              	.LVL95:
+ 1705              		.loc 1 328 98 view .LVU554
+ 1706 004a 9FED1F8A 		vldr.32	s16, .L51
+ 1707 004e 20EE080A 		vmul.f32	s0, s0, s16
+ 1708              		.loc 1 328 10 view .LVU555
+ 1709 0052 87ED000A 		vstr.32	s0, [r7]
+ 329:modules/imu/ins_task.c ****     *Pitch = atan2f(2.0f * (q[0] * q[1] + q[2] * q[3]), 2.0f * (q[0] * q[0] + q[3] * q[3]) - 1.0f) 
+ 1710              		.loc 1 329 5 is_stmt 1 view .LVU556
+ 1711              		.loc 1 329 30 is_stmt 0 view .LVU557
+ 1712 0056 D4ED000A 		vldr.32	s1, [r4]
+ 1713              		.loc 1 329 37 view .LVU558
+ 1714 005a 94ED010A 		vldr.32	s0, [r4, #4]
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 42
+
+
+ 1715              		.loc 1 329 34 view .LVU559
+ 1716 005e 20EE800A 		vmul.f32	s0, s1, s0
+ 1717              		.loc 1 329 44 view .LVU560
+ 1718 0062 94ED027A 		vldr.32	s14, [r4, #8]
+ 1719              		.loc 1 329 51 view .LVU561
+ 1720 0066 D4ED037A 		vldr.32	s15, [r4, #12]
+ 1721              		.loc 1 329 48 view .LVU562
+ 1722 006a 27EE277A 		vmul.f32	s14, s14, s15
+ 1723              		.loc 1 329 41 view .LVU563
+ 1724 006e 30EE070A 		vadd.f32	s0, s0, s14
+ 1725              		.loc 1 329 70 view .LVU564
+ 1726 0072 60EEA00A 		vmul.f32	s1, s1, s1
+ 1727              		.loc 1 329 84 view .LVU565
+ 1728 0076 67EEA77A 		vmul.f32	s15, s15, s15
+ 1729              		.loc 1 329 77 view .LVU566
+ 1730 007a 70EEA70A 		vadd.f32	s1, s1, s15
+ 1731              		.loc 1 329 62 view .LVU567
+ 1732 007e 70EEA00A 		vadd.f32	s1, s1, s1
+ 1733              		.loc 1 329 14 view .LVU568
+ 1734 0082 70EEE80A 		vsub.f32	s1, s1, s17
+ 1735 0086 30EE000A 		vadd.f32	s0, s0, s0
+ 1736 008a FFF7FEFF 		bl	atan2f
+ 1737              	.LVL96:
+ 1738              		.loc 1 329 100 view .LVU569
+ 1739 008e 20EE080A 		vmul.f32	s0, s0, s16
+ 1740              		.loc 1 329 12 view .LVU570
+ 1741 0092 86ED000A 		vstr.32	s0, [r6]
+ 330:modules/imu/ins_task.c ****     *Roll = asinf(2.0f * (q[0] * q[2] - q[1] * q[3])) * 57.295779513f;
+ 1742              		.loc 1 330 5 is_stmt 1 view .LVU571
+ 1743              		.loc 1 330 28 is_stmt 0 view .LVU572
+ 1744 0096 94ED000A 		vldr.32	s0, [r4]
+ 1745              		.loc 1 330 35 view .LVU573
+ 1746 009a D4ED027A 		vldr.32	s15, [r4, #8]
+ 1747              		.loc 1 330 32 view .LVU574
+ 1748 009e 20EE270A 		vmul.f32	s0, s0, s15
+ 1749              		.loc 1 330 42 view .LVU575
+ 1750 00a2 D4ED017A 		vldr.32	s15, [r4, #4]
+ 1751              		.loc 1 330 49 view .LVU576
+ 1752 00a6 94ED037A 		vldr.32	s14, [r4, #12]
+ 1753              		.loc 1 330 46 view .LVU577
+ 1754 00aa 67EE877A 		vmul.f32	s15, s15, s14
+ 1755              		.loc 1 330 39 view .LVU578
+ 1756 00ae 30EE670A 		vsub.f32	s0, s0, s15
+ 1757              		.loc 1 330 13 view .LVU579
+ 1758 00b2 30EE000A 		vadd.f32	s0, s0, s0
+ 1759 00b6 FFF7FEFF 		bl	asinf
+ 1760              	.LVL97:
+ 1761              		.loc 1 330 55 view .LVU580
+ 1762 00ba 20EE080A 		vmul.f32	s0, s0, s16
+ 1763              		.loc 1 330 11 view .LVU581
+ 1764 00be 85ED000A 		vstr.32	s0, [r5]
+ 331:modules/imu/ins_task.c **** }
+ 1765              		.loc 1 331 1 view .LVU582
+ 1766 00c2 BDEC028B 		vldm	sp!, {d8}
+ 1767              	.LCFI22:
+ 1768              		.cfi_restore 80
+ 1769              		.cfi_restore 81
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 43
+
+
+ 1770              		.cfi_def_cfa_offset 24
+ 1771 00c6 F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+ 1772              	.LVL98:
+ 1773              	.L52:
+ 1774              		.loc 1 331 1 view .LVU583
+ 1775              		.align	2
+ 1776              	.L51:
+ 1777 00c8 E12E6542 		.word	1113927393
+ 1778              		.cfi_endproc
+ 1779              	.LFE285:
+ 1781              		.section	.text.EularAngleToQuaternion,"ax",%progbits
+ 1782              		.align	1
+ 1783              		.global	EularAngleToQuaternion
+ 1784              		.syntax unified
+ 1785              		.thumb
+ 1786              		.thumb_func
+ 1788              	EularAngleToQuaternion:
+ 1789              	.LVL99:
+ 1790              	.LFB286:
+ 332:modules/imu/ins_task.c **** 
+ 333:modules/imu/ins_task.c **** /**
+ 334:modules/imu/ins_task.c ****  * @brief        Convert eular angle to quaternion
+ 335:modules/imu/ins_task.c ****  */
+ 336:modules/imu/ins_task.c **** void EularAngleToQuaternion(float Yaw, float Pitch, float Roll, float *q)
+ 337:modules/imu/ins_task.c **** {
+ 1791              		.loc 1 337 1 is_stmt 1 view -0
+ 1792              		.cfi_startproc
+ 1793              		@ args = 0, pretend = 0, frame = 0
+ 1794              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1795              		.loc 1 337 1 is_stmt 0 view .LVU585
+ 1796 0000 10B5     		push	{r4, lr}
+ 1797              	.LCFI23:
+ 1798              		.cfi_def_cfa_offset 8
+ 1799              		.cfi_offset 4, -8
+ 1800              		.cfi_offset 14, -4
+ 1801 0002 2DED068B 		vpush.64	{d8, d9, d10}
+ 1802              	.LCFI24:
+ 1803              		.cfi_def_cfa_offset 32
+ 1804              		.cfi_offset 80, -32
+ 1805              		.cfi_offset 81, -28
+ 1806              		.cfi_offset 82, -24
+ 1807              		.cfi_offset 83, -20
+ 1808              		.cfi_offset 84, -16
+ 1809              		.cfi_offset 85, -12
+ 1810 0006 0446     		mov	r4, r0
+ 338:modules/imu/ins_task.c ****     float cosPitch, cosYaw, cosRoll, sinPitch, sinYaw, sinRoll;
+ 1811              		.loc 1 338 5 is_stmt 1 view .LVU586
+ 339:modules/imu/ins_task.c ****     Yaw /= 57.295779513f;
+ 1812              		.loc 1 339 5 view .LVU587
+ 1813              		.loc 1 339 9 is_stmt 0 view .LVU588
+ 1814 0008 DFED2E7A 		vldr.32	s15, .L55
+ 1815 000c C0EE279A 		vdiv.f32	s19, s0, s15
+ 1816              	.LVL100:
+ 340:modules/imu/ins_task.c ****     Pitch /= 57.295779513f;
+ 1817              		.loc 1 340 5 is_stmt 1 view .LVU589
+ 1818              		.loc 1 340 11 is_stmt 0 view .LVU590
+ 1819 0010 80EEA7AA 		vdiv.f32	s20, s1, s15
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 44
+
+
+ 1820              	.LVL101:
+ 341:modules/imu/ins_task.c ****     Roll /= 57.295779513f;
+ 1821              		.loc 1 341 5 is_stmt 1 view .LVU591
+ 1822              		.loc 1 341 10 is_stmt 0 view .LVU592
+ 1823 0014 C1EE27AA 		vdiv.f32	s21, s2, s15
+ 1824              	.LVL102:
+ 342:modules/imu/ins_task.c ****     cosPitch = arm_cos_f32(Pitch / 2);
+ 1825              		.loc 1 342 5 is_stmt 1 view .LVU593
+ 1826              		.loc 1 342 16 is_stmt 0 view .LVU594
+ 1827 0018 B6EE008A 		vmov.f32	s16, #5.0e-1
+ 1828 001c 2AEE08AA 		vmul.f32	s20, s20, s16
+ 1829              	.LVL103:
+ 1830              		.loc 1 342 16 view .LVU595
+ 1831 0020 B0EE4A0A 		vmov.f32	s0, s20
+ 1832 0024 FFF7FEFF 		bl	arm_cos_f32
+ 1833              	.LVL104:
+ 1834              		.loc 1 342 16 view .LVU596
+ 1835 0028 F0EE408A 		vmov.f32	s17, s0
+ 1836              	.LVL105:
+ 343:modules/imu/ins_task.c ****     cosYaw = arm_cos_f32(Yaw / 2);
+ 1837              		.loc 1 343 5 is_stmt 1 view .LVU597
+ 1838              		.loc 1 343 14 is_stmt 0 view .LVU598
+ 1839 002c 69EE889A 		vmul.f32	s19, s19, s16
+ 1840              	.LVL106:
+ 1841              		.loc 1 343 14 view .LVU599
+ 1842 0030 B0EE690A 		vmov.f32	s0, s19
+ 1843              	.LVL107:
+ 1844              		.loc 1 343 14 view .LVU600
+ 1845 0034 FFF7FEFF 		bl	arm_cos_f32
+ 1846              	.LVL108:
+ 1847 0038 B0EE409A 		vmov.f32	s18, s0
+ 1848              	.LVL109:
+ 344:modules/imu/ins_task.c ****     cosRoll = arm_cos_f32(Roll / 2);
+ 1849              		.loc 1 344 5 is_stmt 1 view .LVU601
+ 1850              		.loc 1 344 15 is_stmt 0 view .LVU602
+ 1851 003c 6AEE88AA 		vmul.f32	s21, s21, s16
+ 1852              	.LVL110:
+ 1853              		.loc 1 344 15 view .LVU603
+ 1854 0040 B0EE6A0A 		vmov.f32	s0, s21
+ 1855              	.LVL111:
+ 1856              		.loc 1 344 15 view .LVU604
+ 1857 0044 FFF7FEFF 		bl	arm_cos_f32
+ 1858              	.LVL112:
+ 1859 0048 B0EE408A 		vmov.f32	s16, s0
+ 1860              	.LVL113:
+ 345:modules/imu/ins_task.c ****     sinPitch = arm_sin_f32(Pitch / 2);
+ 1861              		.loc 1 345 5 is_stmt 1 view .LVU605
+ 1862              		.loc 1 345 16 is_stmt 0 view .LVU606
+ 1863 004c B0EE4A0A 		vmov.f32	s0, s20
+ 1864              	.LVL114:
+ 1865              		.loc 1 345 16 view .LVU607
+ 1866 0050 FFF7FEFF 		bl	arm_sin_f32
+ 1867              	.LVL115:
+ 1868 0054 B0EE40AA 		vmov.f32	s20, s0
+ 1869              	.LVL116:
+ 346:modules/imu/ins_task.c ****     sinYaw = arm_sin_f32(Yaw / 2);
+ 1870              		.loc 1 346 5 is_stmt 1 view .LVU608
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 45
+
+
+ 1871              		.loc 1 346 14 is_stmt 0 view .LVU609
+ 1872 0058 B0EE690A 		vmov.f32	s0, s19
+ 1873              	.LVL117:
+ 1874              		.loc 1 346 14 view .LVU610
+ 1875 005c FFF7FEFF 		bl	arm_sin_f32
+ 1876              	.LVL118:
+ 1877 0060 F0EE409A 		vmov.f32	s19, s0
+ 1878              	.LVL119:
+ 347:modules/imu/ins_task.c ****     sinRoll = arm_sin_f32(Roll / 2);
+ 1879              		.loc 1 347 5 is_stmt 1 view .LVU611
+ 1880              		.loc 1 347 15 is_stmt 0 view .LVU612
+ 1881 0064 B0EE6A0A 		vmov.f32	s0, s21
+ 1882              	.LVL120:
+ 1883              		.loc 1 347 15 view .LVU613
+ 1884 0068 FFF7FEFF 		bl	arm_sin_f32
+ 1885              	.LVL121:
+ 348:modules/imu/ins_task.c ****     q[0] = cosPitch * cosRoll * cosYaw + sinPitch * sinRoll * sinYaw;
+ 1886              		.loc 1 348 5 is_stmt 1 view .LVU614
+ 1887              		.loc 1 348 21 is_stmt 0 view .LVU615
+ 1888 006c 68EE887A 		vmul.f32	s15, s17, s16
+ 1889              		.loc 1 348 31 view .LVU616
+ 1890 0070 67EE896A 		vmul.f32	s13, s15, s18
+ 1891              		.loc 1 348 51 view .LVU617
+ 1892 0074 2AEE007A 		vmul.f32	s14, s20, s0
+ 1893              		.loc 1 348 61 view .LVU618
+ 1894 0078 27EE296A 		vmul.f32	s12, s14, s19
+ 1895              		.loc 1 348 40 view .LVU619
+ 1896 007c 76EE866A 		vadd.f32	s13, s13, s12
+ 1897              		.loc 1 348 10 view .LVU620
+ 1898 0080 C4ED006A 		vstr.32	s13, [r4]
+ 349:modules/imu/ins_task.c ****     q[1] = sinPitch * cosRoll * cosYaw - cosPitch * sinRoll * sinYaw;
+ 1899              		.loc 1 349 5 is_stmt 1 view .LVU621
+ 1900              		.loc 1 349 21 is_stmt 0 view .LVU622
+ 1901 0084 28EE0A8A 		vmul.f32	s16, s16, s20
+ 1902              	.LVL122:
+ 1903              		.loc 1 349 31 view .LVU623
+ 1904 0088 68EE096A 		vmul.f32	s13, s16, s18
+ 1905              		.loc 1 349 51 view .LVU624
+ 1906 008c 68EE808A 		vmul.f32	s17, s17, s0
+ 1907              	.LVL123:
+ 1908              		.loc 1 349 61 view .LVU625
+ 1909 0090 28EEA96A 		vmul.f32	s12, s17, s19
+ 1910              		.loc 1 349 40 view .LVU626
+ 1911 0094 76EEC66A 		vsub.f32	s13, s13, s12
+ 1912              		.loc 1 349 10 view .LVU627
+ 1913 0098 C4ED016A 		vstr.32	s13, [r4, #4]
+ 350:modules/imu/ins_task.c ****     q[2] = sinPitch * cosRoll * sinYaw + cosPitch * sinRoll * cosYaw;
+ 1914              		.loc 1 350 5 is_stmt 1 view .LVU628
+ 1915              		.loc 1 350 31 is_stmt 0 view .LVU629
+ 1916 009c 28EE298A 		vmul.f32	s16, s16, s19
+ 1917              		.loc 1 350 61 view .LVU630
+ 1918 00a0 68EE898A 		vmul.f32	s17, s17, s18
+ 1919              		.loc 1 350 40 view .LVU631
+ 1920 00a4 38EE288A 		vadd.f32	s16, s16, s17
+ 1921              		.loc 1 350 10 view .LVU632
+ 1922 00a8 84ED028A 		vstr.32	s16, [r4, #8]
+ 351:modules/imu/ins_task.c ****     q[3] = cosPitch * cosRoll * sinYaw - sinPitch * sinRoll * cosYaw;
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 46
+
+
+ 1923              		.loc 1 351 5 is_stmt 1 view .LVU633
+ 1924              		.loc 1 351 31 is_stmt 0 view .LVU634
+ 1925 00ac 67EEA97A 		vmul.f32	s15, s15, s19
+ 1926              		.loc 1 351 61 view .LVU635
+ 1927 00b0 27EE097A 		vmul.f32	s14, s14, s18
+ 1928              		.loc 1 351 40 view .LVU636
+ 1929 00b4 77EEC77A 		vsub.f32	s15, s15, s14
+ 1930              		.loc 1 351 10 view .LVU637
+ 1931 00b8 C4ED037A 		vstr.32	s15, [r4, #12]
+ 352:modules/imu/ins_task.c **** }
+ 1932              		.loc 1 352 1 view .LVU638
+ 1933 00bc BDEC068B 		vldm	sp!, {d8-d10}
+ 1934              	.LCFI25:
+ 1935              		.cfi_restore 84
+ 1936              		.cfi_restore 85
+ 1937              		.cfi_restore 82
+ 1938              		.cfi_restore 83
+ 1939              		.cfi_restore 80
+ 1940              		.cfi_restore 81
+ 1941              		.cfi_def_cfa_offset 8
+ 1942              	.LVL124:
+ 1943              		.loc 1 352 1 view .LVU639
+ 1944 00c0 10BD     		pop	{r4, pc}
+ 1945              	.LVL125:
+ 1946              	.L56:
+ 1947              		.loc 1 352 1 view .LVU640
+ 1948 00c2 00BF     		.align	2
+ 1949              	.L55:
+ 1950 00c4 E12E6542 		.word	1113927393
+ 1951              		.cfi_endproc
+ 1952              	.LFE286:
+ 1954              		.section	.bss.c_33.0,"aw",%nobits
+ 1955              		.align	2
+ 1958              	c_33.0:
+ 1959 0000 00000000 		.space	4
+ 1960              		.section	.bss.c_32.1,"aw",%nobits
+ 1961              		.align	2
+ 1964              	c_32.1:
+ 1965 0000 00000000 		.space	4
+ 1966              		.section	.bss.c_31.2,"aw",%nobits
+ 1967              		.align	2
+ 1970              	c_31.2:
+ 1971 0000 00000000 		.space	4
+ 1972              		.section	.bss.c_23.3,"aw",%nobits
+ 1973              		.align	2
+ 1976              	c_23.3:
+ 1977 0000 00000000 		.space	4
+ 1978              		.section	.bss.c_22.4,"aw",%nobits
+ 1979              		.align	2
+ 1982              	c_22.4:
+ 1983 0000 00000000 		.space	4
+ 1984              		.section	.bss.c_21.5,"aw",%nobits
+ 1985              		.align	2
+ 1988              	c_21.5:
+ 1989 0000 00000000 		.space	4
+ 1990              		.section	.bss.c_13.6,"aw",%nobits
+ 1991              		.align	2
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 47
+
+
+ 1994              	c_13.6:
+ 1995 0000 00000000 		.space	4
+ 1996              		.section	.bss.c_12.7,"aw",%nobits
+ 1997              		.align	2
+ 2000              	c_12.7:
+ 2001 0000 00000000 		.space	4
+ 2002              		.section	.bss.c_11.8,"aw",%nobits
+ 2003              		.align	2
+ 2006              	c_11.8:
+ 2007 0000 00000000 		.space	4
+ 2008              		.section	.bss.lastRollOffset.9,"aw",%nobits
+ 2009              		.align	2
+ 2012              	lastRollOffset.9:
+ 2013 0000 00000000 		.space	4
+ 2014              		.section	.bss.lastPitchOffset.10,"aw",%nobits
+ 2015              		.align	2
+ 2018              	lastPitchOffset.10:
+ 2019 0000 00000000 		.space	4
+ 2020              		.section	.bss.lastYawOffset.11,"aw",%nobits
+ 2021              		.align	2
+ 2024              	lastYawOffset.11:
+ 2025 0000 00000000 		.space	4
+ 2026              		.section	.bss.count.12,"aw",%nobits
+ 2027              		.align	2
+ 2030              	count.12:
+ 2031 0000 00000000 		.space	4
+ 2032              		.section	.bss.t,"aw",%nobits
+ 2033              		.align	2
+ 2036              	t:
+ 2037 0000 00000000 		.space	4
+ 2038              		.section	.bss.dt,"aw",%nobits
+ 2039              		.align	2
+ 2042              	dt:
+ 2043 0000 00000000 		.space	4
+ 2044              		.section	.bss.INS_DWT_Count,"aw",%nobits
+ 2045              		.align	2
+ 2048              	INS_DWT_Count:
+ 2049 0000 00000000 		.space	4
+ 2050              		.global	zb
+ 2051              		.section	.rodata.zb,"a"
+ 2052              		.align	2
+ 2055              	zb:
+ 2056 0000 00000000 		.word	0
+ 2057 0004 00000000 		.word	0
+ 2058 0008 0000803F 		.word	1065353216
+ 2059              		.global	yb
+ 2060              		.section	.rodata.yb,"a"
+ 2061              		.align	2
+ 2064              	yb:
+ 2065 0000 00000000 		.word	0
+ 2066 0004 0000803F 		.word	1065353216
+ 2067 0008 00000000 		.word	0
+ 2068              		.global	xb
+ 2069              		.section	.rodata.xb,"a"
+ 2070              		.align	2
+ 2073              	xb:
+ 2074 0000 0000803F 		.word	1065353216
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 48
+
+
+ 2075 0004 00000000 		.word	0
+ 2076 0008 00000000 		.word	0
+ 2077              		.section	.bss.TempCtrl,"aw",%nobits
+ 2078              		.align	3
+ 2081              	TempCtrl:
+ 2082 0000 00000000 		.space	136
+ 2082      00000000 
+ 2082      00000000 
+ 2082      00000000 
+ 2082      00000000 
+ 2083              		.section	.bss.IMU_Param,"aw",%nobits
+ 2084              		.align	2
+ 2087              	IMU_Param:
+ 2088 0000 00000000 		.space	28
+ 2088      00000000 
+ 2088      00000000 
+ 2088      00000000 
+ 2088      00000000 
+ 2089              		.section	.bss.INS,"aw",%nobits
+ 2090              		.align	2
+ 2093              	INS:
+ 2094 0000 00000000 		.space	124
+ 2094      00000000 
+ 2094      00000000 
+ 2094      00000000 
+ 2094      00000000 
+ 2095              		.text
+ 2096              	.Letext0:
+ 2097              		.file 2 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
+ 2098              		.file 3 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
+ 2099              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 2100              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 2101              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 2102              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_spi.h"
+ 2103              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h"
+ 2104              		.file 9 "modules/imu/BMI088driver.h"
+ 2105              		.file 10 "Middlewares/ST/ARM/DSP/Include/arm_math_types.h"
+ 2106              		.file 11 "Middlewares/ST/ARM/DSP/Include/dsp/matrix_functions.h"
+ 2107              		.file 12 "modules/algorithm/kalman_filter.h"
+ 2108              		.file 13 "modules/algorithm/QuaternionEKF.h"
+ 2109              		.file 14 "modules/imu/ins_task.h"
+ 2110              		.file 15 "modules/algorithm/controller.h"
+ 2111              		.file 16 "Inc/spi.h"
+ 2112              		.file 17 "Inc/tim.h"
+ 2113              		.file 18 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/..
+ 2114              		.file 19 "modules/algorithm/user_lib.h"
+ 2115              		.file 20 "Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h"
+ 2116              		.file 21 "bsp/dwt/bsp_dwt.h"
+ 2117              		.file 22 "<built-in>"
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 49
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 ins_task.c
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:21     .text.IMUPWMSet:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:26     .text.IMUPWMSet:00000000 IMUPWMSet
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:43     .text.IMUPWMSet:00000008 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:48     .text.InitQuaternion:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:53     .text.InitQuaternion:00000000 InitQuaternion
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:258    .text.InitQuaternion:000000fc $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:265    .text.IMU_Param_Correction:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:270    .text.IMU_Param_Correction:00000000 IMU_Param_Correction
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:697    .text.IMU_Param_Correction:00000290 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2024   .bss.lastYawOffset.11:00000000 lastYawOffset.11
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2018   .bss.lastPitchOffset.10:00000000 lastPitchOffset.10
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2012   .bss.lastRollOffset.9:00000000 lastRollOffset.9
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2006   .bss.c_11.8:00000000 c_11.8
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2000   .bss.c_12.7:00000000 c_12.7
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1994   .bss.c_13.6:00000000 c_13.6
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1988   .bss.c_21.5:00000000 c_21.5
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1982   .bss.c_22.4:00000000 c_22.4
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1976   .bss.c_23.3:00000000 c_23.3
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1970   .bss.c_31.2:00000000 c_31.2
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1964   .bss.c_32.1:00000000 c_32.1
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1958   .bss.c_33.0:00000000 c_33.0
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:715    .text.IMU_Temperature_Ctrl:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:720    .text.IMU_Temperature_Ctrl:00000000 IMU_Temperature_Ctrl
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:762    .text.IMU_Temperature_Ctrl:00000040 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2081   .bss.TempCtrl:00000000 TempCtrl
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:771    .text.INS_Init:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:777    .text.INS_Init:00000000 INS_Init
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:920    .text.INS_Init:000000bc $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2093   .bss.INS:00000000 INS
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2087   .bss.IMU_Param:00000000 IMU_Param
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2048   .bss.INS_DWT_Count:00000000 INS_DWT_Count
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:939    .text.BodyFrameToEarthFrame:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:945    .text.BodyFrameToEarthFrame:00000000 BodyFrameToEarthFrame
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1107   .text.EarthFrameToBodyFrame:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1113   .text.EarthFrameToBodyFrame:00000000 EarthFrameToBodyFrame
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1275   .text.INS_Task:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1281   .text.INS_Task:00000000 INS_Task
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1517   .text.INS_Task:0000014c $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2042   .bss.dt:00000000 dt
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2036   .bss.t:00000000 t
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2073   .rodata.xb:00000000 xb
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2064   .rodata.yb:00000000 yb
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2055   .rodata.zb:00000000 zb
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2030   .bss.count.12:00000000 count.12
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1534   .text.QuaternionUpdate:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1540   .text.QuaternionUpdate:00000000 QuaternionUpdate
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1644   .text.QuaternionToEularAngle:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1650   .text.QuaternionToEularAngle:00000000 QuaternionToEularAngle
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1777   .text.QuaternionToEularAngle:000000c8 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1782   .text.EularAngleToQuaternion:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1788   .text.EularAngleToQuaternion:00000000 EularAngleToQuaternion
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1950   .text.EularAngleToQuaternion:000000c4 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1955   .bss.c_33.0:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1961   .bss.c_32.1:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1967   .bss.c_31.2:00000000 $d
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s 			page 50
+
+
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1973   .bss.c_23.3:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1979   .bss.c_22.4:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1985   .bss.c_21.5:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1991   .bss.c_13.6:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:1997   .bss.c_12.7:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2003   .bss.c_11.8:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2009   .bss.lastRollOffset.9:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2015   .bss.lastPitchOffset.10:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2021   .bss.lastYawOffset.11:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2027   .bss.count.12:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2033   .bss.t:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2039   .bss.dt:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2045   .bss.INS_DWT_Count:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2052   .rodata.zb:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2061   .rodata.yb:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2070   .rodata.xb:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2078   .bss.TempCtrl:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2084   .bss.IMU_Param:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccO6bA6b.s:2090   .bss.INS:00000000 $d
+
+UNDEFINED SYMBOLS
+htim10
+BMI088_Read
+DWT_Delay
+Norm3d
+Dot3d
+acosf
+Cross3d
+cosf
+sinf
+BMI088
+arm_cos_f32
+arm_sin_f32
+PIDCalculate
+float_rounding
+float_constrain
+HAL_TIM_PWM_Start
+BMI088Init
+IMU_QuaternionEKF_Init
+memset
+PIDInit
+DWT_GetDeltaT
+hspi1
+IMU_QuaternionEKF_Update
+QEKF_INS
+atan2f
+asinf

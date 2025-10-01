@@ -104,6 +104,7 @@ typedef enum
     GM6020,
     M3508,
     M2006,
+    LK7015,
     LK9025,
     HT04,
     HO10010,

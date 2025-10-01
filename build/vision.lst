@@ -1,0 +1,308 @@
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO8ISLa.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"vision.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "application/vision/vision.c"
+  20              		.section	.text.update_referee_data,"ax",%progbits
+  21              		.align	1
+  22              		.global	update_referee_data
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	update_referee_data:
+  28              	.LFB276:
+   1:application/vision/vision.c **** /**
+   2:application/vision/vision.c ****  * @file vision.c
+   3:application/vision/vision.c ****  * @author yanshuoyu
+   4:application/vision/vision.c ****  * @brief  接受视觉数据并经过pid计算处理得出yaw轴和pitch轴值，并由视觉控�
+   5:application/vision/vision.c ****  * @version beta
+   6:application/vision/vision.c ****  * @date 2024-10-21
+   7:application/vision/vision.c ****  *
+   8:application/vision/vision.c ****  *
+   9:application/vision/vision.c ****  */
+  10:application/vision/vision.c **** 
+  11:application/vision/vision.c **** #include "vision.h"
+  12:application/vision/vision.c **** #include "robot_cmd.h"
+  13:application/vision/vision.c **** #include "master_process.h"
+  14:application/vision/vision.c **** #include "seasky_protocol.h"
+  15:application/vision/vision.c **** #include "controller.h"
+  16:application/vision/vision.c **** #include "gimbal.h"
+  17:application/vision/vision.c **** #include "dji_motor.h"
+  18:application/vision/vision.c **** #include "referee_task.h"
+  19:application/vision/vision.c **** #include "shoot.h"
+  20:application/vision/vision.c **** #include "usart.h"
+  21:application/vision/vision.c **** #include "ins_task.h"
+  22:application/vision/vision.c **** 
+  23:application/vision/vision.c **** 
+  24:application/vision/vision.c **** // static referee_info_t *referee_recv_info;            // 接收到的裁判系统数据
+  25:application/vision/vision.c **** 
+  26:application/vision/vision.c **** // RX_PACKET* rxpack;
+  27:application/vision/vision.c **** // PIDInstance vision_PID;
+  28:application/vision/vision.c **** // PIDRefs refs;
+  29:application/vision/vision.c **** // static VisionAngle vision_angle;
+  30:application/vision/vision.c **** // static Vision_Data Vision_angle;
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO8ISLa.s 			page 2
+
+
+  31:application/vision/vision.c **** // // vision_Controller_s* vision_controller;
+  32:application/vision/vision.c **** 
+  33:application/vision/vision.c **** // // 全局标志位，0 表示不开火，1 表示需要开火
+  34:application/vision/vision.c **** // uint8_t vision_fire_flag = 0;
+  35:application/vision/vision.c **** // float flag_vision_ = 0;
+  36:application/vision/vision.c **** 
+  37:application/vision/vision.c **** // // 初始化裁判系统数据
+  38:application/vision/vision.c **** // static uint16_t robot_hp = 0;
+  39:application/vision/vision.c **** // static uint16_t shooter_heat = 0;
+  40:application/vision/vision.c **** // static uint16_t remaining_shots = 0;
+  41:application/vision/vision.c **** // static float speed = 0;
+  42:application/vision/vision.c **** 
+  43:application/vision/vision.c **** // 获取裁判系统数据
+  44:application/vision/vision.c **** void update_referee_data()
+  45:application/vision/vision.c **** {
+  29              		.loc 1 45 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33              		@ link register save eliminated.
+  46:application/vision/vision.c ****     // if (referee_recv_info->init_flag)
+  47:application/vision/vision.c ****     // {
+  48:application/vision/vision.c ****     //     robot_hp = referee_recv_info->GameRobotState.current_HP;
+  49:application/vision/vision.c ****     //     shooter_heat = referee_recv_info->PowerHeatData.shooter_17mm_1_barrel_heat;
+  50:application/vision/vision.c ****     //     uint16_t heat_limit = referee_recv_info->GameRobotState.shooter_barrel_heat_limit;
+  51:application/vision/vision.c ****     //     remaining_shots = (heat_limit > shooter_heat) ? (heat_limit - shooter_heat) / 10 : 0;
+  52:application/vision/vision.c ****     //     // speed = referee_recv_info->ShootData.bullet_speed;
+  53:application/vision/vision.c ****     // }
+  54:application/vision/vision.c **** }
+  34              		.loc 1 54 1 view .LVU1
+  35 0000 7047     		bx	lr
+  36              		.cfi_endproc
+  37              	.LFE276:
+  39              		.section	.text.GetMeasure,"ax",%progbits
+  40              		.align	1
+  41              		.global	GetMeasure
+  42              		.syntax unified
+  43              		.thumb
+  44              		.thumb_func
+  46              	GetMeasure:
+  47              	.LVL0:
+  48              	.LFB277:
+  55:application/vision/vision.c **** 
+  56:application/vision/vision.c **** void GetMeasure(float yaw, float pitch)
+  57:application/vision/vision.c **** {
+  49              		.loc 1 57 1 view -0
+  50              		.cfi_startproc
+  51              		@ args = 0, pretend = 0, frame = 0
+  52              		@ frame_needed = 0, uses_anonymous_args = 0
+  53              		@ link register save eliminated.
+  58:application/vision/vision.c ****     // vision_angle.pitch = pitch;
+  59:application/vision/vision.c ****     // vision_angle.yaw = yaw;
+  60:application/vision/vision.c **** }
+  54              		.loc 1 60 1 view .LVU3
+  55 0000 7047     		bx	lr
+  56              		.cfi_endproc
+  57              	.LFE277:
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO8ISLa.s 			page 3
+
+
+  59              		.section	.text.GetVision,"ax",%progbits
+  60              		.align	1
+  61              		.global	GetVision
+  62              		.syntax unified
+  63              		.thumb
+  64              		.thumb_func
+  66              	GetVision:
+  67              	.LVL1:
+  68              	.LFB278:
+  61:application/vision/vision.c **** void GetVision(float yaw, float pitch){
+  69              		.loc 1 61 39 view -0
+  70              		.cfi_startproc
+  71              		@ args = 0, pretend = 0, frame = 0
+  72              		@ frame_needed = 0, uses_anonymous_args = 0
+  73              		@ link register save eliminated.
+  62:application/vision/vision.c **** //     refs.pid_ref_y = yaw;
+  63:application/vision/vision.c **** //     refs.pid_ref_p = pitch;
+  64:application/vision/vision.c **** }
+  74              		.loc 1 64 1 view .LVU5
+  75 0000 7047     		bx	lr
+  76              		.cfi_endproc
+  77              	.LFE278:
+  79              		.section	.text.vision_to_init,"ax",%progbits
+  80              		.align	1
+  81              		.global	vision_to_init
+  82              		.syntax unified
+  83              		.thumb
+  84              		.thumb_func
+  86              	vision_to_init:
+  87              	.LFB279:
+  65:application/vision/vision.c **** 
+  66:application/vision/vision.c **** // 初始化视觉模块和裁判系统
+  67:application/vision/vision.c **** void vision_to_init()
+  68:application/vision/vision.c **** {   
+  88              		.loc 1 68 1 view -0
+  89              		.cfi_startproc
+  90              		@ args = 0, pretend = 0, frame = 0
+  91              		@ frame_needed = 0, uses_anonymous_args = 0
+  92              		@ link register save eliminated.
+  69:application/vision/vision.c **** //     vision_angle.pitch = 0;
+  70:application/vision/vision.c **** //     vision_angle.yaw = 0;
+  71:application/vision/vision.c **** //     refs.pid_ref_p = 0;
+  72:application/vision/vision.c **** //     refs.pid_ref_y = 0;
+  73:application/vision/vision.c **** 
+  74:application/vision/vision.c **** //     vision_PID = (PIDInstance){
+  75:application/vision/vision.c **** //         .Kp =4,
+  76:application/vision/vision.c **** //         .Ki = 0.5,
+  77:application/vision/vision.c **** //         .Kd = 0,
+  78:application/vision/vision.c **** //         .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
+  79:application/vision/vision.c **** //         .IntegralLimit = 1000,
+  80:application/vision/vision.c **** //         .MaxOut = 2,
+  81:application/vision/vision.c **** //     };
+  82:application/vision/vision.c ****     //疑似bug2，不能重复初始化
+  83:application/vision/vision.c ****     // referee_recv_info = RefereeInit(&huart6); // 裁判系统初始化
+  84:application/vision/vision.c ****     // referee_recv_info->init_flag = 1;
+  85:application/vision/vision.c **** }
+  93              		.loc 1 85 1 view .LVU7
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO8ISLa.s 			page 4
+
+
+  94 0000 7047     		bx	lr
+  95              		.cfi_endproc
+  96              	.LFE279:
+  98              		.section	.text.vision_to_control,"ax",%progbits
+  99              		.align	1
+ 100              		.global	vision_to_control
+ 101              		.syntax unified
+ 102              		.thumb
+ 103              		.thumb_func
+ 105              	vision_to_control:
+ 106              	.LFB280:
+  86:application/vision/vision.c **** 
+  87:application/vision/vision.c **** // 视觉控制逻辑：控制云台角度并自动开火
+  88:application/vision/vision.c **** PIDRefs vision_to_control()
+  89:application/vision/vision.c **** {
+ 107              		.loc 1 89 1 view -0
+ 108              		.cfi_startproc
+ 109              		@ args = 0, pretend = 0, frame = 0
+ 110              		@ frame_needed = 0, uses_anonymous_args = 0
+ 111              		@ link register save eliminated.
+  90:application/vision/vision.c ****     
+  91:application/vision/vision.c ****     // int found_flag = 0;
+  92:application/vision/vision.c **** 
+  93:application/vision/vision.c ****     // rxpack =  Get_rxpack();
+  94:application/vision/vision.c ****     // flag_vision_ = *Get_flag();
+  95:application/vision/vision.c ****     // if(rxpack->tracking && flag_vision_ ==1){
+  96:application/vision/vision.c ****     //     // 获取视觉目标角度值
+  97:application/vision/vision.c ****     //     refs.pid_ref_p = *Get_pitch();
+  98:application/vision/vision.c ****     //     refs.pid_ref_y = *Get_yaw();
+  99:application/vision/vision.c ****     // rxpack =  Get_rxpack();
+ 100:application/vision/vision.c ****     // flag_vision_ = Get_flag();
+ 101:application/vision/vision.c ****     // if(rxpack->tracking && flag_vision_ ==1){
+ 102:application/vision/vision.c ****     //     GetVisionData(&Vision_angle);
+ 103:application/vision/vision.c ****     //     refs.pid_ref_y = PIDCalculate(&vision_PID, Vision_angle.yaw, 0);
+ 104:application/vision/vision.c ****     //     refs.pid_ref_p = PIDCalculate(&vision_PID, Vision_angle.pitch, 0);
+ 105:application/vision/vision.c ****     //     rxpack->tracking = 0;
+ 106:application/vision/vision.c ****     // }
+ 107:application/vision/vision.c ****         // // 更新裁判系统数据
+ 108:application/vision/vision.c ****         // update_referee_data();
+ 109:application/vision/vision.c **** 
+ 110:application/vision/vision.c ****         // 自动开火逻辑
+ 111:application/vision/vision.c ****         // if (robot_hp > 0 && shooter_heat < 300 && remaining_shots > 0)
+ 112:application/vision/vision.c ****         // {
+ 113:application/vision/vision.c ****           //  vision_fire_flag = 1; // 设置开火标志位
+ 114:application/vision/vision.c ****         // }
+ 115:application/vision/vision.c ****         // else
+ 116:application/vision/vision.c ****         // {
+ 117:application/vision/vision.c ****         //     vision_fire_flag = 0; // 清除开火标志位
+ 118:application/vision/vision.c ****         // }
+ 119:application/vision/vision.c ****         // rxpack->tracking = 0;
+ 120:application/vision/vision.c ****     //}
+ 121:application/vision/vision.c ****     // else
+ 122:application/vision/vision.c ****     // {
+ 123:application/vision/vision.c ****     //     vision_fire_flag = 0; // 未找到目标时清除标志位 
+ 124:application/vision/vision.c ****     // }
+ 125:application/vision/vision.c ****   //  return refs;
+ 126:application/vision/vision.c ****     
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO8ISLa.s 			page 5
+
+
+ 127:application/vision/vision.c ****     
+ 128:application/vision/vision.c ****     
+ 129:application/vision/vision.c ****     // // 判断目标是否锁定成功
+ 130:application/vision/vision.c ****     // if (abs(refs.pid_ref_p) < 1.0 && abs(refs.pid_ref_y) < 1.0)
+ 131:application/vision/vision.c ****     // {
+ 132:application/vision/vision.c ****     //     found_flag = 1;
+ 133:application/vision/vision.c ****     // }
+ 134:application/vision/vision.c **** 
+ 135:application/vision/vision.c ****     // if (found_flag)
+ 136:application/vision/vision.c ****     // {
+ 137:application/vision/vision.c ****     //     // 更新 PID 控制
+ 138:application/vision/vision.c ****     //     refs.pid_ref_y = PIDCalculate1(&vision_controller->vision_PID, refs.pid_ref_y, 0);
+ 139:application/vision/vision.c ****     //     refs.pid_ref_p = PIDCalculate1(&vision_controller->vision_PID, refs.pid_ref_p, 0);
+ 140:application/vision/vision.c **** 
+ 141:application/vision/vision.c ****     //     // 更新裁判系统数据
+ 142:application/vision/vision.c ****     //     update_referee_data();
+ 143:application/vision/vision.c **** 
+ 144:application/vision/vision.c ****     //     // 自动开火逻辑
+ 145:application/vision/vision.c ****     //     if (robot_hp > 0 && shooter_heat < 300 && remaining_shots > 0)
+ 146:application/vision/vision.c ****     //     {
+ 147:application/vision/vision.c ****     //         vision_fire_flag = 1; // 设置开火标志位
+ 148:application/vision/vision.c ****     //     }
+ 149:application/vision/vision.c ****     //     else
+ 150:application/vision/vision.c ****     //     {
+ 151:application/vision/vision.c ****     //         vision_fire_flag = 0; // 清除开火标志位
+ 152:application/vision/vision.c ****     //     }
+ 153:application/vision/vision.c ****     // }
+ 154:application/vision/vision.c ****     // else
+ 155:application/vision/vision.c ****     // {
+ 156:application/vision/vision.c ****     //     vision_fire_flag = 0; // 未找到目标时清除标志位
+ 157:application/vision/vision.c ****     // }
+ 158:application/vision/vision.c **** 
+ 159:application/vision/vision.c ****     
+ 160:application/vision/vision.c **** }...
+ 112              		.loc 1 160 1 view .LVU9
+ 113 0000 9FED020A 		vldr.32	s0, .L6
+ 114 0004 F0EE400A 		vmov.f32	s1, s0
+ 115 0008 7047     		bx	lr
+ 116              	.L7:
+ 117 000a 00BF     		.align	2
+ 118              	.L6:
+ 119 000c 00000000 		.word	0
+ 120              		.cfi_endproc
+ 121              	.LFE280:
+ 123              		.text
+ 124              	.Letext0:
+ 125              		.file 2 "application/vision/vision.h"
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccO8ISLa.s 			page 6
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 vision.c
+C:\Users\44300\AppData\Local\Temp\ccO8ISLa.s:21     .text.update_referee_data:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccO8ISLa.s:27     .text.update_referee_data:00000000 update_referee_data
+C:\Users\44300\AppData\Local\Temp\ccO8ISLa.s:40     .text.GetMeasure:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccO8ISLa.s:46     .text.GetMeasure:00000000 GetMeasure
+C:\Users\44300\AppData\Local\Temp\ccO8ISLa.s:60     .text.GetVision:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccO8ISLa.s:66     .text.GetVision:00000000 GetVision
+C:\Users\44300\AppData\Local\Temp\ccO8ISLa.s:80     .text.vision_to_init:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccO8ISLa.s:86     .text.vision_to_init:00000000 vision_to_init
+C:\Users\44300\AppData\Local\Temp\ccO8ISLa.s:99     .text.vision_to_control:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccO8ISLa.s:105    .text.vision_to_control:00000000 vision_to_control
+C:\Users\44300\AppData\Local\Temp\ccO8ISLa.s:119    .text.vision_to_control:0000000c $d
+
+NO UNDEFINED SYMBOLS
