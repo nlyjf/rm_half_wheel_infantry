@@ -133,10 +133,10 @@ void ChassisInit()
 
 
 /**
- * @brief 计算每个轮毂电机的输出,正运动学解算,统一认为舵向电机逆时针旋转时角度增加
+ * @brief 计算每个轮毂电机的输出,底盘逆解,统一认为舵向电机逆时针旋转时角度增加
  *        用宏进行预替换减小开销,运动解算具体过程参考教程
  */
-static void Calculate()
+static void Kinematics_Inverse_Calculate()
 {
     for(int i=0;i<2;i++)
     {
@@ -252,7 +252,7 @@ void ChassisTask()
     chassis_velocity.Taget_chassis_vx = +chassis_cmd_recv.vx * cos_theta + chassis_cmd_recv.vy * sin_theta;
     chassis_velocity.Taget_chassis_vy = -chassis_cmd_recv.vx * sin_theta + chassis_cmd_recv.vy * cos_theta;
     // 根据控制模式进行正运动学解算,计算底盘输出
-    Calculate();
+    Kinematics_Inverse_Calculate();
 
     // 根据裁判系统的反馈数据和电容数据对输出限幅并设定闭环参考值
     LimitChassisOutput();

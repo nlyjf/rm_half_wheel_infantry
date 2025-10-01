@@ -26,8 +26,8 @@ typedef struct
 } Motor_Wheel_s;        //轮向电机类
 typedef struct
 {
-    DJIMotorInstance *motor;    //目前云台电机我们只选了DJI电机
-    float Target_Steer_Angle;  //目标云台电机的角速度
+    DJIMotorInstance *motor;    //目前舵向电机我们只选了DJI电机
+    float Target_Steer_Angle;  //目标舵向电机的角度
 } Motor_Steer_s;        //舵向电机类
 typedef struct
 {
