@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s 			page 1
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s 			page 1
   43 0004 1020     		movs	r0, #16
   44              	.LVL1:
   45              		.loc 1 13 50 view .LVU4
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s 			page 2
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 2
 
 
   46 0006 FFF7FEFF 		bl	malloc
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s 			page 1
   91 0032 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
   92 0034 591C     		adds	r1, r3, #1
   93 0036 1170     		strb	r1, [r2]
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s 			page 3
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 3
 
 
   94              		.loc 1 22 29 discriminator 4 view .LVU26
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s 			page 1
  144              	.LFB240:
   31:modules/daemon/daemon.c **** 
   32:modules/daemon/daemon.c **** uint8_t DaemonIsOnline(DaemonInstance *instance)
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s 			page 4
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 4
 
 
   33:modules/daemon/daemon.c **** {
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s 			page 1
   43:modules/daemon/daemon.c ****         dins = daemon_instances[i];
   44:modules/daemon/daemon.c ****         if (dins->temp_count > 0) // 如果计数器还有值,说明上一次喂狗后还没有超�
   45:modules/daemon/daemon.c ****             dins->temp_count--;
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s 			page 5
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 5
 
 
   46:modules/daemon/daemon.c ****         else if (dins->callback) // 等于零说明超时了,调用回调函数(如果有的话)
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s 			page 1
   51:modules/daemon/daemon.c ****     }
   52:modules/daemon/daemon.c **** }
  230              		.loc 1 52 1 view .LVU59
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s 			page 6
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 6
 
 
  231 002a 10BD     		pop	{r4, pc}
@@ -330,25 +330,25 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s 			page 1
  258              		.file 5 "modules/daemon/daemon.h"
  259              		.file 6 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
  260              		.file 7 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s 			page 7
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 7
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 daemon.c
-C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s:21     .text.DaemonRegister:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s:27     .text.DaemonRegister:00000000 DaemonRegister
-C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s:105    .text.DaemonRegister:00000040 $d
-C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s:245    .bss.idx:00000000 idx
-C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s:251    .bss.daemon_instances:00000000 daemon_instances
-C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s:111    .text.DaemonReload:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s:117    .text.DaemonReload:00000000 DaemonReload
-C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s:136    .text.DaemonIsOnline:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s:142    .text.DaemonIsOnline:00000000 DaemonIsOnline
-C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s:163    .text.DaemonTask:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s:169    .text.DaemonTask:00000000 DaemonTask
-C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s:237    .text.DaemonTask:0000002c $d
-C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s:246    .bss.idx:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccdJXs3v.s:248    .bss.daemon_instances:00000000 $d
+C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:21     .text.DaemonRegister:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:27     .text.DaemonRegister:00000000 DaemonRegister
+C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:105    .text.DaemonRegister:00000040 $d
+C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:245    .bss.idx:00000000 idx
+C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:251    .bss.daemon_instances:00000000 daemon_instances
+C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:111    .text.DaemonReload:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:117    .text.DaemonReload:00000000 DaemonReload
+C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:136    .text.DaemonIsOnline:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:142    .text.DaemonIsOnline:00000000 DaemonIsOnline
+C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:163    .text.DaemonTask:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:169    .text.DaemonTask:00000000 DaemonTask
+C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:237    .text.DaemonTask:0000002c $d
+C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:246    .bss.idx:00000000 $d
+C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:248    .bss.daemon_instances:00000000 $d
 
 UNDEFINED SYMBOLS
 malloc

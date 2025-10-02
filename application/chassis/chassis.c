@@ -140,7 +140,7 @@ static void Kinematics_Inverse_Calculate()
 {
     for(int i=0;i<2;i++)
     {
-        float32_t tmp_velocity_x, tmp_velocity_y, tmp_velocity_modulus;
+        float tmp_velocity_x, tmp_velocity_y, tmp_velocity_modulus;
         tmp_velocity_x=(chassis_velocity.Taget_chassis_vx - Wheel_To_Core_Distance[i] * chassis_velocity.Taget_chassis_wz*arm_sin_f32(Wheel_Azimuth[i]));
         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
         arm_sqrt_f32( tmp_velocity_x*tmp_velocity_x+tmp_velocity_y*tmp_velocity_y, &tmp_velocity_modulus);    
@@ -154,6 +154,20 @@ static void Kinematics_Inverse_Calculate()
             motor_steer[i]->Target_Steer_Angle = atan2f(-tmp_velocity_y, tmp_velocity_x);
         }
     }
+}
+
+/**
+ * @brief 舵向电机依照轮向电机目标角速度就近转位
+ *
+ */
+
+static void Steer_Motor_Kinematics_Nearest_Transposition()
+{
+    for(int i =0; i<2; i++)
+    {
+
+    }
+
 }
 /**
  * @brief 根据裁判系统和电容剩余容量对输出进行限制并设置电机参考值

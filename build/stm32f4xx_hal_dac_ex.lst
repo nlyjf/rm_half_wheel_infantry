@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
   27:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c ****      *** Dual mode IO operation ***
   28:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c ****      ==============================
   29:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c ****      [..]
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 2
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 2
 
 
   30:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c ****       (+) When Dual mode is enabled (i.e. DAC Channel1 and Channel2 are used simultaneously) :
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
   84:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c ****       (+) Stop conversion and disable DMA transfer.
   85:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c ****       (+) Get result of conversion.
   86:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c ****       (+) Get result of dual mode conversion.
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 3
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 3
 
 
   87:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c **** 
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
   58 001a 0168     		ldr	r1, [r0]
   59 001c 0A68     		ldr	r2, [r1]
   60 001e 42F48032 		orr	r2, r2, #65536
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 4
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 4
 
 
   61 0022 0A60     		str	r2, [r1]
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
   96              	.LVL3:
   97              		.loc 1 130 3 is_stmt 0 view .LVU26
   98 004a 5871     		strb	r0, [r3, #5]
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 5
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 5
 
 
   99              		.loc 1 130 3 is_stmt 1 view .LVU27
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
  142:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c **** HAL_StatusTypeDef HAL_DACEx_DualStop(DAC_HandleTypeDef *hdac)
  143:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c **** {
  138              		.loc 1 143 1 is_stmt 1 view -0
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 6
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 6
 
 
  139              		.cfi_startproc
@@ -358,7 +358,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
  163:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c ****   *            @arg DAC_CHANNEL_1: DAC Channel1 selected
  164:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c ****   *            @arg DAC_CHANNEL_2: DAC Channel2 selected
  165:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c ****   * @param  Amplitude Select max triangle amplitude.
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 7
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 7
 
 
  166:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c ****   *          This parameter can be one of the following values:
@@ -418,7 +418,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
  203 0012 0220     		movs	r0, #2
  204 0014 1871     		strb	r0, [r3, #4]
  192:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c **** 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 8
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 8
 
 
  193:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c ****   /* Enable the triangle wave generation for the selected DAC channel */
@@ -478,7 +478,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
  246              		.global	HAL_DACEx_NoiseWaveGenerate
  247              		.syntax unified
  248              		.thumb
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 9
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 9
 
 
  249              		.thumb_func
@@ -538,7 +538,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
  270 0008 10B5     		push	{r4, lr}
  271              	.LCFI2:
  272              		.cfi_def_cfa_offset 8
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 10
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 10
 
 
  273              		.cfi_offset 4, -8
@@ -598,7 +598,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
  310              	.L18:
  311              	.LCFI3:
  312              		.cfi_def_cfa_offset 0
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 11
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 11
 
 
  313              		.cfi_restore 4
@@ -658,7 +658,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
  282:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c **** 
  283:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c ****   /* Calculate and set dual DAC data holding register value */
  284:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c ****   if (Alignment == DAC_ALIGN_8B_R)
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 12
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 12
 
 
  342              		.loc 1 284 3 view .LVU99
@@ -718,7 +718,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
  376              		.cfi_endproc
  377              	.LFE239:
  379              		.section	.text.HAL_DACEx_ConvCpltCallbackCh2,"ax",%progbits
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 13
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 13
 
 
  380              		.align	1
@@ -778,7 +778,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
  412              		@ args = 0, pretend = 0, frame = 0
  413              		@ frame_needed = 0, uses_anonymous_args = 0
  414              		@ link register save eliminated.
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 14
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 14
 
 
  327:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c ****   /* Prevent unused argument(s) compilation warning */
@@ -838,7 +838,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
  450              	.LVL32:
  451              	.LFB243:
  350:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c **** 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 15
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 15
 
 
  351:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c **** /**
@@ -898,7 +898,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
  386:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c **** 
  387:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c **** #if defined(DAC_CHANNEL2_SUPPORT)
  388:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c **** /**
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 16
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 16
 
 
  389:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c ****   * @brief  Return the last data output value of the selected DAC channel.
@@ -958,7 +958,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
  410:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c **** /**
  411:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c ****   * @}
  412:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c ****   */
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 17
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 17
 
 
  413:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c **** 
@@ -1018,7 +1018,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
  536              	.LFE245:
  538              		.section	.text.DAC_DMAHalfConvCpltCh2,"ax",%progbits
  539              		.align	1
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 18
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 18
 
 
  540              		.global	DAC_DMAHalfConvCpltCh2
@@ -1078,7 +1078,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
  580              	.LFB247:
  456:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c **** 
  457:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c **** /**
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 19
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 19
 
 
  458:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dac_ex.c ****   * @brief  DMA error callback.
@@ -1138,7 +1138,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
  615              	.LFE247:
  617              		.text
  618              	.Letext0:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 20
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 20
 
 
  619              		.file 2 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
@@ -1147,36 +1147,36 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 1
  622              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
  623              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
  624              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dac.h"
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s 			page 21
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cchshwKn.s 			page 21
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 stm32f4xx_hal_dac_ex.c
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:21     .text.HAL_DACEx_DualStart:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:27     .text.HAL_DACEx_DualStart:00000000 HAL_DACEx_DualStart
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:129    .text.HAL_DACEx_DualStop:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:135    .text.HAL_DACEx_DualStop:00000000 HAL_DACEx_DualStop
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:167    .text.HAL_DACEx_TriangleWaveGenerate:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:173    .text.HAL_DACEx_TriangleWaveGenerate:00000000 HAL_DACEx_TriangleWaveGenerate
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:245    .text.HAL_DACEx_NoiseWaveGenerate:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:251    .text.HAL_DACEx_NoiseWaveGenerate:00000000 HAL_DACEx_NoiseWaveGenerate
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:323    .text.HAL_DACEx_DualSetValue:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:329    .text.HAL_DACEx_DualSetValue:00000000 HAL_DACEx_DualSetValue
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:380    .text.HAL_DACEx_ConvCpltCallbackCh2:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:386    .text.HAL_DACEx_ConvCpltCallbackCh2:00000000 HAL_DACEx_ConvCpltCallbackCh2
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:401    .text.HAL_DACEx_ConvHalfCpltCallbackCh2:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:407    .text.HAL_DACEx_ConvHalfCpltCallbackCh2:00000000 HAL_DACEx_ConvHalfCpltCallbackCh2
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:422    .text.HAL_DACEx_ErrorCallbackCh2:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:428    .text.HAL_DACEx_ErrorCallbackCh2:00000000 HAL_DACEx_ErrorCallbackCh2
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:443    .text.HAL_DACEx_DMAUnderrunCallbackCh2:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:449    .text.HAL_DACEx_DMAUnderrunCallbackCh2:00000000 HAL_DACEx_DMAUnderrunCallbackCh2
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:464    .text.HAL_DACEx_DualGetValue:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:470    .text.HAL_DACEx_DualGetValue:00000000 HAL_DACEx_DualGetValue
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:499    .text.DAC_DMAConvCpltCh2:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:505    .text.DAC_DMAConvCpltCh2:00000000 DAC_DMAConvCpltCh2
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:539    .text.DAC_DMAHalfConvCpltCh2:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:545    .text.DAC_DMAHalfConvCpltCh2:00000000 DAC_DMAHalfConvCpltCh2
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:572    .text.DAC_DMAErrorCh2:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccvqAzxX.s:578    .text.DAC_DMAErrorCh2:00000000 DAC_DMAErrorCh2
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:21     .text.HAL_DACEx_DualStart:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:27     .text.HAL_DACEx_DualStart:00000000 HAL_DACEx_DualStart
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:129    .text.HAL_DACEx_DualStop:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:135    .text.HAL_DACEx_DualStop:00000000 HAL_DACEx_DualStop
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:167    .text.HAL_DACEx_TriangleWaveGenerate:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:173    .text.HAL_DACEx_TriangleWaveGenerate:00000000 HAL_DACEx_TriangleWaveGenerate
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:245    .text.HAL_DACEx_NoiseWaveGenerate:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:251    .text.HAL_DACEx_NoiseWaveGenerate:00000000 HAL_DACEx_NoiseWaveGenerate
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:323    .text.HAL_DACEx_DualSetValue:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:329    .text.HAL_DACEx_DualSetValue:00000000 HAL_DACEx_DualSetValue
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:380    .text.HAL_DACEx_ConvCpltCallbackCh2:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:386    .text.HAL_DACEx_ConvCpltCallbackCh2:00000000 HAL_DACEx_ConvCpltCallbackCh2
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:401    .text.HAL_DACEx_ConvHalfCpltCallbackCh2:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:407    .text.HAL_DACEx_ConvHalfCpltCallbackCh2:00000000 HAL_DACEx_ConvHalfCpltCallbackCh2
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:422    .text.HAL_DACEx_ErrorCallbackCh2:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:428    .text.HAL_DACEx_ErrorCallbackCh2:00000000 HAL_DACEx_ErrorCallbackCh2
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:443    .text.HAL_DACEx_DMAUnderrunCallbackCh2:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:449    .text.HAL_DACEx_DMAUnderrunCallbackCh2:00000000 HAL_DACEx_DMAUnderrunCallbackCh2
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:464    .text.HAL_DACEx_DualGetValue:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:470    .text.HAL_DACEx_DualGetValue:00000000 HAL_DACEx_DualGetValue
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:499    .text.DAC_DMAConvCpltCh2:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:505    .text.DAC_DMAConvCpltCh2:00000000 DAC_DMAConvCpltCh2
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:539    .text.DAC_DMAHalfConvCpltCh2:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:545    .text.DAC_DMAHalfConvCpltCh2:00000000 DAC_DMAHalfConvCpltCh2
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:572    .text.DAC_DMAErrorCh2:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cchshwKn.s:578    .text.DAC_DMAErrorCh2:00000000 DAC_DMAErrorCh2
 
 NO UNDEFINED SYMBOLS

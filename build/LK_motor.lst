@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
   28:modules/motor/LKmotor/LK_motor.c ****     measure->ecd = (uint16_t)((rx_buff[7] << 8) | rx_buff[6]);
   29:modules/motor/LKmotor/LK_motor.c **** 
   30:modules/motor/LKmotor/LK_motor.c ****     measure->angle_single_round = ECD_ANGLE_COEF_LK * measure->ecd;
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 2
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 2
 
 
   31:modules/motor/LKmotor/LK_motor.c **** 
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
   62 0002 0546     		mov	r5, r0
   20:modules/motor/LKmotor/LK_motor.c ****     LKMotor_Measure_t *measure = &motor->measure;
   63              		.loc 1 20 5 is_stmt 1 view .LVU6
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 3
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 3
 
 
   20:modules/motor/LKmotor/LK_motor.c ****     LKMotor_Measure_t *measure = &motor->measure;
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
  100 0036 DFED2F7A 		vldr.32	s15, .L6
  101 003a 66EEA76A 		vmul.f32	s13, s13, s15
   30:modules/motor/LKmotor/LK_motor.c **** 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 4
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 4
 
 
  102              		.loc 1 30 33 view .LVU25
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
  140 0090 43EA0023 		orr	r3, r3, r0, lsl #8
  141 0094 1BB2     		sxth	r3, r3
  142 0096 07EE103A 		vmov	s14, r3	@ int
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 5
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 5
 
 
   36:modules/motor/LKmotor/LK_motor.c **** 
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
   44:modules/motor/LKmotor/LK_motor.c **** }
  181              		.loc 1 44 26 view .LVU58
  182 00de C4ED047A 		vstr.32	s15, [r4, #16]
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 6
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 6
 
 
   45:modules/motor/LKmotor/LK_motor.c **** 
@@ -358,7 +358,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
   67:modules/motor/LKmotor/LK_motor.c ****     config->can_init_config.can_module_callback = LKMotorDecode;
   68:modules/motor/LKmotor/LK_motor.c ****     config->can_init_config.rx_id = 0x140 + config->can_init_config.tx_id;
   69:modules/motor/LKmotor/LK_motor.c ****     config->can_init_config.tx_id = config->can_init_config.tx_id + 0x280 - 1; // 这样在发送�
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 7
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 7
 
 
   70:modules/motor/LKmotor/LK_motor.c ****     motor->motor_can_ins = CANRegister(&config->can_init_config);
@@ -418,7 +418,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
  240              		.loc 1 101 5 view .LVU74
  241 0004 3DE0     		b	.L9
  242              	.LVL8:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 8
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 8
 
 
  243              	.L26:
@@ -478,7 +478,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
  280              		.loc 1 118 34 is_stmt 0 view .LVU91
  281 0036 236B     		ldr	r3, [r4, #48]
  282              		.loc 1 118 28 view .LVU92
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 9
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 9
 
 
  283 0038 D3ED007A 		vldr.32	s15, [r3]
@@ -538,7 +538,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
  134:modules/motor/LKmotor/LK_motor.c ****             pid_ref = PIDCalculate(&motor->current_PID, measure->real_current, pid_ref);
  135:modules/motor/LKmotor/LK_motor.c ****         }
  136:modules/motor/LKmotor/LK_motor.c **** 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 10
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 10
 
 
  137:modules/motor/LKmotor/LK_motor.c ****         set = (int16_t)pid_ref;
@@ -598,7 +598,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
  106:modules/motor/LKmotor/LK_motor.c ****         if (setting->motor_reverse_flag == MOTOR_DIRECTION_REVERSE)
  360              		.loc 1 106 9 view .LVU124
  106:modules/motor/LKmotor/LK_motor.c ****         if (setting->motor_reverse_flag == MOTOR_DIRECTION_REVERSE)
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 11
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 11
 
 
  361              		.loc 1 106 17 is_stmt 0 view .LVU125
@@ -658,7 +658,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
  399 00c8 BFD0     		beq	.L28
  126:modules/motor/LKmotor/LK_motor.c ****             pid_ref = PIDCalculate(&motor->angle_PID, pid_measure, pid_ref);
  400              		.loc 1 126 17 is_stmt 1 view .LVU142
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 12
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 12
 
 
  126:modules/motor/LKmotor/LK_motor.c ****             pid_ref = PIDCalculate(&motor->angle_PID, pid_measure, pid_ref);
@@ -718,7 +718,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
  134:modules/motor/LKmotor/LK_motor.c ****         }
  440              		.loc 1 134 23 view .LVU158
  441 0104 F0EE400A 		vmov.f32	s1, s0
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 13
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 13
 
 
  442              	.LVL29:
@@ -778,7 +778,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
  486              	.LFE274:
  488              		.section	.text.LKMotorStop,"ax",%progbits
  489              		.align	1
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 14
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 14
 
 
  490              		.global	LKMotorStop
@@ -838,7 +838,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
  538              		.global	LKMotorInit
  539              		.syntax unified
  540              		.thumb
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 15
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 15
 
 
  541              		.thumb_func
@@ -898,7 +898,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
  586 0030 04F13800 		add	r0, r4, #56
  587 0034 FFF7FEFF 		bl	PIDInit
  588              	.LVL41:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 16
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 16
 
 
   61:modules/motor/LKmotor/LK_motor.c ****     PIDInit(&motor->angle_PID, &config->controller_param_init_config.angle_PID);
@@ -958,7 +958,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
  625 006e 03F27F23 		addw	r3, r3, #639
   69:modules/motor/LKmotor/LK_motor.c ****     motor->motor_can_ins = CANRegister(&config->can_init_config);
  626              		.loc 1 69 35 view .LVU207
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 17
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 17
 
 
  627 0072 C5F8A030 		str	r3, [r5, #160]
@@ -1018,7 +1018,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
  667 00ae 591C     		adds	r1, r3, #1
  668 00b0 1170     		strb	r1, [r2]
   80:modules/motor/LKmotor/LK_motor.c **** 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 18
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 18
 
 
  669              		.loc 1 80 29 view .LVU222
@@ -1078,7 +1078,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
  716              		.thumb_func
  718              	LKMotorSetRef:
  719              	.LVL49:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 19
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 19
 
 
  720              	.LFB277:
@@ -1138,7 +1138,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
  767              		.align	2
  770              	sender_instance:
  771 0000 00000000 		.space	4
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 20
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 20
 
 
  772              		.section	.bss.lkmotor_instance,"aw",%nobits
@@ -1168,36 +1168,36 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 1
  797              		.file 14 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/..
  798              		.file 15 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/..
  799              		.file 16 "<built-in>"
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s 			page 21
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s 			page 21
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 LK_motor.c
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:21     .text.LKMotorLostCallback:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:26     .text.LKMotorLostCallback:00000000 LKMotorLostCallback
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:42     .text.LKMotorDecode:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:47     .text.LKMotorDecode:00000000 LKMotorDecode
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:201    .text.LKMotorDecode:000000f4 $d
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:210    .text.LKMotorControl:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:216    .text.LKMotorControl:00000000 LKMotorControl
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:481    .text.LKMotorControl:00000130 $d
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:770    .bss.sender_instance:00000000 sender_instance
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:781    .bss.idx:00000000 idx
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:776    .bss.lkmotor_instance:00000000 lkmotor_instance
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:489    .text.LKMotorStop:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:495    .text.LKMotorStop:00000000 LKMotorStop
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:513    .text.LKMotorEnable:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:519    .text.LKMotorEnable:00000000 LKMotorEnable
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:537    .text.LKMotorInit:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:543    .text.LKMotorInit:00000000 LKMotorInit
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:703    .text.LKMotorInit:000000dc $d
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:712    .text.LKMotorSetRef:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:718    .text.LKMotorSetRef:00000000 LKMotorSetRef
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:735    .text.LKMotorIsOnline:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:741    .text.LKMotorIsOnline:00000000 LKMotorIsOnline
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:767    .bss.sender_instance:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:773    .bss.lkmotor_instance:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccWw1Pst.s:782    .bss.idx:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:21     .text.LKMotorLostCallback:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:26     .text.LKMotorLostCallback:00000000 LKMotorLostCallback
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:42     .text.LKMotorDecode:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:47     .text.LKMotorDecode:00000000 LKMotorDecode
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:201    .text.LKMotorDecode:000000f4 $d
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:210    .text.LKMotorControl:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:216    .text.LKMotorControl:00000000 LKMotorControl
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:481    .text.LKMotorControl:00000130 $d
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:770    .bss.sender_instance:00000000 sender_instance
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:781    .bss.idx:00000000 idx
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:776    .bss.lkmotor_instance:00000000 lkmotor_instance
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:489    .text.LKMotorStop:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:495    .text.LKMotorStop:00000000 LKMotorStop
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:513    .text.LKMotorEnable:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:519    .text.LKMotorEnable:00000000 LKMotorEnable
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:537    .text.LKMotorInit:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:543    .text.LKMotorInit:00000000 LKMotorInit
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:703    .text.LKMotorInit:000000dc $d
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:712    .text.LKMotorSetRef:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:718    .text.LKMotorSetRef:00000000 LKMotorSetRef
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:735    .text.LKMotorIsOnline:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:741    .text.LKMotorIsOnline:00000000 LKMotorIsOnline
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:767    .bss.sender_instance:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:773    .bss.lkmotor_instance:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccQ3jm1h.s:782    .bss.idx:00000000 $d
 
 UNDEFINED SYMBOLS
 DaemonReload
