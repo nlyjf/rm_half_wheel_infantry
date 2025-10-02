@@ -44,7 +44,7 @@ static Motor_Steer_s *motor_steer[2];
 static float dt = 0;
 /* 用于自旋变速策略的时间变量 */
 static float t=0.3;
-Chassis_Velocity_s chassis_velocity;
+static Chassis_Velocity_s chassis_velocity;
 /* 私有函数计算的中介变量,设为静态避免参数传递的开销 */
 static float theta_l, theta_r;           // 舵轮与x轴正方向夹角
 //对于舵轮，我们希望在初始化阶段让舵向电机与从动全向轮同向，并将此时设为0度
