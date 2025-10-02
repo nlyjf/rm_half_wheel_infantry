@@ -1,6 +1,47 @@
 #ifndef CHASSIS_H
 #define CHASSIS_H
 
+#include "LK_motor.h"
+#include "robot_def.h"
+#include "dji_motor.h"
+#include "super_cap.h"
+#include "message_center.h"
+#include "referee_task.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include "general_def.h"
+#include "bsp_dwt.h"
+#include "referee_UI.h"
+#include "arm_math.h"
+
+enum
+{
+    left,
+    right,
+};
+typedef struct
+{
+    LKMotorInstance *motor;    //目前轮向电机我们只选了翎控
+    float Target_Wheel_Omega;  //目标轮向电机的角速度
+
+} Motor_Wheel_s;        //轮向电机类
+typedef struct
+{
+    DJIMotorInstance *motor;    //目前舵向电机我们只选了DJI电机
+    float Target_Steer_Angle;  //目标舵向电机的角度
+    float Now_Steer_Angle;     //当前舵向电机的角度
+} Motor_Steer_s;        //舵向电机类
+typedef struct
+{
+    float Taget_chassis_vx;
+    float Taget_chassis_vy;
+    float Taget_chassis_wz;
+    float Now_chassis_vx;
+    float Now_chassis_vy;
+    float Now_chassis_wz;
+} Chassis_Velocity_s;   //底盘速度类
+
 /**
  * @brief 底盘应用初始化,请在开启rtos之前调用(目前会被RobotInit()调用)
  * 

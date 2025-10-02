@@ -2,7 +2,7 @@
  * @file chassis.c
  * @author NeoZeng neozng1@hnu.edu.cn
  * @brief 底盘应用,负责接收robot_cmd的控制命令并根据命令进行运动学解算,得到输出
- *        注意底盘采取右手系,对于平面视图,底盘纵向运动的正前方为x正方向;横向运动的右侧为y正方向
+ *        注意底盘采取右手系,对于平面视图,底盘纵向运动的正前方为x正方向;横向运动的左侧为y正方向
  *
  * @version 0.1
  * @date 2022-12-04
@@ -12,18 +12,6 @@
  */
 
 #include "chassis.h"
-#include "robot_def.h"
-#include "dji_motor.h"
-#include "super_cap.h"
-#include "message_center.h"
-#include "referee_task.h"
-#include <stdio.h>
-#include <stdlib.h>
-#include <time.h>
-#include "general_def.h"
-#include "bsp_dwt.h"
-#include "referee_UI.h"
-#include "arm_math.h"
 
 /* 根据robot_def.h中的macro自动计算的参数 */
 #define HALF_WHEEL_BASE (WHEEL_BASE / 2.0f)     // 半轴距
@@ -48,7 +36,10 @@ static referee_info_t* referee_data; // 用于获取裁判系统的数据
 static Referee_Interactive_info_t ui_data; // UI数据，将底盘中的数据传入此结构体的对应变量中，UI会自动检测是否变化，对应显示UI
 
 static SuperCapInstance *cap;                                       // 超级电容
-static DJIMotorInstance *str_motor_f, *str_motor_b, *drv_motor_f, *drv_motor_b; //前面两个为舵向电机实例，后面两个为轮向
+static DJIMotorInstance *str_motor_l, *str_motor_r, *drv_motor_l, *drv_motor_r; //前面两个为舵向电机实例，后面两个为轮向
+
+static Motor_Steer_s steer_motor[2];
+static Motor_Wheel_s wheel_motor[2];
 
 static float dt = 0;
 /* 用于自旋变速策略的时间变量 */
@@ -56,7 +47,8 @@ static float t=0.3;
 
 /* 私有函数计算的中介变量,设为静态避免参数传递的开销 */
 static float chassis_vx, chassis_vy;     // 将云台系的速度投影到底盘
-static float vt_f, vt_b; // 底盘速度解算后的临时输出,待进行限幅
+static float drv_vl, drv_vr,drv_wl,drv_wr; // 底盘速度解算后的临时输出,待进行限幅
+static float str_angle_l, str_angle_r; // 舵轮与x正半轴的夹角角度值,逆时针angle值增加
 
 void ChassisInit()
 {
@@ -92,23 +84,23 @@ void ChassisInit()
     //  @todo: 当前还没有设置电机的正反转,仍然需要手动添加reference的正负号,需要电机module的支持,待修改.
     chassis_motor_config.can_init_config.tx_id = 1;
     chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE;
-    drv_motor_f = DJIMotorInit(&chassis_motor_config);
+    drv_motor_l = DJIMotorInit(&chassis_motor_config);
 
     chassis_motor_config.can_init_config.tx_id = 2;
     chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE;//
-    drv_motor_b = DJIMotorInit(&chassis_motor_config);
+    drv_motor_r = DJIMotorInit(&chassis_motor_config);
 
     chassis_motor_config.can_init_config.tx_id = 1;
     chassis_motor_config.motor_type=M3508;
     chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE;//
-    str_motor_f = DJIMotorInit(&chassis_motor_config);
+    str_motor_l = DJIMotorInit(&chassis_motor_config);
 
     chassis_motor_config.can_init_config.tx_id = 2;
     chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE;
-    str_motor_b = DJIMotorInit(&chassis_motor_config);
+    str_motor_r = DJIMotorInit(&chassis_motor_config);
 
     // referee_data = UITaskInit(&huart6,&ui_data); // 裁判系统初始化,会同时初始化UI
-    
+
     SuperCap_Init_Config_s cap_conf = {
         .can_config = {
             .can_handle = &hcan2,
@@ -148,24 +140,21 @@ void ChassisInit()
  * @brief 计算每个轮毂电机的输出,正运动学解算
  *        用宏进行预替换减小开销,运动解算具体过程参考教程
  */
-static void Calculate()
+static void Direct_Calculate()
 {
-    vt_f=sqrt(pow(chassis_cmd_recv.vy+F_CENTER*chassis_cmd_recv.wz,2)+pow(chassis_cmd_recv.vx,2));
-    vt_b=sqrt(pow(chassis_cmd_recv.vy-B_CENTER*chassis_cmd_recv.wz,2)+pow(chassis_cmd_recv.vx,2));
+    // 底盘逆时针旋转为角度正方向;采用左手系(x指向正北时y在正东,wz逆时针为正)
+
+    drv_vl=arm_sqrt_f32(pow(chassis_cmd_recv.vx-F_CENTER*chassis_cmd_recv.wz,2)+pow(chassis_cmd_recv.vy,2));
+    drv_vr=arm_sqrt_f32(pow(chassis_cmd_recv.vx+B_CENTER*chassis_cmd_recv.wz,2)+pow(chassis_cmd_recv.vy,2));
+    drv_wl=drv_vl/RADIUS_WHEEL;
+    drv_wr=drv_vr/RADIUS_WHEEL;
+    //atan2函数包含了边界情况，故不需要除零
+    str_angle_l = atan2f(-chassis_cmd_recv.vy,chassis_cmd_recv.vx-F_CENTER*chassis_cmd_recv.wz);
+    str_angle_r = atan2f(-chassis_cmd_recv.vy,chassis_cmd_recv.vx+B_CENTER*chassis_cmd_recv.wz);
+
+ 
+
 }
-// @todo: 随机数生成函数,用于小陀螺
-// int flag=0;
-// float wz=0;
-// static int get()
-// {
-//     float i=DWT_GetTimeline_s();
-//     static float target=1100;
-//     if(fmod(i,2.0)<=0.02 && target>wz )
-//     {
-//         wz+=110;
-//     }
-//     return wz;
-// }
 /**
  * @brief 根据裁判系统和电容剩余容量对输出进行限制并设置电机参考值
  *
