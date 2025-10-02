@@ -1,0 +1,19 @@
+# Build outputs
+build/
+!build/.gitkeep
+
+# IDE files
+.vscode/
+*.swp
+*.swo
+
+# Temporary files
+*.tmp
+*.temp
+
+# Log files
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db

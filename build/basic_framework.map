@@ -7033,7 +7033,6 @@ LOAD C:/ST/STM32CubeCLT_1.17.0/GNU-tools-for-STM32/bin/../lib/gcc/arm-none-eabi/
                 0x200090a8        0x4 build/chassis.o
  .bss.chassis_velocity
                 0x200090ac       0x18 build/chassis.o
-                0x200090ac                chassis_velocity
  .bss.cap       0x200090c4        0x4 build/chassis.o
  .bss.ui_data   0x200090c8       0x28 build/chassis.o
  .bss.chassis_feedback_data
@@ -7482,7 +7481,7 @@ LOAD C:/ST/STM32CubeCLT_1.17.0/GNU-tools-for-STM32/bin/../lib/gcc/arm-none-eabi/
 LOAD C:/ST/STM32CubeCLT_1.17.0/GNU-tools-for-STM32/bin/../lib/gcc/arm-none-eabi/12.3.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libm.a
 LOAD C:/ST/STM32CubeCLT_1.17.0/GNU-tools-for-STM32/bin/../lib/gcc/arm-none-eabi/12.3.1/thumb/v7e-m+fp/hard\libgcc.a
 
-.debug_info     0x00000000    0x63f85
+.debug_info     0x00000000    0x63f84
  .debug_info    0x00000000      0xf0f build/main.o
  .debug_info    0x00000f0f      0x962 build/gpio.o
  .debug_info    0x00001871      0x546 build/freertos.o
@@ -7571,13 +7570,13 @@ LOAD C:/ST/STM32CubeCLT_1.17.0/GNU-tools-for-STM32/bin/../lib/gcc/arm-none-eabi/
  .debug_info    0x000589ab      0x303 build/daemon.o
  .debug_info    0x00058cae      0xc1c build/buzzer.o
  .debug_info    0x000598ca     0x2606 build/gimbal.o
- .debug_info    0x0005bed0     0x25e4 build/chassis.o
- .debug_info    0x0005e4b4     0x20e5 build/shoot.o
- .debug_info    0x00060599     0x2f26 build/robot_cmd.o
- .debug_info    0x000634bf      0xa96 build/robot.o
- .debug_info    0x00063f55       0x30 build/startup_stm32f407xx.o
+ .debug_info    0x0005bed0     0x25e3 build/chassis.o
+ .debug_info    0x0005e4b3     0x20e5 build/shoot.o
+ .debug_info    0x00060598     0x2f26 build/robot_cmd.o
+ .debug_info    0x000634be      0xa96 build/robot.o
+ .debug_info    0x00063f54       0x30 build/startup_stm32f407xx.o
 
-.debug_abbrev   0x00000000     0xddc6
+.debug_abbrev   0x00000000     0xddb3
  .debug_abbrev  0x00000000      0x27d build/main.o
  .debug_abbrev  0x0000027d      0x17e build/gpio.o
  .debug_abbrev  0x000003fb      0x1ae build/freertos.o
@@ -7666,11 +7665,11 @@ LOAD C:/ST/STM32CubeCLT_1.17.0/GNU-tools-for-STM32/bin/../lib/gcc/arm-none-eabi/
  .debug_abbrev  0x0000cc8a      0x1b6 build/daemon.o
  .debug_abbrev  0x0000ce40      0x264 build/buzzer.o
  .debug_abbrev  0x0000d0a4      0x26a build/gimbal.o
- .debug_abbrev  0x0000d30e      0x355 build/chassis.o
- .debug_abbrev  0x0000d663      0x24d build/shoot.o
- .debug_abbrev  0x0000d8b0      0x2b4 build/robot_cmd.o
- .debug_abbrev  0x0000db64      0x245 build/robot.o
- .debug_abbrev  0x0000dda9       0x1d build/startup_stm32f407xx.o
+ .debug_abbrev  0x0000d30e      0x342 build/chassis.o
+ .debug_abbrev  0x0000d650      0x24d build/shoot.o
+ .debug_abbrev  0x0000d89d      0x2b4 build/robot_cmd.o
+ .debug_abbrev  0x0000db51      0x245 build/robot.o
+ .debug_abbrev  0x0000dd96       0x1d build/startup_stm32f407xx.o
 
 .debug_loc      0x00000000    0x34d00
  .debug_loc     0x00000000       0xc8 build/main.o
@@ -8144,7 +8143,7 @@ LOAD C:/ST/STM32CubeCLT_1.17.0/GNU-tools-for-STM32/bin/../lib/gcc/arm-none-eabi/
  .debug_line    0x0003ade3      0x604 build/robot.o
  .debug_line    0x0003b3e7       0x76 build/startup_stm32f407xx.o
 
-.debug_str      0x00000000    0x10313
+.debug_str      0x00000000    0x10345
  .debug_str     0x00000000      0xb12 build/main.o
                                 0xc03 (size before relaxing)
  .debug_str     0x00000b12      0x5e2 build/gpio.o
@@ -8321,15 +8320,15 @@ LOAD C:/ST/STM32CubeCLT_1.17.0/GNU-tools-for-STM32/bin/../lib/gcc/arm-none-eabi/
                                 0x90c (size before relaxing)
  .debug_str     0x0000f7c3      0x2fd build/gimbal.o
                                0x1a03 (size before relaxing)
- .debug_str     0x0000fac0      0x2cc build/chassis.o
-                               0x1c4e (size before relaxing)
- .debug_str     0x0000fd8c      0x138 build/shoot.o
+ .debug_str     0x0000fac0      0x2fe build/chassis.o
+                               0x1c55 (size before relaxing)
+ .debug_str     0x0000fdbe      0x138 build/shoot.o
                                0x1915 (size before relaxing)
- .debug_str     0x0000fec4      0x286 build/robot_cmd.o
+ .debug_str     0x0000fef6      0x286 build/robot_cmd.o
                                0x21d5 (size before relaxing)
- .debug_str     0x0001014a      0x197 build/robot.o
+ .debug_str     0x0001017c      0x197 build/robot.o
                                 0x782 (size before relaxing)
- .debug_str     0x000102e1       0x32 build/startup_stm32f407xx.o
+ .debug_str     0x00010313       0x32 build/startup_stm32f407xx.o
                                  0x5d (size before relaxing)
 
 .comment        0x00000000       0x55
@@ -10936,7 +10935,6 @@ bmi088_gyro_init                                  build/BMI088driver.o
 bmi088_test                                       build/robot_cmd.o
 caliCount                                         build/BMI088driver.o
 caliOffset                                        build/BMI088driver.o
-chassis_velocity                                  build/chassis.o
 chassis_vx                                        build/seasky_protocol.o
 chassis_vy                                        build/seasky_protocol.o
 cos_factorsQ15_128                                Middlewares/ST/ARM/DSP/Lib/libCMSISDSP.a(CommonTables.c.o)
