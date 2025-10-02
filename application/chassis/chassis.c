@@ -154,6 +154,7 @@ static void Kinematics_Inverse_Calculate()
             motor_steer[i]->Target_Steer_Angle = atan2f(-tmp_velocity_y, tmp_velocity_x);
         }
     }
+    Steer_Motor_Kinematics_Nearest_Transposition();
 }
 
 /**
@@ -165,7 +166,19 @@ static void Steer_Motor_Kinematics_Nearest_Transposition()
 {
     for(int i =0; i<2; i++)
     {
+        float tmp_delta_angle = Math_Modulus_Normalization(motor_steer[i]->Target_Steer_Angle - motor_steer[i]->Target_Steer_Angle-motor_steer[i]->motor->measure.angle_single_round,2.0f*PI);
 
+        if(-PI / 2.0f <= tmp_delta_angle && tmp_delta_angle <= PI / 2.0f)
+        {
+            //不用反转
+            motor_steer[i]->Target_Steer_Angle = tmp_delta_angle+motor_steer[i]->motor->measure.angle_single_round;
+        }
+        else
+        {
+            //要反转
+            motor_steer[i]->Target_Steer_Angle = Math_Modulus_Normalization(tmp_delta_angle + PI, 2.0f * PI) +motor_steer[i]->motor->measure.angle_single_round;
+            motor_steer[i]->Target_Steer_Angle*=-1.0f;
+        }
     }
 
 }

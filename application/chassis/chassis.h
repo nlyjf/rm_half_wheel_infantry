@@ -12,7 +12,8 @@
 #include "general_def.h"
 #include "bsp_dwt.h"
 #include "referee_UI.h"
-#include "arm_math.h"
+#include "drv_math.h"
+
 enum
 {
     left,
