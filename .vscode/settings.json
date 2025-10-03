@@ -24,7 +24,8 @@
         "gpio.h": "c",
         "cstdlib": "c",
         "dji_motor.h": "c",
-        "light_gate.h": "c"
+        "light_gate.h": "c",
+        "imageroad.h": "c"
     },
     // "terminal.integrated.defaultProfile.windows": "mysys2-mingw64", // 若希望为默认终端可以加入这一句
     "terminal.integrated.profiles.windows": {

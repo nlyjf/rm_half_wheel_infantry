@@ -40,8 +40,8 @@ static DJIMotorInstance *str_motor_l, *str_motor_r;    // 舵向电机实例
 static LKMotorInstance *whl_motor_l, *whl_motor_r;     // 轮向电机实例
 static LightGateInstance *light_gate_l, *light_gate_r; // 左右光电门
 
-static Motor_Steer_s *steer_motor[2];
-static Motor_Wheel_s *wheel_motor[2];
+static Motor_Steer_s steer_motor[2];
+static Motor_Wheel_s wheel_motor[2];
 
 static float dt = 0;
 /* 用于自旋变速策略的时间变量 */
@@ -52,6 +52,7 @@ static float chassis_vx, chassis_vy;         // 将云台系的速度投影到�
 static float drv_vl, drv_vr, drv_wl, drv_wr; // 底盘速度解算后的临时输出,待进行限幅
 static float str_angle_l, str_angle_r;       // 舵轮与x正半轴的夹角角度值,逆时针angle值增加
 
+static void SteerMotorSetZeroPoint(Motor_Steer_s *steer_motor, LightGateInstance *light_gate);
 void ChassisInit()
 {
     // 四个轮子的参数一样,改tx_id和反转标志位即可
@@ -86,11 +87,11 @@ void ChassisInit()
     //  @todo: 当前还没有设置电机的正反转,仍然需要手动添加reference的正负号,需要电机module的支持,待修改.
     chassis_motor_config.can_init_config.tx_id = 1;
     chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE;
-    whl_motor_l = DJIMotorInit(&chassis_motor_config);
+    whl_motor_l = LKMotorInit(&chassis_motor_config);
 
     chassis_motor_config.can_init_config.tx_id = 2;
     chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE; //
-    whl_motor_r = DJIMotorInit(&chassis_motor_config);
+    whl_motor_r = LKMotorInit(&chassis_motor_config);
 
     chassis_motor_config.can_init_config.tx_id = 1;
     chassis_motor_config.motor_type = M3508;
@@ -100,6 +101,12 @@ void ChassisInit()
     chassis_motor_config.can_init_config.tx_id = 2;
     chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE;
     str_motor_r = DJIMotorInit(&chassis_motor_config);
+
+    // 初始化舵向电机结构体
+    steer_motor[left].motor = str_motor_l;
+    steer_motor[right].motor = str_motor_r;
+    steer_motor[left].zero_direction = ZERO_REVERSE;   // 默认初始值
+    steer_motor[right].zero_direction = ZERO_REVERSE;  // 默认初始值
 
     // referee_data = UITaskInit(&huart6,&ui_data); // 裁判系统初始化,会同时初始化UI
 
@@ -122,8 +129,8 @@ void ChassisInit()
     light_gate_l = LightGateInit(&gate_l_conf); // 左光电门初始化
     light_gate_r = LightGateInit(&gate_r_conf); // 右光电门初始化
 
-    SteerMotorSetZeroPoint(&str_motor_l,&light_gate_l); // 左舵向电机零点校准
-    SteerMotorSetZeroPoint(&str_motor_r,&light_gate_r); // 右舵向电机零点校准
+    SteerMotorSetZeroPoint(&steer_motor[left],light_gate_l); // 左舵向电机零点校准
+    SteerMotorSetZeroPoint(&steer_motor[right],light_gate_r); // 右舵向电机零点校准
 
     // 发布订阅初始化,如果为双板,则需要can comm来传递消息
 #ifdef CHASSIS_BOARD
@@ -150,12 +157,12 @@ void ChassisInit()
 static void SteerMotorSetZeroPoint(Motor_Steer_s *steer_motor, LightGateInstance *light_gate)
 {
     uint8_t gate_change_state = GATE_NONE;
-    DJIMotorEnable(steer_motor);
+    DJIMotorEnable(steer_motor->motor);
     while (gate_change_state = LightGateTask(light_gate) == GATE_NONE)
     {
-        DJIMotorSetRef(steer_motor, STEER_MOTOR_ZERO_SPEED);
+        DJIMotorSetRef(steer_motor->motor, STEER_MOTOR_ZERO_SPEED);
     }
-    DJIMotorStop(steer_motor);
+    DJIMotorStop(steer_motor->motor);
     switch (gate_change_state)
     {
     case GATE_BLOCK_TO_UNBLOCK:
@@ -237,16 +244,16 @@ void ChassisTask()
     { // 如果出现重要模块离线或遥控器设置为急停,让电机停止
         DJIMotorStop(str_motor_l);
         DJIMotorStop(str_motor_r);
-        DJIMotorStop(whl_motor_l);
-        DJIMotorStop(whl_motor_r);
+        LKMotorStop(whl_motor_l);
+        LKMotorStop(whl_motor_r);
         ui_data.chassis_mode = CHASSIS_ZERO_FORCE;
     }
     else
     { // 正常工作
         DJIMotorEnable(str_motor_l);
         DJIMotorEnable(str_motor_r);
-        DJIMotorEnable(whl_motor_l);
-        DJIMotorEnable(whl_motor_r);
+        LKMotorEnable(whl_motor_l);
+        LKMotorEnable(whl_motor_r);
     }
 
     // 根据控制模式设定旋转速度
