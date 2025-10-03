@@ -133,7 +133,27 @@ void ChassisInit()
     };
     chasiss_can_comm = CANCommInit(&comm_conf); // can comm初始化
 #endif                                          // CHASSIS_BOARD
-
+    while(LightGateUpdate(light_gate[left])!=true||LightGateUpdate(light_gate[right])!=true)
+    {
+        int i=0;
+        if(LightGateUpdate(light_gate[i])!=true)
+        {
+            DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->motor->measure.total_angle + 0.1f);
+        }
+        else 
+        {
+            motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.total_angle=0;
+        }
+        i++;
+        if(LightGateUpdate(light_gate[i])!=true)
+        {
+            DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->motor->measure.total_angle + 0.1f);
+        }
+        else 
+        {
+            motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.total_angle=0;
+        }
+    }
 #ifdef ONE_BOARD // 单板控制整车,则通过pubsub来传递消息
     chassis_sub = SubRegister("chassis_cmd", sizeof(Chassis_Ctrl_Cmd_s));
     chassis_pub = PubRegister("chassis_feed", sizeof(Chassis_Upload_Data_s));
