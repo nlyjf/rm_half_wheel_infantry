@@ -9,7 +9,7 @@
  * 
  */
 #include "light_gate.h"
-LightGateInstance *lightgate_init(LightGateInstance *light_gate)
+LightGateInstance *LightGateInit(Light_Gate_Init_s *light_gate)
 {
     LightGateInstance *instance = (LightGateInstance*)malloc(sizeof(LightGateInstance));
     memset(instance, 0, sizeof(LightGateInstance));
@@ -21,10 +21,10 @@ LightGateInstance *lightgate_init(LightGateInstance *light_gate)
 
     return instance;
 }
-static uint8_t lightgate_task(LightGateInstance *light_gate)
+uint8_t LightGateTask(LightGateInstance *light_gate)
 {
     light_gate->gate_lastflog = light_gate->gate_nowflog;
-    dwt_delay_us(1);
+    osDelay(1);
     light_gate->gate_nowflog = HAL_GPIO_ReadPin(light_gate->gpio_port,light_gate->gpio_pin);
 
     if(light_gate->gate_lastflog == GPIO_PIN_RESET && light_gate->gate_nowflog == GPIO_PIN_SET)

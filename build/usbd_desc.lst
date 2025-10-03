@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -28,7 +28,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
   25              		.thumb_func
   27              	USBD_FS_DeviceDescriptor:
   28              	.LVL0:
-  29              	.LFB239:
+  29              	.LFB243:
    1:Src/usbd_desc.c **** /* USER CODE BEGIN Header */
    2:Src/usbd_desc.c **** /**
    3:Src/usbd_desc.c ****   ******************************************************************************
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
   27:Src/usbd_desc.c **** 
   28:Src/usbd_desc.c **** /* USER CODE END INCLUDE */
   29:Src/usbd_desc.c **** 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s 			page 2
 
 
   30:Src/usbd_desc.c **** /* Private typedef -----------------------------------------------------------*/
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
   84:Src/usbd_desc.c **** 
   85:Src/usbd_desc.c **** /* USER CODE END 0 */
   86:Src/usbd_desc.c **** 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s 			page 3
 
 
   87:Src/usbd_desc.c **** /** @defgroup USBD_DESC_Private_Macros USBD_DESC_Private_Macros
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  141:Src/usbd_desc.c **** , USBD_FS_ManufacturerStrDescriptor
  142:Src/usbd_desc.c **** , USBD_FS_ProductStrDescriptor
  143:Src/usbd_desc.c **** , USBD_FS_SerialStrDescriptor
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s 			page 4
 
 
  144:Src/usbd_desc.c **** , USBD_FS_ConfigStrDescriptor
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  198:Src/usbd_desc.c ****   USB_DEVICE_CAPABITY_TYPE,
  199:Src/usbd_desc.c ****   0x2,
  200:Src/usbd_desc.c ****   0x2,  /* LPM capability bit set*/
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 5
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s 			page 5
 
 
  201:Src/usbd_desc.c ****   0x0,
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  255:Src/usbd_desc.c ****   * @param  length : Pointer to data length variable
  256:Src/usbd_desc.c ****   * @retval Pointer to descriptor buffer
  257:Src/usbd_desc.c ****   */
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 6
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s 			page 6
 
 
  258:Src/usbd_desc.c **** uint8_t * USBD_FS_DeviceDescriptor(USBD_SpeedTypeDef speed, uint16_t *length)
@@ -328,7 +328,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
   48              	.L2:
   49 0008 00000000 		.word	USBD_FS_DeviceDesc
   50              		.cfi_endproc
-  51              	.LFE239:
+  51              	.LFE243:
   53              		.section	.text.USBD_FS_LangIDStrDescriptor,"ax",%progbits
   54              		.align	1
   55              		.global	USBD_FS_LangIDStrDescriptor
@@ -337,7 +337,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
   58              		.thumb_func
   60              	USBD_FS_LangIDStrDescriptor:
   61              	.LVL2:
-  62              	.LFB240:
+  62              	.LFB244:
  264:Src/usbd_desc.c **** 
  265:Src/usbd_desc.c **** /**
  266:Src/usbd_desc.c ****   * @brief  Return the LangID string descriptor
@@ -358,7 +358,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
   69              		.loc 1 274 3 view .LVU9
   70              		.loc 1 274 11 is_stmt 0 view .LVU10
   71 0000 0423     		movs	r3, #4
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 7
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s 			page 7
 
 
   72 0002 0B80     		strh	r3, [r1]	@ movhi
@@ -375,7 +375,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
   81              	.L5:
   82 0008 00000000 		.word	USBD_LangIDDesc
   83              		.cfi_endproc
-  84              	.LFE240:
+  84              	.LFE244:
   86              		.section	.text.IntToUnicode,"ax",%progbits
   87              		.align	1
   88              		.syntax unified
@@ -383,7 +383,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
   90              		.thumb_func
   92              	IntToUnicode:
   93              	.LVL4:
-  94              	.LFB247:
+  94              	.LFB251:
  277:Src/usbd_desc.c **** 
  278:Src/usbd_desc.c **** /**
  279:Src/usbd_desc.c ****   * @brief  Return the product string descriptor
@@ -418,7 +418,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  308:Src/usbd_desc.c **** }
  309:Src/usbd_desc.c **** 
  310:Src/usbd_desc.c **** /**
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 8
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s 			page 8
 
 
  311:Src/usbd_desc.c ****   * @brief  Return the serial number string descriptor
@@ -478,7 +478,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  365:Src/usbd_desc.c ****   return USBD_StrDesc;
  366:Src/usbd_desc.c **** }
  367:Src/usbd_desc.c **** 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 9
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s 			page 9
 
 
  368:Src/usbd_desc.c **** #if (USBD_LPM_ENABLED == 1)
@@ -538,13 +538,13 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  417:Src/usbd_desc.c **** 
  418:Src/usbd_desc.c ****   for (idx = 0; idx < len; idx++)
  100              		.loc 1 418 3 view .LVU16
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 10
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s 			page 10
 
 
  101              		.loc 1 418 12 is_stmt 0 view .LVU17
  102 0000 0023     		movs	r3, #0
  103              	.LVL5:
- 104              		.loc 1 418 21 is_stmt 1 view .LVU18
+ 104              		.loc 1 418 21 is_stmt 1 discriminator 1 view .LVU18
  105 0002 9342     		cmp	r3, r2
  106 0004 1ED2     		bcs	.L15
  415:Src/usbd_desc.c ****   uint8_t idx = 0;
@@ -572,18 +572,18 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  427:Src/usbd_desc.c ****     }
  428:Src/usbd_desc.c **** 
  429:Src/usbd_desc.c ****     value = value << 4;
- 120              		.loc 1 429 5 is_stmt 1 discriminator 2 view .LVU23
- 121              		.loc 1 429 11 is_stmt 0 discriminator 2 view .LVU24
+ 120              		.loc 1 429 5 is_stmt 1 view .LVU23
+ 121              		.loc 1 429 11 is_stmt 0 view .LVU24
  122 0012 0001     		lsls	r0, r0, #4
  123              	.LVL6:
  430:Src/usbd_desc.c **** 
  431:Src/usbd_desc.c ****     pbuf[2 * idx + 1] = 0;
- 124              		.loc 1 431 5 is_stmt 1 discriminator 2 view .LVU25
- 125              		.loc 1 431 12 is_stmt 0 discriminator 2 view .LVU26
+ 124              		.loc 1 431 5 is_stmt 1 view .LVU25
+ 125              		.loc 1 431 12 is_stmt 0 view .LVU26
  126 0014 4FEA430C 		lsl	ip, r3, #1
- 127              		.loc 1 431 9 discriminator 2 view .LVU27
+ 127              		.loc 1 431 9 view .LVU27
  128 0018 0CF1010C 		add	ip, ip, #1
- 129              		.loc 1 431 23 discriminator 2 view .LVU28
+ 129              		.loc 1 431 23 view .LVU28
  130 001c 4FF0000E 		mov	lr, #0
  131 0020 01F80CE0 		strb	lr, [r1, ip]
  418:Src/usbd_desc.c ****   {
@@ -595,10 +595,10 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  136 0026 DBB2     		uxtb	r3, r3
  137              	.LVL8:
  418:Src/usbd_desc.c ****   {
- 138              		.loc 1 418 21 is_stmt 1 discriminator 2 view .LVU31
+ 138              		.loc 1 418 21 is_stmt 1 discriminator 1 view .LVU31
  139 0028 9342     		cmp	r3, r2
  140 002a 09D2     		bcs	.L16
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 11
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s 			page 11
 
 
  141              	.L11:
@@ -632,14 +632,14 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  161              		.loc 1 433 1 view .LVU39
  162 0044 7047     		bx	lr
  163              		.cfi_endproc
- 164              	.LFE247:
+ 164              	.LFE251:
  166              		.section	.text.Get_SerialNum,"ax",%progbits
  167              		.align	1
  168              		.syntax unified
  169              		.thumb
  170              		.thumb_func
  172              	Get_SerialNum:
- 173              	.LFB246:
+ 173              	.LFB250:
  389:Src/usbd_desc.c ****   uint32_t deviceserial0;
  174              		.loc 1 389 1 is_stmt 1 view -0
  175              		.cfi_startproc
@@ -658,7 +658,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  186              		.loc 1 391 3 view .LVU42
  392:Src/usbd_desc.c **** 
  187              		.loc 1 392 3 view .LVU43
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 12
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s 			page 12
 
 
  394:Src/usbd_desc.c ****   deviceserial1 = *(uint32_t *) DEVICE_ID2;
@@ -718,13 +718,13 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  228              	.L22:
  229 002e 00BF     		.align	2
  230              	.L21:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 13
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s 			page 13
 
 
  231 0030 0070FF1F 		.word	536834048
  232 0034 02000000 		.word	USBD_StringSerial+2
  233              		.cfi_endproc
- 234              	.LFE246:
+ 234              	.LFE250:
  236              		.section	.text.USBD_FS_SerialStrDescriptor,"ax",%progbits
  237              		.align	1
  238              		.global	USBD_FS_SerialStrDescriptor
@@ -733,7 +733,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  241              		.thumb_func
  243              	USBD_FS_SerialStrDescriptor:
  244              	.LVL17:
- 245              	.LFB243:
+ 245              	.LFB247:
  317:Src/usbd_desc.c ****   UNUSED(speed);
  246              		.loc 1 317 1 is_stmt 1 view -0
  247              		.cfi_startproc
@@ -769,7 +769,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  270              	.L25:
  271 0010 00000000 		.word	USBD_StringSerial
  272              		.cfi_endproc
- 273              	.LFE243:
+ 273              	.LFE247:
  275              		.section	.rodata.USBD_FS_ProductStrDescriptor.str1.4,"aMS",%progbits,1
  276              		.align	2
  277              	.LC0:
@@ -778,7 +778,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  278      6F6D6D20 
  278      706F7274 
  278      00
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 14
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s 			page 14
 
 
  279              		.section	.text.USBD_FS_ProductStrDescriptor,"ax",%progbits
@@ -789,7 +789,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  284              		.thumb_func
  286              	USBD_FS_ProductStrDescriptor:
  287              	.LVL19:
- 288              	.LFB241:
+ 288              	.LFB245:
  285:Src/usbd_desc.c ****   if(speed == 0)
  289              		.loc 1 285 1 is_stmt 1 view -0
  290              		.cfi_startproc
@@ -838,7 +838,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  323 0014 0248     		ldr	r0, .L31+4
  324              	.LVL25:
  292:Src/usbd_desc.c ****   }
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 15
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s 			page 15
 
 
  325              		.loc 1 292 5 view .LVU77
@@ -853,7 +853,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  333 001c 00000000 		.word	USBD_StrDesc
  334 0020 00000000 		.word	.LC0
  335              		.cfi_endproc
- 336              	.LFE241:
+ 336              	.LFE245:
  338              		.section	.rodata.USBD_FS_ManufacturerStrDescriptor.str1.4,"aMS",%progbits,1
  339              		.align	2
  340              	.LC1:
@@ -869,7 +869,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  347              		.thumb_func
  349              	USBD_FS_ManufacturerStrDescriptor:
  350              	.LVL27:
- 351              	.LFB242:
+ 351              	.LFB246:
  304:Src/usbd_desc.c ****   UNUSED(speed);
  352              		.loc 1 304 1 is_stmt 1 view -0
  353              		.cfi_startproc
@@ -898,7 +898,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  371              		.loc 1 306 3 view .LVU84
  372 000a FFF7FEFF 		bl	USBD_GetString
  373              	.LVL30:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 16
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s 			page 16
 
 
  307:Src/usbd_desc.c **** }
@@ -913,7 +913,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  381 0014 00000000 		.word	USBD_StrDesc
  382 0018 00000000 		.word	.LC1
  383              		.cfi_endproc
- 384              	.LFE242:
+ 384              	.LFE246:
  386              		.section	.rodata.USBD_FS_ConfigStrDescriptor.str1.4,"aMS",%progbits,1
  387              		.align	2
  388              	.LC2:
@@ -928,7 +928,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  395              		.thumb_func
  397              	USBD_FS_ConfigStrDescriptor:
  398              	.LVL31:
- 399              	.LFB244:
+ 399              	.LFB248:
  337:Src/usbd_desc.c ****   if(speed == USBD_SPEED_HIGH)
  400              		.loc 1 337 1 is_stmt 1 view -0
  401              		.cfi_startproc
@@ -958,7 +958,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  340:Src/usbd_desc.c ****   }
  420              		.loc 1 340 5 view .LVU93
  421 000a FFF7FEFF 		bl	USBD_GetString
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 17
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s 			page 17
 
 
  422              	.LVL34:
@@ -992,7 +992,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  444 001c 00000000 		.word	USBD_StrDesc
  445 0020 00000000 		.word	.LC2
  446              		.cfi_endproc
- 447              	.LFE244:
+ 447              	.LFE248:
  449              		.section	.rodata.USBD_FS_InterfaceStrDescriptor.str1.4,"aMS",%progbits,1
  450              		.align	2
  451              	.LC3:
@@ -1008,7 +1008,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  458              		.thumb_func
  460              	USBD_FS_InterfaceStrDescriptor:
  461              	.LVL39:
- 462              	.LFB245:
+ 462              	.LFB249:
  356:Src/usbd_desc.c ****   if(speed == 0)
  463              		.loc 1 356 1 is_stmt 1 view -0
  464              		.cfi_startproc
@@ -1018,7 +1018,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  467              		.loc 1 356 1 is_stmt 0 view .LVU101
  468 0000 08B5     		push	{r3, lr}
  469              	.LCFI7:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 18
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s 			page 18
 
 
  470              		.cfi_def_cfa_offset 8
@@ -1072,13 +1072,13 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  507 001c 00000000 		.word	USBD_StrDesc
  508 0020 00000000 		.word	.LC3
  509              		.cfi_endproc
- 510              	.LFE245:
+ 510              	.LFE249:
  512              		.global	USBD_StringSerial
  513              		.section	.data.USBD_StringSerial,"aw"
  514              		.align	2
  517              	USBD_StringSerial:
  518 0000 1A0300   		.ascii	"\032\003\000"
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 19
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s 			page 19
 
 
  519 0003 00000000 		.space	23
@@ -1122,56 +1122,56 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 1
  554 0018 00000000 		.word	USBD_FS_InterfaceStrDescriptor
  555              		.text
  556              	.Letext0:
- 557              		.file 2 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
- 558              		.file 3 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
+ 557              		.file 2 "C:/msys64/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 558              		.file 3 "C:/msys64/mingw64/arm-none-eabi/include/sys/_stdint.h"
  559              		.file 4 "Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_def.h"
  560              		.file 5 "Inc/usbd_desc.h"
  561              		.file 6 "Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_ctlreq.h"
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s 			page 20
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s 			page 20
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 usbd_desc.c
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:21     .text.USBD_FS_DeviceDescriptor:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:27     .text.USBD_FS_DeviceDescriptor:00000000 USBD_FS_DeviceDescriptor
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:49     .text.USBD_FS_DeviceDescriptor:00000008 $d
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:539    .data.USBD_FS_DeviceDesc:00000000 USBD_FS_DeviceDesc
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:54     .text.USBD_FS_LangIDStrDescriptor:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:60     .text.USBD_FS_LangIDStrDescriptor:00000000 USBD_FS_LangIDStrDescriptor
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:82     .text.USBD_FS_LangIDStrDescriptor:00000008 $d
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:532    .data.USBD_LangIDDesc:00000000 USBD_LangIDDesc
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:87     .text.IntToUnicode:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:92     .text.IntToUnicode:00000000 IntToUnicode
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:167    .text.Get_SerialNum:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:172    .text.Get_SerialNum:00000000 Get_SerialNum
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:231    .text.Get_SerialNum:00000030 $d
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:517    .data.USBD_StringSerial:00000000 USBD_StringSerial
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:237    .text.USBD_FS_SerialStrDescriptor:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:243    .text.USBD_FS_SerialStrDescriptor:00000000 USBD_FS_SerialStrDescriptor
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:271    .text.USBD_FS_SerialStrDescriptor:00000010 $d
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:276    .rodata.USBD_FS_ProductStrDescriptor.str1.4:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:280    .text.USBD_FS_ProductStrDescriptor:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:286    .text.USBD_FS_ProductStrDescriptor:00000000 USBD_FS_ProductStrDescriptor
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:333    .text.USBD_FS_ProductStrDescriptor:0000001c $d
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:525    .bss.USBD_StrDesc:00000000 USBD_StrDesc
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:339    .rodata.USBD_FS_ManufacturerStrDescriptor.str1.4:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:343    .text.USBD_FS_ManufacturerStrDescriptor:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:349    .text.USBD_FS_ManufacturerStrDescriptor:00000000 USBD_FS_ManufacturerStrDescriptor
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:381    .text.USBD_FS_ManufacturerStrDescriptor:00000014 $d
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:387    .rodata.USBD_FS_ConfigStrDescriptor.str1.4:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:391    .text.USBD_FS_ConfigStrDescriptor:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:397    .text.USBD_FS_ConfigStrDescriptor:00000000 USBD_FS_ConfigStrDescriptor
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:444    .text.USBD_FS_ConfigStrDescriptor:0000001c $d
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:450    .rodata.USBD_FS_InterfaceStrDescriptor.str1.4:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:454    .text.USBD_FS_InterfaceStrDescriptor:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:460    .text.USBD_FS_InterfaceStrDescriptor:00000000 USBD_FS_InterfaceStrDescriptor
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:507    .text.USBD_FS_InterfaceStrDescriptor:0000001c $d
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:514    .data.USBD_StringSerial:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:522    .bss.USBD_StrDesc:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:529    .data.USBD_LangIDDesc:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:536    .data.USBD_FS_DeviceDesc:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:547    .data.FS_Desc:00000000 FS_Desc
-C:\Users\44300\AppData\Local\Temp\ccbVWEQL.s:544    .data.FS_Desc:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:21     .text.USBD_FS_DeviceDescriptor:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:27     .text.USBD_FS_DeviceDescriptor:00000000 USBD_FS_DeviceDescriptor
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:49     .text.USBD_FS_DeviceDescriptor:00000008 $d
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:539    .data.USBD_FS_DeviceDesc:00000000 USBD_FS_DeviceDesc
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:54     .text.USBD_FS_LangIDStrDescriptor:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:60     .text.USBD_FS_LangIDStrDescriptor:00000000 USBD_FS_LangIDStrDescriptor
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:82     .text.USBD_FS_LangIDStrDescriptor:00000008 $d
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:532    .data.USBD_LangIDDesc:00000000 USBD_LangIDDesc
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:87     .text.IntToUnicode:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:92     .text.IntToUnicode:00000000 IntToUnicode
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:167    .text.Get_SerialNum:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:172    .text.Get_SerialNum:00000000 Get_SerialNum
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:231    .text.Get_SerialNum:00000030 $d
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:517    .data.USBD_StringSerial:00000000 USBD_StringSerial
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:237    .text.USBD_FS_SerialStrDescriptor:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:243    .text.USBD_FS_SerialStrDescriptor:00000000 USBD_FS_SerialStrDescriptor
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:271    .text.USBD_FS_SerialStrDescriptor:00000010 $d
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:276    .rodata.USBD_FS_ProductStrDescriptor.str1.4:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:280    .text.USBD_FS_ProductStrDescriptor:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:286    .text.USBD_FS_ProductStrDescriptor:00000000 USBD_FS_ProductStrDescriptor
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:333    .text.USBD_FS_ProductStrDescriptor:0000001c $d
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:525    .bss.USBD_StrDesc:00000000 USBD_StrDesc
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:339    .rodata.USBD_FS_ManufacturerStrDescriptor.str1.4:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:343    .text.USBD_FS_ManufacturerStrDescriptor:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:349    .text.USBD_FS_ManufacturerStrDescriptor:00000000 USBD_FS_ManufacturerStrDescriptor
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:381    .text.USBD_FS_ManufacturerStrDescriptor:00000014 $d
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:387    .rodata.USBD_FS_ConfigStrDescriptor.str1.4:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:391    .text.USBD_FS_ConfigStrDescriptor:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:397    .text.USBD_FS_ConfigStrDescriptor:00000000 USBD_FS_ConfigStrDescriptor
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:444    .text.USBD_FS_ConfigStrDescriptor:0000001c $d
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:450    .rodata.USBD_FS_InterfaceStrDescriptor.str1.4:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:454    .text.USBD_FS_InterfaceStrDescriptor:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:460    .text.USBD_FS_InterfaceStrDescriptor:00000000 USBD_FS_InterfaceStrDescriptor
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:507    .text.USBD_FS_InterfaceStrDescriptor:0000001c $d
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:514    .data.USBD_StringSerial:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:522    .bss.USBD_StrDesc:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:529    .data.USBD_LangIDDesc:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:536    .data.USBD_FS_DeviceDesc:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:547    .data.FS_Desc:00000000 FS_Desc
+C:\Users\yjf\AppData\Local\Temp\ccB9hSfb.s:544    .data.FS_Desc:00000000 $d
 
 UNDEFINED SYMBOLS
 USBD_GetString

@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccmjORog.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -27,7 +27,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
   24              		.thumb_func
   26              	VisionOfflineCallback:
   27              	.LVL0:
-  28              	.LFB272:
+  28              	.LFB276:
    1:modules/master_machine/master_process.c **** /**
    2:modules/master_machine/master_process.c ****  * @file master_process.c
    3:modules/master_machine/master_process.c ****  * @author neozng
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
   28:modules/master_machine/master_process.c **** // }
   29:modules/master_machine/master_process.c **** 
   30:modules/master_machine/master_process.c **** 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccmjORog.s 			page 2
 
 
   31:modules/master_machine/master_process.c **** 
@@ -93,7 +93,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
   35              		.loc 1 53 1 is_stmt 0 view .LVU2
   36 0000 7047     		bx	lr
   37              		.cfi_endproc
-  38              	.LFE272:
+  38              	.LFE276:
   40              		.section	.text.DecodeVision,"ax",%progbits
   41              		.align	1
   42              		.syntax unified
@@ -101,7 +101,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
   44              		.thumb_func
   46              	DecodeVision:
   47              	.LVL1:
-  48              	.LFB274:
+  48              	.LFB278:
   54:modules/master_machine/master_process.c **** 
   55:modules/master_machine/master_process.c **** #ifdef VISION_USE_UART
   56:modules/master_machine/master_process.c **** 
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
   67:modules/master_machine/master_process.c ****     uint16_t flag_register;
   68:modules/master_machine/master_process.c ****     DaemonReload(vision_daemon_instance); // 喂狗
   69:modules/master_machine/master_process.c ****     get_protocol_info(vision_usart_instance->recv_buff, &flag_register, (uint8_t *)&recv_data.pitch
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccmjORog.s 			page 3
 
 
   70:modules/master_machine/master_process.c ****     // TODO: code to resolve flag_register;
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
  124:modules/master_machine/master_process.c **** 
  125:modules/master_machine/master_process.c **** static void DecodeVision(uint16_t recv_len)
  126:modules/master_machine/master_process.c **** {
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccmjORog.s 			page 4
 
 
   49              		.loc 1 126 1 is_stmt 1 view -0
@@ -228,7 +228,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
   88 0020 03000000 		.word	recv_data+3
   89 0024 00000000 		.word	vis_recv_buff
   90              		.cfi_endproc
-  91              	.LFE274:
+  91              	.LFE278:
   93              		.section	.text.VisionSetAltitude,"ax",%progbits
   94              		.align	1
   95              		.global	VisionSetAltitude
@@ -237,8 +237,8 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
   98              		.thumb_func
  100              	VisionSetAltitude:
  101              	.LVL5:
- 102              	.LFB271:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 5
+ 102              	.LFB275:
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccmjORog.s 			page 5
 
 
   33:modules/master_machine/master_process.c ****     send_data.yaw = yaw;
@@ -274,7 +274,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
  125              	.L7:
  126 001c 00000000 		.word	send_data
  127              		.cfi_endproc
- 128              	.LFE271:
+ 128              	.LFE275:
  130              		.section	.text.VisionInit,"ax",%progbits
  131              		.align	1
  132              		.global	VisionInit
@@ -283,7 +283,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
  135              		.thumb_func
  137              	VisionInit:
  138              	.LVL6:
- 139              	.LFB275:
+ 139              	.LFB279:
  132:modules/master_machine/master_process.c **** 
  133:modules/master_machine/master_process.c **** /* 视觉通信初始化 */
  134:modules/master_machine/master_process.c **** Vision_Recv_s *VisionInit(UART_HandleTypeDef *_handle)
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
  147              		.cfi_def_cfa_offset 8
  148              		.cfi_offset 4, -8
  149              		.cfi_offset 14, -4
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 6
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccmjORog.s 			page 6
 
 
  150 0002 86B0     		sub	sp, sp, #24
@@ -323,7 +323,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
  166              		.loc 1 138 21 view .LVU25
  167 0014 FFF7FEFF 		bl	USBInit
  168              	.LVL8:
- 169              		.loc 1 138 19 view .LVU26
+ 169              		.loc 1 138 19 discriminator 1 view .LVU26
  170 0018 094B     		ldr	r3, .L11+4
  171 001a 1860     		str	r0, [r3]
  139:modules/master_machine/master_process.c **** 
@@ -348,7 +348,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
  183 002c 01A8     		add	r0, sp, #4
  184 002e FFF7FEFF 		bl	DaemonRegister
  185              	.LVL9:
- 186              		.loc 1 146 28 view .LVU31
+ 186              		.loc 1 146 28 discriminator 1 view .LVU31
  187 0032 054B     		ldr	r3, .L11+12
  188 0034 1860     		str	r0, [r3]
  147:modules/master_machine/master_process.c **** 
@@ -358,7 +358,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
  190              		.loc 1 149 1 is_stmt 0 view .LVU33
  191 0036 0548     		ldr	r0, .L11+16
  192 0038 06B0     		add	sp, sp, #24
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 7
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccmjORog.s 			page 7
 
 
  193              	.LCFI5:
@@ -374,7 +374,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
  203 0048 00000000 		.word	vision_daemon_instance
  204 004c 00000000 		.word	recv_data
  205              		.cfi_endproc
- 206              	.LFE275:
+ 206              	.LFE279:
  208              		.section	.text.VisionSend,"ax",%progbits
  209              		.align	1
  210              		.global	VisionSend
@@ -382,7 +382,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
  212              		.thumb
  213              		.thumb_func
  215              	VisionSend:
- 216              	.LFB276:
+ 216              	.LFB280:
  150:modules/master_machine/master_process.c **** 
  151:modules/master_machine/master_process.c **** void VisionSend()
  152:modules/master_machine/master_process.c **** {
@@ -415,22 +415,22 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
  238              		.loc 1 157 5 is_stmt 1 view .LVU40
  239              		.loc 1 157 28 is_stmt 0 view .LVU41
  240 000a 5378     		ldrb	r3, [r2, #1]	@ zero_extendqisi2
- 241 000c 6FF30003 		bfc	r3, #0, #1
+ 241 000c 23F00103 		bic	r3, r3, #1
  242 0010 5370     		strb	r3, [r2, #1]
  158:modules/master_machine/master_process.c ****     send_data.reset_tracker = 0;
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 8
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccmjORog.s 			page 8
 
 
  243              		.loc 1 158 5 is_stmt 1 view .LVU42
  244              		.loc 1 158 29 is_stmt 0 view .LVU43
  245 0012 DBB2     		uxtb	r3, r3
- 246 0014 6FF34103 		bfc	r3, #1, #1
+ 246 0014 23F00203 		bic	r3, r3, #2
  247 0018 5370     		strb	r3, [r2, #1]
  159:modules/master_machine/master_process.c ****     send_data.reserved = 0;
  248              		.loc 1 159 5 is_stmt 1 view .LVU44
  249              		.loc 1 159 24 is_stmt 0 view .LVU45
  250 001a DBB2     		uxtb	r3, r3
- 251 001c 6FF38703 		bfc	r3, #2, #6
+ 251 001c 23F0FC03 		bic	r3, r3, #252
  252 0020 5370     		strb	r3, [r2, #1]
  160:modules/master_machine/master_process.c ****     send_data.speed = 15;
  253              		.loc 1 160 5 is_stmt 1 view .LVU46
@@ -478,7 +478,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
  169:modules/master_machine/master_process.c **** }
  287              		.loc 1 169 1 is_stmt 0 view .LVU58
  288 0058 03B0     		add	sp, sp, #12
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 9
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccmjORog.s 			page 9
 
 
  289              	.LCFI8:
@@ -494,7 +494,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
  299 0068 00000000 		.word	tx_len.0
  300 006c 00000000 		.word	send_buff.1
  301              		.cfi_endproc
- 302              	.LFE276:
+ 302              	.LFE280:
  304              		.section	.bss.tx_len.0,"aw",%nobits
  305              		.align	1
  308              	tx_len.0:
@@ -535,10 +535,10 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
  345      000000
  346              		.text
  347              	.Letext0:
- 348              		.file 2 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
- 349              		.file 3 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
+ 348              		.file 2 "C:/msys64/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 349              		.file 3 "C:/msys64/mingw64/arm-none-eabi/include/sys/_stdint.h"
  350              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 10
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccmjORog.s 			page 10
 
 
  351              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
@@ -550,39 +550,39 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 1
  357              		.file 11 "Inc/usbd_cdc_if.h"
  358              		.file 12 "bsp/usb/bsp_usb.h"
  359              		.file 13 "modules/master_machine/seasky_protocol.h"
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s 			page 11
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccmjORog.s 			page 11
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 master_process.c
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:21     .text.VisionOfflineCallback:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:26     .text.VisionOfflineCallback:00000000 VisionOfflineCallback
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:41     .text.DecodeVision:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:46     .text.DecodeVision:00000000 DecodeVision
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:88     .text.DecodeVision:00000020 $d
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:344    .bss.recv_data:00000000 recv_data
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:326    .bss.vis_recv_buff:00000000 vis_recv_buff
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:94     .text.VisionSetAltitude:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:100    .text.VisionSetAltitude:00000000 VisionSetAltitude
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:126    .text.VisionSetAltitude:0000001c $d
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:338    .bss.send_data:00000000 send_data
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:131    .text.VisionInit:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:137    .text.VisionInit:00000000 VisionInit
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:200    .text.VisionInit:0000003c $d
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:332    .bss.vision_daemon_instance:00000000 vision_daemon_instance
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:209    .text.VisionSend:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:215    .text.VisionSend:00000000 VisionSend
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:296    .text.VisionSend:0000005c $d
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:320    .bss.flag_register.2:00000000 flag_register.2
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:308    .bss.tx_len.0:00000000 tx_len.0
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:314    .bss.send_buff.1:00000000 send_buff.1
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:305    .bss.tx_len.0:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:311    .bss.send_buff.1:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:317    .bss.flag_register.2:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:323    .bss.vis_recv_buff:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:329    .bss.vision_daemon_instance:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:335    .bss.send_data:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccj4gYcp.s:341    .bss.recv_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:21     .text.VisionOfflineCallback:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:26     .text.VisionOfflineCallback:00000000 VisionOfflineCallback
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:41     .text.DecodeVision:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:46     .text.DecodeVision:00000000 DecodeVision
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:88     .text.DecodeVision:00000020 $d
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:344    .bss.recv_data:00000000 recv_data
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:326    .bss.vis_recv_buff:00000000 vis_recv_buff
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:94     .text.VisionSetAltitude:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:100    .text.VisionSetAltitude:00000000 VisionSetAltitude
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:126    .text.VisionSetAltitude:0000001c $d
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:338    .bss.send_data:00000000 send_data
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:131    .text.VisionInit:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:137    .text.VisionInit:00000000 VisionInit
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:200    .text.VisionInit:0000003c $d
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:332    .bss.vision_daemon_instance:00000000 vision_daemon_instance
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:209    .text.VisionSend:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:215    .text.VisionSend:00000000 VisionSend
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:296    .text.VisionSend:0000005c $d
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:320    .bss.flag_register.2:00000000 flag_register.2
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:308    .bss.tx_len.0:00000000 tx_len.0
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:314    .bss.send_buff.1:00000000 send_buff.1
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:305    .bss.tx_len.0:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:311    .bss.send_buff.1:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:317    .bss.flag_register.2:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:323    .bss.vis_recv_buff:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:329    .bss.vision_daemon_instance:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:335    .bss.send_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccmjORog.s:341    .bss.recv_data:00000000 $d
 
 UNDEFINED SYMBOLS
 get_protocol_info

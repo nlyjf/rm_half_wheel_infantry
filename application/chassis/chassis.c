@@ -37,6 +37,7 @@ static Referee_Interactive_info_t ui_data; // UI数据，将底盘中的数据�
 
 static SuperCapInstance *cap;                                       // 超级电容
 static DJIMotorInstance *str_motor_l, *str_motor_r, *drv_motor_l, *drv_motor_r; //前面两个为舵向电机实例，后面两个为轮向
+static LightGateInstance *light_gate_l, *light_gate_r;   //左右光电门
 
 static Motor_Steer_s steer_motor[2];
 static Motor_Wheel_s wheel_motor[2];
@@ -109,6 +110,17 @@ void ChassisInit()
         }};
     cap = SuperCapInit(&cap_conf); // 超级电容初始化
 
+    Light_Gate_Init_s gate_l_conf = {
+        .gpio_pin = light_gate_l_Pin,
+        .gpio_port = light_gate_l_GPIO_Port,
+    };
+    Light_Gate_Init_s gate_r_conf = {
+        .gpio_pin = light_gate_r_Pin,
+        .gpio_port = light_gate_r_GPIO_Port,
+    };   
+    light_gate_l = LightGateInit(&gate_l_conf);    //左光电门初始化
+    light_gate_r = LightGateInit(&gate_r_conf);    //右光电门初始化
+
     // 发布订阅初始化,如果为双板,则需要can comm来传递消息
 #ifdef CHASSIS_BOARD
     Chassis_IMU_data = INS_Init(); // 底盘IMU初始化
@@ -143,9 +155,13 @@ void ChassisInit()
 static void Direct_Calculate()
 {
     // 底盘逆时针旋转为角度正方向;采用左手系(x指向正北时y在正东,wz逆时针为正)
-
-    drv_vl=arm_sqrt_f32(pow(chassis_cmd_recv.vx-F_CENTER*chassis_cmd_recv.wz,2)+pow(chassis_cmd_recv.vy,2));
-    drv_vr=arm_sqrt_f32(pow(chassis_cmd_recv.vx+B_CENTER*chassis_cmd_recv.wz,2)+pow(chassis_cmd_recv.vy,2));
+    float32_t temp_l, temp_r;
+    arm_sqrt_f32((chassis_cmd_recv.vx-F_CENTER*chassis_cmd_recv.wz)*(chassis_cmd_recv.vx-F_CENTER*chassis_cmd_recv.wz)
+                +(chassis_cmd_recv.vy)*(chassis_cmd_recv.vy),&temp_l);
+    arm_sqrt_f32((chassis_cmd_recv.vx+B_CENTER*chassis_cmd_recv.wz)*(chassis_cmd_recv.vx+B_CENTER*chassis_cmd_recv.wz)
+                +(chassis_cmd_recv.vy)*(chassis_cmd_recv.vy),&temp_r);
+    drv_vl = temp_l;
+    drv_vr = temp_r;
     drv_wl=drv_vl/RADIUS_WHEEL;
     drv_wr=drv_vr/RADIUS_WHEEL;
     //atan2函数包含了边界情况，故不需要除零

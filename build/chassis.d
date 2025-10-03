@@ -1,6 +1,6 @@
 build/chassis.o: application/chassis/chassis.c \
- application/chassis/chassis.h application/robot_def.h \
- modules/imu/ins_task.h modules/imu/BMI088driver.h Inc/main.h \
+ application/chassis/chassis.h modules/motor/LKmotor/LK_motor.h \
+ bsp/can/bsp_can.h Inc/can.h Inc/main.h \
  Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h \
  Inc/stm32f4xx_hal_conf.h \
  Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc.h \
@@ -43,8 +43,10 @@ build/chassis.o: application/chassis/chassis.c \
  Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pcd.h \
  Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_ll_usb.h \
  Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pcd_ex.h \
- modules/algorithm/QuaternionEKF.h modules/algorithm/kalman_filter.h \
- Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h \
+ modules/algorithm/controller.h Inc/main.h bsp/dwt/bsp_dwt.h \
+ bsp/log/bsp_log.h Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT.h \
+ Middlewares/Third_Party/SEGGER/RTT/../Config/SEGGER_RTT_Conf.h \
+ Middlewares/Third_Party/SEGGER/Config/SEGGER_RTT_Conf.h \
  Middlewares/ST/ARM/DSP/Include/arm_math.h \
  Middlewares/ST/ARM/DSP/Include/arm_math_types.h \
  Drivers/CMSIS/Include/cmsis_compiler.h \
@@ -77,17 +79,16 @@ build/chassis.o: application/chassis/chassis.c \
  Middlewares/ST/ARM/DSP/Include/dsp/support_functions.h \
  Middlewares/ST/ARM/DSP/Include/dsp/quaternion_math_functions.h \
  Middlewares/ST/ARM/DSP/Include/dsp/window_functions.h \
+ modules/motor/motor_def.h modules/daemon/daemon.h \
+ application/robot_def.h modules/imu/ins_task.h \
+ modules/imu/BMI088driver.h modules/algorithm/QuaternionEKF.h \
+ modules/algorithm/kalman_filter.h \
+ Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h \
  modules/master_machine/master_process.h bsp/usart/bsp_usart.h \
  modules/master_machine/seasky_protocol.h \
- modules/motor/DJImotor/dji_motor.h bsp/can/bsp_can.h Inc/can.h \
- Inc/main.h modules/algorithm/controller.h bsp/dwt/bsp_dwt.h \
- bsp/log/bsp_log.h Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT.h \
- Middlewares/Third_Party/SEGGER/RTT/../Config/SEGGER_RTT_Conf.h \
- Middlewares/Third_Party/SEGGER/Config/SEGGER_RTT_Conf.h \
- modules/motor/motor_def.h modules/daemon/daemon.h \
- modules/super_cap/super_cap.h modules/message_center/message_center.h \
- modules/referee/referee_task.h modules/referee/rm_referee.h Inc/usart.h \
- modules/referee/referee_protocol.h \
+ modules/motor/DJImotor/dji_motor.h modules/super_cap/super_cap.h \
+ modules/light_gate/light_gate.h modules/general_def.h \
+ Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h \
  Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h \
  Inc/FreeRTOSConfig.h \
  Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h \
@@ -95,11 +96,22 @@ build/chassis.o: application/chassis/chassis.c \
  Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h \
  Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h \
  Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h \
- modules/general_def.h modules/referee/referee_UI.h
+ Middlewares/Third_Party/FreeRTOS/Source/include/task.h \
+ Middlewares/Third_Party/FreeRTOS/Source/include/list.h \
+ Middlewares/Third_Party/FreeRTOS/Source/include/timers.h \
+ Middlewares/Third_Party/FreeRTOS/Source/include/task.h \
+ Middlewares/Third_Party/FreeRTOS/Source/include/queue.h \
+ Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h \
+ Middlewares/Third_Party/FreeRTOS/Source/include/queue.h \
+ Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h \
+ Middlewares/Third_Party/FreeRTOS/Source/include/timers.h \
+ modules/message_center/message_center.h modules/referee/referee_task.h \
+ modules/referee/rm_referee.h Inc/usart.h \
+ modules/referee/referee_protocol.h modules/referee/referee_UI.h
 application/chassis/chassis.h:
-application/robot_def.h:
-modules/imu/ins_task.h:
-modules/imu/BMI088driver.h:
+modules/motor/LKmotor/LK_motor.h:
+bsp/can/bsp_can.h:
+Inc/can.h:
 Inc/main.h:
 Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h:
 Inc/stm32f4xx_hal_conf.h:
@@ -145,9 +157,13 @@ Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h:
 Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pcd.h:
 Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_ll_usb.h:
 Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pcd_ex.h:
-modules/algorithm/QuaternionEKF.h:
-modules/algorithm/kalman_filter.h:
-Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h:
+modules/algorithm/controller.h:
+Inc/main.h:
+bsp/dwt/bsp_dwt.h:
+bsp/log/bsp_log.h:
+Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT.h:
+Middlewares/Third_Party/SEGGER/RTT/../Config/SEGGER_RTT_Conf.h:
+Middlewares/Third_Party/SEGGER/Config/SEGGER_RTT_Conf.h:
 Middlewares/ST/ARM/DSP/Include/arm_math.h:
 Middlewares/ST/ARM/DSP/Include/arm_math_types.h:
 Drivers/CMSIS/Include/cmsis_compiler.h:
@@ -180,27 +196,22 @@ Middlewares/ST/ARM/DSP/Include/dsp/filtering_functions.h:
 Middlewares/ST/ARM/DSP/Include/dsp/support_functions.h:
 Middlewares/ST/ARM/DSP/Include/dsp/quaternion_math_functions.h:
 Middlewares/ST/ARM/DSP/Include/dsp/window_functions.h:
+modules/motor/motor_def.h:
+modules/daemon/daemon.h:
+application/robot_def.h:
+modules/imu/ins_task.h:
+modules/imu/BMI088driver.h:
+modules/algorithm/QuaternionEKF.h:
+modules/algorithm/kalman_filter.h:
+Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h:
 modules/master_machine/master_process.h:
 bsp/usart/bsp_usart.h:
 modules/master_machine/seasky_protocol.h:
 modules/motor/DJImotor/dji_motor.h:
-bsp/can/bsp_can.h:
-Inc/can.h:
-Inc/main.h:
-modules/algorithm/controller.h:
-bsp/dwt/bsp_dwt.h:
-bsp/log/bsp_log.h:
-Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT.h:
-Middlewares/Third_Party/SEGGER/RTT/../Config/SEGGER_RTT_Conf.h:
-Middlewares/Third_Party/SEGGER/Config/SEGGER_RTT_Conf.h:
-modules/motor/motor_def.h:
-modules/daemon/daemon.h:
 modules/super_cap/super_cap.h:
-modules/message_center/message_center.h:
-modules/referee/referee_task.h:
-modules/referee/rm_referee.h:
-Inc/usart.h:
-modules/referee/referee_protocol.h:
+modules/light_gate/light_gate.h:
+modules/general_def.h:
+Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h:
 Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h:
 Inc/FreeRTOSConfig.h:
 Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h:
@@ -208,5 +219,18 @@ Middlewares/Third_Party/FreeRTOS/Source/include/portable.h:
 Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h:
 Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h:
 Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h:
-modules/general_def.h:
+Middlewares/Third_Party/FreeRTOS/Source/include/task.h:
+Middlewares/Third_Party/FreeRTOS/Source/include/list.h:
+Middlewares/Third_Party/FreeRTOS/Source/include/timers.h:
+Middlewares/Third_Party/FreeRTOS/Source/include/task.h:
+Middlewares/Third_Party/FreeRTOS/Source/include/queue.h:
+Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h:
+Middlewares/Third_Party/FreeRTOS/Source/include/queue.h:
+Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h:
+Middlewares/Third_Party/FreeRTOS/Source/include/timers.h:
+modules/message_center/message_center.h:
+modules/referee/referee_task.h:
+modules/referee/rm_referee.h:
+Inc/usart.h:
+modules/referee/referee_protocol.h:
 modules/referee/referee_UI.h:

@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -26,7 +26,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
   23              		.thumb
   24              		.thumb_func
   26              	RectifyRCjoystick:
-  27              	.LFB238:
+  27              	.LFB242:
    1:modules/remote/remote_control.c **** #include "remote_control.h"
    2:modules/remote/remote_control.c **** #include "string.h"
    3:modules/remote/remote_control.c **** #include "bsp_usart.h"
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
   32              		@ link register save eliminated.
   25:modules/remote/remote_control.c ****     for (uint8_t i = 0; i < 5; ++i)
   33              		.loc 1 25 5 view .LVU1
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s 			page 2
 
 
   34              	.LBB2:
@@ -110,7 +110,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
   77              	.L6:
   78 002c 00000000 		.word	rc_ctrl
   79              		.cfi_endproc
-  80              	.LFE238:
+  80              	.LFE242:
   82              		.section	.text.sbus_to_rc,"ax",%progbits
   83              		.align	1
   84              		.syntax unified
@@ -118,10 +118,10 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
   86              		.thumb_func
   88              	sbus_to_rc:
   89              	.LVL4:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s 			page 3
 
 
-  90              	.LFB239:
+  90              	.LFB243:
   29:modules/remote/remote_control.c **** 
   30:modules/remote/remote_control.c **** /**
   31:modules/remote/remote_control.c ****  * @brief 遥控器数据解析
@@ -164,12 +164,12 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
   39:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.rocker_r1 = (((sbus_buf[1] >> 3) | (sbus_buf[2] << 5)) & 0x07ff) - RC_CH_VALUE
  120              		.loc 1 39 5 is_stmt 1 view .LVU25
  121              		.loc 1 39 45 is_stmt 0 view .LVU26
- 122 0018 4378     		ldrb	r3, [r0, #1]	@ zero_extendqisi2
+ 122 0018 4278     		ldrb	r2, [r0, #1]	@ zero_extendqisi2
  123              		.loc 1 39 66 view .LVU27
- 124 001a 8278     		ldrb	r2, [r0, #2]	@ zero_extendqisi2
+ 124 001a 8378     		ldrb	r3, [r0, #2]	@ zero_extendqisi2
  125              		.loc 1 39 55 view .LVU28
- 126 001c DB08     		lsrs	r3, r3, #3
- 127 001e 43EA4213 		orr	r3, r3, r2, lsl #5
+ 126 001c 5B01     		lsls	r3, r3, #5
+ 127 001e 43EAD203 		orr	r3, r3, r2, lsr #3
  128              		.loc 1 39 77 view .LVU29
  129 0022 C3F30A03 		ubfx	r3, r3, #0, #11
  130              		.loc 1 39 87 view .LVU30
@@ -178,16 +178,16 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
  133 002a EB80     		strh	r3, [r5, #6]	@ movhi
   40:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.rocker_l_ = (((sbus_buf[2] >> 6) | (sbus_buf[3] << 2) | (sbus_buf[4] << 10)) &
  134              		.loc 1 40 5 is_stmt 1 view .LVU32
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s 			page 4
 
 
  135              		.loc 1 40 45 is_stmt 0 view .LVU33
- 136 002c 8378     		ldrb	r3, [r0, #2]	@ zero_extendqisi2
+ 136 002c 8278     		ldrb	r2, [r0, #2]	@ zero_extendqisi2
  137              		.loc 1 40 66 view .LVU34
- 138 002e C278     		ldrb	r2, [r0, #3]	@ zero_extendqisi2
+ 138 002e C378     		ldrb	r3, [r0, #3]	@ zero_extendqisi2
  139              		.loc 1 40 55 view .LVU35
- 140 0030 9B09     		lsrs	r3, r3, #6
- 141 0032 43EA8203 		orr	r3, r3, r2, lsl #2
+ 140 0030 9B00     		lsls	r3, r3, #2
+ 141 0032 43EA9213 		orr	r3, r3, r2, lsr #6
  142              		.loc 1 40 87 view .LVU36
  143 0036 0279     		ldrb	r2, [r0, #4]	@ zero_extendqisi2
  144              		.loc 1 40 76 view .LVU37
@@ -201,10 +201,10 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
   41:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.rocker_l1 = (((sbus_buf[4] >> 1) | (sbus_buf[5] << 7)) & 0x07ff) - RC_CH_VALUE
  152              		.loc 1 41 5 is_stmt 1 view .LVU41
  153              		.loc 1 41 66 is_stmt 0 view .LVU42
- 154 0046 4179     		ldrb	r1, [r0, #5]	@ zero_extendqisi2
+ 154 0046 4379     		ldrb	r3, [r0, #5]	@ zero_extendqisi2
  155              		.loc 1 41 55 view .LVU43
- 156 0048 5308     		lsrs	r3, r2, #1
- 157 004a 43EAC113 		orr	r3, r3, r1, lsl #7
+ 156 0048 DB01     		lsls	r3, r3, #7
+ 157 004a 43EA5203 		orr	r3, r3, r2, lsr #1
  158              		.loc 1 41 77 view .LVU44
  159 004e C3F30A03 		ubfx	r3, r3, #0, #11
  160              		.loc 1 41 87 view .LVU45
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
  184 0070 C3F30113 		ubfx	r3, r3, #4, #2
  185              		.loc 1 45 35 view .LVU58
  186 0074 EB72     		strb	r3, [r5, #11]
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 5
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s 			page 5
 
 
   46:modules/remote/remote_control.c ****     rc_ctrl[TEMP].rc.switch_left = ((sbus_buf[5] >> 4) & 0x000C) >> 2; //!< Switch left
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
   56:modules/remote/remote_control.c ****     if (rc_ctrl[TEMP].key[KEY_PRESS].ctrl) // ctrl键按下
  231              		.loc 1 56 5 is_stmt 1 view .LVU84
  232 00a2 C2B2     		uxtb	r2, r0
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 6
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s 			page 6
 
 
  233              		.loc 1 56 8 is_stmt 0 view .LVU85
@@ -358,7 +358,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
  271              		.loc 1 72 10 view .LVU99
  272              		.loc 1 72 26 is_stmt 0 view .LVU100
  273 00ce 0123     		movs	r3, #1
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 7
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s 			page 7
 
 
  274              		.loc 1 72 19 view .LVU101
@@ -418,7 +418,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
  315 00fe 09D0     		beq	.L14
  316              		.loc 1 83 34 discriminator 1 view .LVU114
  317 0100 13EA0E0F 		tst	r3, lr
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 8
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s 			page 8
 
 
  318 0104 06D1     		bne	.L14
@@ -478,7 +478,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
   77:modules/remote/remote_control.c ****             rc_ctrl[TEMP].key_count[KEY_PRESS][i]++;
  359              		.loc 1 77 46 discriminator 2 view .LVU130
  360 0130 2342     		tst	r3, r4
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 9
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s 			page 9
 
 
  361 0132 D7D1     		bne	.L15
@@ -525,7 +525,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
  394 0158 14000000 		.word	rc_ctrl+20
  395 015c 16000000 		.word	rc_ctrl+22
  396              		.cfi_endproc
- 397              	.LFE239:
+ 397              	.LFE243:
  399              		.section	.text.RCLostCallback,"ax",%progbits
  400              		.align	1
  401              		.syntax unified
@@ -533,12 +533,12 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
  403              		.thumb_func
  405              	RCLostCallback:
  406              	.LVL22:
- 407              	.LFB241:
+ 407              	.LFB245:
   89:modules/remote/remote_control.c **** 
   90:modules/remote/remote_control.c **** /**
   91:modules/remote/remote_control.c ****  * @brief 对sbus_to_rc的简单封装,用于注册到bsp_usart的回调函数中
   92:modules/remote/remote_control.c ****  *
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 10
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s 			page 10
 
 
   93:modules/remote/remote_control.c ****  */
@@ -590,15 +590,15 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
  437 0018 00000000 		.word	rc_ctrl
  438 001c 00000000 		.word	rc_usart_instance
  439              		.cfi_endproc
- 440              	.LFE241:
+ 440              	.LFE245:
  442              		.section	.text.RemoteControlRxCallback,"ax",%progbits
  443              		.align	1
  444              		.syntax unified
  445              		.thumb
  446              		.thumb_func
  448              	RemoteControlRxCallback:
- 449              	.LFB240:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 11
+ 449              	.LFB244:
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s 			page 11
 
 
   95:modules/remote/remote_control.c ****     DaemonReload(rc_daemon_instance);         // 先喂狗
@@ -632,7 +632,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
  474 0014 00000000 		.word	rc_daemon_instance
  475 0018 00000000 		.word	rc_usart_instance
  476              		.cfi_endproc
- 477              	.LFE240:
+ 477              	.LFE244:
  479              		.section	.text.RemoteControlInit,"ax",%progbits
  480              		.align	1
  481              		.global	RemoteControlInit
@@ -641,7 +641,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
  484              		.thumb_func
  486              	RemoteControlInit:
  487              	.LVL28:
- 488              	.LFB242:
+ 488              	.LFB246:
  110:modules/remote/remote_control.c **** 
  111:modules/remote/remote_control.c **** RC_ctrl_t *RemoteControlInit(UART_HandleTypeDef *rc_usart_handle)
  112:modules/remote/remote_control.c **** {
@@ -658,7 +658,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
  499              	.LCFI4:
  500              		.cfi_def_cfa_offset 32
  113:modules/remote/remote_control.c ****     USART_Init_Config_s conf;
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 12
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s 			page 12
 
 
  501              		.loc 1 113 5 is_stmt 1 view .LVU153
@@ -684,7 +684,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
  517              		.loc 1 117 25 view .LVU162
  518 0012 FFF7FEFF 		bl	USARTRegister
  519              	.LVL30:
- 520              		.loc 1 117 23 view .LVU163
+ 520              		.loc 1 117 23 discriminator 1 view .LVU163
  521 0016 0C4B     		ldr	r3, .L32+4
  522 0018 1860     		str	r0, [r3]
  118:modules/remote/remote_control.c **** 
@@ -710,7 +710,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
  535 002c 6846     		mov	r0, sp
  536 002e FFF7FEFF 		bl	DaemonRegister
  537              	.LVL31:
- 538              		.loc 1 125 24 view .LVU168
+ 538              		.loc 1 125 24 discriminator 1 view .LVU168
  539 0032 074B     		ldr	r3, .L32+12
  540 0034 1860     		str	r0, [r3]
  126:modules/remote/remote_control.c **** 
@@ -718,7 +718,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
  541              		.loc 1 127 5 is_stmt 1 view .LVU169
  542              		.loc 1 127 18 is_stmt 0 view .LVU170
  543 0036 074B     		ldr	r3, .L32+16
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 13
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s 			page 13
 
 
  544 0038 0122     		movs	r2, #1
@@ -743,7 +743,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
  561 0054 00000000 		.word	rc_init_flag
  562 0058 00000000 		.word	rc_ctrl
  563              		.cfi_endproc
- 564              	.LFE242:
+ 564              	.LFE246:
  566              		.section	.text.RemoteControlIsOnline,"ax",%progbits
  567              		.align	1
  568              		.global	RemoteControlIsOnline
@@ -751,7 +751,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
  570              		.thumb
  571              		.thumb_func
  573              	RemoteControlIsOnline:
- 574              	.LFB243:
+ 574              	.LFB247:
  130:modules/remote/remote_control.c **** 
  131:modules/remote/remote_control.c **** uint8_t RemoteControlIsOnline()
  132:modules/remote/remote_control.c **** {
@@ -778,7 +778,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
  591              		.loc 1 136 1 view .LVU177
  592 0008 08BD     		pop	{r3, pc}
  593              	.L37:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 14
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s 			page 14
 
 
  134:modules/remote/remote_control.c ****         return DaemonIsOnline(rc_daemon_instance);
@@ -796,7 +796,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
  604 0014 00000000 		.word	rc_init_flag
  605 0018 00000000 		.word	rc_daemon_instance
  606              		.cfi_endproc
- 607              	.LFE243:
+ 607              	.LFE247:
  609              		.section	.bss.rc_daemon_instance,"aw",%nobits
  610              		.align	2
  613              	rc_daemon_instance:
@@ -818,49 +818,49 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 1
  631      00000000 
  632              		.text
  633              	.Letext0:
- 634              		.file 2 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
- 635              		.file 3 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
+ 634              		.file 2 "C:/msys64/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 635              		.file 3 "C:/msys64/mingw64/arm-none-eabi/include/sys/_stdint.h"
  636              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
- 637              		.file 5 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/inc
+ 637              		.file 5 "C:/msys64/mingw64/lib/gcc/arm-none-eabi/13.3.0/include/stddef.h"
  638              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
  639              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
  640              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h"
  641              		.file 9 "modules/remote/remote_control.h"
  642              		.file 10 "bsp/usart/bsp_usart.h"
  643              		.file 11 "modules/daemon/daemon.h"
- 644              		.file 12 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/..
+ 644              		.file 12 "C:/msys64/mingw64/arm-none-eabi/include/string.h"
  645              		.file 13 "<built-in>"
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc1jNewB.s 			page 15
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s 			page 15
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 remote_control.c
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:21     .text.RectifyRCjoystick:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:26     .text.RectifyRCjoystick:00000000 RectifyRCjoystick
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:78     .text.RectifyRCjoystick:0000002c $d
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:630    .bss.rc_ctrl:00000000 rc_ctrl
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:83     .text.sbus_to_rc:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:88     .text.sbus_to_rc:00000000 sbus_to_rc
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:393    .text.sbus_to_rc:00000154 $d
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:400    .text.RCLostCallback:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:405    .text.RCLostCallback:00000000 RCLostCallback
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:437    .text.RCLostCallback:00000018 $d
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:619    .bss.rc_usart_instance:00000000 rc_usart_instance
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:443    .text.RemoteControlRxCallback:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:448    .text.RemoteControlRxCallback:00000000 RemoteControlRxCallback
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:474    .text.RemoteControlRxCallback:00000014 $d
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:613    .bss.rc_daemon_instance:00000000 rc_daemon_instance
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:480    .text.RemoteControlInit:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:486    .text.RemoteControlInit:00000000 RemoteControlInit
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:557    .text.RemoteControlInit:00000044 $d
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:624    .bss.rc_init_flag:00000000 rc_init_flag
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:567    .text.RemoteControlIsOnline:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:573    .text.RemoteControlIsOnline:00000000 RemoteControlIsOnline
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:604    .text.RemoteControlIsOnline:00000014 $d
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:610    .bss.rc_daemon_instance:00000000 $d
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:616    .bss.rc_usart_instance:00000000 $d
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:625    .bss.rc_init_flag:00000000 $d
-C:\Users\44300\AppData\Local\Temp\cc1jNewB.s:627    .bss.rc_ctrl:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:21     .text.RectifyRCjoystick:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:26     .text.RectifyRCjoystick:00000000 RectifyRCjoystick
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:78     .text.RectifyRCjoystick:0000002c $d
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:630    .bss.rc_ctrl:00000000 rc_ctrl
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:83     .text.sbus_to_rc:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:88     .text.sbus_to_rc:00000000 sbus_to_rc
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:393    .text.sbus_to_rc:00000154 $d
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:400    .text.RCLostCallback:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:405    .text.RCLostCallback:00000000 RCLostCallback
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:437    .text.RCLostCallback:00000018 $d
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:619    .bss.rc_usart_instance:00000000 rc_usart_instance
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:443    .text.RemoteControlRxCallback:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:448    .text.RemoteControlRxCallback:00000000 RemoteControlRxCallback
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:474    .text.RemoteControlRxCallback:00000014 $d
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:613    .bss.rc_daemon_instance:00000000 rc_daemon_instance
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:480    .text.RemoteControlInit:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:486    .text.RemoteControlInit:00000000 RemoteControlInit
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:557    .text.RemoteControlInit:00000044 $d
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:624    .bss.rc_init_flag:00000000 rc_init_flag
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:567    .text.RemoteControlIsOnline:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:573    .text.RemoteControlIsOnline:00000000 RemoteControlIsOnline
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:604    .text.RemoteControlIsOnline:00000014 $d
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:610    .bss.rc_daemon_instance:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:616    .bss.rc_usart_instance:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:625    .bss.rc_init_flag:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccKoARgM.s:627    .bss.rc_ctrl:00000000 $d
 
 UNDEFINED SYMBOLS
 memcpy

@@ -1,5 +1,5 @@
 build/motor_task.o: modules/motor/motor_task.c modules/motor/motor_task.h \
- modules/motor/LKmotor/LK9025.h bsp/can/bsp_can.h Inc/can.h Inc/main.h \
+ modules/motor/LKmotor/LK_motor.h bsp/can/bsp_can.h Inc/can.h Inc/main.h \
  Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h \
  Inc/stm32f4xx_hal_conf.h \
  Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc.h \
@@ -85,7 +85,7 @@ build/motor_task.o: modules/motor/motor_task.c modules/motor/motor_task.h \
  Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h \
  bsp/usart/bsp_usart.h modules/motor/JZmotor/jz_motor.h
 modules/motor/motor_task.h:
-modules/motor/LKmotor/LK9025.h:
+modules/motor/LKmotor/LK_motor.h:
 bsp/can/bsp_can.h:
 Inc/can.h:
 Inc/main.h:

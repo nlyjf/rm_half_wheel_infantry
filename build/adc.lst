@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccrgKs8P.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -27,7 +27,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 1
   24              		.thumb
   25              		.thumb_func
   27              	MX_ADC1_Init:
-  28              	.LFB235:
+  28              	.LFB239:
    1:Src/adc.c     **** /* USER CODE BEGIN Header */
    2:Src/adc.c     **** /**
    3:Src/adc.c     ****   ******************************************************************************
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 1
   28:Src/adc.c     **** 
   29:Src/adc.c     **** /* ADC1 init function */
   30:Src/adc.c     **** void MX_ADC1_Init(void)
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccrgKs8P.s 			page 2
 
 
   31:Src/adc.c     **** {
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 1
   64 001e 0376     		strb	r3, [r0, #24]
   50:Src/adc.c     ****   hadc1.Init.DiscontinuousConvMode = DISABLE;
   65              		.loc 1 50 3 is_stmt 1 view .LVU13
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccrgKs8P.s 			page 3
 
 
   66              		.loc 1 50 36 is_stmt 0 view .LVU14
@@ -154,7 +154,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 1
   89              		.loc 1 57 7 is_stmt 0 view .LVU28
   90 0036 FFF7FEFF 		bl	HAL_ADC_Init
   91              	.LVL0:
-  92              		.loc 1 57 6 view .LVU29
+  92              		.loc 1 57 6 discriminator 1 view .LVU29
   93 003a 68B9     		cbnz	r0, .L5
   94              	.L2:
   58:Src/adc.c     ****   {
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 1
  104              		.loc 1 66 24 is_stmt 0 view .LVU35
  105 0044 0023     		movs	r3, #0
  106 0046 0293     		str	r3, [sp, #8]
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccrgKs8P.s 			page 4
 
 
   67:Src/adc.c     ****   if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
@@ -188,7 +188,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 1
  110 004a 0648     		ldr	r0, .L7
  111 004c FFF7FEFF 		bl	HAL_ADC_ConfigChannel
  112              	.LVL1:
- 113              		.loc 1 67 6 view .LVU38
+ 113              		.loc 1 67 6 discriminator 1 view .LVU38
  114 0050 28B9     		cbnz	r0, .L6
  115              	.L1:
   68:Src/adc.c     ****   {
@@ -228,7 +228,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 1
  140 0068 00200140 		.word	1073815552
  141 006c 0100000F 		.word	251658241
  142              		.cfi_endproc
- 143              	.LFE235:
+ 143              	.LFE239:
  145              		.section	.text.HAL_ADC_MspInit,"ax",%progbits
  146              		.align	1
  147              		.global	HAL_ADC_MspInit
@@ -237,8 +237,8 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 1
  150              		.thumb_func
  152              	HAL_ADC_MspInit:
  153              	.LVL4:
- 154              	.LFB236:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 5
+ 154              	.LFB240:
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccrgKs8P.s 			page 5
 
 
   76:Src/adc.c     **** 
@@ -288,7 +288,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 1
  187              		.loc 1 86 5 view .LVU52
  188 0022 019B     		ldr	r3, [sp, #4]
  189              	.LBE2:
- 190              		.loc 1 86 5 view .LVU53
+ 190              		.loc 1 86 5 discriminator 1 view .LVU53
   87:Src/adc.c     ****   /* USER CODE BEGIN ADC1_MspInit 1 */
   88:Src/adc.c     **** 
   89:Src/adc.c     ****   /* USER CODE END ADC1_MspInit 1 */
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 1
  192 0024 02B0     		add	sp, sp, #8
  193              	.LCFI5:
  194              		.cfi_def_cfa_offset 0
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 6
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccrgKs8P.s 			page 6
 
 
  195              		@ sp needed
@@ -309,7 +309,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 1
  200 0028 00200140 		.word	1073815552
  201 002c 00380240 		.word	1073887232
  202              		.cfi_endproc
- 203              	.LFE236:
+ 203              	.LFE240:
  205              		.section	.text.HAL_ADC_MspDeInit,"ax",%progbits
  206              		.align	1
  207              		.global	HAL_ADC_MspDeInit
@@ -318,7 +318,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 1
  210              		.thumb_func
  212              	HAL_ADC_MspDeInit:
  213              	.LVL5:
- 214              	.LFB237:
+ 214              	.LFB241:
   92:Src/adc.c     **** 
   93:Src/adc.c     **** void HAL_ADC_MspDeInit(ADC_HandleTypeDef* adcHandle)
   94:Src/adc.c     **** {
@@ -358,7 +358,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 1
  234 000e 23F48073 		bic	r3, r3, #256
  235 0012 5364     		str	r3, [r2, #68]
  236              		.loc 1 107 1 is_stmt 0 view .LVU61
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 7
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccrgKs8P.s 			page 7
 
 
  237 0014 F8E7     		b	.L18
@@ -368,7 +368,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 1
  241 0018 00200140 		.word	1073815552
  242 001c 00380240 		.word	1073887232
  243              		.cfi_endproc
- 244              	.LFE237:
+ 244              	.LFE241:
  246              		.global	hadc1
  247              		.section	.bss.hadc1,"aw",%nobits
  248              		.align	2
@@ -380,8 +380,8 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 1
  252      00000000 
  253              		.text
  254              	.Letext0:
- 255              		.file 2 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
- 256              		.file 3 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
+ 255              		.file 2 "C:/msys64/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 256              		.file 3 "C:/msys64/mingw64/arm-none-eabi/include/sys/_stdint.h"
  257              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
  258              		.file 5 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h"
  259              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
@@ -389,22 +389,22 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 1
  261              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_adc.h"
  262              		.file 9 "Inc/adc.h"
  263              		.file 10 "Inc/main.h"
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccnwesVG.s 			page 8
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccrgKs8P.s 			page 8
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 adc.c
-C:\Users\44300\AppData\Local\Temp\ccnwesVG.s:21     .text.MX_ADC1_Init:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccnwesVG.s:27     .text.MX_ADC1_Init:00000000 MX_ADC1_Init
-C:\Users\44300\AppData\Local\Temp\ccnwesVG.s:139    .text.MX_ADC1_Init:00000064 $d
-C:\Users\44300\AppData\Local\Temp\ccnwesVG.s:251    .bss.hadc1:00000000 hadc1
-C:\Users\44300\AppData\Local\Temp\ccnwesVG.s:146    .text.HAL_ADC_MspInit:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccnwesVG.s:152    .text.HAL_ADC_MspInit:00000000 HAL_ADC_MspInit
-C:\Users\44300\AppData\Local\Temp\ccnwesVG.s:200    .text.HAL_ADC_MspInit:00000028 $d
-C:\Users\44300\AppData\Local\Temp\ccnwesVG.s:206    .text.HAL_ADC_MspDeInit:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccnwesVG.s:212    .text.HAL_ADC_MspDeInit:00000000 HAL_ADC_MspDeInit
-C:\Users\44300\AppData\Local\Temp\ccnwesVG.s:241    .text.HAL_ADC_MspDeInit:00000018 $d
-C:\Users\44300\AppData\Local\Temp\ccnwesVG.s:248    .bss.hadc1:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccrgKs8P.s:21     .text.MX_ADC1_Init:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccrgKs8P.s:27     .text.MX_ADC1_Init:00000000 MX_ADC1_Init
+C:\Users\yjf\AppData\Local\Temp\ccrgKs8P.s:139    .text.MX_ADC1_Init:00000064 $d
+C:\Users\yjf\AppData\Local\Temp\ccrgKs8P.s:251    .bss.hadc1:00000000 hadc1
+C:\Users\yjf\AppData\Local\Temp\ccrgKs8P.s:146    .text.HAL_ADC_MspInit:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccrgKs8P.s:152    .text.HAL_ADC_MspInit:00000000 HAL_ADC_MspInit
+C:\Users\yjf\AppData\Local\Temp\ccrgKs8P.s:200    .text.HAL_ADC_MspInit:00000028 $d
+C:\Users\yjf\AppData\Local\Temp\ccrgKs8P.s:206    .text.HAL_ADC_MspDeInit:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccrgKs8P.s:212    .text.HAL_ADC_MspDeInit:00000000 HAL_ADC_MspDeInit
+C:\Users\yjf\AppData\Local\Temp\ccrgKs8P.s:241    .text.HAL_ADC_MspDeInit:00000018 $d
+C:\Users\yjf\AppData\Local\Temp\ccrgKs8P.s:248    .bss.hadc1:00000000 $d
 
 UNDEFINED SYMBOLS
 HAL_ADC_Init

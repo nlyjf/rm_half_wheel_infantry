@@ -141,6 +141,7 @@ modules/motor/step_motor/step_motor.c \
 modules/motor/servo_motor/servo_motor.c \
 modules/motor/motor_task.c \
 modules/Math/drv_math.c \
+modules/light_gate/light_gate.c \
 modules/oled/oled.c \
 modules/referee/crc_ref.c \
 modules/referee/imageRoad.c\ \
@@ -274,6 +275,7 @@ C_INCLUDES =  \
 -Imodules/daemon \
 -Imodules/alarm \
 -Imodules/Math \
+-Imodules/light_gate \
 -Imodules 
 
 

@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -27,7 +27,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 1
   24              		.thumb_func
   26              	IST8310Decode:
   27              	.LVL0:
-  28              	.LFB238:
+  28              	.LFB242:
    1:modules/ist8310/ist8310.c **** #include "bsp_dwt.h"
    2:modules/ist8310/ist8310.c **** #include "ist8310.h"
    3:modules/ist8310/ist8310.c **** #include "bsp_log.h"
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 1
   28:modules/ist8310/ist8310.c ****  *
   29:modules/ist8310/ist8310.c ****  * @param ist 发生中断的IST8310实例
   30:modules/ist8310/ist8310.c ****  */
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s 			page 2
 
 
   31:modules/ist8310/ist8310.c **** static void IST8310Decode(IICInstance *iic)
@@ -100,25 +100,25 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 1
   58              	.LVL4:
   59              	.L3:
   38:modules/ist8310/ist8310.c ****         ist->mag[i] = (float)temp[i] * MAG_SEN; // 乘以灵敏度转换成uT(微特斯拉)
-  60              		.loc 1 38 9 is_stmt 1 discriminator 3 view .LVU11
-  61              		.loc 1 38 34 is_stmt 0 discriminator 3 view .LVU12
+  60              		.loc 1 38 9 is_stmt 1 view .LVU11
+  61              		.loc 1 38 34 is_stmt 0 view .LVU12
   62 0012 02AA     		add	r2, sp, #8
   63 0014 02EB4302 		add	r2, r2, r3, lsl #1
   64 0018 32F9082C 		ldrsh	r2, [r2, #-8]
   65 001c 07EE902A 		vmov	s15, r2	@ int
-  66              		.loc 1 38 23 discriminator 3 view .LVU13
+  66              		.loc 1 38 23 view .LVU13
   67 0020 F8EEE77A 		vcvt.f32.s32	s15, s15
-  68              		.loc 1 38 38 discriminator 3 view .LVU14
+  68              		.loc 1 38 38 view .LVU14
   69 0024 9FED077A 		vldr.32	s14, .L5
   70 0028 67EE877A 		vmul.f32	s15, s15, s14
-  71              		.loc 1 38 21 discriminator 3 view .LVU15
+  71              		.loc 1 38 21 view .LVU15
   72 002c 1A1D     		adds	r2, r3, #4
   73 002e 01EB8202 		add	r2, r1, r2, lsl #2
   74 0032 C2ED017A 		vstr.32	s15, [r2, #4]
   37:modules/ist8310/ist8310.c ****     for (uint8_t i = 0; i < 3; i++)
   75              		.loc 1 37 33 is_stmt 1 discriminator 3 view .LVU16
   76 0036 0133     		adds	r3, r3, #1
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s 			page 3
 
 
   77              	.LVL5:
@@ -144,7 +144,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 1
   94              	.L5:
   95 0044 9A99993E 		.word	1050253722
   96              		.cfi_endproc
-  97              	.LFE238:
+  97              	.LFE242:
   99              		.section	.text.IST8310StartTransfer,"ax",%progbits
  100              		.align	1
  101              		.syntax unified
@@ -152,7 +152,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 1
  103              		.thumb_func
  105              	IST8310StartTransfer:
  106              	.LVL7:
- 107              	.LFB239:
+ 107              	.LFB243:
   40:modules/ist8310/ist8310.c **** 
   41:modules/ist8310/ist8310.c **** /**
   42:modules/ist8310/ist8310.c ****  * @brief EXTI中断回调函数,说明DRDY拉低.主机启动传输并在结束后调用IST8310Dec
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 1
   49:modules/ist8310/ist8310.c ****     // 先获取IST8310实例的指针(通过gpio实例的父指针id)
   50:modules/ist8310/ist8310.c ****     IST8310Instance *ist_for_transfer = (IST8310Instance *)gpio->id;
  121              		.loc 1 50 5 is_stmt 1 view .LVU22
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s 			page 4
 
 
  122              		.loc 1 50 22 is_stmt 0 view .LVU23
@@ -216,7 +216,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 1
  149 0024 10BD     		pop	{r4, pc}
  150              		.loc 1 55 1 view .LVU30
  151              		.cfi_endproc
- 152              	.LFE239:
+ 152              	.LFE243:
  154              		.section	.text.IST8310Init,"ax",%progbits
  155              		.align	1
  156              		.global	IST8310Init
@@ -225,7 +225,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 1
  159              		.thumb_func
  161              	IST8310Init:
  162              	.LVL12:
- 163              	.LFB240:
+ 163              	.LFB244:
   56:modules/ist8310/ist8310.c **** 
   57:modules/ist8310/ist8310.c **** IST8310Instance *IST8310Init(IST8310_Init_Config_s *config)
   58:modules/ist8310/ist8310.c **** {
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 1
  170              	.LCFI5:
  171              		.cfi_def_cfa_offset 28
  172              		.cfi_offset 4, -28
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 5
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s 			page 5
 
 
  173              		.cfi_offset 5, -24
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 1
  214              		.loc 1 71 48 is_stmt 0 view .LVU47
  215 0028 2D4B     		ldr	r3, .L18+4
  216 002a AB62     		str	r3, [r5, #40]
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 6
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s 			page 6
 
 
   72:modules/ist8310/ist8310.c ****     // 分别注册两个GPIO和IIC
@@ -308,7 +308,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 1
  219 002c 2846     		mov	r0, r5
  220 002e FFF7FEFF 		bl	IICRegister
  221              	.LVL17:
- 222              		.loc 1 73 14 view .LVU50
+ 222              		.loc 1 73 14 discriminator 1 view .LVU50
  223 0032 2060     		str	r0, [r4]
   74:modules/ist8310/ist8310.c ****     ist->gpio_exti = GPIORegister(&config->gpio_conf_exti);
  224              		.loc 1 74 5 is_stmt 1 view .LVU51
@@ -316,7 +316,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 1
  226 0034 05F12000 		add	r0, r5, #32
  227 0038 FFF7FEFF 		bl	GPIORegister
  228              	.LVL18:
- 229              		.loc 1 74 20 view .LVU53
+ 229              		.loc 1 74 20 discriminator 1 view .LVU53
  230 003c A060     		str	r0, [r4, #8]
   75:modules/ist8310/ist8310.c ****     ist->gpio_rst = GPIORegister(&config->gpio_conf_rst);
  231              		.loc 1 75 5 is_stmt 1 view .LVU54
@@ -324,7 +324,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 1
  233 003e 05F11000 		add	r0, r5, #16
  234 0042 FFF7FEFF 		bl	GPIORegister
  235              	.LVL19:
- 236              		.loc 1 75 19 view .LVU56
+ 236              		.loc 1 75 19 discriminator 1 view .LVU56
  237 0046 6060     		str	r0, [r4, #4]
   76:modules/ist8310/ist8310.c **** 
   77:modules/ist8310/ist8310.c ****     // 重置IST8310,需要HAL_Delay()等待传感器完成Reset
@@ -358,7 +358,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 1
  258 0066 0DF10F02 		add	r2, sp, #15
  259 006a 3146     		mov	r1, r6
  260 006c FFF7FEFF 		bl	IICAccessMem
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 7
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s 			page 7
 
 
  261              	.LVL24:
@@ -418,7 +418,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 1
  306 00ba 9DF80F30 		ldrb	r3, [sp, #15]	@ zero_extendqisi2
  307              		.loc 1 93 12 view .LVU74
  308 00be 9A42     		cmp	r2, r3
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 8
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s 			page 8
 
 
  309 00c0 02D1     		bne	.L13
@@ -435,11 +435,11 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 1
  317 00c6 D8E7     		b	.L11
  318              	.L13:
   94:modules/ist8310/ist8310.c ****             while (1)
- 319              		.loc 1 94 13 is_stmt 1 discriminator 1 view .LVU78
- 320              		.loc 1 94 19 discriminator 1 view .LVU79
+ 319              		.loc 1 94 13 is_stmt 1 view .LVU78
+ 320              		.loc 1 94 19 view .LVU79
  321 00c8 FEE7     		b	.L13
  322              	.L17:
- 323              		.loc 1 94 19 is_stmt 0 discriminator 1 view .LVU80
+ 323              		.loc 1 94 19 is_stmt 0 view .LVU80
  324              	.LBE3:
   95:modules/ist8310/ist8310.c ****                 LOGERROR("[ist8310] init error, code %d", ist8310_write_reg_data_error[i][2]); // �
   96:modules/ist8310/ist8310.c ****     }
@@ -478,13 +478,13 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 1
  351              	.L18:
  352 00dc 00000000 		.word	IST8310Decode
  353 00e0 00000000 		.word	IST8310StartTransfer
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 9
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s 			page 9
 
 
  354 00e4 00000000 		.word	ist8310_instance
  355 00e8 00000000 		.word	ist8310_write_reg_data_error
  356              		.cfi_endproc
- 357              	.LFE240:
+ 357              	.LFE244:
  359              		.section	.data.ist8310_write_reg_data_error,"aw"
  360              		.align	2
  363              	ist8310_write_reg_data_error:
@@ -498,10 +498,10 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 1
  373 0000 00000000 		.space	4
  374              		.text
  375              	.Letext0:
- 376              		.file 2 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
- 377              		.file 3 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
+ 376              		.file 2 "C:/msys64/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 377              		.file 3 "C:/msys64/mingw64/arm-none-eabi/include/sys/_stdint.h"
  378              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
- 379              		.file 5 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/inc
+ 379              		.file 5 "C:/msys64/mingw64/lib/gcc/arm-none-eabi/13.3.0/include/stddef.h"
  380              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
  381              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h"
  382              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
@@ -510,26 +510,26 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 1
  385              		.file 11 "bsp/gpio/bsp_gpio.h"
  386              		.file 12 "modules/ist8310/ist8310.h"
  387              		.file 13 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h"
- 388              		.file 14 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/..
- 389              		.file 15 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/..
+ 388              		.file 14 "C:/msys64/mingw64/arm-none-eabi/include/string.h"
+ 389              		.file 15 "C:/msys64/mingw64/arm-none-eabi/include/stdlib.h"
  390              		.file 16 "<built-in>"
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s 			page 10
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s 			page 10
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 ist8310.c
-C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s:21     .text.IST8310Decode:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s:26     .text.IST8310Decode:00000000 IST8310Decode
-C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s:95     .text.IST8310Decode:00000044 $d
-C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s:100    .text.IST8310StartTransfer:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s:105    .text.IST8310StartTransfer:00000000 IST8310StartTransfer
-C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s:155    .text.IST8310Init:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s:161    .text.IST8310Init:00000000 IST8310Init
-C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s:352    .text.IST8310Init:000000dc $d
-C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s:372    .bss.ist8310_instance:00000000 ist8310_instance
-C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s:363    .data.ist8310_write_reg_data_error:00000000 ist8310_write_reg_data_error
-C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s:360    .data.ist8310_write_reg_data_error:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccmMzeUI.s:369    .bss.ist8310_instance:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s:21     .text.IST8310Decode:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s:26     .text.IST8310Decode:00000000 IST8310Decode
+C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s:95     .text.IST8310Decode:00000044 $d
+C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s:100    .text.IST8310StartTransfer:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s:105    .text.IST8310StartTransfer:00000000 IST8310StartTransfer
+C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s:155    .text.IST8310Init:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s:161    .text.IST8310Init:00000000 IST8310Init
+C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s:352    .text.IST8310Init:000000dc $d
+C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s:372    .bss.ist8310_instance:00000000 ist8310_instance
+C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s:363    .data.ist8310_write_reg_data_error:00000000 ist8310_write_reg_data_error
+C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s:360    .data.ist8310_write_reg_data_error:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccYUnj76.s:369    .bss.ist8310_instance:00000000 $d
 
 UNDEFINED SYMBOLS
 IICAccessMem

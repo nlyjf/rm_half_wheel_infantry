@@ -116,8 +116,12 @@ build/robot.o: application/robot.c bsp/bsp_init.h bsp/bsp_init.h \
  modules/motor/HTmotor/HT04.h bsp/can/bsp_can.h Inc/can.h \
  modules/algorithm/controller.h modules/motor/motor_def.h \
  modules/alarm/buzzer.h bsp/pwm/bsp_pwm.h Inc/tim.h \
- application/chassis/chassis.h application/gimbal/gimbal.h \
- application/shoot/shoot.h application/cmd/robot_cmd.h
+ application/chassis/chassis.h modules/motor/LKmotor/LK_motor.h \
+ modules/motor/DJImotor/dji_motor.h modules/super_cap/super_cap.h \
+ modules/light_gate/light_gate.h modules/general_def.h \
+ modules/message_center/message_center.h modules/referee/referee_UI.h \
+ application/gimbal/gimbal.h application/shoot/shoot.h \
+ application/cmd/robot_cmd.h
 bsp/bsp_init.h:
 bsp/bsp_init.h:
 bsp/log/bsp_log.h:
@@ -258,6 +262,13 @@ modules/alarm/buzzer.h:
 bsp/pwm/bsp_pwm.h:
 Inc/tim.h:
 application/chassis/chassis.h:
+modules/motor/LKmotor/LK_motor.h:
+modules/motor/DJImotor/dji_motor.h:
+modules/super_cap/super_cap.h:
+modules/light_gate/light_gate.h:
+modules/general_def.h:
+modules/message_center/message_center.h:
+modules/referee/referee_UI.h:
 application/gimbal/gimbal.h:
 application/shoot/shoot.h:
 application/cmd/robot_cmd.h:

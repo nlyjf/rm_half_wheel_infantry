@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -26,7 +26,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
   23              		.thumb
   24              		.thumb_func
   26              	CalcOffsetAngle:
-  27              	.LFB278:
+  27              	.LFB282:
    1:application/cmd/robot_cmd.c **** // app
    2:application/cmd/robot_cmd.c **** #include "robot_def.h"
    3:application/cmd/robot_cmd.c **** #include "robot_cmd.h"
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
   29:application/cmd/robot_cmd.c **** #define MIN_PITCH -30
   30:application/cmd/robot_cmd.c **** #define MAX_YAW 20
   31:application/cmd/robot_cmd.c **** #define MIN_YAW -20
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 2
 
 
   32:application/cmd/robot_cmd.c **** 
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
   86:application/cmd/robot_cmd.c ****     .IntegralLimit = 0.8,
   87:application/cmd/robot_cmd.c ****     .MaxOut = 1.5,
   88:application/cmd/robot_cmd.c ****     .DeadBand = 0.0001,
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 3
 
 
   89:application/cmd/robot_cmd.c **** };
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
   29              		.cfi_startproc
   30              		@ args = 0, pretend = 0, frame = 0
   31              		@ frame_needed = 0, uses_anonymous_args = 0
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 4
 
 
   32              		@ link register save eliminated.
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
   76              		.loc 1 151 47 is_stmt 0 view .LVU18
   77 004c 9FED057A 		vldr.32	s14, .L5+8
   78 0050 77EEC77A 		vsub.f32	s15, s15, s14
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 5
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 5
 
 
   79              		.loc 1 151 39 view .LVU19
@@ -264,14 +264,14 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
   90 0068 00000000 		.word	chassis_cmd_send
   91 006c 0000B443 		.word	1135869952
   92              		.cfi_endproc
-  93              	.LFE278:
+  93              	.LFE282:
   95              		.section	.text.RemoteControlSet,"ax",%progbits
   96              		.align	1
   97              		.syntax unified
   98              		.thumb
   99              		.thumb_func
  101              	RemoteControlSet:
- 102              	.LFB280:
+ 102              	.LFB284:
  161:application/cmd/robot_cmd.c **** /**
  162:application/cmd/robot_cmd.c ****  * @brief 由视觉来控制云台，前提是保证键鼠以及遥控器不会影响云台数据
  163:application/cmd/robot_cmd.c ****  *
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  184:application/cmd/robot_cmd.c ****                     lost_time--;
  185:application/cmd/robot_cmd.c ****                 }
  186:application/cmd/robot_cmd.c ****                 else{
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 6
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 6
 
 
  187:application/cmd/robot_cmd.c ****                     shoot_cmd_send.load_mode = LOAD_STOP;
@@ -330,7 +330,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  208:application/cmd/robot_cmd.c ****     if (switch_is_mid(rc_data[TEMP].rc.switch_right)) // 右侧开关状态[中],底盘跟随云台
  108              		.loc 1 208 5 view .LVU22
  109              		.loc 1 208 9 is_stmt 0 view .LVU23
- 110 0000 4D4B     		ldr	r3, .L27
+ 110 0000 4C4B     		ldr	r3, .L27
  111 0002 1B68     		ldr	r3, [r3]
  112 0004 DA7A     		ldrb	r2, [r3, #11]	@ zero_extendqisi2
  113              		.loc 1 208 8 view .LVU24
@@ -347,7 +347,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  116              		.loc 1 216 10 is_stmt 1 view .LVU25
  117              		.loc 1 216 13 is_stmt 0 view .LVU26
  118 000a 022A     		cmp	r2, #2
- 119 000c 43D0     		beq	.L24
+ 119 000c 41D0     		beq	.L24
  217:application/cmd/robot_cmd.c ****     {
  218:application/cmd/robot_cmd.c ****         chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
  219:application/cmd/robot_cmd.c ****         gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
@@ -358,7 +358,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  121              		.loc 1 222 13 is_stmt 0 view .LVU28
  122 000e 012A     		cmp	r2, #1
  123 0010 0ED1     		bne	.L9
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 7
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 7
 
 
  223:application/cmd/robot_cmd.c ****     {
@@ -366,18 +366,18 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  225:application/cmd/robot_cmd.c ****          chassis_cmd_send.chassis_mode = CHASSIS_ROTATE;
  124              		.loc 1 225 10 is_stmt 1 view .LVU29
  125              		.loc 1 225 40 is_stmt 0 view .LVU30
- 126 0012 4A49     		ldr	r1, .L27+4
+ 126 0012 4949     		ldr	r1, .L27+4
  127 0014 0A74     		strb	r2, [r1, #16]
  226:application/cmd/robot_cmd.c ****          gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
  128              		.loc 1 226 10 is_stmt 1 view .LVU31
  129              		.loc 1 226 38 is_stmt 0 view .LVU32
- 130 0016 4A49     		ldr	r1, .L27+8
+ 130 0016 4949     		ldr	r1, .L27+8
  131 0018 0220     		movs	r0, #2
  132 001a 0873     		strb	r0, [r1, #12]
  227:application/cmd/robot_cmd.c ****          ui_data.chassis_mode = CHASSIS_ROTATE;
  133              		.loc 1 227 10 is_stmt 1 view .LVU33
  134              		.loc 1 227 31 is_stmt 0 view .LVU34
- 135 001c 4949     		ldr	r1, .L27+12
+ 135 001c 4849     		ldr	r1, .L27+12
  136 001e 8A70     		strb	r2, [r1, #2]
  137 0020 06E0     		b	.L9
  138              	.L23:
@@ -385,40 +385,40 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  139              		.loc 1 210 9 is_stmt 1 view .LVU35
  210:application/cmd/robot_cmd.c ****         gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
  140              		.loc 1 210 39 is_stmt 0 view .LVU36
- 141 0022 4649     		ldr	r1, .L27+4
+ 141 0022 4549     		ldr	r1, .L27+4
  142 0024 0A74     		strb	r2, [r1, #16]
  211:application/cmd/robot_cmd.c ****         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
  143              		.loc 1 211 9 is_stmt 1 view .LVU37
  211:application/cmd/robot_cmd.c ****         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
  144              		.loc 1 211 37 is_stmt 0 view .LVU38
- 145 0026 4649     		ldr	r1, .L27+8
+ 145 0026 4549     		ldr	r1, .L27+8
  146 0028 0220     		movs	r0, #2
  147 002a 0873     		strb	r0, [r1, #12]
  212:application/cmd/robot_cmd.c ****         // shoot_cmd_send.friction_mode = FRICTION_ON;
  148              		.loc 1 212 9 is_stmt 1 view .LVU39
  212:application/cmd/robot_cmd.c ****         // shoot_cmd_send.friction_mode = FRICTION_ON;
  149              		.loc 1 212 30 is_stmt 0 view .LVU40
- 150 002c 4549     		ldr	r1, .L27+12
+ 150 002c 4449     		ldr	r1, .L27+12
  151 002e 8A70     		strb	r2, [r1, #2]
  152              	.L9:
  228:application/cmd/robot_cmd.c ****     }
  229:application/cmd/robot_cmd.c **** 
  230:application/cmd/robot_cmd.c ****     // 底盘参数,目前没有加入小陀螺(调试似乎暂时没有必要),系数需要调整
- 231:application/cmd/robot_cmd.c ****     chassis_cmd_send.vy = -20.0f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
+ 231:application/cmd/robot_cmd.c ****     chassis_cmd_send.vy = 20.0f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
  153              		.loc 1 231 5 is_stmt 1 view .LVU41
- 154              		.loc 1 231 59 is_stmt 0 view .LVU42
+ 154              		.loc 1 231 58 is_stmt 0 view .LVU42
  155 0030 B3F90420 		ldrsh	r2, [r3, #4]
  156 0034 07EE902A 		vmov	s15, r2	@ int
- 157              		.loc 1 231 36 view .LVU43
+ 157              		.loc 1 231 35 view .LVU43
  158 0038 F8EEE77A 		vcvt.f32.s32	s15, s15
- 159              		.loc 1 231 34 view .LVU44
- 160 003c BBEE047A 		vmov.f32	s14, #-2.0e+1
+ 159              		.loc 1 231 33 view .LVU44
+ 160 003c B3EE047A 		vmov.f32	s14, #2.0e+1
  161 0040 67EE877A 		vmul.f32	s15, s15, s14
  162              		.loc 1 231 25 view .LVU45
- 163 0044 3D4A     		ldr	r2, .L27+4
+ 163 0044 3C4A     		ldr	r2, .L27+4
  164 0046 C2ED017A 		vstr.32	s15, [r2, #4]
  232:application/cmd/robot_cmd.c ****     chassis_cmd_send.vx = 20.0f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 8
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 8
 
 
  165              		.loc 1 232 5 is_stmt 1 view .LVU46
@@ -428,20 +428,19 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  169              		.loc 1 232 35 view .LVU48
  170 0052 F8EEE77A 		vcvt.f32.s32	s15, s15
  171              		.loc 1 232 33 view .LVU49
- 172 0056 B3EE047A 		vmov.f32	s14, #2.0e+1
- 173 005a 67EE877A 		vmul.f32	s15, s15, s14
- 174              		.loc 1 232 25 view .LVU50
- 175 005e C2ED007A 		vstr.32	s15, [r2]
+ 172 0056 67EE877A 		vmul.f32	s15, s15, s14
+ 173              		.loc 1 232 25 view .LVU50
+ 174 005a C2ED007A 		vstr.32	s15, [r2]
  233:application/cmd/robot_cmd.c ****     
  234:application/cmd/robot_cmd.c **** 
  235:application/cmd/robot_cmd.c ****     // 云台参数,确定云台控制数据
  236:application/cmd/robot_cmd.c ****     if (switch_is_mid(rc_data[TEMP].rc.switch_left)) // 左侧开关状态为[中],视觉模式
- 176              		.loc 1 236 5 is_stmt 1 view .LVU51
- 177              		.loc 1 236 9 is_stmt 0 view .LVU52
- 178 0062 9A7A     		ldrb	r2, [r3, #10]	@ zero_extendqisi2
- 179              		.loc 1 236 8 view .LVU53
- 180 0064 032A     		cmp	r2, #3
- 181 0066 1ED0     		beq	.L25
+ 175              		.loc 1 236 5 is_stmt 1 view .LVU51
+ 176              		.loc 1 236 9 is_stmt 0 view .LVU52
+ 177 005e 9A7A     		ldrb	r2, [r3, #10]	@ zero_extendqisi2
+ 178              		.loc 1 236 8 view .LVU53
+ 179 0060 032A     		cmp	r2, #3
+ 180 0062 1ED0     		beq	.L25
  237:application/cmd/robot_cmd.c ****     {
  238:application/cmd/robot_cmd.c ****         // if(referee_data->GameRobotState.power_management_chassis_output == 0){
  239:application/cmd/robot_cmd.c ****         //     chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
@@ -459,11 +458,11 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  251:application/cmd/robot_cmd.c ****     }
  252:application/cmd/robot_cmd.c ****     // 左侧开关状态为[下],或视觉未识别到目标,纯遥控器拨杆控制
  253:application/cmd/robot_cmd.c ****     else if (switch_is_down(rc_data[TEMP].rc.switch_left))
- 182              		.loc 1 253 10 is_stmt 1 view .LVU54
- 183              		.loc 1 253 13 is_stmt 0 view .LVU55
- 184 0068 022A     		cmp	r2, #2
- 185 006a 50D0     		beq	.L26
- 186              	.L14:
+ 181              		.loc 1 253 10 is_stmt 1 view .LVU54
+ 182              		.loc 1 253 13 is_stmt 0 view .LVU55
+ 183 0064 022A     		cmp	r2, #2
+ 184 0066 50D0     		beq	.L26
+ 185              	.L14:
  254:application/cmd/robot_cmd.c ****     { // 按照摇杆的输出大小进行角度增量,增益系数需调整
  255:application/cmd/robot_cmd.c ****         robot_state = ROBOT_STOP;
  256:application/cmd/robot_cmd.c ****         gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
@@ -472,36 +471,36 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  259:application/cmd/robot_cmd.c ****         shoot_cmd_send.friction_mode = FRICTION_OFF;
  260:application/cmd/robot_cmd.c ****         shoot_cmd_send.load_mode = LOAD_STOP;
  261:application/cmd/robot_cmd.c ****         LOGERROR("[CMD] emergency stop!");   
- 187              		.loc 1 261 42 is_stmt 1 view .LVU56
+ 186              		.loc 1 261 42 is_stmt 1 view .LVU56
  262:application/cmd/robot_cmd.c ****     }
  263:application/cmd/robot_cmd.c ****     //摩擦轮控制,拨轮向上打为负,向下为正
  264:application/cmd/robot_cmd.c ****     if (rc_data[TEMP].rc.dial < -100) // 向上超过100,打开摩擦轮
- 188              		.loc 1 264 5 view .LVU57
- 189              		.loc 1 264 25 is_stmt 0 view .LVU58
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 9
+ 187              		.loc 1 264 5 view .LVU57
+ 188              		.loc 1 264 25 is_stmt 0 view .LVU58
+ 189 0068 B3F90830 		ldrsh	r3, [r3, #8]
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 9
 
 
- 190 006c B3F90830 		ldrsh	r3, [r3, #8]
- 191              		.loc 1 264 8 view .LVU59
- 192 0070 13F1640F 		cmn	r3, #100
- 193 0074 57DA     		bge	.L16
+ 190              		.loc 1 264 8 view .LVU59
+ 191 006c 13F1640F 		cmn	r3, #100
+ 192 0070 57DA     		bge	.L16
  265:application/cmd/robot_cmd.c ****     {
  266:application/cmd/robot_cmd.c ****         shoot_cmd_send.shoot_mode = SHOOT_ON;
- 194              		.loc 1 266 9 is_stmt 1 view .LVU60
- 195              		.loc 1 266 35 is_stmt 0 view .LVU61
- 196 0076 344A     		ldr	r2, .L27+16
- 197 0078 0121     		movs	r1, #1
- 198 007a 1170     		strb	r1, [r2]
+ 193              		.loc 1 266 9 is_stmt 1 view .LVU60
+ 194              		.loc 1 266 35 is_stmt 0 view .LVU61
+ 195 0072 344A     		ldr	r2, .L27+16
+ 196 0074 0121     		movs	r1, #1
+ 197 0076 1170     		strb	r1, [r2]
  267:application/cmd/robot_cmd.c ****         shoot_cmd_send.friction_mode = FRICTION_ON;
- 199              		.loc 1 267 9 is_stmt 1 view .LVU62
- 200              		.loc 1 267 38 is_stmt 0 view .LVU63
- 201 007c D170     		strb	r1, [r2, #3]
+ 198              		.loc 1 267 9 is_stmt 1 view .LVU62
+ 199              		.loc 1 267 38 is_stmt 0 view .LVU63
+ 200 0078 D170     		strb	r1, [r2, #3]
  268:application/cmd/robot_cmd.c ****         shoot_cmd_send.bullet_speed = 30;
- 202              		.loc 1 268 9 is_stmt 1 view .LVU64
- 203              		.loc 1 268 37 is_stmt 0 view .LVU65
- 204 007e 1E21     		movs	r1, #30
- 205 0080 1171     		strb	r1, [r2, #4]
- 206              	.L17:
+ 201              		.loc 1 268 9 is_stmt 1 view .LVU64
+ 202              		.loc 1 268 37 is_stmt 0 view .LVU65
+ 203 007a 1E21     		movs	r1, #30
+ 204 007c 1171     		strb	r1, [r2, #4]
+ 205              	.L17:
  269:application/cmd/robot_cmd.c ****     }
  270:application/cmd/robot_cmd.c ****     else
  271:application/cmd/robot_cmd.c ****     {
@@ -509,219 +508,219 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  273:application/cmd/robot_cmd.c ****         shoot_cmd_send.shoot_mode = SHOOT_OFF;
  274:application/cmd/robot_cmd.c ****     }
  275:application/cmd/robot_cmd.c ****     if (rc_data[TEMP].rc.dial < -500)
- 207              		.loc 1 275 5 is_stmt 1 view .LVU66
- 208              		.loc 1 275 8 is_stmt 0 view .LVU67
- 209 0082 13F5FA7F 		cmn	r3, #500
- 210 0086 53DA     		bge	.L18
+ 206              		.loc 1 275 5 is_stmt 1 view .LVU66
+ 207              		.loc 1 275 8 is_stmt 0 view .LVU67
+ 208 007e 13F5FA7F 		cmn	r3, #500
+ 209 0082 53DA     		bge	.L18
  276:application/cmd/robot_cmd.c ****     {
  277:application/cmd/robot_cmd.c ****         shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
- 211              		.loc 1 277 9 is_stmt 1 view .LVU68
- 212              		.loc 1 277 34 is_stmt 0 view .LVU69
- 213 0088 2F4B     		ldr	r3, .L27+16
- 214 008a 0422     		movs	r2, #4
- 215 008c 5A70     		strb	r2, [r3, #1]
+ 210              		.loc 1 277 9 is_stmt 1 view .LVU68
+ 211              		.loc 1 277 34 is_stmt 0 view .LVU69
+ 212 0084 2F4B     		ldr	r3, .L27+16
+ 213 0086 0422     		movs	r2, #4
+ 214 0088 5A70     		strb	r2, [r3, #1]
  278:application/cmd/robot_cmd.c ****         shoot_cmd_send.shoot_rate = 15;
- 216              		.loc 1 278 9 is_stmt 1 view .LVU70
- 217              		.loc 1 278 35 is_stmt 0 view .LVU71
- 218 008e 2F4A     		ldr	r2, .L27+20
- 219 0090 C3F80620 		str	r2, [r3, #6]	@ unaligned
- 220 0094 7047     		bx	lr
- 221              	.L24:
+ 215              		.loc 1 278 9 is_stmt 1 view .LVU70
+ 216              		.loc 1 278 35 is_stmt 0 view .LVU71
+ 217 008a 2F4A     		ldr	r2, .L27+20
+ 218 008c C3F80620 		str	r2, [r3, #6]	@ unaligned
+ 219 0090 7047     		bx	lr
+ 220              	.L24:
  218:application/cmd/robot_cmd.c ****         gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
- 222              		.loc 1 218 9 is_stmt 1 view .LVU72
+ 221              		.loc 1 218 9 is_stmt 1 view .LVU72
  218:application/cmd/robot_cmd.c ****         gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
- 223              		.loc 1 218 39 is_stmt 0 view .LVU73
- 224 0096 2949     		ldr	r1, .L27+4
- 225 0098 0A74     		strb	r2, [r1, #16]
+ 222              		.loc 1 218 39 is_stmt 0 view .LVU73
+ 223 0092 2949     		ldr	r1, .L27+4
+ 224 0094 0A74     		strb	r2, [r1, #16]
  219:application/cmd/robot_cmd.c ****         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
- 226              		.loc 1 219 9 is_stmt 1 view .LVU74
+ 225              		.loc 1 219 9 is_stmt 1 view .LVU74
  219:application/cmd/robot_cmd.c ****         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
- 227              		.loc 1 219 37 is_stmt 0 view .LVU75
- 228 009a 2949     		ldr	r1, .L27+8
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 10
+ 226              		.loc 1 219 37 is_stmt 0 view .LVU75
+ 227 0096 2949     		ldr	r1, .L27+8
+ 228 0098 0120     		movs	r0, #1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 10
 
 
- 229 009c 0120     		movs	r0, #1
- 230 009e 0873     		strb	r0, [r1, #12]
+ 229 009a 0873     		strb	r0, [r1, #12]
  220:application/cmd/robot_cmd.c ****     }
- 231              		.loc 1 220 9 is_stmt 1 view .LVU76
+ 230              		.loc 1 220 9 is_stmt 1 view .LVU76
  220:application/cmd/robot_cmd.c ****     }
- 232              		.loc 1 220 30 is_stmt 0 view .LVU77
- 233 00a0 2849     		ldr	r1, .L27+12
- 234 00a2 8A70     		strb	r2, [r1, #2]
- 235 00a4 C4E7     		b	.L9
- 236              	.L25:
+ 231              		.loc 1 220 30 is_stmt 0 view .LVU77
+ 232 009c 2849     		ldr	r1, .L27+12
+ 233 009e 8A70     		strb	r2, [r1, #2]
+ 234 00a0 C6E7     		b	.L9
+ 235              	.L25:
  242:application/cmd/robot_cmd.c ****         gimbal_cmd_send.pitch -= 0.001f * (float)rc_data[TEMP].rc.rocker_l1;
- 237              		.loc 1 242 9 is_stmt 1 view .LVU78
+ 236              		.loc 1 242 9 is_stmt 1 view .LVU78
  242:application/cmd/robot_cmd.c ****         gimbal_cmd_send.pitch -= 0.001f * (float)rc_data[TEMP].rc.rocker_l1;
- 238              		.loc 1 242 24 is_stmt 0 view .LVU79
- 239 00a6 264A     		ldr	r2, .L27+8
- 240 00a8 92ED007A 		vldr.32	s14, [r2]
+ 237              		.loc 1 242 24 is_stmt 0 view .LVU79
+ 238 00a2 264A     		ldr	r2, .L27+8
+ 239 00a4 92ED007A 		vldr.32	s14, [r2]
  242:application/cmd/robot_cmd.c ****         gimbal_cmd_send.pitch -= 0.001f * (float)rc_data[TEMP].rc.rocker_l1;
- 241              		.loc 1 242 64 view .LVU80
- 242 00ac B3F90010 		ldrsh	r1, [r3]
- 243 00b0 07EE901A 		vmov	s15, r1	@ int
+ 240              		.loc 1 242 64 view .LVU80
+ 241 00a8 B3F90010 		ldrsh	r1, [r3]
+ 242 00ac 07EE901A 		vmov	s15, r1	@ int
  242:application/cmd/robot_cmd.c ****         gimbal_cmd_send.pitch -= 0.001f * (float)rc_data[TEMP].rc.rocker_l1;
- 244              		.loc 1 242 41 view .LVU81
- 245 00b4 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 243              		.loc 1 242 41 view .LVU81
+ 244 00b0 F8EEE77A 		vcvt.f32.s32	s15, s15
  242:application/cmd/robot_cmd.c ****         gimbal_cmd_send.pitch -= 0.001f * (float)rc_data[TEMP].rc.rocker_l1;
- 246              		.loc 1 242 39 view .LVU82
- 247 00b8 DFED256A 		vldr.32	s13, .L27+24
- 248 00bc 67EEA67A 		vmul.f32	s15, s15, s13
+ 245              		.loc 1 242 39 view .LVU82
+ 246 00b4 DFED256A 		vldr.32	s13, .L27+24
+ 247 00b8 67EEA67A 		vmul.f32	s15, s15, s13
  242:application/cmd/robot_cmd.c ****         gimbal_cmd_send.pitch -= 0.001f * (float)rc_data[TEMP].rc.rocker_l1;
- 249              		.loc 1 242 29 view .LVU83
- 250 00c0 77EE277A 		vadd.f32	s15, s14, s15
- 251 00c4 C2ED007A 		vstr.32	s15, [r2]
+ 248              		.loc 1 242 29 view .LVU83
+ 249 00bc 77EE277A 		vadd.f32	s15, s14, s15
+ 250 00c0 C2ED007A 		vstr.32	s15, [r2]
  243:application/cmd/robot_cmd.c ****         if(gimbal_cmd_send.pitch>30){
- 252              		.loc 1 243 9 is_stmt 1 view .LVU84
+ 251              		.loc 1 243 9 is_stmt 1 view .LVU84
  243:application/cmd/robot_cmd.c ****         if(gimbal_cmd_send.pitch>30){
- 253              		.loc 1 243 24 is_stmt 0 view .LVU85
- 254 00c8 92ED017A 		vldr.32	s14, [r2, #4]
+ 252              		.loc 1 243 24 is_stmt 0 view .LVU85
+ 253 00c4 92ED017A 		vldr.32	s14, [r2, #4]
  243:application/cmd/robot_cmd.c ****         if(gimbal_cmd_send.pitch>30){
- 255              		.loc 1 243 66 view .LVU86
- 256 00cc B3F90210 		ldrsh	r1, [r3, #2]
- 257 00d0 07EE901A 		vmov	s15, r1	@ int
+ 254              		.loc 1 243 66 view .LVU86
+ 255 00c8 B3F90210 		ldrsh	r1, [r3, #2]
+ 256 00cc 07EE901A 		vmov	s15, r1	@ int
  243:application/cmd/robot_cmd.c ****         if(gimbal_cmd_send.pitch>30){
- 258              		.loc 1 243 43 view .LVU87
- 259 00d4 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 257              		.loc 1 243 43 view .LVU87
+ 258 00d0 F8EEE77A 		vcvt.f32.s32	s15, s15
  243:application/cmd/robot_cmd.c ****         if(gimbal_cmd_send.pitch>30){
- 260              		.loc 1 243 41 view .LVU88
- 261 00d8 67EEA67A 		vmul.f32	s15, s15, s13
+ 259              		.loc 1 243 41 view .LVU88
+ 260 00d4 67EEA67A 		vmul.f32	s15, s15, s13
  243:application/cmd/robot_cmd.c ****         if(gimbal_cmd_send.pitch>30){
- 262              		.loc 1 243 31 view .LVU89
- 263 00dc 77EE677A 		vsub.f32	s15, s14, s15
- 264 00e0 C2ED017A 		vstr.32	s15, [r2, #4]
+ 261              		.loc 1 243 31 view .LVU89
+ 262 00d8 77EE677A 		vsub.f32	s15, s14, s15
+ 263 00dc C2ED017A 		vstr.32	s15, [r2, #4]
  244:application/cmd/robot_cmd.c ****             gimbal_cmd_send.pitch=30;
- 265              		.loc 1 244 9 is_stmt 1 view .LVU90
+ 264              		.loc 1 244 9 is_stmt 1 view .LVU90
  244:application/cmd/robot_cmd.c ****             gimbal_cmd_send.pitch=30;
- 266              		.loc 1 244 11 is_stmt 0 view .LVU91
- 267 00e4 B3EE0E7A 		vmov.f32	s14, #3.0e+1
- 268 00e8 F4EEC77A 		vcmpe.f32	s15, s14
- 269 00ec F1EE10FA 		vmrs	APSR_nzcv, FPSCR
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 11
+ 265              		.loc 1 244 11 is_stmt 0 view .LVU91
+ 266 00e0 B3EE0E7A 		vmov.f32	s14, #3.0e+1
+ 267 00e4 F4EEC77A 		vcmpe.f32	s15, s14
+ 268 00e8 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 269 00ec 02DD     		ble	.L22
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 11
 
 
- 270 00f0 02DD     		ble	.L22
  245:application/cmd/robot_cmd.c ****         }
- 271              		.loc 1 245 13 is_stmt 1 view .LVU92
+ 270              		.loc 1 245 13 is_stmt 1 view .LVU92
  245:application/cmd/robot_cmd.c ****         }
- 272              		.loc 1 245 34 is_stmt 0 view .LVU93
- 273 00f2 82ED017A 		vstr.32	s14, [r2, #4]
- 274 00f6 B9E7     		b	.L14
- 275              	.L22:
+ 271              		.loc 1 245 34 is_stmt 0 view .LVU93
+ 272 00ee 82ED017A 		vstr.32	s14, [r2, #4]
+ 273 00f2 B9E7     		b	.L14
+ 274              	.L22:
  247:application/cmd/robot_cmd.c ****             gimbal_cmd_send.pitch=-30;
- 276              		.loc 1 247 14 is_stmt 1 view .LVU94
+ 275              		.loc 1 247 14 is_stmt 1 view .LVU94
  247:application/cmd/robot_cmd.c ****             gimbal_cmd_send.pitch=-30;
- 277              		.loc 1 247 17 is_stmt 0 view .LVU95
- 278 00f8 BBEE0E7A 		vmov.f32	s14, #-3.0e+1
- 279 00fc F4EEC77A 		vcmpe.f32	s15, s14
- 280 0100 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
- 281 0104 B2D5     		bpl	.L14
+ 276              		.loc 1 247 17 is_stmt 0 view .LVU95
+ 277 00f4 BBEE0E7A 		vmov.f32	s14, #-3.0e+1
+ 278 00f8 F4EEC77A 		vcmpe.f32	s15, s14
+ 279 00fc F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 280 0100 B2D5     		bpl	.L14
  248:application/cmd/robot_cmd.c ****         }
- 282              		.loc 1 248 13 is_stmt 1 view .LVU96
+ 281              		.loc 1 248 13 is_stmt 1 view .LVU96
  248:application/cmd/robot_cmd.c ****         }
- 283              		.loc 1 248 34 is_stmt 0 view .LVU97
- 284 0106 0E4A     		ldr	r2, .L27+8
- 285 0108 82ED017A 		vstr.32	s14, [r2, #4]
- 286 010c AEE7     		b	.L14
- 287              	.L26:
+ 282              		.loc 1 248 34 is_stmt 0 view .LVU97
+ 283 0102 0E4A     		ldr	r2, .L27+8
+ 284 0104 82ED017A 		vstr.32	s14, [r2, #4]
+ 285 0108 AEE7     		b	.L14
+ 286              	.L26:
  255:application/cmd/robot_cmd.c ****         gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
- 288              		.loc 1 255 9 is_stmt 1 view .LVU98
+ 287              		.loc 1 255 9 is_stmt 1 view .LVU98
  255:application/cmd/robot_cmd.c ****         gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
- 289              		.loc 1 255 21 is_stmt 0 view .LVU99
- 290 010e 0022     		movs	r2, #0
- 291 0110 1049     		ldr	r1, .L27+28
- 292 0112 0A70     		strb	r2, [r1]
+ 288              		.loc 1 255 21 is_stmt 0 view .LVU99
+ 289 010a 0022     		movs	r2, #0
+ 290 010c 1049     		ldr	r1, .L27+28
+ 291 010e 0A70     		strb	r2, [r1]
  256:application/cmd/robot_cmd.c ****         chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
- 293              		.loc 1 256 9 is_stmt 1 view .LVU100
+ 292              		.loc 1 256 9 is_stmt 1 view .LVU100
  256:application/cmd/robot_cmd.c ****         chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
- 294              		.loc 1 256 37 is_stmt 0 view .LVU101
- 295 0114 0A49     		ldr	r1, .L27+8
- 296 0116 0A73     		strb	r2, [r1, #12]
+ 293              		.loc 1 256 37 is_stmt 0 view .LVU101
+ 294 0110 0A49     		ldr	r1, .L27+8
+ 295 0112 0A73     		strb	r2, [r1, #12]
  257:application/cmd/robot_cmd.c ****         shoot_cmd_send.shoot_mode = SHOOT_OFF;
- 297              		.loc 1 257 9 is_stmt 1 view .LVU102
+ 296              		.loc 1 257 9 is_stmt 1 view .LVU102
  257:application/cmd/robot_cmd.c ****         shoot_cmd_send.shoot_mode = SHOOT_OFF;
- 298              		.loc 1 257 39 is_stmt 0 view .LVU103
- 299 0118 0849     		ldr	r1, .L27+4
- 300 011a 0A74     		strb	r2, [r1, #16]
+ 297              		.loc 1 257 39 is_stmt 0 view .LVU103
+ 298 0114 0849     		ldr	r1, .L27+4
+ 299 0116 0A74     		strb	r2, [r1, #16]
  258:application/cmd/robot_cmd.c ****         shoot_cmd_send.friction_mode = FRICTION_OFF;
- 301              		.loc 1 258 9 is_stmt 1 view .LVU104
+ 300              		.loc 1 258 9 is_stmt 1 view .LVU104
  258:application/cmd/robot_cmd.c ****         shoot_cmd_send.friction_mode = FRICTION_OFF;
- 302              		.loc 1 258 35 is_stmt 0 view .LVU105
- 303 011c 0A49     		ldr	r1, .L27+16
- 304 011e 0A70     		strb	r2, [r1]
+ 301              		.loc 1 258 35 is_stmt 0 view .LVU105
+ 302 0118 0A49     		ldr	r1, .L27+16
+ 303 011a 0A70     		strb	r2, [r1]
  259:application/cmd/robot_cmd.c ****         shoot_cmd_send.load_mode = LOAD_STOP;
- 305              		.loc 1 259 9 is_stmt 1 view .LVU106
+ 304              		.loc 1 259 9 is_stmt 1 view .LVU106
  259:application/cmd/robot_cmd.c ****         shoot_cmd_send.load_mode = LOAD_STOP;
- 306              		.loc 1 259 38 is_stmt 0 view .LVU107
- 307 0120 CA70     		strb	r2, [r1, #3]
+ 305              		.loc 1 259 38 is_stmt 0 view .LVU107
+ 306 011c CA70     		strb	r2, [r1, #3]
  260:application/cmd/robot_cmd.c ****         LOGERROR("[CMD] emergency stop!");   
- 308              		.loc 1 260 9 is_stmt 1 view .LVU108
+ 307              		.loc 1 260 9 is_stmt 1 view .LVU108
  260:application/cmd/robot_cmd.c ****         LOGERROR("[CMD] emergency stop!");   
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 12
+ 308              		.loc 1 260 34 is_stmt 0 view .LVU109
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 12
 
 
- 309              		.loc 1 260 34 is_stmt 0 view .LVU109
- 310 0122 4A70     		strb	r2, [r1, #1]
- 311 0124 A2E7     		b	.L14
- 312              	.L16:
+ 309 011e 4A70     		strb	r2, [r1, #1]
+ 310 0120 A2E7     		b	.L14
+ 311              	.L16:
  272:application/cmd/robot_cmd.c ****         shoot_cmd_send.shoot_mode = SHOOT_OFF;
- 313              		.loc 1 272 9 is_stmt 1 view .LVU110
+ 312              		.loc 1 272 9 is_stmt 1 view .LVU110
  272:application/cmd/robot_cmd.c ****         shoot_cmd_send.shoot_mode = SHOOT_OFF;
- 314              		.loc 1 272 38 is_stmt 0 view .LVU111
- 315 0126 084A     		ldr	r2, .L27+16
- 316 0128 0021     		movs	r1, #0
- 317 012a D170     		strb	r1, [r2, #3]
+ 313              		.loc 1 272 38 is_stmt 0 view .LVU111
+ 314 0122 084A     		ldr	r2, .L27+16
+ 315 0124 0021     		movs	r1, #0
+ 316 0126 D170     		strb	r1, [r2, #3]
  273:application/cmd/robot_cmd.c ****     }
- 318              		.loc 1 273 9 is_stmt 1 view .LVU112
+ 317              		.loc 1 273 9 is_stmt 1 view .LVU112
  273:application/cmd/robot_cmd.c ****     }
- 319              		.loc 1 273 35 is_stmt 0 view .LVU113
- 320 012c 1170     		strb	r1, [r2]
- 321 012e A8E7     		b	.L17
- 322              	.L18:
+ 318              		.loc 1 273 35 is_stmt 0 view .LVU113
+ 319 0128 1170     		strb	r1, [r2]
+ 320 012a A8E7     		b	.L17
+ 321              	.L18:
  279:application/cmd/robot_cmd.c ****     }
  280:application/cmd/robot_cmd.c ****     else
  281:application/cmd/robot_cmd.c ****     {
  282:application/cmd/robot_cmd.c ****         shoot_cmd_send.load_mode = LOAD_STOP;
- 323              		.loc 1 282 9 is_stmt 1 view .LVU114
- 324              		.loc 1 282 34 is_stmt 0 view .LVU115
- 325 0130 054B     		ldr	r3, .L27+16
- 326 0132 0022     		movs	r2, #0
- 327 0134 5A70     		strb	r2, [r3, #1]
+ 322              		.loc 1 282 9 is_stmt 1 view .LVU114
+ 323              		.loc 1 282 34 is_stmt 0 view .LVU115
+ 324 012c 054B     		ldr	r3, .L27+16
+ 325 012e 0022     		movs	r2, #0
+ 326 0130 5A70     		strb	r2, [r3, #1]
  283:application/cmd/robot_cmd.c ****         
  284:application/cmd/robot_cmd.c ****     }
  285:application/cmd/robot_cmd.c ****     
  286:application/cmd/robot_cmd.c **** 
  287:application/cmd/robot_cmd.c ****     
  288:application/cmd/robot_cmd.c **** }
- 328              		.loc 1 288 1 view .LVU116
- 329 0136 7047     		bx	lr
- 330              	.L28:
- 331              		.align	2
- 332              	.L27:
- 333 0138 00000000 		.word	rc_data
- 334 013c 00000000 		.word	chassis_cmd_send
- 335 0140 00000000 		.word	gimbal_cmd_send
- 336 0144 00000000 		.word	ui_data
- 337 0148 00000000 		.word	shoot_cmd_send
- 338 014c 00007041 		.word	1097859072
- 339 0150 6F12833A 		.word	981668463
- 340 0154 00000000 		.word	robot_state
- 341              		.cfi_endproc
- 342              	.LFE280:
- 344              		.section	.text.UpdateControlMode,"ax",%progbits
- 345              		.align	1
- 346              		.syntax unified
- 347              		.thumb
- 348              		.thumb_func
- 350              	UpdateControlMode:
- 351              	.LFB285:
+ 327              		.loc 1 288 1 view .LVU116
+ 328 0132 7047     		bx	lr
+ 329              	.L28:
+ 330              		.align	2
+ 331              	.L27:
+ 332 0134 00000000 		.word	rc_data
+ 333 0138 00000000 		.word	chassis_cmd_send
+ 334 013c 00000000 		.word	gimbal_cmd_send
+ 335 0140 00000000 		.word	ui_data
+ 336 0144 00000000 		.word	shoot_cmd_send
+ 337 0148 00007041 		.word	1097859072
+ 338 014c 6F12833A 		.word	981668463
+ 339 0150 00000000 		.word	robot_state
+ 340              		.cfi_endproc
+ 341              	.LFE284:
+ 343              		.section	.text.UpdateControlMode,"ax",%progbits
+ 344              		.align	1
+ 345              		.syntax unified
+ 346              		.thumb
+ 347              		.thumb_func
+ 349              	UpdateControlMode:
+ 350              	.LFB289:
  289:application/cmd/robot_cmd.c **** 
  290:application/cmd/robot_cmd.c **** static void Imageroadcontrol()
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 13
-
-
  291:application/cmd/robot_cmd.c **** {
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 13
+
+
  292:application/cmd/robot_cmd.c **** 
  293:application/cmd/robot_cmd.c ****     chassis_cmd_send.vy = -30.0f * (float)imageRoad_rc[TEMP].rc.rocker_r_; // _水平方向
  294:application/cmd/robot_cmd.c ****     chassis_cmd_send.vx = 30.0f * (float)imageRoad_rc[TEMP].rc.rocker_r1; // 1竖直方向
@@ -778,10 +777,10 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  345:application/cmd/robot_cmd.c ****         ui_data.shoot_rate=12;
  346:application/cmd/robot_cmd.c ****         break;
  347:application/cmd/robot_cmd.c ****     default:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 14
-
-
  348:application/cmd/robot_cmd.c ****         shoot_cmd_send.shoot_rate=14;
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 14
+
+
  349:application/cmd/robot_cmd.c ****         ui_data.shoot_rate=14;
  350:application/cmd/robot_cmd.c ****         break;
  351:application/cmd/robot_cmd.c ****     }
@@ -838,10 +837,10 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  402:application/cmd/robot_cmd.c ****         chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
  403:application/cmd/robot_cmd.c ****         gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
  404:application/cmd/robot_cmd.c ****         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 15
-
-
  405:application/cmd/robot_cmd.c ****         break;
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 15
+
+
  406:application/cmd/robot_cmd.c ****     default:
  407:application/cmd/robot_cmd.c ****         chassis_cmd_send.chassis_mode = CHASSIS_ROTATE;
  408:application/cmd/robot_cmd.c ****         gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
@@ -898,10 +897,10 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  459:application/cmd/robot_cmd.c **** static void MouseKeySet()
  460:application/cmd/robot_cmd.c **** {
  461:application/cmd/robot_cmd.c ****     chassis_cmd_send.vy =  -(rc_data[TEMP].key[KEY_PRESS].d * 3000 - rc_data[TEMP].key[KEY_PRESS].a
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 16
-
-
  462:application/cmd/robot_cmd.c ****     chassis_cmd_send.vx = (rc_data[TEMP].key[KEY_PRESS].w * 3000 - rc_data[TEMP].key[KEY_PRESS].s *
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 16
+
+
  463:application/cmd/robot_cmd.c ****     gimbal_cmd_send.yaw += (float)rc_data[TEMP].mouse.x / 660 * 1;
  464:application/cmd/robot_cmd.c ****     gimbal_cmd_send.pitch += (float)rc_data[TEMP].mouse.y / 660 * 1;
  465:application/cmd/robot_cmd.c **** 
@@ -958,10 +957,10 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  516:application/cmd/robot_cmd.c ****         break;
  517:application/cmd/robot_cmd.c ****     }
  518:application/cmd/robot_cmd.c ****     switch (rc_data[TEMP].key_count[KEY_PRESS][Key_C] % 4) // C键设置底盘速度
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 17
-
-
  519:application/cmd/robot_cmd.c ****     {
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 17
+
+
  520:application/cmd/robot_cmd.c ****     case 0:
  521:application/cmd/robot_cmd.c ****         chassis_cmd_send.chassis_speed_buff = 3;
  522:application/cmd/robot_cmd.c ****         ui_data.chassis_speed_buff = 3;
@@ -1018,10 +1017,10 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  573:application/cmd/robot_cmd.c ****     switch (rc_data[TEMP].key_count[KEY_PRESS][Key_G] % 2) // G
  574:application/cmd/robot_cmd.c ****     {
  575:application/cmd/robot_cmd.c ****     case 0:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 18
-
-
  576:application/cmd/robot_cmd.c ****         robot_state = ROBOT_READY;
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 18
+
+
  577:application/cmd/robot_cmd.c ****         shoot_cmd_send.shoot_mode = SHOOT_ON;
  578:application/cmd/robot_cmd.c ****         LOGINFO("[CMD] reinstate, robot ready");
  579:application/cmd/robot_cmd.c ****         break;
@@ -1078,10 +1077,10 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  630:application/cmd/robot_cmd.c ****     //if (switch_is_up(rc_data[TEMP].rc.switch_right))
  631:application/cmd/robot_cmd.c ****     if (switch_is_mid(rc_data[TEMP].rc.switch_left))
  632:application/cmd/robot_cmd.c ****     {
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 19
-
-
  633:application/cmd/robot_cmd.c ****         robot_state = ROBOT_READY;
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 19
+
+
  634:application/cmd/robot_cmd.c ****         // chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
  635:application/cmd/robot_cmd.c ****         // gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
  636:application/cmd/robot_cmd.c ****         shoot_cmd_send.shoot_mode = SHOOT_ON;
@@ -1094,354 +1093,354 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  643:application/cmd/robot_cmd.c ****  */
  644:application/cmd/robot_cmd.c **** static void UpdateControlMode()
  645:application/cmd/robot_cmd.c **** {
- 352              		.loc 1 645 1 is_stmt 1 view -0
- 353              		.cfi_startproc
- 354              		@ args = 0, pretend = 0, frame = 0
- 355              		@ frame_needed = 0, uses_anonymous_args = 0
- 356              		@ link register save eliminated.
+ 351              		.loc 1 645 1 is_stmt 1 view -0
+ 352              		.cfi_startproc
+ 353              		@ args = 0, pretend = 0, frame = 0
+ 354              		@ frame_needed = 0, uses_anonymous_args = 0
+ 355              		@ link register save eliminated.
  646:application/cmd/robot_cmd.c **** 
  647:application/cmd/robot_cmd.c ****     // 更新云台控制模式
  648:application/cmd/robot_cmd.c ****     if (rc_data[TEMP].key_count[KEY_PRESS][Key_R]) //
- 357              		.loc 1 648 5 view .LVU118
- 358              		.loc 1 648 16 is_stmt 0 view .LVU119
- 359 0000 0A4B     		ldr	r3, .L32
- 360 0002 1B68     		ldr	r3, [r3]
- 361              		.loc 1 648 43 view .LVU120
- 362 0004 93F82030 		ldrb	r3, [r3, #32]	@ zero_extendqisi2
- 363              		.loc 1 648 8 view .LVU121
- 364 0008 3BB1     		cbz	r3, .L30
+ 356              		.loc 1 648 5 view .LVU118
+ 357              		.loc 1 648 16 is_stmt 0 view .LVU119
+ 358 0000 0A4B     		ldr	r3, .L32
+ 359 0002 1B68     		ldr	r3, [r3]
+ 360              		.loc 1 648 43 view .LVU120
+ 361 0004 93F82030 		ldrb	r3, [r3, #32]	@ zero_extendqisi2
+ 362              		.loc 1 648 8 view .LVU121
+ 363 0008 3BB1     		cbz	r3, .L30
  649:application/cmd/robot_cmd.c ****     {
  650:application/cmd/robot_cmd.c ****         if (gimbal_control_mode != GIMBAL_CONTROL_VISION)
- 365              		.loc 1 650 9 is_stmt 1 view .LVU122
- 366              		.loc 1 650 33 is_stmt 0 view .LVU123
- 367 000a 094B     		ldr	r3, .L32+4
- 368 000c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
- 369              		.loc 1 650 12 view .LVU124
- 370 000e 022B     		cmp	r3, #2
- 371 0010 0AD0     		beq	.L29
+ 364              		.loc 1 650 9 is_stmt 1 view .LVU122
+ 365              		.loc 1 650 33 is_stmt 0 view .LVU123
+ 366 000a 094B     		ldr	r3, .L32+4
+ 367 000c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 368              		.loc 1 650 12 view .LVU124
+ 369 000e 022B     		cmp	r3, #2
+ 370 0010 0AD0     		beq	.L29
  651:application/cmd/robot_cmd.c ****         {
  652:application/cmd/robot_cmd.c ****             gimbal_control_mode = GIMBAL_CONTROL_VISION;
- 372              		.loc 1 652 13 is_stmt 1 view .LVU125
- 373              		.loc 1 652 33 is_stmt 0 view .LVU126
- 374 0012 074B     		ldr	r3, .L32+4
- 375 0014 0222     		movs	r2, #2
- 376 0016 1A70     		strb	r2, [r3]
- 377 0018 7047     		bx	lr
- 378              	.L30:
+ 371              		.loc 1 652 13 is_stmt 1 view .LVU125
+ 372              		.loc 1 652 33 is_stmt 0 view .LVU126
+ 373 0012 074B     		ldr	r3, .L32+4
+ 374 0014 0222     		movs	r2, #2
+ 375 0016 1A70     		strb	r2, [r3]
+ 376 0018 7047     		bx	lr
+ 377              	.L30:
  653:application/cmd/robot_cmd.c ****         }
  654:application/cmd/robot_cmd.c ****     }
  655:application/cmd/robot_cmd.c ****     else
  656:application/cmd/robot_cmd.c ****     {
  657:application/cmd/robot_cmd.c ****         if (gimbal_control_mode != GIMBAL_CONTROL_MOUSE)
- 379              		.loc 1 657 9 is_stmt 1 view .LVU127
- 380              		.loc 1 657 33 is_stmt 0 view .LVU128
- 381 001a 054B     		ldr	r3, .L32+4
- 382 001c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
- 383              		.loc 1 657 12 view .LVU129
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 20
+ 378              		.loc 1 657 9 is_stmt 1 view .LVU127
+ 379              		.loc 1 657 33 is_stmt 0 view .LVU128
+ 380 001a 054B     		ldr	r3, .L32+4
+ 381 001c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 382              		.loc 1 657 12 view .LVU129
+ 383 001e 012B     		cmp	r3, #1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 20
 
 
- 384 001e 012B     		cmp	r3, #1
- 385 0020 02D0     		beq	.L29
+ 384 0020 02D0     		beq	.L29
  658:application/cmd/robot_cmd.c ****         {
  659:application/cmd/robot_cmd.c ****             gimbal_control_mode = GIMBAL_CONTROL_MOUSE;
- 386              		.loc 1 659 13 is_stmt 1 view .LVU130
- 387              		.loc 1 659 33 is_stmt 0 view .LVU131
- 388 0022 034B     		ldr	r3, .L32+4
- 389 0024 0122     		movs	r2, #1
- 390 0026 1A70     		strb	r2, [r3]
- 391              	.L29:
+ 385              		.loc 1 659 13 is_stmt 1 view .LVU130
+ 386              		.loc 1 659 33 is_stmt 0 view .LVU131
+ 387 0022 034B     		ldr	r3, .L32+4
+ 388 0024 0122     		movs	r2, #1
+ 389 0026 1A70     		strb	r2, [r3]
+ 390              	.L29:
  660:application/cmd/robot_cmd.c ****         }
  661:application/cmd/robot_cmd.c ****     }
  662:application/cmd/robot_cmd.c ****     
  663:application/cmd/robot_cmd.c **** }
- 392              		.loc 1 663 1 view .LVU132
- 393 0028 7047     		bx	lr
- 394              	.L33:
- 395 002a 00BF     		.align	2
- 396              	.L32:
- 397 002c 00000000 		.word	rc_data
- 398 0030 00000000 		.word	gimbal_control_mode
- 399              		.cfi_endproc
- 400              	.LFE285:
- 402              		.section	.rodata.RobotCMDInit.str1.4,"aMS",%progbits,1
- 403              		.align	2
- 404              	.LC0:
- 405 0000 67696D62 		.ascii	"gimbal_cmd\000"
- 405      616C5F63 
- 405      6D6400
- 406 000b 00       		.align	2
- 407              	.LC1:
- 408 000c 67696D62 		.ascii	"gimbal_feed\000"
- 408      616C5F66 
- 408      65656400 
- 409              		.align	2
- 410              	.LC2:
- 411 0018 73686F6F 		.ascii	"shoot_cmd\000"
- 411      745F636D 
- 411      6400
- 412 0022 0000     		.align	2
- 413              	.LC3:
- 414 0024 73686F6F 		.ascii	"shoot_feed\000"
- 414      745F6665 
- 414      656400
- 415 002f 00       		.align	2
- 416              	.LC4:
- 417 0030 63686173 		.ascii	"chassis_cmd\000"
- 417      7369735F 
- 417      636D6400 
- 418              		.align	2
- 419              	.LC5:
- 420 003c 63686173 		.ascii	"chassis_feed\000"
- 420      7369735F 
- 420      66656564 
- 420      00
- 421              		.section	.text.RobotCMDInit,"ax",%progbits
- 422              		.align	1
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 21
+ 391              		.loc 1 663 1 view .LVU132
+ 392 0028 7047     		bx	lr
+ 393              	.L33:
+ 394 002a 00BF     		.align	2
+ 395              	.L32:
+ 396 002c 00000000 		.word	rc_data
+ 397 0030 00000000 		.word	gimbal_control_mode
+ 398              		.cfi_endproc
+ 399              	.LFE289:
+ 401              		.section	.rodata.RobotCMDInit.str1.4,"aMS",%progbits,1
+ 402              		.align	2
+ 403              	.LC0:
+ 404 0000 67696D62 		.ascii	"gimbal_cmd\000"
+ 404      616C5F63 
+ 404      6D6400
+ 405 000b 00       		.align	2
+ 406              	.LC1:
+ 407 000c 67696D62 		.ascii	"gimbal_feed\000"
+ 407      616C5F66 
+ 407      65656400 
+ 408              		.align	2
+ 409              	.LC2:
+ 410 0018 73686F6F 		.ascii	"shoot_cmd\000"
+ 410      745F636D 
+ 410      6400
+ 411 0022 0000     		.align	2
+ 412              	.LC3:
+ 413 0024 73686F6F 		.ascii	"shoot_feed\000"
+ 413      745F6665 
+ 413      656400
+ 414 002f 00       		.align	2
+ 415              	.LC4:
+ 416 0030 63686173 		.ascii	"chassis_cmd\000"
+ 416      7369735F 
+ 416      636D6400 
+ 417              		.align	2
+ 418              	.LC5:
+ 419 003c 63686173 		.ascii	"chassis_feed\000"
+ 419      7369735F 
+ 419      66656564 
+ 419      00
+ 420              		.section	.text.RobotCMDInit,"ax",%progbits
+ 421              		.align	1
+ 422              		.global	RobotCMDInit
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 21
 
 
- 423              		.global	RobotCMDInit
- 424              		.syntax unified
- 425              		.thumb
- 426              		.thumb_func
- 428              	RobotCMDInit:
- 429              	.LFB277:
+ 423              		.syntax unified
+ 424              		.thumb
+ 425              		.thumb_func
+ 427              	RobotCMDInit:
+ 428              	.LFB281:
  101:application/cmd/robot_cmd.c ****     
- 430              		.loc 1 101 1 is_stmt 1 view -0
- 431              		.cfi_startproc
- 432              		@ args = 0, pretend = 0, frame = 0
- 433              		@ frame_needed = 0, uses_anonymous_args = 0
- 434 0000 08B5     		push	{r3, lr}
- 435              	.LCFI0:
- 436              		.cfi_def_cfa_offset 8
- 437              		.cfi_offset 3, -8
- 438              		.cfi_offset 14, -4
+ 429              		.loc 1 101 1 is_stmt 1 view -0
+ 430              		.cfi_startproc
+ 431              		@ args = 0, pretend = 0, frame = 0
+ 432              		@ frame_needed = 0, uses_anonymous_args = 0
+ 433 0000 08B5     		push	{r3, lr}
+ 434              	.LCFI0:
+ 435              		.cfi_def_cfa_offset 8
+ 436              		.cfi_offset 3, -8
+ 437              		.cfi_offset 14, -4
  104:application/cmd/robot_cmd.c ****     // vision_recv_data = VisionInit(&huart1); // 视觉通信串口
- 439              		.loc 1 104 5 view .LVU134
+ 438              		.loc 1 104 5 view .LVU134
  104:application/cmd/robot_cmd.c ****     // vision_recv_data = VisionInit(&huart1); // 视觉通信串口
- 440              		.loc 1 104 15 is_stmt 0 view .LVU135
- 441 0002 1E48     		ldr	r0, .L36
- 442 0004 FFF7FEFF 		bl	RemoteControlInit
- 443              	.LVL0:
+ 439              		.loc 1 104 15 is_stmt 0 view .LVU135
+ 440 0002 1E48     		ldr	r0, .L36
+ 441 0004 FFF7FEFF 		bl	RemoteControlInit
+ 442              	.LVL0:
  104:application/cmd/robot_cmd.c ****     // vision_recv_data = VisionInit(&huart1); // 视觉通信串口
- 444              		.loc 1 104 13 view .LVU136
- 445 0008 1D4B     		ldr	r3, .L36+4
- 446 000a 1860     		str	r0, [r3]
+ 443              		.loc 1 104 13 discriminator 1 view .LVU136
+ 444 0008 1D4B     		ldr	r3, .L36+4
+ 445 000a 1860     		str	r0, [r3]
  106:application/cmd/robot_cmd.c ****     referee_data = UITaskInit(&huart6,&ui_data); // 裁判系统初始化,会同时初始化UI
- 447              		.loc 1 106 5 is_stmt 1 view .LVU137
+ 446              		.loc 1 106 5 is_stmt 1 view .LVU137
  106:application/cmd/robot_cmd.c ****     referee_data = UITaskInit(&huart6,&ui_data); // 裁判系统初始化,会同时初始化UI
- 448              		.loc 1 106 18 is_stmt 0 view .LVU138
- 449 000c 1D48     		ldr	r0, .L36+8
- 450 000e FFF7FEFF 		bl	ImageRoadTaskInit
- 451              	.LVL1:
+ 447              		.loc 1 106 18 is_stmt 0 view .LVU138
+ 448 000c 1D48     		ldr	r0, .L36+8
+ 449 000e FFF7FEFF 		bl	ImageRoadTaskInit
+ 450              	.LVL1:
  106:application/cmd/robot_cmd.c ****     referee_data = UITaskInit(&huart6,&ui_data); // 裁判系统初始化,会同时初始化UI
- 452              		.loc 1 106 17 view .LVU139
- 453 0012 1D4B     		ldr	r3, .L36+12
- 454 0014 1860     		str	r0, [r3]
+ 451              		.loc 1 106 17 discriminator 1 view .LVU139
+ 452 0012 1D4B     		ldr	r3, .L36+12
+ 453 0014 1860     		str	r0, [r3]
  107:application/cmd/robot_cmd.c **** 
- 455              		.loc 1 107 5 is_stmt 1 view .LVU140
+ 454              		.loc 1 107 5 is_stmt 1 view .LVU140
  107:application/cmd/robot_cmd.c **** 
- 456              		.loc 1 107 20 is_stmt 0 view .LVU141
- 457 0016 1D49     		ldr	r1, .L36+16
- 458 0018 1D48     		ldr	r0, .L36+20
- 459 001a FFF7FEFF 		bl	UITaskInit
- 460              	.LVL2:
+ 455              		.loc 1 107 20 is_stmt 0 view .LVU141
+ 456 0016 1D49     		ldr	r1, .L36+16
+ 457 0018 1D48     		ldr	r0, .L36+20
+ 458 001a FFF7FEFF 		bl	UITaskInit
+ 459              	.LVL2:
  107:application/cmd/robot_cmd.c **** 
- 461              		.loc 1 107 18 view .LVU142
- 462 001e 1D4B     		ldr	r3, .L36+24
- 463 0020 1860     		str	r0, [r3]
+ 460              		.loc 1 107 18 discriminator 1 view .LVU142
+ 461 001e 1D4B     		ldr	r3, .L36+24
+ 462 0020 1860     		str	r0, [r3]
  109:application/cmd/robot_cmd.c ****     gimbal_feed_sub = SubRegister("gimbal_feed", sizeof(Gimbal_Upload_Data_s));
- 464              		.loc 1 109 5 is_stmt 1 view .LVU143
+ 463              		.loc 1 109 5 is_stmt 1 view .LVU143
  109:application/cmd/robot_cmd.c ****     gimbal_feed_sub = SubRegister("gimbal_feed", sizeof(Gimbal_Upload_Data_s));
- 465              		.loc 1 109 22 is_stmt 0 view .LVU144
- 466 0022 0D21     		movs	r1, #13
- 467 0024 1C48     		ldr	r0, .L36+28
- 468 0026 FFF7FEFF 		bl	PubRegister
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 22
+ 464              		.loc 1 109 22 is_stmt 0 view .LVU144
+ 465 0022 0D21     		movs	r1, #13
+ 466 0024 1C48     		ldr	r0, .L36+28
+ 467 0026 FFF7FEFF 		bl	PubRegister
+ 468              	.LVL3:
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 22
 
 
- 469              	.LVL3:
  109:application/cmd/robot_cmd.c ****     gimbal_feed_sub = SubRegister("gimbal_feed", sizeof(Gimbal_Upload_Data_s));
- 470              		.loc 1 109 20 view .LVU145
- 471 002a 1C4B     		ldr	r3, .L36+32
- 472 002c 1860     		str	r0, [r3]
+ 469              		.loc 1 109 20 discriminator 1 view .LVU145
+ 470 002a 1C4B     		ldr	r3, .L36+32
+ 471 002c 1860     		str	r0, [r3]
  110:application/cmd/robot_cmd.c ****     shoot_cmd_pub = PubRegister("shoot_cmd", sizeof(Shoot_Ctrl_Cmd_s));
- 473              		.loc 1 110 5 is_stmt 1 view .LVU146
+ 472              		.loc 1 110 5 is_stmt 1 view .LVU146
  110:application/cmd/robot_cmd.c ****     shoot_cmd_pub = PubRegister("shoot_cmd", sizeof(Shoot_Ctrl_Cmd_s));
- 474              		.loc 1 110 23 is_stmt 0 view .LVU147
- 475 002e 2A21     		movs	r1, #42
- 476 0030 1B48     		ldr	r0, .L36+36
- 477 0032 FFF7FEFF 		bl	SubRegister
- 478              	.LVL4:
+ 473              		.loc 1 110 23 is_stmt 0 view .LVU147
+ 474 002e 2A21     		movs	r1, #42
+ 475 0030 1B48     		ldr	r0, .L36+36
+ 476 0032 FFF7FEFF 		bl	SubRegister
+ 477              	.LVL4:
  110:application/cmd/robot_cmd.c ****     shoot_cmd_pub = PubRegister("shoot_cmd", sizeof(Shoot_Ctrl_Cmd_s));
- 479              		.loc 1 110 21 view .LVU148
- 480 0036 1B4B     		ldr	r3, .L36+40
- 481 0038 1860     		str	r0, [r3]
+ 478              		.loc 1 110 21 discriminator 1 view .LVU148
+ 479 0036 1B4B     		ldr	r3, .L36+40
+ 480 0038 1860     		str	r0, [r3]
  111:application/cmd/robot_cmd.c ****     shoot_feed_sub = SubRegister("shoot_feed", sizeof(Shoot_Upload_Data_s));
- 482              		.loc 1 111 5 is_stmt 1 view .LVU149
+ 481              		.loc 1 111 5 is_stmt 1 view .LVU149
  111:application/cmd/robot_cmd.c ****     shoot_feed_sub = SubRegister("shoot_feed", sizeof(Shoot_Upload_Data_s));
- 483              		.loc 1 111 21 is_stmt 0 view .LVU150
- 484 003a 0A21     		movs	r1, #10
- 485 003c 1A48     		ldr	r0, .L36+44
- 486 003e FFF7FEFF 		bl	PubRegister
- 487              	.LVL5:
+ 482              		.loc 1 111 21 is_stmt 0 view .LVU150
+ 483 003a 0A21     		movs	r1, #10
+ 484 003c 1A48     		ldr	r0, .L36+44
+ 485 003e FFF7FEFF 		bl	PubRegister
+ 486              	.LVL5:
  111:application/cmd/robot_cmd.c ****     shoot_feed_sub = SubRegister("shoot_feed", sizeof(Shoot_Upload_Data_s));
- 488              		.loc 1 111 19 view .LVU151
- 489 0042 1A4B     		ldr	r3, .L36+48
- 490 0044 1860     		str	r0, [r3]
+ 487              		.loc 1 111 19 discriminator 1 view .LVU151
+ 488 0042 1A4B     		ldr	r3, .L36+48
+ 489 0044 1860     		str	r0, [r3]
  112:application/cmd/robot_cmd.c **** 
- 491              		.loc 1 112 5 is_stmt 1 view .LVU152
+ 490              		.loc 1 112 5 is_stmt 1 view .LVU152
  112:application/cmd/robot_cmd.c **** 
- 492              		.loc 1 112 22 is_stmt 0 view .LVU153
- 493 0046 0021     		movs	r1, #0
- 494 0048 1948     		ldr	r0, .L36+52
- 495 004a FFF7FEFF 		bl	SubRegister
- 496              	.LVL6:
+ 491              		.loc 1 112 22 is_stmt 0 view .LVU153
+ 492 0046 0021     		movs	r1, #0
+ 493 0048 1948     		ldr	r0, .L36+52
+ 494 004a FFF7FEFF 		bl	SubRegister
+ 495              	.LVL6:
  112:application/cmd/robot_cmd.c **** 
- 497              		.loc 1 112 20 view .LVU154
- 498 004e 194B     		ldr	r3, .L36+56
- 499 0050 1860     		str	r0, [r3]
+ 496              		.loc 1 112 20 discriminator 1 view .LVU154
+ 497 004e 194B     		ldr	r3, .L36+56
+ 498 0050 1860     		str	r0, [r3]
  115:application/cmd/robot_cmd.c ****     chassis_feed_sub = SubRegister("chassis_feed", sizeof(Chassis_Upload_Data_s));
- 500              		.loc 1 115 5 is_stmt 1 view .LVU155
+ 499              		.loc 1 115 5 is_stmt 1 view .LVU155
  115:application/cmd/robot_cmd.c ****     chassis_feed_sub = SubRegister("chassis_feed", sizeof(Chassis_Upload_Data_s));
- 501              		.loc 1 115 23 is_stmt 0 view .LVU156
- 502 0052 1521     		movs	r1, #21
- 503 0054 1848     		ldr	r0, .L36+60
- 504 0056 FFF7FEFF 		bl	PubRegister
- 505              	.LVL7:
+ 500              		.loc 1 115 23 is_stmt 0 view .LVU156
+ 501 0052 1521     		movs	r1, #21
+ 502 0054 1848     		ldr	r0, .L36+60
+ 503 0056 FFF7FEFF 		bl	PubRegister
+ 504              	.LVL7:
  115:application/cmd/robot_cmd.c ****     chassis_feed_sub = SubRegister("chassis_feed", sizeof(Chassis_Upload_Data_s));
- 506              		.loc 1 115 21 view .LVU157
- 507 005a 184B     		ldr	r3, .L36+64
- 508 005c 1860     		str	r0, [r3]
+ 505              		.loc 1 115 21 discriminator 1 view .LVU157
+ 506 005a 184B     		ldr	r3, .L36+64
+ 507 005c 1860     		str	r0, [r3]
  116:application/cmd/robot_cmd.c **** #endif // ONE_BOARD
- 509              		.loc 1 116 5 is_stmt 1 view .LVU158
+ 508              		.loc 1 116 5 is_stmt 1 view .LVU158
  116:application/cmd/robot_cmd.c **** #endif // ONE_BOARD
- 510              		.loc 1 116 24 is_stmt 0 view .LVU159
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 23
+ 509              		.loc 1 116 24 is_stmt 0 view .LVU159
+ 510 005e 0321     		movs	r1, #3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 23
 
 
- 511 005e 0321     		movs	r1, #3
- 512 0060 1748     		ldr	r0, .L36+68
- 513 0062 FFF7FEFF 		bl	SubRegister
- 514              	.LVL8:
+ 511 0060 1748     		ldr	r0, .L36+68
+ 512 0062 FFF7FEFF 		bl	SubRegister
+ 513              	.LVL8:
  116:application/cmd/robot_cmd.c **** #endif // ONE_BOARD
- 515              		.loc 1 116 22 view .LVU160
- 516 0066 174B     		ldr	r3, .L36+72
- 517 0068 1860     		str	r0, [r3]
+ 514              		.loc 1 116 22 discriminator 1 view .LVU160
+ 515 0066 174B     		ldr	r3, .L36+72
+ 516 0068 1860     		str	r0, [r3]
  130:application/cmd/robot_cmd.c ****     gimbal_cmd_send.yaw = 0;
- 518              		.loc 1 130 5 is_stmt 1 view .LVU161
+ 517              		.loc 1 130 5 is_stmt 1 view .LVU161
  130:application/cmd/robot_cmd.c ****     gimbal_cmd_send.yaw = 0;
- 519              		.loc 1 130 27 is_stmt 0 view .LVU162
- 520 006a 174B     		ldr	r3, .L36+76
- 521 006c 0022     		movs	r2, #0
- 522 006e 5A60     		str	r2, [r3, #4]	@ float
+ 518              		.loc 1 130 27 is_stmt 0 view .LVU162
+ 519 006a 174B     		ldr	r3, .L36+76
+ 520 006c 0022     		movs	r2, #0
+ 521 006e 5A60     		str	r2, [r3, #4]	@ float
  131:application/cmd/robot_cmd.c ****     robot_state = ROBOT_READY; // 启动时机器人进入工作模式,后续加入所有应用初�
- 523              		.loc 1 131 5 is_stmt 1 view .LVU163
+ 522              		.loc 1 131 5 is_stmt 1 view .LVU163
  131:application/cmd/robot_cmd.c ****     robot_state = ROBOT_READY; // 启动时机器人进入工作模式,后续加入所有应用初�
- 524              		.loc 1 131 25 is_stmt 0 view .LVU164
- 525 0070 1A60     		str	r2, [r3]	@ float
+ 523              		.loc 1 131 25 is_stmt 0 view .LVU164
+ 524 0070 1A60     		str	r2, [r3]	@ float
  132:application/cmd/robot_cmd.c **** }
- 526              		.loc 1 132 5 is_stmt 1 view .LVU165
+ 525              		.loc 1 132 5 is_stmt 1 view .LVU165
  132:application/cmd/robot_cmd.c **** }
- 527              		.loc 1 132 17 is_stmt 0 view .LVU166
- 528 0072 164B     		ldr	r3, .L36+80
- 529 0074 0122     		movs	r2, #1
- 530 0076 1A70     		strb	r2, [r3]
+ 526              		.loc 1 132 17 is_stmt 0 view .LVU166
+ 527 0072 164B     		ldr	r3, .L36+80
+ 528 0074 0122     		movs	r2, #1
+ 529 0076 1A70     		strb	r2, [r3]
  133:application/cmd/robot_cmd.c **** 
- 531              		.loc 1 133 1 view .LVU167
- 532 0078 08BD     		pop	{r3, pc}
- 533              	.L37:
- 534 007a 00BF     		.align	2
- 535              	.L36:
- 536 007c 00000000 		.word	huart3
- 537 0080 00000000 		.word	rc_data
- 538 0084 00000000 		.word	huart1
- 539 0088 00000000 		.word	imageRoad_rc
- 540 008c 00000000 		.word	ui_data
- 541 0090 00000000 		.word	huart6
- 542 0094 00000000 		.word	referee_data
- 543 0098 00000000 		.word	.LC0
- 544 009c 00000000 		.word	gimbal_cmd_pub
- 545 00a0 0C000000 		.word	.LC1
- 546 00a4 00000000 		.word	gimbal_feed_sub
- 547 00a8 18000000 		.word	.LC2
- 548 00ac 00000000 		.word	shoot_cmd_pub
- 549 00b0 24000000 		.word	.LC3
- 550 00b4 00000000 		.word	shoot_feed_sub
- 551 00b8 30000000 		.word	.LC4
- 552 00bc 00000000 		.word	chassis_cmd_pub
- 553 00c0 3C000000 		.word	.LC5
- 554 00c4 00000000 		.word	chassis_feed_sub
- 555 00c8 00000000 		.word	gimbal_cmd_send
- 556 00cc 00000000 		.word	robot_state
- 557              		.cfi_endproc
- 558              	.LFE277:
- 560              		.section	.text.RobotCMDTask,"ax",%progbits
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 24
+ 530              		.loc 1 133 1 view .LVU167
+ 531 0078 08BD     		pop	{r3, pc}
+ 532              	.L37:
+ 533 007a 00BF     		.align	2
+ 534              	.L36:
+ 535 007c 00000000 		.word	huart3
+ 536 0080 00000000 		.word	rc_data
+ 537 0084 00000000 		.word	huart1
+ 538 0088 00000000 		.word	imageRoad_rc
+ 539 008c 00000000 		.word	ui_data
+ 540 0090 00000000 		.word	huart6
+ 541 0094 00000000 		.word	referee_data
+ 542 0098 00000000 		.word	.LC0
+ 543 009c 00000000 		.word	gimbal_cmd_pub
+ 544 00a0 0C000000 		.word	.LC1
+ 545 00a4 00000000 		.word	gimbal_feed_sub
+ 546 00a8 18000000 		.word	.LC2
+ 547 00ac 00000000 		.word	shoot_cmd_pub
+ 548 00b0 24000000 		.word	.LC3
+ 549 00b4 00000000 		.word	shoot_feed_sub
+ 550 00b8 30000000 		.word	.LC4
+ 551 00bc 00000000 		.word	chassis_cmd_pub
+ 552 00c0 3C000000 		.word	.LC5
+ 553 00c4 00000000 		.word	chassis_feed_sub
+ 554 00c8 00000000 		.word	gimbal_cmd_send
+ 555 00cc 00000000 		.word	robot_state
+ 556              		.cfi_endproc
+ 557              	.LFE281:
+ 559              		.section	.text.RobotCMDTask,"ax",%progbits
+ 560              		.align	1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 24
 
 
- 561              		.align	1
- 562              		.global	RobotCMDTask
- 563              		.syntax unified
- 564              		.thumb
- 565              		.thumb_func
- 567              	RobotCMDTask:
- 568              	.LFB286:
+ 561              		.global	RobotCMDTask
+ 562              		.syntax unified
+ 563              		.thumb
+ 564              		.thumb_func
+ 566              	RobotCMDTask:
+ 567              	.LFB290:
  664:application/cmd/robot_cmd.c **** 
  665:application/cmd/robot_cmd.c **** /* 机器人核心控制任务,200Hz频率运行(必须高于视觉发送频率) */
  666:application/cmd/robot_cmd.c **** void RobotCMDTask()
  667:application/cmd/robot_cmd.c **** {
- 569              		.loc 1 667 1 is_stmt 1 view -0
- 570              		.cfi_startproc
- 571              		@ args = 0, pretend = 0, frame = 0
- 572              		@ frame_needed = 0, uses_anonymous_args = 0
- 573 0000 08B5     		push	{r3, lr}
- 574              	.LCFI1:
- 575              		.cfi_def_cfa_offset 8
- 576              		.cfi_offset 3, -8
- 577              		.cfi_offset 14, -4
+ 568              		.loc 1 667 1 is_stmt 1 view -0
+ 569              		.cfi_startproc
+ 570              		@ args = 0, pretend = 0, frame = 0
+ 571              		@ frame_needed = 0, uses_anonymous_args = 0
+ 572 0000 08B5     		push	{r3, lr}
+ 573              	.LCFI1:
+ 574              		.cfi_def_cfa_offset 8
+ 575              		.cfi_offset 3, -8
+ 576              		.cfi_offset 14, -4
  668:application/cmd/robot_cmd.c ****     // 从其他应用获取回传数据
  669:application/cmd/robot_cmd.c **** #ifdef ONE_BOARD
  670:application/cmd/robot_cmd.c ****     SubGetMessage(chassis_feed_sub, (void *)&chassis_fetch_data);
- 578              		.loc 1 670 5 view .LVU169
- 579 0002 2149     		ldr	r1, .L49
- 580 0004 214B     		ldr	r3, .L49+4
- 581 0006 1868     		ldr	r0, [r3]
- 582 0008 FFF7FEFF 		bl	SubGetMessage
- 583              	.LVL9:
+ 577              		.loc 1 670 5 view .LVU169
+ 578 0002 2149     		ldr	r1, .L49
+ 579 0004 214B     		ldr	r3, .L49+4
+ 580 0006 1868     		ldr	r0, [r3]
+ 581 0008 FFF7FEFF 		bl	SubGetMessage
+ 582              	.LVL9:
  671:application/cmd/robot_cmd.c **** #endif // ONE_BOARD
  672:application/cmd/robot_cmd.c **** #ifdef GIMBAL_BOARD
  673:application/cmd/robot_cmd.c ****     chassis_fetch_data = *(Chassis_Upload_Data_s *)CANCommGet(cmd_can_comm);
  674:application/cmd/robot_cmd.c **** #endif // GIMBAL_BOARD
  675:application/cmd/robot_cmd.c ****     SubGetMessage(shoot_feed_sub, &shoot_fetch_data);
- 584              		.loc 1 675 5 view .LVU170
- 585 000c 2049     		ldr	r1, .L49+8
- 586 000e 214B     		ldr	r3, .L49+12
- 587 0010 1868     		ldr	r0, [r3]
- 588 0012 FFF7FEFF 		bl	SubGetMessage
- 589              	.LVL10:
+ 583              		.loc 1 675 5 view .LVU170
+ 584 000c 2049     		ldr	r1, .L49+8
+ 585 000e 214B     		ldr	r3, .L49+12
+ 586 0010 1868     		ldr	r0, [r3]
+ 587 0012 FFF7FEFF 		bl	SubGetMessage
+ 588              	.LVL10:
  676:application/cmd/robot_cmd.c ****     SubGetMessage(gimbal_feed_sub, &gimbal_fetch_data);
- 590              		.loc 1 676 5 view .LVU171
- 591 0016 2049     		ldr	r1, .L49+16
- 592 0018 204B     		ldr	r3, .L49+20
- 593 001a 1868     		ldr	r0, [r3]
- 594 001c FFF7FEFF 		bl	SubGetMessage
- 595              	.LVL11:
+ 589              		.loc 1 676 5 view .LVU171
+ 590 0016 2049     		ldr	r1, .L49+16
+ 591 0018 204B     		ldr	r3, .L49+20
+ 592 001a 1868     		ldr	r0, [r3]
+ 593 001c FFF7FEFF 		bl	SubGetMessage
+ 594              	.LVL11:
  677:application/cmd/robot_cmd.c ****     // 根据gimbal的反馈值计算云台和底盘正方向的夹角,不需要传参,通过static
  678:application/cmd/robot_cmd.c ****     CalcOffsetAngle();
- 596              		.loc 1 678 5 view .LVU172
- 597 0020 FFF7FEFF 		bl	CalcOffsetAngle
- 598              	.LVL12:
+ 595              		.loc 1 678 5 view .LVU172
+ 596 0020 FFF7FEFF 		bl	CalcOffsetAngle
+ 597              	.LVL12:
  679:application/cmd/robot_cmd.c **** //    // 更新底盘和云台控制模式
  680:application/cmd/robot_cmd.c ****     UpdateControlMode();
- 599              		.loc 1 680 5 view .LVU173
- 600 0024 FFF7FEFF 		bl	UpdateControlMode
- 601              	.LVL13:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 25
-
-
+ 598              		.loc 1 680 5 view .LVU173
+ 599 0024 FFF7FEFF 		bl	UpdateControlMode
+ 600              	.LVL13:
  681:application/cmd/robot_cmd.c ****     // if(imageRoad_rc[TEMP].rc.mode_sw==1 ||imageRoad_rc[TEMP].rc.mode_sw==0)
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 25
+
+
  682:application/cmd/robot_cmd.c ****     // {
  683:application/cmd/robot_cmd.c ****     //     Imageroadcontrol();
  684:application/cmd/robot_cmd.c ****         
@@ -1451,20 +1450,20 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  688:application/cmd/robot_cmd.c ****     //     imageMouseKeyset();
  689:application/cmd/robot_cmd.c ****     // }
  690:application/cmd/robot_cmd.c ****     if(gimbal_cmd_send.pitch>16){
- 602              		.loc 1 690 5 view .LVU174
- 603              		.loc 1 690 23 is_stmt 0 view .LVU175
- 604 0028 1D4B     		ldr	r3, .L49+24
- 605 002a D3ED017A 		vldr.32	s15, [r3, #4]
- 606              		.loc 1 690 7 view .LVU176
- 607 002e B3EE007A 		vmov.f32	s14, #1.6e+1
- 608 0032 F4EEC77A 		vcmpe.f32	s15, s14
- 609 0036 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
- 610 003a 16DD     		ble	.L46
+ 601              		.loc 1 690 5 view .LVU174
+ 602              		.loc 1 690 23 is_stmt 0 view .LVU175
+ 603 0028 1D4B     		ldr	r3, .L49+24
+ 604 002a D3ED017A 		vldr.32	s15, [r3, #4]
+ 605              		.loc 1 690 7 view .LVU176
+ 606 002e B3EE007A 		vmov.f32	s14, #1.6e+1
+ 607 0032 F4EEC77A 		vcmpe.f32	s15, s14
+ 608 0036 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 609 003a 16DD     		ble	.L46
  691:application/cmd/robot_cmd.c ****         gimbal_cmd_send.pitch=16;
- 611              		.loc 1 691 9 is_stmt 1 view .LVU177
- 612              		.loc 1 691 30 is_stmt 0 view .LVU178
- 613 003c 83ED017A 		vstr.32	s14, [r3, #4]
- 614              	.L41:
+ 610              		.loc 1 691 9 is_stmt 1 view .LVU177
+ 611              		.loc 1 691 30 is_stmt 0 view .LVU178
+ 612 003c 83ED017A 		vstr.32	s14, [r3, #4]
+ 613              	.L41:
  692:application/cmd/robot_cmd.c ****     }
  693:application/cmd/robot_cmd.c ****     else if (gimbal_cmd_send.pitch<-37.5){
  694:application/cmd/robot_cmd.c ****         gimbal_cmd_send.pitch=-37.5;
@@ -1473,15 +1472,15 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  697:application/cmd/robot_cmd.c ****     // robot_state = ROBOT_READY;
  698:application/cmd/robot_cmd.c ****     // chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
  699:application/cmd/robot_cmd.c ****     if (switch_is_mid(rc_data[TEMP].rc.switch_left)) 
- 615              		.loc 1 699 5 is_stmt 1 view .LVU179
- 616              		.loc 1 699 9 is_stmt 0 view .LVU180
- 617 0040 184B     		ldr	r3, .L49+28
- 618 0042 1B68     		ldr	r3, [r3]
- 619 0044 9B7A     		ldrb	r3, [r3, #10]	@ zero_extendqisi2
- 620              		.loc 1 699 8 view .LVU181
- 621 0046 032B     		cmp	r3, #3
- 622 0048 1AD0     		beq	.L48
- 623              	.L43:
+ 614              		.loc 1 699 5 is_stmt 1 view .LVU179
+ 615              		.loc 1 699 9 is_stmt 0 view .LVU180
+ 616 0040 184B     		ldr	r3, .L49+28
+ 617 0042 1B68     		ldr	r3, [r3]
+ 618 0044 9B7A     		ldrb	r3, [r3, #10]	@ zero_extendqisi2
+ 619              		.loc 1 699 8 view .LVU181
+ 620 0046 032B     		cmp	r3, #3
+ 621 0048 1AD0     		beq	.L48
+ 622              	.L43:
  700:application/cmd/robot_cmd.c ****     {
  701:application/cmd/robot_cmd.c ****         RemoteControlSet();
  702:application/cmd/robot_cmd.c ****     }
@@ -1498,10 +1497,10 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  713:application/cmd/robot_cmd.c ****     //     // shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
  714:application/cmd/robot_cmd.c ****     //     // shoot_cmd_send.shoot_rate = 8;
  715:application/cmd/robot_cmd.c ****     //     // shoot_cmd_send.bullet_speed = 15;
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 26
-
-
  716:application/cmd/robot_cmd.c ****     //     // }
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 26
+
+
  717:application/cmd/robot_cmd.c ****     // }
  718:application/cmd/robot_cmd.c ****     // else{
  719:application/cmd/robot_cmd.c ****     //     shoot_cmd_send.friction_mode = FRICTION_OFF;
@@ -1518,350 +1517,350 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 1
  730:application/cmd/robot_cmd.c ****     // 其他应用所需的控制数据在remotecontrolsetmode和mousekeysetmode中完成设置
  731:application/cmd/robot_cmd.c **** #ifdef ONE_BOARD
  732:application/cmd/robot_cmd.c ****     PubPushMessage(chassis_cmd_pub, (void *)&chassis_cmd_send);
- 624              		.loc 1 732 5 is_stmt 1 view .LVU182
- 625 004a 1749     		ldr	r1, .L49+32
- 626 004c 174B     		ldr	r3, .L49+36
- 627 004e 1868     		ldr	r0, [r3]
- 628 0050 FFF7FEFF 		bl	PubPushMessage
- 629              	.LVL14:
+ 623              		.loc 1 732 5 is_stmt 1 view .LVU182
+ 624 004a 1749     		ldr	r1, .L49+32
+ 625 004c 174B     		ldr	r3, .L49+36
+ 626 004e 1868     		ldr	r0, [r3]
+ 627 0050 FFF7FEFF 		bl	PubPushMessage
+ 628              	.LVL14:
  733:application/cmd/robot_cmd.c **** #endif // ONE_BOARD
  734:application/cmd/robot_cmd.c **** #ifdef GIMBAL_BOARD
  735:application/cmd/robot_cmd.c ****     CANCommSend(cmd_can_comm, (void *)&chassis_cmd_send);
  736:application/cmd/robot_cmd.c **** #endif // GIMBAL_BOARD
  737:application/cmd/robot_cmd.c ****     PubPushMessage(shoot_cmd_pub, (void *)&shoot_cmd_send);
- 630              		.loc 1 737 5 view .LVU183
- 631 0054 1649     		ldr	r1, .L49+40
- 632 0056 174B     		ldr	r3, .L49+44
- 633 0058 1868     		ldr	r0, [r3]
- 634 005a FFF7FEFF 		bl	PubPushMessage
- 635              	.LVL15:
+ 629              		.loc 1 737 5 view .LVU183
+ 630 0054 1649     		ldr	r1, .L49+40
+ 631 0056 174B     		ldr	r3, .L49+44
+ 632 0058 1868     		ldr	r0, [r3]
+ 633 005a FFF7FEFF 		bl	PubPushMessage
+ 634              	.LVL15:
  738:application/cmd/robot_cmd.c ****     PubPushMessage(gimbal_cmd_pub, (void *)&gimbal_cmd_send);
- 636              		.loc 1 738 5 view .LVU184
- 637 005e 1049     		ldr	r1, .L49+24
- 638 0060 154B     		ldr	r3, .L49+48
- 639 0062 1868     		ldr	r0, [r3]
- 640 0064 FFF7FEFF 		bl	PubPushMessage
- 641              	.LVL16:
+ 635              		.loc 1 738 5 view .LVU184
+ 636 005e 1049     		ldr	r1, .L49+24
+ 637 0060 154B     		ldr	r3, .L49+48
+ 638 0062 1868     		ldr	r0, [r3]
+ 639 0064 FFF7FEFF 		bl	PubPushMessage
+ 640              	.LVL16:
  739:application/cmd/robot_cmd.c **** }
- 642              		.loc 1 739 1 is_stmt 0 view .LVU185
- 643 0068 08BD     		pop	{r3, pc}
- 644              	.L46:
+ 641              		.loc 1 739 1 is_stmt 0 view .LVU185
+ 642 0068 08BD     		pop	{r3, pc}
+ 643              	.L46:
  693:application/cmd/robot_cmd.c ****         gimbal_cmd_send.pitch=-37.5;
- 645              		.loc 1 693 10 is_stmt 1 view .LVU186
+ 644              		.loc 1 693 10 is_stmt 1 view .LVU186
  693:application/cmd/robot_cmd.c ****         gimbal_cmd_send.pitch=-37.5;
- 646              		.loc 1 693 13 is_stmt 0 view .LVU187
- 647 006a 9FED147A 		vldr.32	s14, .L49+52
- 648 006e F4EEC77A 		vcmpe.f32	s15, s14
- 649 0072 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
- 650 0076 E3D5     		bpl	.L41
+ 645              		.loc 1 693 13 is_stmt 0 view .LVU187
+ 646 006a 9FED147A 		vldr.32	s14, .L49+52
+ 647 006e F4EEC77A 		vcmpe.f32	s15, s14
+ 648 0072 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 649 0076 E3D5     		bpl	.L41
  694:application/cmd/robot_cmd.c ****     }
- 651              		.loc 1 694 9 is_stmt 1 view .LVU188
+ 650              		.loc 1 694 9 is_stmt 1 view .LVU188
  694:application/cmd/robot_cmd.c ****     }
- 652              		.loc 1 694 30 is_stmt 0 view .LVU189
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 27
+ 651              		.loc 1 694 30 is_stmt 0 view .LVU189
+ 652 0078 094B     		ldr	r3, .L49+24
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 27
 
 
- 653 0078 094B     		ldr	r3, .L49+24
- 654 007a 83ED017A 		vstr.32	s14, [r3, #4]
- 655 007e DFE7     		b	.L41
- 656              	.L48:
+ 653 007a 83ED017A 		vstr.32	s14, [r3, #4]
+ 654 007e DFE7     		b	.L41
+ 655              	.L48:
  701:application/cmd/robot_cmd.c ****     }
- 657              		.loc 1 701 9 is_stmt 1 view .LVU190
- 658 0080 FFF7FEFF 		bl	RemoteControlSet
- 659              	.LVL17:
- 660 0084 E1E7     		b	.L43
- 661              	.L50:
- 662 0086 00BF     		.align	2
- 663              	.L49:
- 664 0088 00000000 		.word	chassis_fetch_data
- 665 008c 00000000 		.word	chassis_feed_sub
- 666 0090 00000000 		.word	shoot_fetch_data
- 667 0094 00000000 		.word	shoot_feed_sub
- 668 0098 00000000 		.word	gimbal_fetch_data
- 669 009c 00000000 		.word	gimbal_feed_sub
- 670 00a0 00000000 		.word	gimbal_cmd_send
- 671 00a4 00000000 		.word	rc_data
- 672 00a8 00000000 		.word	chassis_cmd_send
- 673 00ac 00000000 		.word	chassis_cmd_pub
- 674 00b0 00000000 		.word	shoot_cmd_send
- 675 00b4 00000000 		.word	shoot_cmd_pub
- 676 00b8 00000000 		.word	gimbal_cmd_pub
- 677 00bc 000016C2 		.word	-1038745600
- 678              		.cfi_endproc
- 679              	.LFE286:
- 681              		.section	.bss.angle.0,"aw",%nobits
- 682              		.align	2
- 685              	angle.0:
- 686 0000 00000000 		.space	4
- 687              		.global	bmi088_data
- 688              		.section	.bss.bmi088_data,"aw",%nobits
- 689              		.align	2
- 692              	bmi088_data:
- 693 0000 00000000 		.space	28
- 693      00000000 
- 693      00000000 
- 693      00000000 
- 693      00000000 
- 694              		.global	bmi088_test
- 695              		.section	.bss.bmi088_test,"aw",%nobits
- 696              		.align	2
- 699              	bmi088_test:
- 700 0000 00000000 		.space	4
- 701              		.global	Vision_PID_pitch
- 702              		.section	.data.Vision_PID_pitch,"aw"
- 703              		.align	3
- 706              	Vision_PID_pitch:
- 707 0000 0000803F 		.word	1065353216
- 708 0004 6F12833A 		.word	981668463
- 709 0008 00000000 		.word	0
- 710 000c 0000C03F 		.word	1069547520
- 711 0010 17B7D138 		.word	953267991
- 712 0014 07       		.byte	7
- 713 0015 000000   		.space	3
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 28
+ 656              		.loc 1 701 9 is_stmt 1 view .LVU190
+ 657 0080 FFF7FEFF 		bl	RemoteControlSet
+ 658              	.LVL17:
+ 659 0084 E1E7     		b	.L43
+ 660              	.L50:
+ 661 0086 00BF     		.align	2
+ 662              	.L49:
+ 663 0088 00000000 		.word	chassis_fetch_data
+ 664 008c 00000000 		.word	chassis_feed_sub
+ 665 0090 00000000 		.word	shoot_fetch_data
+ 666 0094 00000000 		.word	shoot_feed_sub
+ 667 0098 00000000 		.word	gimbal_fetch_data
+ 668 009c 00000000 		.word	gimbal_feed_sub
+ 669 00a0 00000000 		.word	gimbal_cmd_send
+ 670 00a4 00000000 		.word	rc_data
+ 671 00a8 00000000 		.word	chassis_cmd_send
+ 672 00ac 00000000 		.word	chassis_cmd_pub
+ 673 00b0 00000000 		.word	shoot_cmd_send
+ 674 00b4 00000000 		.word	shoot_cmd_pub
+ 675 00b8 00000000 		.word	gimbal_cmd_pub
+ 676 00bc 000016C2 		.word	-1038745600
+ 677              		.cfi_endproc
+ 678              	.LFE290:
+ 680              		.section	.bss.angle.0,"aw",%nobits
+ 681              		.align	2
+ 684              	angle.0:
+ 685 0000 00000000 		.space	4
+ 686              		.global	bmi088_data
+ 687              		.section	.bss.bmi088_data,"aw",%nobits
+ 688              		.align	2
+ 691              	bmi088_data:
+ 692 0000 00000000 		.space	28
+ 692      00000000 
+ 692      00000000 
+ 692      00000000 
+ 692      00000000 
+ 693              		.global	bmi088_test
+ 694              		.section	.bss.bmi088_test,"aw",%nobits
+ 695              		.align	2
+ 698              	bmi088_test:
+ 699 0000 00000000 		.space	4
+ 700              		.global	Vision_PID_pitch
+ 701              		.section	.data.Vision_PID_pitch,"aw"
+ 702              		.align	3
+ 705              	Vision_PID_pitch:
+ 706 0000 0000803F 		.word	1065353216
+ 707 0004 6F12833A 		.word	981668463
+ 708 0008 00000000 		.word	0
+ 709 000c 0000C03F 		.word	1069547520
+ 710 0010 17B7D138 		.word	953267991
+ 711 0014 07       		.byte	7
+ 712 0015 000000   		.space	3
+ 713 0018 CDCC4C3F 		.word	1061997773
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 28
 
 
- 714 0018 CDCC4C3F 		.word	1061997773
- 715 001c 00000000 		.space	108
- 715      00000000 
- 715      00000000 
- 715      00000000 
- 715      00000000 
- 716              		.global	Vision_PID_yaw
- 717              		.section	.data.Vision_PID_yaw,"aw"
- 718              		.align	3
- 721              	Vision_PID_yaw:
- 722 0000 0000C040 		.word	1086324736
- 723 0004 CDCCCC3D 		.word	1036831949
- 724 0008 00000000 		.word	0
- 725 000c 0000C03F 		.word	1069547520
- 726 0010 17B7D138 		.word	953267991
- 727 0014 07       		.byte	7
- 728 0015 000000   		.space	3
- 729 0018 CDCC4C3F 		.word	1061997773
- 730 001c 00000000 		.space	108
- 730      00000000 
- 730      00000000 
- 730      00000000 
- 730      00000000 
- 731              		.global	rxpack
- 732              		.section	.bss.rxpack,"aw",%nobits
- 733              		.align	2
- 736              	rxpack:
- 737 0000 00000000 		.space	4
- 738              		.global	lost_time
- 739              		.section	.bss.lost_time,"aw",%nobits
- 740              		.align	2
- 743              	lost_time:
- 744 0000 00000000 		.space	4
- 745              		.global	shoot_mode_vision
- 746              		.section	.bss.shoot_mode_vision,"aw",%nobits
- 747              		.align	2
- 750              	shoot_mode_vision:
- 751 0000 00000000 		.space	4
- 752              		.global	flag_vision_
- 753              		.section	.bss.flag_vision_,"aw",%nobits
- 754              		.align	2
- 757              	flag_vision_:
- 758 0000 00000000 		.space	4
- 759              		.section	.bss.gimbal_control_mode,"aw",%nobits
- 762              	gimbal_control_mode:
- 763 0000 00       		.space	1
- 764              		.section	.bss.robot_state,"aw",%nobits
- 767              	robot_state:
- 768 0000 00       		.space	1
- 769              		.section	.bss.shoot_fetch_data,"aw",%nobits
- 770              		.align	2
- 773              	shoot_fetch_data:
- 774              		.section	.bss.shoot_cmd_send,"aw",%nobits
- 775              		.align	2
- 778              	shoot_cmd_send:
- 779 0000 00000000 		.space	10
- 779      00000000 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 29
+ 714 001c 00000000 		.space	108
+ 714      00000000 
+ 714      00000000 
+ 714      00000000 
+ 714      00000000 
+ 715              		.global	Vision_PID_yaw
+ 716              		.section	.data.Vision_PID_yaw,"aw"
+ 717              		.align	3
+ 720              	Vision_PID_yaw:
+ 721 0000 0000C040 		.word	1086324736
+ 722 0004 CDCCCC3D 		.word	1036831949
+ 723 0008 00000000 		.word	0
+ 724 000c 0000C03F 		.word	1069547520
+ 725 0010 17B7D138 		.word	953267991
+ 726 0014 07       		.byte	7
+ 727 0015 000000   		.space	3
+ 728 0018 CDCC4C3F 		.word	1061997773
+ 729 001c 00000000 		.space	108
+ 729      00000000 
+ 729      00000000 
+ 729      00000000 
+ 729      00000000 
+ 730              		.global	rxpack
+ 731              		.section	.bss.rxpack,"aw",%nobits
+ 732              		.align	2
+ 735              	rxpack:
+ 736 0000 00000000 		.space	4
+ 737              		.global	lost_time
+ 738              		.section	.bss.lost_time,"aw",%nobits
+ 739              		.align	2
+ 742              	lost_time:
+ 743 0000 00000000 		.space	4
+ 744              		.global	shoot_mode_vision
+ 745              		.section	.bss.shoot_mode_vision,"aw",%nobits
+ 746              		.align	2
+ 749              	shoot_mode_vision:
+ 750 0000 00000000 		.space	4
+ 751              		.global	flag_vision_
+ 752              		.section	.bss.flag_vision_,"aw",%nobits
+ 753              		.align	2
+ 756              	flag_vision_:
+ 757 0000 00000000 		.space	4
+ 758              		.section	.bss.gimbal_control_mode,"aw",%nobits
+ 761              	gimbal_control_mode:
+ 762 0000 00       		.space	1
+ 763              		.section	.bss.robot_state,"aw",%nobits
+ 766              	robot_state:
+ 767 0000 00       		.space	1
+ 768              		.section	.bss.shoot_fetch_data,"aw",%nobits
+ 769              		.align	2
+ 772              	shoot_fetch_data:
+ 773              		.section	.bss.shoot_cmd_send,"aw",%nobits
+ 774              		.align	2
+ 777              	shoot_cmd_send:
+ 778 0000 00000000 		.space	10
+ 778      00000000 
+ 778      0000
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 29
 
 
- 779      0000
- 780              		.section	.bss.shoot_feed_sub,"aw",%nobits
- 781              		.align	2
- 784              	shoot_feed_sub:
- 785 0000 00000000 		.space	4
- 786              		.section	.bss.shoot_cmd_pub,"aw",%nobits
- 787              		.align	2
- 790              	shoot_cmd_pub:
- 791 0000 00000000 		.space	4
- 792              		.section	.bss.gimbal_fetch_data,"aw",%nobits
- 793              		.align	2
- 796              	gimbal_fetch_data:
- 797 0000 00000000 		.space	42
- 797      00000000 
- 797      00000000 
- 797      00000000 
- 797      00000000 
- 798              		.section	.bss.gimbal_cmd_send,"aw",%nobits
- 799              		.align	2
- 802              	gimbal_cmd_send:
- 803 0000 00000000 		.space	13
- 803      00000000 
- 803      00000000 
- 803      00
- 804              		.section	.bss.gimbal_feed_sub,"aw",%nobits
- 805              		.align	2
- 808              	gimbal_feed_sub:
- 809 0000 00000000 		.space	4
- 810              		.section	.bss.gimbal_cmd_pub,"aw",%nobits
- 811              		.align	2
- 814              	gimbal_cmd_pub:
- 815 0000 00000000 		.space	4
- 816              		.section	.bss.ui_data,"aw",%nobits
- 817              		.align	2
- 820              	ui_data:
- 821 0000 00000000 		.space	40
- 821      00000000 
- 821      00000000 
- 821      00000000 
- 821      00000000 
- 822              		.section	.bss.referee_data,"aw",%nobits
- 823              		.align	2
- 826              	referee_data:
- 827 0000 00000000 		.space	4
- 828              		.section	.bss.imageRoad_rc,"aw",%nobits
- 829              		.align	2
- 832              	imageRoad_rc:
- 833 0000 00000000 		.space	4
- 834              		.global	rc_data
- 835              		.section	.bss.rc_data,"aw",%nobits
- 836              		.align	2
- 839              	rc_data:
- 840 0000 00000000 		.space	4
- 841              		.section	.bss.chassis_fetch_data,"aw",%nobits
- 842              		.align	2
- 845              	chassis_fetch_data:
- 846 0000 000000   		.space	3
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 30
+ 779              		.section	.bss.shoot_feed_sub,"aw",%nobits
+ 780              		.align	2
+ 783              	shoot_feed_sub:
+ 784 0000 00000000 		.space	4
+ 785              		.section	.bss.shoot_cmd_pub,"aw",%nobits
+ 786              		.align	2
+ 789              	shoot_cmd_pub:
+ 790 0000 00000000 		.space	4
+ 791              		.section	.bss.gimbal_fetch_data,"aw",%nobits
+ 792              		.align	2
+ 795              	gimbal_fetch_data:
+ 796 0000 00000000 		.space	42
+ 796      00000000 
+ 796      00000000 
+ 796      00000000 
+ 796      00000000 
+ 797              		.section	.bss.gimbal_cmd_send,"aw",%nobits
+ 798              		.align	2
+ 801              	gimbal_cmd_send:
+ 802 0000 00000000 		.space	13
+ 802      00000000 
+ 802      00000000 
+ 802      00
+ 803              		.section	.bss.gimbal_feed_sub,"aw",%nobits
+ 804              		.align	2
+ 807              	gimbal_feed_sub:
+ 808 0000 00000000 		.space	4
+ 809              		.section	.bss.gimbal_cmd_pub,"aw",%nobits
+ 810              		.align	2
+ 813              	gimbal_cmd_pub:
+ 814 0000 00000000 		.space	4
+ 815              		.section	.bss.ui_data,"aw",%nobits
+ 816              		.align	2
+ 819              	ui_data:
+ 820 0000 00000000 		.space	40
+ 820      00000000 
+ 820      00000000 
+ 820      00000000 
+ 820      00000000 
+ 821              		.section	.bss.referee_data,"aw",%nobits
+ 822              		.align	2
+ 825              	referee_data:
+ 826 0000 00000000 		.space	4
+ 827              		.section	.bss.imageRoad_rc,"aw",%nobits
+ 828              		.align	2
+ 831              	imageRoad_rc:
+ 832 0000 00000000 		.space	4
+ 833              		.global	rc_data
+ 834              		.section	.bss.rc_data,"aw",%nobits
+ 835              		.align	2
+ 838              	rc_data:
+ 839 0000 00000000 		.space	4
+ 840              		.section	.bss.chassis_fetch_data,"aw",%nobits
+ 841              		.align	2
+ 844              	chassis_fetch_data:
+ 845 0000 000000   		.space	3
+ 846              		.section	.bss.chassis_cmd_send,"aw",%nobits
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 30
 
 
- 847              		.section	.bss.chassis_cmd_send,"aw",%nobits
- 848              		.align	2
- 851              	chassis_cmd_send:
- 852 0000 00000000 		.space	21
- 852      00000000 
- 852      00000000 
- 852      00000000 
- 852      00000000 
- 853              		.section	.bss.chassis_feed_sub,"aw",%nobits
- 854              		.align	2
- 857              	chassis_feed_sub:
- 858 0000 00000000 		.space	4
- 859              		.section	.bss.chassis_cmd_pub,"aw",%nobits
- 860              		.align	2
- 863              	chassis_cmd_pub:
- 864 0000 00000000 		.space	4
- 865              		.text
- 866              	.Letext0:
- 867              		.file 2 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
- 868              		.file 3 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
- 869              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
- 870              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
- 871              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h"
- 872              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
- 873              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_spi.h"
- 874              		.file 9 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h"
- 875              		.file 10 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h"
- 876              		.file 11 "modules/imu/ins_task.h"
- 877              		.file 12 "modules/master_machine/seasky_protocol.h"
- 878              		.file 13 "modules/master_machine/master_process.h"
- 879              		.file 14 "application/robot_def.h"
- 880              		.file 15 "modules/algorithm/controller.h"
- 881              		.file 16 "application/vision/vision.h"
- 882              		.file 17 "Inc/usart.h"
- 883              		.file 18 "modules/remote/remote_control.h"
- 884              		.file 19 "modules/message_center/message_center.h"
- 885              		.file 20 "bsp/spi/bsp_spi.h"
- 886              		.file 21 "bsp/gpio/bsp_gpio.h"
- 887              		.file 22 "bsp/pwm/bsp_pwm.h"
- 888              		.file 23 "modules/BMI088/bmi088.h"
- 889              		.file 24 "modules/referee/referee_protocol.h"
- 890              		.file 25 "modules/referee/rm_referee.h"
- 891              		.file 26 "modules/referee/imageRoad.h"
- 892              		.file 27 "modules/referee/referee_task.h"
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 31
+ 847              		.align	2
+ 850              	chassis_cmd_send:
+ 851 0000 00000000 		.space	21
+ 851      00000000 
+ 851      00000000 
+ 851      00000000 
+ 851      00000000 
+ 852              		.section	.bss.chassis_feed_sub,"aw",%nobits
+ 853              		.align	2
+ 856              	chassis_feed_sub:
+ 857 0000 00000000 		.space	4
+ 858              		.section	.bss.chassis_cmd_pub,"aw",%nobits
+ 859              		.align	2
+ 862              	chassis_cmd_pub:
+ 863 0000 00000000 		.space	4
+ 864              		.text
+ 865              	.Letext0:
+ 866              		.file 2 "C:/msys64/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 867              		.file 3 "C:/msys64/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 868              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 869              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 870              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h"
+ 871              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 872              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_spi.h"
+ 873              		.file 9 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h"
+ 874              		.file 10 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h"
+ 875              		.file 11 "modules/imu/ins_task.h"
+ 876              		.file 12 "modules/master_machine/seasky_protocol.h"
+ 877              		.file 13 "modules/master_machine/master_process.h"
+ 878              		.file 14 "application/robot_def.h"
+ 879              		.file 15 "modules/algorithm/controller.h"
+ 880              		.file 16 "application/vision/vision.h"
+ 881              		.file 17 "Inc/usart.h"
+ 882              		.file 18 "modules/remote/remote_control.h"
+ 883              		.file 19 "modules/message_center/message_center.h"
+ 884              		.file 20 "bsp/spi/bsp_spi.h"
+ 885              		.file 21 "bsp/gpio/bsp_gpio.h"
+ 886              		.file 22 "bsp/pwm/bsp_pwm.h"
+ 887              		.file 23 "modules/BMI088/bmi088.h"
+ 888              		.file 24 "modules/referee/referee_protocol.h"
+ 889              		.file 25 "modules/referee/rm_referee.h"
+ 890              		.file 26 "modules/referee/imageRoad.h"
+ 891              		.file 27 "modules/referee/referee_task.h"
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 31
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 robot_cmd.c
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:21     .text.CalcOffsetAngle:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:26     .text.CalcOffsetAngle:00000000 CalcOffsetAngle
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:87     .text.CalcOffsetAngle:0000005c $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:796    .bss.gimbal_fetch_data:00000000 gimbal_fetch_data
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:685    .bss.angle.0:00000000 angle.0
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:851    .bss.chassis_cmd_send:00000000 chassis_cmd_send
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:96     .text.RemoteControlSet:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:101    .text.RemoteControlSet:00000000 RemoteControlSet
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:333    .text.RemoteControlSet:00000138 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:839    .bss.rc_data:00000000 rc_data
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:802    .bss.gimbal_cmd_send:00000000 gimbal_cmd_send
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:820    .bss.ui_data:00000000 ui_data
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:778    .bss.shoot_cmd_send:00000000 shoot_cmd_send
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:767    .bss.robot_state:00000000 robot_state
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:345    .text.UpdateControlMode:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:350    .text.UpdateControlMode:00000000 UpdateControlMode
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:397    .text.UpdateControlMode:0000002c $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:762    .bss.gimbal_control_mode:00000000 gimbal_control_mode
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:403    .rodata.RobotCMDInit.str1.4:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:422    .text.RobotCMDInit:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:428    .text.RobotCMDInit:00000000 RobotCMDInit
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:536    .text.RobotCMDInit:0000007c $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:832    .bss.imageRoad_rc:00000000 imageRoad_rc
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:826    .bss.referee_data:00000000 referee_data
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:814    .bss.gimbal_cmd_pub:00000000 gimbal_cmd_pub
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:808    .bss.gimbal_feed_sub:00000000 gimbal_feed_sub
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:790    .bss.shoot_cmd_pub:00000000 shoot_cmd_pub
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:784    .bss.shoot_feed_sub:00000000 shoot_feed_sub
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:863    .bss.chassis_cmd_pub:00000000 chassis_cmd_pub
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:857    .bss.chassis_feed_sub:00000000 chassis_feed_sub
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:561    .text.RobotCMDTask:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:567    .text.RobotCMDTask:00000000 RobotCMDTask
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:664    .text.RobotCMDTask:00000088 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:845    .bss.chassis_fetch_data:00000000 chassis_fetch_data
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:773    .bss.shoot_fetch_data:00000000 shoot_fetch_data
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:682    .bss.angle.0:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:692    .bss.bmi088_data:00000000 bmi088_data
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:689    .bss.bmi088_data:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:699    .bss.bmi088_test:00000000 bmi088_test
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:696    .bss.bmi088_test:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:706    .data.Vision_PID_pitch:00000000 Vision_PID_pitch
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:703    .data.Vision_PID_pitch:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:721    .data.Vision_PID_yaw:00000000 Vision_PID_yaw
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:718    .data.Vision_PID_yaw:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:736    .bss.rxpack:00000000 rxpack
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:733    .bss.rxpack:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:743    .bss.lost_time:00000000 lost_time
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:740    .bss.lost_time:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:750    .bss.shoot_mode_vision:00000000 shoot_mode_vision
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:747    .bss.shoot_mode_vision:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:757    .bss.flag_vision_:00000000 flag_vision_
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:754    .bss.flag_vision_:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:763    .bss.gimbal_control_mode:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:768    .bss.robot_state:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:775    .bss.shoot_cmd_send:00000000 $d
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s 			page 32
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:21     .text.CalcOffsetAngle:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:26     .text.CalcOffsetAngle:00000000 CalcOffsetAngle
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:87     .text.CalcOffsetAngle:0000005c $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:795    .bss.gimbal_fetch_data:00000000 gimbal_fetch_data
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:684    .bss.angle.0:00000000 angle.0
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:850    .bss.chassis_cmd_send:00000000 chassis_cmd_send
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:96     .text.RemoteControlSet:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:101    .text.RemoteControlSet:00000000 RemoteControlSet
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:332    .text.RemoteControlSet:00000134 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:838    .bss.rc_data:00000000 rc_data
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:801    .bss.gimbal_cmd_send:00000000 gimbal_cmd_send
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:819    .bss.ui_data:00000000 ui_data
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:777    .bss.shoot_cmd_send:00000000 shoot_cmd_send
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:766    .bss.robot_state:00000000 robot_state
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:344    .text.UpdateControlMode:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:349    .text.UpdateControlMode:00000000 UpdateControlMode
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:396    .text.UpdateControlMode:0000002c $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:761    .bss.gimbal_control_mode:00000000 gimbal_control_mode
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:402    .rodata.RobotCMDInit.str1.4:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:421    .text.RobotCMDInit:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:427    .text.RobotCMDInit:00000000 RobotCMDInit
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:535    .text.RobotCMDInit:0000007c $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:831    .bss.imageRoad_rc:00000000 imageRoad_rc
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:825    .bss.referee_data:00000000 referee_data
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:813    .bss.gimbal_cmd_pub:00000000 gimbal_cmd_pub
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:807    .bss.gimbal_feed_sub:00000000 gimbal_feed_sub
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:789    .bss.shoot_cmd_pub:00000000 shoot_cmd_pub
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:783    .bss.shoot_feed_sub:00000000 shoot_feed_sub
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:862    .bss.chassis_cmd_pub:00000000 chassis_cmd_pub
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:856    .bss.chassis_feed_sub:00000000 chassis_feed_sub
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:560    .text.RobotCMDTask:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:566    .text.RobotCMDTask:00000000 RobotCMDTask
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:663    .text.RobotCMDTask:00000088 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:844    .bss.chassis_fetch_data:00000000 chassis_fetch_data
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:772    .bss.shoot_fetch_data:00000000 shoot_fetch_data
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:681    .bss.angle.0:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:691    .bss.bmi088_data:00000000 bmi088_data
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:688    .bss.bmi088_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:698    .bss.bmi088_test:00000000 bmi088_test
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:695    .bss.bmi088_test:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:705    .data.Vision_PID_pitch:00000000 Vision_PID_pitch
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:702    .data.Vision_PID_pitch:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:720    .data.Vision_PID_yaw:00000000 Vision_PID_yaw
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:717    .data.Vision_PID_yaw:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:735    .bss.rxpack:00000000 rxpack
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:732    .bss.rxpack:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:742    .bss.lost_time:00000000 lost_time
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:739    .bss.lost_time:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:749    .bss.shoot_mode_vision:00000000 shoot_mode_vision
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:746    .bss.shoot_mode_vision:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:756    .bss.flag_vision_:00000000 flag_vision_
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:753    .bss.flag_vision_:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:762    .bss.gimbal_control_mode:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:767    .bss.robot_state:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:774    .bss.shoot_cmd_send:00000000 $d
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s 			page 32
 
 
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:781    .bss.shoot_feed_sub:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:787    .bss.shoot_cmd_pub:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:793    .bss.gimbal_fetch_data:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:799    .bss.gimbal_cmd_send:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:805    .bss.gimbal_feed_sub:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:811    .bss.gimbal_cmd_pub:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:817    .bss.ui_data:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:823    .bss.referee_data:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:829    .bss.imageRoad_rc:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:836    .bss.rc_data:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:842    .bss.chassis_fetch_data:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:848    .bss.chassis_cmd_send:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:854    .bss.chassis_feed_sub:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccGfA4fZ.s:860    .bss.chassis_cmd_pub:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:780    .bss.shoot_feed_sub:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:786    .bss.shoot_cmd_pub:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:792    .bss.gimbal_fetch_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:798    .bss.gimbal_cmd_send:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:804    .bss.gimbal_feed_sub:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:810    .bss.gimbal_cmd_pub:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:816    .bss.ui_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:822    .bss.referee_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:828    .bss.imageRoad_rc:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:835    .bss.rc_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:841    .bss.chassis_fetch_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:847    .bss.chassis_cmd_send:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:853    .bss.chassis_feed_sub:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc3RqScl.s:859    .bss.chassis_cmd_pub:00000000 $d
 
 UNDEFINED SYMBOLS
 RemoteControlInit

@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 1
   27:modules/referee/crc_ref.c **** uint16_t CRC_INIT = 0xffff;
   28:modules/referee/crc_ref.c **** const uint16_t wCRC_Table[256] =
   29:modules/referee/crc_ref.c **** {
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s 			page 2
 
 
   30:modules/referee/crc_ref.c **** 		0x0000, 0x1189, 0x2312, 0x329b, 0x4624, 0x57ad, 0x6536, 0x74bf,
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 1
   33              		@ frame_needed = 0, uses_anonymous_args = 0
   34              		@ link register save eliminated.
   35              		.loc 1 80 1 is_stmt 0 view .LVU1
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s 			page 3
 
 
   36 0000 0346     		mov	r3, r0
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 1
   77              	.LFE3:
   79              		.section	.text.Verify_CRC8_Check_Sum,"ax",%progbits
   80              		.align	1
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s 			page 4
 
 
   81              		.global	Verify_CRC8_Check_Sum
@@ -209,7 +209,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 1
   95              		.loc 1 101 6 is_stmt 0 view .LVU19
   96 0000 88B1     		cbz	r0, .L8
   98:modules/referee/crc_ref.c **** 		uint8_t ucExpected = 0;
-  97              		.loc 1 98 1 discriminator 1 view .LVU20
+  97              		.loc 1 98 1 view .LVU20
   98 0002 38B5     		push	{r3, r4, r5, lr}
   99              	.LCFI0:
  100              		.cfi_def_cfa_offset 16
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 1
  118              	.LVL10:
  107:modules/referee/crc_ref.c **** 		
  108:modules/referee/crc_ref.c **** 		return ( ucExpected == pchMessage[dwLength-1] );
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 5
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s 			page 5
 
 
  119              		.loc 1 108 3 is_stmt 1 view .LVU25
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 1
  170              		.thumb_func
  172              	Append_CRC8_Check_Sum:
  173              	.LVL18:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 6
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s 			page 6
 
 
  174              	.LFB5:
@@ -323,7 +323,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 1
  181              		.loc 1 121 6 is_stmt 0 view .LVU38
  182 0000 50B1     		cbz	r0, .L17
  118:modules/referee/crc_ref.c **** 		uint8_t ucCRC = 0;
- 183              		.loc 1 118 1 discriminator 1 view .LVU39
+ 183              		.loc 1 118 1 view .LVU39
  184 0002 38B5     		push	{r3, r4, r5, lr}
  185              	.LCFI3:
  186              		.cfi_def_cfa_offset 16
@@ -358,7 +358,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 1
  208              	.L14:
  129:modules/referee/crc_ref.c **** }
  209              		.loc 1 129 1 view .LVU46
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 7
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s 			page 7
 
 
  210 0016 38BD     		pop	{r3, r4, r5, pc}
@@ -418,7 +418,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 1
  250              		.loc 1 138 1 view .LVU55
  251 0008 10B4     		push	{r4}
  252              	.LCFI5:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 8
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s 			page 8
 
 
  253              		.cfi_def_cfa_offset 4
@@ -478,7 +478,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 1
  294              		.loc 1 142 10 view .LVU69
  295 002c 4FF6FF72 		movw	r2, #65535
  296              	.LVL33:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 9
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s 			page 9
 
 
  297              	.L28:
@@ -521,7 +521,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 1
  324              		.loc 1 163 6 is_stmt 0 view .LVU74
  325 0000 D8B1     		cbz	r0, .L36
  160:modules/referee/crc_ref.c **** 		uint16_t wExpected = 0;
- 326              		.loc 1 160 1 discriminator 1 view .LVU75
+ 326              		.loc 1 160 1 view .LVU75
  327 0002 70B5     		push	{r4, r5, r6, lr}
  328              	.LCFI7:
  329              		.cfi_def_cfa_offset 16
@@ -538,7 +538,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 1
  165:modules/referee/crc_ref.c ****         	return FALSE;
  166:modules/referee/crc_ref.c **** 		}
  167:modules/referee/crc_ref.c **** 		
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 10
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s 			page 10
 
 
  168:modules/referee/crc_ref.c **** 		wExpected = Get_CRC16_Check_Sum ( pchMessage, dwLength - 2, CRC_INIT);
@@ -561,80 +561,85 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 1
  353 001a C2B2     		uxtb	r2, r0
  354 001c 9A42     		cmp	r2, r3
  355 001e 01D0     		beq	.L44
- 356 0020 0020     		movs	r0, #0
- 357              	.LVL37:
- 358              	.L33:
+ 356              		.loc 1 170 9 discriminator 4 view .LVU83
+ 357 0020 0020     		movs	r0, #0
+ 358              	.LVL37:
+ 359              	.L33:
  171:modules/referee/crc_ref.c **** }
- 359              		.loc 1 171 1 view .LVU83
- 360 0022 70BD     		pop	{r4, r5, r6, pc}
- 361              	.LVL38:
- 362              	.L44:
+ 360              		.loc 1 171 1 view .LVU84
+ 361 0022 70BD     		pop	{r4, r5, r6, pc}
+ 362              	.LVL38:
+ 363              	.L44:
  170:modules/referee/crc_ref.c **** 			     && ((wExpected >> 8) & 0xff) == pchMessage[dwLength - 1]);
- 363              		.loc 1 170 30 discriminator 1 view .LVU84
- 364 0024 C0F30F20 		ubfx	r0, r0, #8, #16
- 365              	.LVL39:
+ 364              		.loc 1 170 30 discriminator 1 view .LVU85
+ 365 0024 C0F30F20 		ubfx	r0, r0, #8, #16
+ 366              	.LVL39:
  170:modules/referee/crc_ref.c **** 			     && ((wExpected >> 8) & 0xff) == pchMessage[dwLength - 1]);
- 366              		.loc 1 170 51 discriminator 1 view .LVU85
- 367 0028 3319     		adds	r3, r6, r4
- 368 002a 13F8013C 		ldrb	r3, [r3, #-1]	@ zero_extendqisi2
+ 367              		.loc 1 170 51 discriminator 1 view .LVU86
+ 368 0028 3319     		adds	r3, r6, r4
+ 369 002a 13F8013C 		ldrb	r3, [r3, #-1]	@ zero_extendqisi2
  170:modules/referee/crc_ref.c **** 			     && ((wExpected >> 8) & 0xff) == pchMessage[dwLength - 1]);
- 369              		.loc 1 170 9 discriminator 1 view .LVU86
- 370 002e 9842     		cmp	r0, r3
- 371 0030 01D0     		beq	.L39
+ 370              		.loc 1 170 9 discriminator 1 view .LVU87
+ 371 002e 9842     		cmp	r0, r3
+ 372 0030 01D0     		beq	.L39
  170:modules/referee/crc_ref.c **** 			     && ((wExpected >> 8) & 0xff) == pchMessage[dwLength - 1]);
- 372              		.loc 1 170 9 view .LVU87
- 373 0032 0020     		movs	r0, #0
- 374 0034 F5E7     		b	.L33
- 375              	.L39:
- 376 0036 0120     		movs	r0, #1
- 377 0038 F3E7     		b	.L33
- 378              	.LVL40:
- 379              	.L36:
- 380              	.LCFI8:
- 381              		.cfi_def_cfa_offset 0
- 382              		.cfi_restore 4
- 383              		.cfi_restore 5
- 384              		.cfi_restore 6
- 385              		.cfi_restore 14
- 165:modules/referee/crc_ref.c **** 		}
- 386              		.loc 1 165 17 view .LVU88
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 11
+ 373              		.loc 1 170 9 discriminator 4 view .LVU88
+ 374 0032 0020     		movs	r0, #0
+ 375 0034 F5E7     		b	.L33
+ 376              	.L39:
+ 170:modules/referee/crc_ref.c **** 			     && ((wExpected >> 8) & 0xff) == pchMessage[dwLength - 1]);
+ 377              		.loc 1 170 9 discriminator 3 view .LVU89
+ 378 0036 0120     		movs	r0, #1
+ 170:modules/referee/crc_ref.c **** 			     && ((wExpected >> 8) & 0xff) == pchMessage[dwLength - 1]);
+ 379              		.loc 1 170 9 view .LVU90
+ 380 0038 F3E7     		b	.L33
+ 381              	.LVL40:
+ 382              	.L36:
+ 383              	.LCFI8:
+ 384              		.cfi_def_cfa_offset 0
+ 385              		.cfi_restore 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s 			page 11
 
 
- 387 003a 0020     		movs	r0, #0
- 388              	.LVL41:
- 389              		.loc 1 171 1 view .LVU89
- 390 003c 7047     		bx	lr
- 391              	.LVL42:
- 392              	.L37:
- 393              	.LCFI9:
- 394              		.cfi_def_cfa_offset 16
- 395              		.cfi_offset 4, -16
- 396              		.cfi_offset 5, -12
- 397              		.cfi_offset 6, -8
- 398              		.cfi_offset 14, -4
+ 386              		.cfi_restore 5
+ 387              		.cfi_restore 6
+ 388              		.cfi_restore 14
  165:modules/referee/crc_ref.c **** 		}
- 399              		.loc 1 165 17 view .LVU90
- 400 003e 0020     		movs	r0, #0
- 401              	.LVL43:
+ 389              		.loc 1 165 17 view .LVU91
+ 390 003a 0020     		movs	r0, #0
+ 391              	.LVL41:
+ 392              		.loc 1 171 1 view .LVU92
+ 393 003c 7047     		bx	lr
+ 394              	.LVL42:
+ 395              	.L37:
+ 396              	.LCFI9:
+ 397              		.cfi_def_cfa_offset 16
+ 398              		.cfi_offset 4, -16
+ 399              		.cfi_offset 5, -12
+ 400              		.cfi_offset 6, -8
+ 401              		.cfi_offset 14, -4
  165:modules/referee/crc_ref.c **** 		}
- 402              		.loc 1 165 17 view .LVU91
- 403 0040 EFE7     		b	.L33
- 404              	.L46:
- 405 0042 00BF     		.align	2
- 406              	.L45:
- 407 0044 00000000 		.word	CRC_INIT
- 408              		.cfi_endproc
- 409              	.LFE7:
- 411              		.section	.text.Append_CRC16_Check_Sum,"ax",%progbits
- 412              		.align	1
- 413              		.global	Append_CRC16_Check_Sum
- 414              		.syntax unified
- 415              		.thumb
- 416              		.thumb_func
- 418              	Append_CRC16_Check_Sum:
- 419              	.LVL44:
- 420              	.LFB8:
+ 402              		.loc 1 165 17 view .LVU93
+ 403 003e 0020     		movs	r0, #0
+ 404              	.LVL43:
+ 165:modules/referee/crc_ref.c **** 		}
+ 405              		.loc 1 165 17 view .LVU94
+ 406 0040 EFE7     		b	.L33
+ 407              	.L46:
+ 408 0042 00BF     		.align	2
+ 409              	.L45:
+ 410 0044 00000000 		.word	CRC_INIT
+ 411              		.cfi_endproc
+ 412              	.LFE7:
+ 414              		.section	.text.Append_CRC16_Check_Sum,"ax",%progbits
+ 415              		.align	1
+ 416              		.global	Append_CRC16_Check_Sum
+ 417              		.syntax unified
+ 418              		.thumb
+ 419              		.thumb_func
+ 421              	Append_CRC16_Check_Sum:
+ 422              	.LVL44:
+ 423              	.LFB8:
  172:modules/referee/crc_ref.c **** 
  173:modules/referee/crc_ref.c **** 
  174:modules/referee/crc_ref.c **** /*
@@ -644,480 +649,480 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 1
  178:modules/referee/crc_ref.c **** */
  179:modules/referee/crc_ref.c **** void Append_CRC16_Check_Sum(uint8_t * pchMessage,uint32_t dwLength)
  180:modules/referee/crc_ref.c **** {
- 421              		.loc 1 180 1 is_stmt 1 view -0
- 422              		.cfi_startproc
- 423              		@ args = 0, pretend = 0, frame = 0
- 424              		@ frame_needed = 0, uses_anonymous_args = 0
+ 424              		.loc 1 180 1 is_stmt 1 view -0
+ 425              		.cfi_startproc
+ 426              		@ args = 0, pretend = 0, frame = 0
+ 427              		@ frame_needed = 0, uses_anonymous_args = 0
  181:modules/referee/crc_ref.c **** 		uint16_t wCRC = 0;
- 425              		.loc 1 181 3 view .LVU93
+ 428              		.loc 1 181 3 view .LVU96
  182:modules/referee/crc_ref.c **** 	
  183:modules/referee/crc_ref.c **** 		if ((pchMessage == NULL) || (dwLength <= 2))
- 426              		.loc 1 183 3 view .LVU94
- 427              		.loc 1 183 6 is_stmt 0 view .LVU95
- 428 0000 80B1     		cbz	r0, .L50
+ 429              		.loc 1 183 3 view .LVU97
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s 			page 12
+
+
+ 430              		.loc 1 183 6 is_stmt 0 view .LVU98
+ 431 0000 80B1     		cbz	r0, .L50
  180:modules/referee/crc_ref.c **** 		uint16_t wCRC = 0;
- 429              		.loc 1 180 1 discriminator 1 view .LVU96
- 430 0002 70B5     		push	{r4, r5, r6, lr}
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 12
-
-
- 431              	.LCFI10:
- 432              		.cfi_def_cfa_offset 16
- 433              		.cfi_offset 4, -16
- 434              		.cfi_offset 5, -12
- 435              		.cfi_offset 6, -8
- 436              		.cfi_offset 14, -4
- 437 0004 0C46     		mov	r4, r1
- 438 0006 0546     		mov	r5, r0
- 439              		.loc 1 183 28 discriminator 1 view .LVU97
- 440 0008 0229     		cmp	r1, #2
- 441 000a 0AD9     		bls	.L47
+ 432              		.loc 1 180 1 view .LVU99
+ 433 0002 70B5     		push	{r4, r5, r6, lr}
+ 434              	.LCFI10:
+ 435              		.cfi_def_cfa_offset 16
+ 436              		.cfi_offset 4, -16
+ 437              		.cfi_offset 5, -12
+ 438              		.cfi_offset 6, -8
+ 439              		.cfi_offset 14, -4
+ 440 0004 0C46     		mov	r4, r1
+ 441 0006 0546     		mov	r5, r0
+ 442              		.loc 1 183 28 discriminator 1 view .LVU100
+ 443 0008 0229     		cmp	r1, #2
+ 444 000a 0AD9     		bls	.L47
  184:modules/referee/crc_ref.c **** 		{
  185:modules/referee/crc_ref.c **** 				return;
  186:modules/referee/crc_ref.c **** 		}
  187:modules/referee/crc_ref.c **** 		
  188:modules/referee/crc_ref.c **** 		wCRC = Get_CRC16_Check_Sum ( (uint8_t *)pchMessage, dwLength-2, CRC_INIT );
- 442              		.loc 1 188 3 is_stmt 1 view .LVU98
- 443              		.loc 1 188 10 is_stmt 0 view .LVU99
- 444 000c 8E1E     		subs	r6, r1, #2
- 445 000e 064B     		ldr	r3, .L53
- 446 0010 1A88     		ldrh	r2, [r3]
- 447 0012 3146     		mov	r1, r6
- 448              	.LVL45:
- 449              		.loc 1 188 10 view .LVU100
- 450 0014 FFF7FEFF 		bl	Get_CRC16_Check_Sum
- 451              	.LVL46:
+ 445              		.loc 1 188 3 is_stmt 1 view .LVU101
+ 446              		.loc 1 188 10 is_stmt 0 view .LVU102
+ 447 000c 8E1E     		subs	r6, r1, #2
+ 448 000e 064B     		ldr	r3, .L53
+ 449 0010 1A88     		ldrh	r2, [r3]
+ 450 0012 3146     		mov	r1, r6
+ 451              	.LVL45:
+ 452              		.loc 1 188 10 view .LVU103
+ 453 0014 FFF7FEFF 		bl	Get_CRC16_Check_Sum
+ 454              	.LVL46:
  189:modules/referee/crc_ref.c **** 		
  190:modules/referee/crc_ref.c **** 		pchMessage[dwLength-2] = (uint8_t)(wCRC & 0x00ff);
- 452              		.loc 1 190 3 is_stmt 1 view .LVU101
- 453              		.loc 1 190 26 is_stmt 0 view .LVU102
- 454 0018 A855     		strb	r0, [r5, r6]
+ 455              		.loc 1 190 3 is_stmt 1 view .LVU104
+ 456              		.loc 1 190 26 is_stmt 0 view .LVU105
+ 457 0018 A855     		strb	r0, [r5, r6]
  191:modules/referee/crc_ref.c **** 		pchMessage[dwLength-1] = (uint8_t)((wCRC >> 8)& 0x00ff);
- 455              		.loc 1 191 3 is_stmt 1 view .LVU103
- 456              		.loc 1 191 13 is_stmt 0 view .LVU104
- 457 001a 013C     		subs	r4, r4, #1
- 458              	.LVL47:
- 459              		.loc 1 191 28 view .LVU105
- 460 001c C0F30720 		ubfx	r0, r0, #8, #8
- 461              	.LVL48:
- 462              		.loc 1 191 26 view .LVU106
- 463 0020 2855     		strb	r0, [r5, r4]
- 464              	.LVL49:
- 465              	.L47:
+ 458              		.loc 1 191 3 is_stmt 1 view .LVU106
+ 459              		.loc 1 191 13 is_stmt 0 view .LVU107
+ 460 001a 013C     		subs	r4, r4, #1
+ 461              	.LVL47:
+ 462              		.loc 1 191 28 view .LVU108
+ 463 001c C0F30720 		ubfx	r0, r0, #8, #8
+ 464              	.LVL48:
+ 465              		.loc 1 191 26 view .LVU109
+ 466 0020 2855     		strb	r0, [r5, r4]
+ 467              	.LVL49:
+ 468              	.L47:
  192:modules/referee/crc_ref.c **** }
- 466              		.loc 1 192 1 view .LVU107
- 467 0022 70BD     		pop	{r4, r5, r6, pc}
- 468              	.LVL50:
- 469              	.L50:
- 470              	.LCFI11:
- 471              		.cfi_def_cfa_offset 0
- 472              		.cfi_restore 4
- 473              		.cfi_restore 5
- 474              		.cfi_restore 6
- 475              		.cfi_restore 14
- 476              		.loc 1 192 1 view .LVU108
- 477 0024 7047     		bx	lr
- 478              	.L54:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 13
+ 469              		.loc 1 192 1 view .LVU110
+ 470 0022 70BD     		pop	{r4, r5, r6, pc}
+ 471              	.LVL50:
+ 472              	.L50:
+ 473              	.LCFI11:
+ 474              		.cfi_def_cfa_offset 0
+ 475              		.cfi_restore 4
+ 476              		.cfi_restore 5
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s 			page 13
 
 
- 479 0026 00BF     		.align	2
- 480              	.L53:
- 481 0028 00000000 		.word	CRC_INIT
- 482              		.cfi_endproc
- 483              	.LFE8:
- 485              		.global	wCRC_Table
- 486              		.section	.rodata.wCRC_Table,"a"
- 487              		.align	2
- 490              	wCRC_Table:
- 491 0000 0000     		.short	0
- 492 0002 8911     		.short	4489
- 493 0004 1223     		.short	8978
- 494 0006 9B32     		.short	12955
- 495 0008 2446     		.short	17956
- 496 000a AD57     		.short	22445
- 497 000c 3665     		.short	25910
- 498 000e BF74     		.short	29887
- 499 0010 488C     		.short	-29624
- 500 0012 C19D     		.short	-25151
- 501 0014 5AAF     		.short	-20646
- 502 0016 D3BE     		.short	-16685
- 503 0018 6CCA     		.short	-13716
- 504 001a E5DB     		.short	-9243
- 505 001c 7EE9     		.short	-5762
- 506 001e F7F8     		.short	-1801
- 507 0020 8110     		.short	4225
- 508 0022 0801     		.short	264
- 509 0024 9333     		.short	13203
- 510 0026 1A22     		.short	8730
- 511 0028 A556     		.short	22181
- 512 002a 2C47     		.short	18220
- 513 002c B775     		.short	30135
- 514 002e 3E64     		.short	25662
- 515 0030 C99C     		.short	-25399
- 516 0032 408D     		.short	-29376
- 517 0034 DBBF     		.short	-16421
- 518 0036 52AE     		.short	-20910
- 519 0038 EDDA     		.short	-9491
- 520 003a 64CB     		.short	-13468
- 521 003c FFF9     		.short	-1537
- 522 003e 76E8     		.short	-6026
- 523 0040 0221     		.short	8450
- 524 0042 8B30     		.short	12427
- 525 0044 1002     		.short	528
- 526 0046 9913     		.short	5017
- 527 0048 2667     		.short	26406
- 528 004a AF76     		.short	30383
- 529 004c 3444     		.short	17460
- 530 004e BD55     		.short	21949
- 531 0050 4AAD     		.short	-21174
- 532 0052 C3BC     		.short	-17213
- 533 0054 588E     		.short	-29096
- 534 0056 D19F     		.short	-24623
- 535 0058 6EEB     		.short	-5266
- 536 005a E7FA     		.short	-1305
- 537 005c 7CC8     		.short	-14212
- 538 005e F5D9     		.short	-9739
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 14
+ 477              		.cfi_restore 6
+ 478              		.cfi_restore 14
+ 479              		.loc 1 192 1 view .LVU111
+ 480 0024 7047     		bx	lr
+ 481              	.L54:
+ 482 0026 00BF     		.align	2
+ 483              	.L53:
+ 484 0028 00000000 		.word	CRC_INIT
+ 485              		.cfi_endproc
+ 486              	.LFE8:
+ 488              		.global	wCRC_Table
+ 489              		.section	.rodata.wCRC_Table,"a"
+ 490              		.align	2
+ 493              	wCRC_Table:
+ 494 0000 0000     		.short	0
+ 495 0002 8911     		.short	4489
+ 496 0004 1223     		.short	8978
+ 497 0006 9B32     		.short	12955
+ 498 0008 2446     		.short	17956
+ 499 000a AD57     		.short	22445
+ 500 000c 3665     		.short	25910
+ 501 000e BF74     		.short	29887
+ 502 0010 488C     		.short	-29624
+ 503 0012 C19D     		.short	-25151
+ 504 0014 5AAF     		.short	-20646
+ 505 0016 D3BE     		.short	-16685
+ 506 0018 6CCA     		.short	-13716
+ 507 001a E5DB     		.short	-9243
+ 508 001c 7EE9     		.short	-5762
+ 509 001e F7F8     		.short	-1801
+ 510 0020 8110     		.short	4225
+ 511 0022 0801     		.short	264
+ 512 0024 9333     		.short	13203
+ 513 0026 1A22     		.short	8730
+ 514 0028 A556     		.short	22181
+ 515 002a 2C47     		.short	18220
+ 516 002c B775     		.short	30135
+ 517 002e 3E64     		.short	25662
+ 518 0030 C99C     		.short	-25399
+ 519 0032 408D     		.short	-29376
+ 520 0034 DBBF     		.short	-16421
+ 521 0036 52AE     		.short	-20910
+ 522 0038 EDDA     		.short	-9491
+ 523 003a 64CB     		.short	-13468
+ 524 003c FFF9     		.short	-1537
+ 525 003e 76E8     		.short	-6026
+ 526 0040 0221     		.short	8450
+ 527 0042 8B30     		.short	12427
+ 528 0044 1002     		.short	528
+ 529 0046 9913     		.short	5017
+ 530 0048 2667     		.short	26406
+ 531 004a AF76     		.short	30383
+ 532 004c 3444     		.short	17460
+ 533 004e BD55     		.short	21949
+ 534 0050 4AAD     		.short	-21174
+ 535 0052 C3BC     		.short	-17213
+ 536 0054 588E     		.short	-29096
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s 			page 14
 
 
- 539 0060 8331     		.short	12675
- 540 0062 0A20     		.short	8202
- 541 0064 9112     		.short	4753
- 542 0066 1803     		.short	792
- 543 0068 A777     		.short	30631
- 544 006a 2E66     		.short	26158
- 545 006c B554     		.short	21685
- 546 006e 3C45     		.short	17724
- 547 0070 CBBD     		.short	-16949
- 548 0072 42AC     		.short	-21438
- 549 0074 D99E     		.short	-24871
- 550 0076 508F     		.short	-28848
- 551 0078 EFFB     		.short	-1041
- 552 007a 66EA     		.short	-5530
- 553 007c FDD8     		.short	-9987
- 554 007e 74C9     		.short	-13964
- 555 0080 0442     		.short	16900
- 556 0082 8D53     		.short	21389
- 557 0084 1661     		.short	24854
- 558 0086 9F70     		.short	28831
- 559 0088 2004     		.short	1056
- 560 008a A915     		.short	5545
- 561 008c 3227     		.short	10034
- 562 008e BB36     		.short	14011
- 563 0090 4CCE     		.short	-12724
- 564 0092 C5DF     		.short	-8251
- 565 0094 5EED     		.short	-4770
- 566 0096 D7FC     		.short	-809
- 567 0098 6888     		.short	-30616
- 568 009a E199     		.short	-26143
- 569 009c 7AAB     		.short	-21638
- 570 009e F3BA     		.short	-17677
- 571 00a0 8552     		.short	21125
- 572 00a2 0C43     		.short	17164
- 573 00a4 9771     		.short	29079
- 574 00a6 1E60     		.short	24606
- 575 00a8 A114     		.short	5281
- 576 00aa 2805     		.short	1320
- 577 00ac B337     		.short	14259
- 578 00ae 3A26     		.short	9786
- 579 00b0 CDDE     		.short	-8499
- 580 00b2 44CF     		.short	-12476
- 581 00b4 DFFD     		.short	-545
- 582 00b6 56EC     		.short	-5034
- 583 00b8 E998     		.short	-26391
- 584 00ba 6089     		.short	-30368
- 585 00bc FBBB     		.short	-17413
- 586 00be 72AA     		.short	-21902
- 587 00c0 0663     		.short	25350
- 588 00c2 8F72     		.short	29327
- 589 00c4 1440     		.short	16404
- 590 00c6 9D51     		.short	20893
- 591 00c8 2225     		.short	9506
- 592 00ca AB34     		.short	13483
- 593 00cc 3006     		.short	1584
- 594 00ce B917     		.short	6073
- 595 00d0 4EEF     		.short	-4274
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 15
+ 537 0056 D19F     		.short	-24623
+ 538 0058 6EEB     		.short	-5266
+ 539 005a E7FA     		.short	-1305
+ 540 005c 7CC8     		.short	-14212
+ 541 005e F5D9     		.short	-9739
+ 542 0060 8331     		.short	12675
+ 543 0062 0A20     		.short	8202
+ 544 0064 9112     		.short	4753
+ 545 0066 1803     		.short	792
+ 546 0068 A777     		.short	30631
+ 547 006a 2E66     		.short	26158
+ 548 006c B554     		.short	21685
+ 549 006e 3C45     		.short	17724
+ 550 0070 CBBD     		.short	-16949
+ 551 0072 42AC     		.short	-21438
+ 552 0074 D99E     		.short	-24871
+ 553 0076 508F     		.short	-28848
+ 554 0078 EFFB     		.short	-1041
+ 555 007a 66EA     		.short	-5530
+ 556 007c FDD8     		.short	-9987
+ 557 007e 74C9     		.short	-13964
+ 558 0080 0442     		.short	16900
+ 559 0082 8D53     		.short	21389
+ 560 0084 1661     		.short	24854
+ 561 0086 9F70     		.short	28831
+ 562 0088 2004     		.short	1056
+ 563 008a A915     		.short	5545
+ 564 008c 3227     		.short	10034
+ 565 008e BB36     		.short	14011
+ 566 0090 4CCE     		.short	-12724
+ 567 0092 C5DF     		.short	-8251
+ 568 0094 5EED     		.short	-4770
+ 569 0096 D7FC     		.short	-809
+ 570 0098 6888     		.short	-30616
+ 571 009a E199     		.short	-26143
+ 572 009c 7AAB     		.short	-21638
+ 573 009e F3BA     		.short	-17677
+ 574 00a0 8552     		.short	21125
+ 575 00a2 0C43     		.short	17164
+ 576 00a4 9771     		.short	29079
+ 577 00a6 1E60     		.short	24606
+ 578 00a8 A114     		.short	5281
+ 579 00aa 2805     		.short	1320
+ 580 00ac B337     		.short	14259
+ 581 00ae 3A26     		.short	9786
+ 582 00b0 CDDE     		.short	-8499
+ 583 00b2 44CF     		.short	-12476
+ 584 00b4 DFFD     		.short	-545
+ 585 00b6 56EC     		.short	-5034
+ 586 00b8 E998     		.short	-26391
+ 587 00ba 6089     		.short	-30368
+ 588 00bc FBBB     		.short	-17413
+ 589 00be 72AA     		.short	-21902
+ 590 00c0 0663     		.short	25350
+ 591 00c2 8F72     		.short	29327
+ 592 00c4 1440     		.short	16404
+ 593 00c6 9D51     		.short	20893
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s 			page 15
 
 
- 596 00d2 C7FE     		.short	-313
- 597 00d4 5CCC     		.short	-13220
- 598 00d6 D5DD     		.short	-8747
- 599 00d8 6AA9     		.short	-22166
- 600 00da E3B8     		.short	-18205
- 601 00dc 788A     		.short	-30088
- 602 00de F19B     		.short	-25615
- 603 00e0 8773     		.short	29575
- 604 00e2 0E62     		.short	25102
- 605 00e4 9550     		.short	20629
- 606 00e6 1C41     		.short	16668
- 607 00e8 A335     		.short	13731
- 608 00ea 2A24     		.short	9258
- 609 00ec B116     		.short	5809
- 610 00ee 3807     		.short	1848
- 611 00f0 CFFF     		.short	-49
- 612 00f2 46EE     		.short	-4538
- 613 00f4 DDDC     		.short	-8995
- 614 00f6 54CD     		.short	-12972
- 615 00f8 EBB9     		.short	-17941
- 616 00fa 62A8     		.short	-22430
- 617 00fc F99A     		.short	-25863
- 618 00fe 708B     		.short	-29840
- 619 0100 0884     		.short	-31736
- 620 0102 8195     		.short	-27263
- 621 0104 1AA7     		.short	-22758
- 622 0106 93B6     		.short	-18797
- 623 0108 2CC2     		.short	-15828
- 624 010a A5D3     		.short	-11355
- 625 010c 3EE1     		.short	-7874
- 626 010e B7F0     		.short	-3913
- 627 0110 4008     		.short	2112
- 628 0112 C919     		.short	6601
- 629 0114 522B     		.short	11090
- 630 0116 DB3A     		.short	15067
- 631 0118 644E     		.short	20068
- 632 011a ED5F     		.short	24557
- 633 011c 766D     		.short	28022
- 634 011e FF7C     		.short	31999
- 635 0120 8994     		.short	-27511
- 636 0122 0085     		.short	-31488
- 637 0124 9BB7     		.short	-18533
- 638 0126 12A6     		.short	-23022
- 639 0128 ADD2     		.short	-11603
- 640 012a 24C3     		.short	-15580
- 641 012c BFF1     		.short	-3649
- 642 012e 36E0     		.short	-8138
- 643 0130 C118     		.short	6337
- 644 0132 4809     		.short	2376
- 645 0134 D33B     		.short	15315
- 646 0136 5A2A     		.short	10842
- 647 0138 E55E     		.short	24293
- 648 013a 6C4F     		.short	20332
- 649 013c F77D     		.short	32247
- 650 013e 7E6C     		.short	27774
- 651 0140 0AA5     		.short	-23286
- 652 0142 83B4     		.short	-19325
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 16
+ 594 00c8 2225     		.short	9506
+ 595 00ca AB34     		.short	13483
+ 596 00cc 3006     		.short	1584
+ 597 00ce B917     		.short	6073
+ 598 00d0 4EEF     		.short	-4274
+ 599 00d2 C7FE     		.short	-313
+ 600 00d4 5CCC     		.short	-13220
+ 601 00d6 D5DD     		.short	-8747
+ 602 00d8 6AA9     		.short	-22166
+ 603 00da E3B8     		.short	-18205
+ 604 00dc 788A     		.short	-30088
+ 605 00de F19B     		.short	-25615
+ 606 00e0 8773     		.short	29575
+ 607 00e2 0E62     		.short	25102
+ 608 00e4 9550     		.short	20629
+ 609 00e6 1C41     		.short	16668
+ 610 00e8 A335     		.short	13731
+ 611 00ea 2A24     		.short	9258
+ 612 00ec B116     		.short	5809
+ 613 00ee 3807     		.short	1848
+ 614 00f0 CFFF     		.short	-49
+ 615 00f2 46EE     		.short	-4538
+ 616 00f4 DDDC     		.short	-8995
+ 617 00f6 54CD     		.short	-12972
+ 618 00f8 EBB9     		.short	-17941
+ 619 00fa 62A8     		.short	-22430
+ 620 00fc F99A     		.short	-25863
+ 621 00fe 708B     		.short	-29840
+ 622 0100 0884     		.short	-31736
+ 623 0102 8195     		.short	-27263
+ 624 0104 1AA7     		.short	-22758
+ 625 0106 93B6     		.short	-18797
+ 626 0108 2CC2     		.short	-15828
+ 627 010a A5D3     		.short	-11355
+ 628 010c 3EE1     		.short	-7874
+ 629 010e B7F0     		.short	-3913
+ 630 0110 4008     		.short	2112
+ 631 0112 C919     		.short	6601
+ 632 0114 522B     		.short	11090
+ 633 0116 DB3A     		.short	15067
+ 634 0118 644E     		.short	20068
+ 635 011a ED5F     		.short	24557
+ 636 011c 766D     		.short	28022
+ 637 011e FF7C     		.short	31999
+ 638 0120 8994     		.short	-27511
+ 639 0122 0085     		.short	-31488
+ 640 0124 9BB7     		.short	-18533
+ 641 0126 12A6     		.short	-23022
+ 642 0128 ADD2     		.short	-11603
+ 643 012a 24C3     		.short	-15580
+ 644 012c BFF1     		.short	-3649
+ 645 012e 36E0     		.short	-8138
+ 646 0130 C118     		.short	6337
+ 647 0132 4809     		.short	2376
+ 648 0134 D33B     		.short	15315
+ 649 0136 5A2A     		.short	10842
+ 650 0138 E55E     		.short	24293
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s 			page 16
 
 
- 653 0144 1886     		.short	-31208
- 654 0146 9197     		.short	-26735
- 655 0148 2EE3     		.short	-7378
- 656 014a A7F2     		.short	-3417
- 657 014c 3CC0     		.short	-16324
- 658 014e B5D1     		.short	-11851
- 659 0150 4229     		.short	10562
- 660 0152 CB38     		.short	14539
- 661 0154 500A     		.short	2640
- 662 0156 D91B     		.short	7129
- 663 0158 666F     		.short	28518
- 664 015a EF7E     		.short	32495
- 665 015c 744C     		.short	19572
- 666 015e FD5D     		.short	24061
- 667 0160 8BB5     		.short	-19061
- 668 0162 02A4     		.short	-23550
- 669 0164 9996     		.short	-26983
- 670 0166 1087     		.short	-30960
- 671 0168 AFF3     		.short	-3153
- 672 016a 26E2     		.short	-7642
- 673 016c BDD0     		.short	-12099
- 674 016e 34C1     		.short	-16076
- 675 0170 C339     		.short	14787
- 676 0172 4A28     		.short	10314
- 677 0174 D11A     		.short	6865
- 678 0176 580B     		.short	2904
- 679 0178 E77F     		.short	32743
- 680 017a 6E6E     		.short	28270
- 681 017c F55C     		.short	23797
- 682 017e 7C4D     		.short	19836
- 683 0180 0CC6     		.short	-14836
- 684 0182 85D7     		.short	-10363
- 685 0184 1EE5     		.short	-6882
- 686 0186 97F4     		.short	-2921
- 687 0188 2880     		.short	-32728
- 688 018a A191     		.short	-28255
- 689 018c 3AA3     		.short	-23750
- 690 018e B3B2     		.short	-19789
- 691 0190 444A     		.short	19012
- 692 0192 CD5B     		.short	23501
- 693 0194 5669     		.short	26966
- 694 0196 DF78     		.short	30943
- 695 0198 600C     		.short	3168
- 696 019a E91D     		.short	7657
- 697 019c 722F     		.short	12146
- 698 019e FB3E     		.short	16123
- 699 01a0 8DD6     		.short	-10611
- 700 01a2 04C7     		.short	-14588
- 701 01a4 9FF5     		.short	-2657
- 702 01a6 16E4     		.short	-7146
- 703 01a8 A990     		.short	-28503
- 704 01aa 2081     		.short	-32480
- 705 01ac BBB3     		.short	-19525
- 706 01ae 32A2     		.short	-24014
- 707 01b0 C55A     		.short	23237
- 708 01b2 4C4B     		.short	19276
- 709 01b4 D779     		.short	31191
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 17
+ 651 013a 6C4F     		.short	20332
+ 652 013c F77D     		.short	32247
+ 653 013e 7E6C     		.short	27774
+ 654 0140 0AA5     		.short	-23286
+ 655 0142 83B4     		.short	-19325
+ 656 0144 1886     		.short	-31208
+ 657 0146 9197     		.short	-26735
+ 658 0148 2EE3     		.short	-7378
+ 659 014a A7F2     		.short	-3417
+ 660 014c 3CC0     		.short	-16324
+ 661 014e B5D1     		.short	-11851
+ 662 0150 4229     		.short	10562
+ 663 0152 CB38     		.short	14539
+ 664 0154 500A     		.short	2640
+ 665 0156 D91B     		.short	7129
+ 666 0158 666F     		.short	28518
+ 667 015a EF7E     		.short	32495
+ 668 015c 744C     		.short	19572
+ 669 015e FD5D     		.short	24061
+ 670 0160 8BB5     		.short	-19061
+ 671 0162 02A4     		.short	-23550
+ 672 0164 9996     		.short	-26983
+ 673 0166 1087     		.short	-30960
+ 674 0168 AFF3     		.short	-3153
+ 675 016a 26E2     		.short	-7642
+ 676 016c BDD0     		.short	-12099
+ 677 016e 34C1     		.short	-16076
+ 678 0170 C339     		.short	14787
+ 679 0172 4A28     		.short	10314
+ 680 0174 D11A     		.short	6865
+ 681 0176 580B     		.short	2904
+ 682 0178 E77F     		.short	32743
+ 683 017a 6E6E     		.short	28270
+ 684 017c F55C     		.short	23797
+ 685 017e 7C4D     		.short	19836
+ 686 0180 0CC6     		.short	-14836
+ 687 0182 85D7     		.short	-10363
+ 688 0184 1EE5     		.short	-6882
+ 689 0186 97F4     		.short	-2921
+ 690 0188 2880     		.short	-32728
+ 691 018a A191     		.short	-28255
+ 692 018c 3AA3     		.short	-23750
+ 693 018e B3B2     		.short	-19789
+ 694 0190 444A     		.short	19012
+ 695 0192 CD5B     		.short	23501
+ 696 0194 5669     		.short	26966
+ 697 0196 DF78     		.short	30943
+ 698 0198 600C     		.short	3168
+ 699 019a E91D     		.short	7657
+ 700 019c 722F     		.short	12146
+ 701 019e FB3E     		.short	16123
+ 702 01a0 8DD6     		.short	-10611
+ 703 01a2 04C7     		.short	-14588
+ 704 01a4 9FF5     		.short	-2657
+ 705 01a6 16E4     		.short	-7146
+ 706 01a8 A990     		.short	-28503
+ 707 01aa 2081     		.short	-32480
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s 			page 17
 
 
- 710 01b6 5E68     		.short	26718
- 711 01b8 E11C     		.short	7393
- 712 01ba 680D     		.short	3432
- 713 01bc F33F     		.short	16371
- 714 01be 7A2E     		.short	11898
- 715 01c0 0EE7     		.short	-6386
- 716 01c2 87F6     		.short	-2425
- 717 01c4 1CC4     		.short	-15332
- 718 01c6 95D5     		.short	-10859
- 719 01c8 2AA1     		.short	-24278
- 720 01ca A3B0     		.short	-20317
- 721 01cc 3882     		.short	-32200
- 722 01ce B193     		.short	-27727
- 723 01d0 466B     		.short	27462
- 724 01d2 CF7A     		.short	31439
- 725 01d4 5448     		.short	18516
- 726 01d6 DD59     		.short	23005
- 727 01d8 622D     		.short	11618
- 728 01da EB3C     		.short	15595
- 729 01dc 700E     		.short	3696
- 730 01de F91F     		.short	8185
- 731 01e0 8FF7     		.short	-2161
- 732 01e2 06E6     		.short	-6650
- 733 01e4 9DD4     		.short	-11107
- 734 01e6 14C5     		.short	-15084
- 735 01e8 ABB1     		.short	-20053
- 736 01ea 22A0     		.short	-24542
- 737 01ec B992     		.short	-27975
- 738 01ee 3083     		.short	-31952
- 739 01f0 C77B     		.short	31687
- 740 01f2 4E6A     		.short	27214
- 741 01f4 D558     		.short	22741
- 742 01f6 5C49     		.short	18780
- 743 01f8 E33D     		.short	15843
- 744 01fa 6A2C     		.short	11370
- 745 01fc F11E     		.short	7921
- 746 01fe 780F     		.short	3960
- 747              		.global	CRC_INIT
- 748              		.section	.data.CRC_INIT,"aw"
- 749              		.align	1
- 752              	CRC_INIT:
- 753 0000 FFFF     		.short	-1
- 754              		.global	CRC8_TAB
- 755              		.section	.rodata.CRC8_TAB,"a"
- 756              		.align	2
- 759              	CRC8_TAB:
- 760 0000 005EBCE2 		.ascii	"\000^\274\342a?\335\203\302\234~ \243\375\037A\235\303"
- 760      613FDD83 
- 760      C29C7E20 
- 760      A3FD1F41 
- 760      9DC3
- 761 0012 217FFCA2 		.ascii	"!\177\374\242@\036_\001\343\275>`\202\334#}\237\301"
- 761      401E5F01 
- 761      E3BD3E60 
- 761      82DC237D 
- 761      9FC1
- 762 0024 421CFEA0 		.ascii	"B\034\376\240\341\277]\003\200\336<b\276\340\002\\\337"
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 18
+ 708 01ac BBB3     		.short	-19525
+ 709 01ae 32A2     		.short	-24014
+ 710 01b0 C55A     		.short	23237
+ 711 01b2 4C4B     		.short	19276
+ 712 01b4 D779     		.short	31191
+ 713 01b6 5E68     		.short	26718
+ 714 01b8 E11C     		.short	7393
+ 715 01ba 680D     		.short	3432
+ 716 01bc F33F     		.short	16371
+ 717 01be 7A2E     		.short	11898
+ 718 01c0 0EE7     		.short	-6386
+ 719 01c2 87F6     		.short	-2425
+ 720 01c4 1CC4     		.short	-15332
+ 721 01c6 95D5     		.short	-10859
+ 722 01c8 2AA1     		.short	-24278
+ 723 01ca A3B0     		.short	-20317
+ 724 01cc 3882     		.short	-32200
+ 725 01ce B193     		.short	-27727
+ 726 01d0 466B     		.short	27462
+ 727 01d2 CF7A     		.short	31439
+ 728 01d4 5448     		.short	18516
+ 729 01d6 DD59     		.short	23005
+ 730 01d8 622D     		.short	11618
+ 731 01da EB3C     		.short	15595
+ 732 01dc 700E     		.short	3696
+ 733 01de F91F     		.short	8185
+ 734 01e0 8FF7     		.short	-2161
+ 735 01e2 06E6     		.short	-6650
+ 736 01e4 9DD4     		.short	-11107
+ 737 01e6 14C5     		.short	-15084
+ 738 01e8 ABB1     		.short	-20053
+ 739 01ea 22A0     		.short	-24542
+ 740 01ec B992     		.short	-27975
+ 741 01ee 3083     		.short	-31952
+ 742 01f0 C77B     		.short	31687
+ 743 01f2 4E6A     		.short	27214
+ 744 01f4 D558     		.short	22741
+ 745 01f6 5C49     		.short	18780
+ 746 01f8 E33D     		.short	15843
+ 747 01fa 6A2C     		.short	11370
+ 748 01fc F11E     		.short	7921
+ 749 01fe 780F     		.short	3960
+ 750              		.global	CRC_INIT
+ 751              		.section	.data.CRC_INIT,"aw"
+ 752              		.align	1
+ 755              	CRC_INIT:
+ 756 0000 FFFF     		.short	-1
+ 757              		.global	CRC8_TAB
+ 758              		.section	.rodata.CRC8_TAB,"a"
+ 759              		.align	2
+ 762              	CRC8_TAB:
+ 763 0000 005EBCE2 		.ascii	"\000^\274\342a?\335\203\302\234~ \243\375\037A\235\303"
+ 763      613FDD83 
+ 763      C29C7E20 
+ 763      A3FD1F41 
+ 763      9DC3
+ 764 0012 217FFCA2 		.ascii	"!\177\374\242@\036_\001\343\275>`\202\334#}\237\301"
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s 			page 18
 
 
- 762      E1BF5D03 
- 762      80DE3C62 
- 762      BEE0025C 
- 762      DF
- 763 0035 81633D7C 		.ascii	"\201c=|\"\300\236\035C\241\377F\030\372\244'y\233\305"
- 763      22C09E1D 
- 763      43A1FF46 
- 763      18FAA427 
- 763      799BC5
- 764 0048 84DA3866 		.ascii	"\204\3328f\345\273Y\007\333\205g9\272\344\006X\031G"
- 764      E5BB5907 
- 764      DB856739 
- 764      BAE40658 
- 764      1947
- 765 005a A5FB7826 		.ascii	"\245\373x&\304\232e;\331\207\004Z\270\346\247\371\033"
- 765      C49A653B 
- 765      D987045A 
- 765      B8E6A7F9 
- 765      1B
- 766 006b 45C6987A 		.ascii	"E\306\230z$\370\246D\032\231\307%{:d\206\330[\005\347"
- 766      24F8A644 
- 766      1A99C725 
- 766      7B3A6486 
- 766      D85B05E7 
- 767 007f B98CD230 		.ascii	"\271\214\3220n\355\263Q\017N\020\362\254/q\223\315\021"
- 767      6EEDB351 
- 767      0F4E10F2 
- 767      AC2F7193 
- 767      CD11
- 768 0091 4FADF370 		.ascii	"O\255\363p.\314\222\323\215o1\262\354\016P\257\361\023"
- 768      2ECC92D3 
- 768      8D6F31B2 
- 768      EC0E50AF 
- 768      F113
- 769 00a3 4DCE9072 		.ascii	"M\316\220r,m3\321\217\014R\260\3562l\216\320S\015\357"
- 769      2C6D33D1 
- 769      8F0C52B0 
- 769      EE326C8E 
- 769      D0530DEF 
- 770 00b7 B1F0AE4C 		.ascii	"\261\360\256L\022\221\317-s\312\224v(\253\365\027I\010"
- 770      1291CF2D 
- 770      73CA9476 
- 770      28ABF517 
- 770      4908
- 771 00c9 56B4EA69 		.ascii	"V\264\352i7\325\213W\011\353\2656h\212\324\225\313)"
- 771      37D58B57 
- 771      09EBB536 
- 771      688AD495 
- 771      CB29
- 772 00db 77F4AA48 		.ascii	"w\364\252H\026\351\267U\013\210\3264j+u\227\311J\024"
- 772      16E9B755 
- 772      0B88D634 
- 772      6A2B7597 
- 772      C94A14
- 773 00ee F6A8742A 		.ascii	"\366\250t*\310\226\025K\251\367\266\350\012T\327\211"
- 773      C896154B 
- 773      A9F7B6E8 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 19
+ 764      401E5F01 
+ 764      E3BD3E60 
+ 764      82DC237D 
+ 764      9FC1
+ 765 0024 421CFEA0 		.ascii	"B\034\376\240\341\277]\003\200\336<b\276\340\002\\\337"
+ 765      E1BF5D03 
+ 765      80DE3C62 
+ 765      BEE0025C 
+ 765      DF
+ 766 0035 81633D7C 		.ascii	"\201c=|\"\300\236\035C\241\377F\030\372\244'y\233\305"
+ 766      22C09E1D 
+ 766      43A1FF46 
+ 766      18FAA427 
+ 766      799BC5
+ 767 0048 84DA3866 		.ascii	"\204\3328f\345\273Y\007\333\205g9\272\344\006X\031G"
+ 767      E5BB5907 
+ 767      DB856739 
+ 767      BAE40658 
+ 767      1947
+ 768 005a A5FB7826 		.ascii	"\245\373x&\304\232e;\331\207\004Z\270\346\247\371\033"
+ 768      C49A653B 
+ 768      D987045A 
+ 768      B8E6A7F9 
+ 768      1B
+ 769 006b 45C6987A 		.ascii	"E\306\230z$\370\246D\032\231\307%{:d\206\330[\005\347"
+ 769      24F8A644 
+ 769      1A99C725 
+ 769      7B3A6486 
+ 769      D85B05E7 
+ 770 007f B98CD230 		.ascii	"\271\214\3220n\355\263Q\017N\020\362\254/q\223\315\021"
+ 770      6EEDB351 
+ 770      0F4E10F2 
+ 770      AC2F7193 
+ 770      CD11
+ 771 0091 4FADF370 		.ascii	"O\255\363p.\314\222\323\215o1\262\354\016P\257\361\023"
+ 771      2ECC92D3 
+ 771      8D6F31B2 
+ 771      EC0E50AF 
+ 771      F113
+ 772 00a3 4DCE9072 		.ascii	"M\316\220r,m3\321\217\014R\260\3562l\216\320S\015\357"
+ 772      2C6D33D1 
+ 772      8F0C52B0 
+ 772      EE326C8E 
+ 772      D0530DEF 
+ 773 00b7 B1F0AE4C 		.ascii	"\261\360\256L\022\221\317-s\312\224v(\253\365\027I\010"
+ 773      1291CF2D 
+ 773      73CA9476 
+ 773      28ABF517 
+ 773      4908
+ 774 00c9 56B4EA69 		.ascii	"V\264\352i7\325\213W\011\353\2656h\212\324\225\313)"
+ 774      37D58B57 
+ 774      09EBB536 
+ 774      688AD495 
+ 774      CB29
+ 775 00db 77F4AA48 		.ascii	"w\364\252H\026\351\267U\013\210\3264j+u\227\311J\024"
+ 775      16E9B755 
+ 775      0B88D634 
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s 			page 19
 
 
- 773      0A54D789 
- 774 00fe 6B35     		.ascii	"k5"
- 775              		.global	CRC8_INIT
- 776              		.section	.rodata.CRC8_INIT,"a"
- 779              	CRC8_INIT:
- 780 0000 FF       		.byte	-1
- 781              		.text
- 782              	.Letext0:
- 783              		.file 2 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
- 784              		.file 3 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s 			page 20
+ 775      6A2B7597 
+ 775      C94A14
+ 776 00ee F6A8742A 		.ascii	"\366\250t*\310\226\025K\251\367\266\350\012T\327\211"
+ 776      C896154B 
+ 776      A9F7B6E8 
+ 776      0A54D789 
+ 777 00fe 6B35     		.ascii	"k5"
+ 778              		.global	CRC8_INIT
+ 779              		.section	.rodata.CRC8_INIT,"a"
+ 782              	CRC8_INIT:
+ 783 0000 FF       		.byte	-1
+ 784              		.text
+ 785              	.Letext0:
+ 786              		.file 2 "C:/msys64/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 787              		.file 3 "C:/msys64/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s 			page 20
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 crc_ref.c
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:21     .text.Get_CRC8_Check_Sum:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:27     .text.Get_CRC8_Check_Sum:00000000 Get_CRC8_Check_Sum
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:75     .text.Get_CRC8_Check_Sum:00000020 $d
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:759    .rodata.CRC8_TAB:00000000 CRC8_TAB
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:80     .text.Verify_CRC8_Check_Sum:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:86     .text.Verify_CRC8_Check_Sum:00000000 Verify_CRC8_Check_Sum
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:166    .text.Append_CRC8_Check_Sum:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:172    .text.Append_CRC8_Check_Sum:00000000 Append_CRC8_Check_Sum
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:225    .text.Get_CRC16_Check_Sum:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:231    .text.Get_CRC16_Check_Sum:00000000 Get_CRC16_Check_Sum
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:304    .text.Get_CRC16_Check_Sum:00000034 $d
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:490    .rodata.wCRC_Table:00000000 wCRC_Table
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:309    .text.Verify_CRC16_Check_Sum:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:315    .text.Verify_CRC16_Check_Sum:00000000 Verify_CRC16_Check_Sum
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:407    .text.Verify_CRC16_Check_Sum:00000044 $d
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:752    .data.CRC_INIT:00000000 CRC_INIT
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:412    .text.Append_CRC16_Check_Sum:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:418    .text.Append_CRC16_Check_Sum:00000000 Append_CRC16_Check_Sum
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:481    .text.Append_CRC16_Check_Sum:00000028 $d
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:487    .rodata.wCRC_Table:00000000 $d
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:749    .data.CRC_INIT:00000000 $d
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:756    .rodata.CRC8_TAB:00000000 $d
-C:\Users\44300\AppData\Local\Temp\cc5fjDyN.s:779    .rodata.CRC8_INIT:00000000 CRC8_INIT
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:21     .text.Get_CRC8_Check_Sum:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:27     .text.Get_CRC8_Check_Sum:00000000 Get_CRC8_Check_Sum
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:75     .text.Get_CRC8_Check_Sum:00000020 $d
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:762    .rodata.CRC8_TAB:00000000 CRC8_TAB
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:80     .text.Verify_CRC8_Check_Sum:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:86     .text.Verify_CRC8_Check_Sum:00000000 Verify_CRC8_Check_Sum
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:166    .text.Append_CRC8_Check_Sum:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:172    .text.Append_CRC8_Check_Sum:00000000 Append_CRC8_Check_Sum
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:225    .text.Get_CRC16_Check_Sum:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:231    .text.Get_CRC16_Check_Sum:00000000 Get_CRC16_Check_Sum
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:304    .text.Get_CRC16_Check_Sum:00000034 $d
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:493    .rodata.wCRC_Table:00000000 wCRC_Table
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:309    .text.Verify_CRC16_Check_Sum:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:315    .text.Verify_CRC16_Check_Sum:00000000 Verify_CRC16_Check_Sum
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:410    .text.Verify_CRC16_Check_Sum:00000044 $d
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:755    .data.CRC_INIT:00000000 CRC_INIT
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:415    .text.Append_CRC16_Check_Sum:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:421    .text.Append_CRC16_Check_Sum:00000000 Append_CRC16_Check_Sum
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:484    .text.Append_CRC16_Check_Sum:00000028 $d
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:490    .rodata.wCRC_Table:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:752    .data.CRC_INIT:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:759    .rodata.CRC8_TAB:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccOIF5sp.s:782    .rodata.CRC8_INIT:00000000 CRC8_INIT
 
 NO UNDEFINED SYMBOLS

@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -28,7 +28,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 1
   25              		.thumb_func
   27              	IICRegister:
   28              	.LVL0:
-  29              	.LFB235:
+  29              	.LFB239:
    1:bsp/iic/bsp_iic.c **** #include "bsp_iic.h"
    2:bsp/iic/bsp_iic.c **** #include "memory.h"
    3:bsp/iic/bsp_iic.c **** #include "stdlib.h"
@@ -58,13 +58,13 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 1
   46              		.loc 1 10 8 view .LVU4
   47 0006 072D     		cmp	r5, #7
   48 0008 00D9     		bls	.L2
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s 			page 2
 
 
   49              	.L3:
   11:bsp/iic/bsp_iic.c ****         while (1)                // 酌情增加允许的实例上限,也有可能是内存泄漏
-  50              		.loc 1 11 9 is_stmt 1 discriminator 1 view .LVU5
-  51              		.loc 1 11 15 discriminator 1 view .LVU6
+  50              		.loc 1 11 9 is_stmt 1 view .LVU5
+  51              		.loc 1 11 15 view .LVU6
   52 000a FEE7     		b	.L3
   53              	.L2:
   54 000c 0446     		mov	r4, r0
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 1
   92 0032 0260     		str	r2, [r0]
   22:bsp/iic/bsp_iic.c ****     instance->id = conf->id;
   93              		.loc 1 22 5 is_stmt 1 view .LVU25
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s 			page 3
 
 
   94              		.loc 1 22 24 is_stmt 0 view .LVU26
@@ -148,7 +148,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 1
  114 0048 00000000 		.word	idx
  115 004c 00000000 		.word	iic_instance
  116              		.cfi_endproc
- 117              	.LFE235:
+ 117              	.LFE239:
  119              		.section	.text.IICSetMode,"ax",%progbits
  120              		.align	1
  121              		.global	IICSetMode
@@ -157,7 +157,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 1
  124              		.thumb_func
  126              	IICSetMode:
  127              	.LVL4:
- 128              	.LFB236:
+ 128              	.LFB240:
   27:bsp/iic/bsp_iic.c **** 
   28:bsp/iic/bsp_iic.c **** void IICSetMode(IICInstance *iic, IIC_Work_Mode_e mode)
   29:bsp/iic/bsp_iic.c **** { // HAL自带重入保护,不需要手动终止或等待传输完成
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 1
  140              		.loc 1 32 9 is_stmt 1 view .LVU38
  141              		.loc 1 32 24 is_stmt 0 view .LVU39
  142 0006 4171     		strb	r1, [r0, #5]
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s 			page 4
 
 
  143              	.L7:
@@ -187,7 +187,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 1
  144              		.loc 1 34 1 view .LVU40
  145 0008 7047     		bx	lr
  146              		.cfi_endproc
- 147              	.LFE236:
+ 147              	.LFE240:
  149              		.section	.text.IICTransmit,"ax",%progbits
  150              		.align	1
  151              		.global	IICTransmit
@@ -196,7 +196,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 1
  154              		.thumb_func
  156              	IICTransmit:
  157              	.LVL5:
- 158              	.LFB237:
+ 158              	.LFB241:
   35:bsp/iic/bsp_iic.c **** 
   36:bsp/iic/bsp_iic.c **** void IICTransmit(IICInstance *iic, uint8_t *data, uint16_t size, IIC_Seq_Mode_e seq_mode)
   37:bsp/iic/bsp_iic.c **** {
@@ -210,8 +210,8 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 1
  165 0000 03B1     		cbz	r3, .L10
  166              	.L11:
   39:bsp/iic/bsp_iic.c ****         while (1)
- 167              		.loc 1 39 9 is_stmt 1 discriminator 1 view .LVU44
- 168              		.loc 1 39 15 discriminator 1 view .LVU45
+ 167              		.loc 1 39 9 is_stmt 1 view .LVU44
+ 168              		.loc 1 39 15 view .LVU45
  169 0002 FEE7     		b	.L11
  170              	.L10:
   37:bsp/iic/bsp_iic.c ****     if (seq_mode != IIC_SEQ_RELEASE && seq_mode != IIC_SEQ_HOLDON)
@@ -233,21 +233,38 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 1
  182              	.LVL6:
  183              		.loc 1 43 5 view .LVU49
  184 000a 012B     		cmp	r3, #1
- 185 000c 0ED0     		beq	.L12
+ 185 000c 0DD0     		beq	.L12
  186 000e 022B     		cmp	r3, #2
- 187 0010 16D0     		beq	.L13
- 188 0012 03B1     		cbz	r3, .L18
- 189              	.L14:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 5
-
-
+ 187 0010 15D0     		beq	.L13
+ 188 0012 F3B9     		cbnz	r3, .L14
   44:bsp/iic/bsp_iic.c ****     {
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s 			page 5
+
+
   45:bsp/iic/bsp_iic.c ****     case IIC_BLOCK_MODE:
   46:bsp/iic/bsp_iic.c ****         if (seq_mode != IIC_SEQ_RELEASE)
+ 189              		.loc 1 46 9 is_stmt 1 view .LVU50
   47:bsp/iic/bsp_iic.c ****             while (1)
   48:bsp/iic/bsp_iic.c ****                 ;                                                                // 阻塞模式下
   49:bsp/iic/bsp_iic.c ****         HAL_I2C_Master_Transmit(iic->handle, iic->dev_address, data, size, 100); // 默认超时时
+ 190              		.loc 1 49 9 view .LVU51
+ 191 0014 6423     		movs	r3, #100
+ 192 0016 0093     		str	r3, [sp]
+ 193 0018 1346     		mov	r3, r2
+ 194 001a 0A46     		mov	r2, r1
+ 195              	.LVL7:
+ 196              		.loc 1 49 9 is_stmt 0 view .LVU52
+ 197 001c 0179     		ldrb	r1, [r0, #4]	@ zero_extendqisi2
+ 198              	.LVL8:
+ 199              		.loc 1 49 9 view .LVU53
+ 200 001e 0068     		ldr	r0, [r0]
+ 201              	.LVL9:
+ 202              		.loc 1 49 9 view .LVU54
+ 203 0020 FFF7FEFF 		bl	HAL_I2C_Master_Transmit
+ 204              	.LVL10:
   50:bsp/iic/bsp_iic.c ****         break;
+ 205              		.loc 1 50 9 is_stmt 1 view .LVU55
+ 206              	.L9:
   51:bsp/iic/bsp_iic.c ****     case IIC_IT_MODE:
   52:bsp/iic/bsp_iic.c ****         if (seq_mode == IIC_SEQ_RELEASE)
   53:bsp/iic/bsp_iic.c ****             HAL_I2C_Master_Seq_Transmit_IT(iic->handle, iic->dev_address, data, size, I2C_OTHER_AND
@@ -262,132 +279,111 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 1
   62:bsp/iic/bsp_iic.c ****         break;
   63:bsp/iic/bsp_iic.c ****     default:
   64:bsp/iic/bsp_iic.c ****         while (1)
- 190              		.loc 1 64 9 is_stmt 1 discriminator 1 view .LVU50
- 191              		.loc 1 64 15 discriminator 1 view .LVU51
- 192 0014 FEE7     		b	.L14
- 193              	.L18:
-  46:bsp/iic/bsp_iic.c ****             while (1)
- 194              		.loc 1 46 9 view .LVU52
-  49:bsp/iic/bsp_iic.c ****         break;
- 195              		.loc 1 49 9 view .LVU53
- 196 0016 6423     		movs	r3, #100
- 197 0018 0093     		str	r3, [sp]
- 198 001a 1346     		mov	r3, r2
- 199 001c 0A46     		mov	r2, r1
- 200              	.LVL7:
-  49:bsp/iic/bsp_iic.c ****         break;
- 201              		.loc 1 49 9 is_stmt 0 view .LVU54
- 202 001e 0179     		ldrb	r1, [r0, #4]	@ zero_extendqisi2
- 203              	.LVL8:
-  49:bsp/iic/bsp_iic.c ****         break;
- 204              		.loc 1 49 9 view .LVU55
- 205 0020 0068     		ldr	r0, [r0]
- 206              	.LVL9:
-  49:bsp/iic/bsp_iic.c ****         break;
- 207              		.loc 1 49 9 view .LVU56
- 208 0022 FFF7FEFF 		bl	HAL_I2C_Master_Transmit
- 209              	.LVL10:
-  50:bsp/iic/bsp_iic.c ****     case IIC_IT_MODE:
- 210              		.loc 1 50 9 is_stmt 1 view .LVU57
- 211              	.L9:
   65:bsp/iic/bsp_iic.c ****             ; // 未知传输模式, 程序停止
   66:bsp/iic/bsp_iic.c ****     }
   67:bsp/iic/bsp_iic.c **** }
- 212              		.loc 1 67 1 is_stmt 0 view .LVU58
- 213 0026 03B0     		add	sp, sp, #12
- 214              	.LCFI3:
- 215              		.cfi_remember_state
- 216              		.cfi_def_cfa_offset 4
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 6
-
-
- 217              		@ sp needed
- 218 0028 5DF804FB 		ldr	pc, [sp], #4
- 219              	.LVL11:
- 220              	.L12:
- 221              	.LCFI4:
- 222              		.cfi_restore_state
+ 207              		.loc 1 67 1 is_stmt 0 view .LVU56
+ 208 0024 03B0     		add	sp, sp, #12
+ 209              	.LCFI3:
+ 210              		.cfi_remember_state
+ 211              		.cfi_def_cfa_offset 4
+ 212              		@ sp needed
+ 213 0026 5DF804FB 		ldr	pc, [sp], #4
+ 214              	.LVL11:
+ 215              	.L12:
+ 216              	.LCFI4:
+ 217              		.cfi_restore_state
   52:bsp/iic/bsp_iic.c ****             HAL_I2C_Master_Seq_Transmit_IT(iic->handle, iic->dev_address, data, size, I2C_OTHER_AND
- 223              		.loc 1 52 9 is_stmt 1 view .LVU59
+ 218              		.loc 1 52 9 is_stmt 1 view .LVU57
   53:bsp/iic/bsp_iic.c ****         else if (seq_mode == IIC_SEQ_HOLDON)
- 224              		.loc 1 53 13 view .LVU60
- 225 002c 4FF02A43 		mov	r3, #-1442840576
- 226 0030 0093     		str	r3, [sp]
- 227 0032 1346     		mov	r3, r2
- 228 0034 0A46     		mov	r2, r1
- 229              	.LVL12:
+ 219              		.loc 1 53 13 view .LVU58
+ 220 002a 4FF02A43 		mov	r3, #-1442840576
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s 			page 6
+
+
+ 221 002e 0093     		str	r3, [sp]
+ 222 0030 1346     		mov	r3, r2
+ 223 0032 0A46     		mov	r2, r1
+ 224              	.LVL12:
   53:bsp/iic/bsp_iic.c ****         else if (seq_mode == IIC_SEQ_HOLDON)
- 230              		.loc 1 53 13 is_stmt 0 view .LVU61
- 231 0036 0179     		ldrb	r1, [r0, #4]	@ zero_extendqisi2
- 232              	.LVL13:
+ 225              		.loc 1 53 13 is_stmt 0 view .LVU59
+ 226 0034 0179     		ldrb	r1, [r0, #4]	@ zero_extendqisi2
+ 227              	.LVL13:
   53:bsp/iic/bsp_iic.c ****         else if (seq_mode == IIC_SEQ_HOLDON)
- 233              		.loc 1 53 13 view .LVU62
- 234 0038 0068     		ldr	r0, [r0]
- 235              	.LVL14:
+ 228              		.loc 1 53 13 view .LVU60
+ 229 0036 0068     		ldr	r0, [r0]
+ 230              	.LVL14:
   53:bsp/iic/bsp_iic.c ****         else if (seq_mode == IIC_SEQ_HOLDON)
- 236              		.loc 1 53 13 view .LVU63
- 237 003a FFF7FEFF 		bl	HAL_I2C_Master_Seq_Transmit_IT
- 238              	.LVL15:
+ 231              		.loc 1 53 13 view .LVU61
+ 232 0038 FFF7FEFF 		bl	HAL_I2C_Master_Seq_Transmit_IT
+ 233              	.LVL15:
   53:bsp/iic/bsp_iic.c ****         else if (seq_mode == IIC_SEQ_HOLDON)
- 239              		.loc 1 53 13 view .LVU64
- 240 003e F2E7     		b	.L9
- 241              	.LVL16:
- 242              	.L13:
+ 234              		.loc 1 53 13 view .LVU62
+ 235 003c F2E7     		b	.L9
+ 236              	.LVL16:
+ 237              	.L13:
   58:bsp/iic/bsp_iic.c ****             HAL_I2C_Master_Seq_Transmit_DMA(iic->handle, iic->dev_address, data, size, I2C_OTHER_AN
- 243              		.loc 1 58 9 is_stmt 1 view .LVU65
+ 238              		.loc 1 58 9 is_stmt 1 view .LVU63
   59:bsp/iic/bsp_iic.c ****         else if (seq_mode == IIC_SEQ_HOLDON)
- 244              		.loc 1 59 13 view .LVU66
- 245 0040 4FF02A43 		mov	r3, #-1442840576
- 246 0044 0093     		str	r3, [sp]
- 247 0046 1346     		mov	r3, r2
- 248 0048 0A46     		mov	r2, r1
- 249              	.LVL17:
+ 239              		.loc 1 59 13 view .LVU64
+ 240 003e 4FF02A43 		mov	r3, #-1442840576
+ 241 0042 0093     		str	r3, [sp]
+ 242 0044 1346     		mov	r3, r2
+ 243 0046 0A46     		mov	r2, r1
+ 244              	.LVL17:
   59:bsp/iic/bsp_iic.c ****         else if (seq_mode == IIC_SEQ_HOLDON)
- 250              		.loc 1 59 13 is_stmt 0 view .LVU67
- 251 004a 0179     		ldrb	r1, [r0, #4]	@ zero_extendqisi2
- 252              	.LVL18:
+ 245              		.loc 1 59 13 is_stmt 0 view .LVU65
+ 246 0048 0179     		ldrb	r1, [r0, #4]	@ zero_extendqisi2
+ 247              	.LVL18:
   59:bsp/iic/bsp_iic.c ****         else if (seq_mode == IIC_SEQ_HOLDON)
- 253              		.loc 1 59 13 view .LVU68
- 254 004c 0068     		ldr	r0, [r0]
- 255              	.LVL19:
+ 248              		.loc 1 59 13 view .LVU66
+ 249 004a 0068     		ldr	r0, [r0]
+ 250              	.LVL19:
   59:bsp/iic/bsp_iic.c ****         else if (seq_mode == IIC_SEQ_HOLDON)
- 256              		.loc 1 59 13 view .LVU69
- 257 004e FFF7FEFF 		bl	HAL_I2C_Master_Seq_Transmit_DMA
- 258              	.LVL20:
+ 251              		.loc 1 59 13 view .LVU67
+ 252 004c FFF7FEFF 		bl	HAL_I2C_Master_Seq_Transmit_DMA
+ 253              	.LVL20:
   59:bsp/iic/bsp_iic.c ****         else if (seq_mode == IIC_SEQ_HOLDON)
- 259              		.loc 1 59 13 view .LVU70
- 260 0052 E8E7     		b	.L9
+ 254              		.loc 1 59 13 view .LVU68
+ 255 0050 E8E7     		b	.L9
+ 256              	.LVL21:
+ 257              	.L14:
+  64:bsp/iic/bsp_iic.c ****             ; // 未知传输模式, 程序停止
+ 258              		.loc 1 64 9 is_stmt 1 view .LVU69
+  64:bsp/iic/bsp_iic.c ****             ; // 未知传输模式, 程序停止
+ 259              		.loc 1 64 15 view .LVU70
+ 260 0052 FEE7     		b	.L14
  261              		.cfi_endproc
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 7
-
-
- 262              	.LFE237:
+ 262              	.LFE241:
  264              		.section	.text.IICReceive,"ax",%progbits
  265              		.align	1
  266              		.global	IICReceive
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s 			page 7
+
+
  267              		.syntax unified
  268              		.thumb
  269              		.thumb_func
  271              	IICReceive:
- 272              	.LVL21:
- 273              	.LFB238:
+ 272              	.LVL22:
+ 273              	.LFB242:
   68:bsp/iic/bsp_iic.c **** 
   69:bsp/iic/bsp_iic.c **** void IICReceive(IICInstance *iic, uint8_t *data, uint16_t size, IIC_Seq_Mode_e seq_mode)
   70:bsp/iic/bsp_iic.c **** {
- 274              		.loc 1 70 1 is_stmt 1 view -0
+ 274              		.loc 1 70 1 view -0
  275              		.cfi_startproc
  276              		@ args = 0, pretend = 0, frame = 0
  277              		@ frame_needed = 0, uses_anonymous_args = 0
   71:bsp/iic/bsp_iic.c ****     if (seq_mode != IIC_SEQ_RELEASE && seq_mode != IIC_SEQ_HOLDON)
  278              		.loc 1 71 5 view .LVU72
  279              		.loc 1 71 8 is_stmt 0 view .LVU73
- 280 0000 03B1     		cbz	r3, .L20
- 281              	.L21:
+ 280 0000 03B1     		cbz	r3, .L19
+ 281              	.L20:
   72:bsp/iic/bsp_iic.c ****         while (1)
- 282              		.loc 1 72 9 is_stmt 1 discriminator 1 view .LVU74
- 283              		.loc 1 72 15 discriminator 1 view .LVU75
- 284 0002 FEE7     		b	.L21
- 285              	.L20:
+ 282              		.loc 1 72 9 is_stmt 1 view .LVU74
+ 283              		.loc 1 72 15 view .LVU75
+ 284 0002 FEE7     		b	.L20
+ 285              	.L19:
   70:bsp/iic/bsp_iic.c ****     if (seq_mode != IIC_SEQ_RELEASE && seq_mode != IIC_SEQ_HOLDON)
  286              		.loc 1 70 1 is_stmt 0 view .LVU76
  287 0004 00B5     		push	{lr}
@@ -413,25 +409,42 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 1
  300              		.loc 1 79 5 is_stmt 1 view .LVU81
  301              		.loc 1 79 16 is_stmt 0 view .LVU82
  302 000c 4379     		ldrb	r3, [r0, #5]	@ zero_extendqisi2
- 303              	.LVL22:
+ 303              	.LVL23:
  304              		.loc 1 79 5 view .LVU83
  305 000e 012B     		cmp	r3, #1
- 306 0010 0ED0     		beq	.L22
+ 306 0010 0DD0     		beq	.L21
  307              		.loc 1 79 5 view .LVU84
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 8
-
-
  308 0012 022B     		cmp	r3, #2
- 309 0014 16D0     		beq	.L23
- 310 0016 03B1     		cbz	r3, .L28
- 311              	.L24:
+ 309 0014 15D0     		beq	.L22
+ 310 0016 F3B9     		cbnz	r3, .L23
   80:bsp/iic/bsp_iic.c ****     {
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s 			page 8
+
+
   81:bsp/iic/bsp_iic.c ****     case IIC_BLOCK_MODE:
   82:bsp/iic/bsp_iic.c ****         if (seq_mode != IIC_SEQ_RELEASE)
+ 311              		.loc 1 82 9 is_stmt 1 view .LVU85
   83:bsp/iic/bsp_iic.c ****             while (1)
   84:bsp/iic/bsp_iic.c ****                 ;                                                               // 阻塞模式下�
   85:bsp/iic/bsp_iic.c ****         HAL_I2C_Master_Receive(iic->handle, iic->dev_address, data, size, 100); // 默认超时时�
+ 312              		.loc 1 85 9 view .LVU86
+ 313 0018 6423     		movs	r3, #100
+ 314 001a 0093     		str	r3, [sp]
+ 315 001c 1346     		mov	r3, r2
+ 316 001e 0A46     		mov	r2, r1
+ 317              	.LVL24:
+ 318              		.loc 1 85 9 is_stmt 0 view .LVU87
+ 319 0020 0179     		ldrb	r1, [r0, #4]	@ zero_extendqisi2
+ 320              	.LVL25:
+ 321              		.loc 1 85 9 view .LVU88
+ 322 0022 0068     		ldr	r0, [r0]
+ 323              	.LVL26:
+ 324              		.loc 1 85 9 view .LVU89
+ 325 0024 FFF7FEFF 		bl	HAL_I2C_Master_Receive
+ 326              	.LVL27:
   86:bsp/iic/bsp_iic.c ****         break;
+ 327              		.loc 1 86 9 is_stmt 1 view .LVU90
+ 328              	.L18:
   87:bsp/iic/bsp_iic.c ****     case IIC_IT_MODE:
   88:bsp/iic/bsp_iic.c ****         if (seq_mode == IIC_SEQ_RELEASE)
   89:bsp/iic/bsp_iic.c ****             HAL_I2C_Master_Seq_Receive_IT(iic->handle, iic->dev_address, data, size, I2C_OTHER_AND_
@@ -446,120 +459,99 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 1
   98:bsp/iic/bsp_iic.c ****         break;
   99:bsp/iic/bsp_iic.c ****     default:
  100:bsp/iic/bsp_iic.c ****         while (1)
- 312              		.loc 1 100 9 is_stmt 1 discriminator 1 view .LVU85
- 313              		.loc 1 100 15 discriminator 1 view .LVU86
- 314 0018 FEE7     		b	.L24
- 315              	.L28:
-  82:bsp/iic/bsp_iic.c ****             while (1)
- 316              		.loc 1 82 9 view .LVU87
-  85:bsp/iic/bsp_iic.c ****         break;
- 317              		.loc 1 85 9 view .LVU88
- 318 001a 6423     		movs	r3, #100
- 319 001c 0093     		str	r3, [sp]
- 320 001e 1346     		mov	r3, r2
- 321 0020 0A46     		mov	r2, r1
- 322              	.LVL23:
-  85:bsp/iic/bsp_iic.c ****         break;
- 323              		.loc 1 85 9 is_stmt 0 view .LVU89
- 324 0022 0179     		ldrb	r1, [r0, #4]	@ zero_extendqisi2
- 325              	.LVL24:
-  85:bsp/iic/bsp_iic.c ****         break;
- 326              		.loc 1 85 9 view .LVU90
- 327 0024 0068     		ldr	r0, [r0]
- 328              	.LVL25:
-  85:bsp/iic/bsp_iic.c ****         break;
- 329              		.loc 1 85 9 view .LVU91
- 330 0026 FFF7FEFF 		bl	HAL_I2C_Master_Receive
- 331              	.LVL26:
-  86:bsp/iic/bsp_iic.c ****     case IIC_IT_MODE:
- 332              		.loc 1 86 9 is_stmt 1 view .LVU92
- 333              	.L19:
  101:bsp/iic/bsp_iic.c ****             ; // 未知传输模式, 程序停止
  102:bsp/iic/bsp_iic.c ****         break;
  103:bsp/iic/bsp_iic.c ****     }
  104:bsp/iic/bsp_iic.c **** }
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 9
-
-
- 334              		.loc 1 104 1 is_stmt 0 view .LVU93
- 335 002a 03B0     		add	sp, sp, #12
- 336              	.LCFI7:
- 337              		.cfi_remember_state
- 338              		.cfi_def_cfa_offset 4
- 339              		@ sp needed
- 340 002c 5DF804FB 		ldr	pc, [sp], #4
- 341              	.LVL27:
- 342              	.L22:
- 343              	.LCFI8:
- 344              		.cfi_restore_state
+ 329              		.loc 1 104 1 is_stmt 0 view .LVU91
+ 330 0028 03B0     		add	sp, sp, #12
+ 331              	.LCFI7:
+ 332              		.cfi_remember_state
+ 333              		.cfi_def_cfa_offset 4
+ 334              		@ sp needed
+ 335 002a 5DF804FB 		ldr	pc, [sp], #4
+ 336              	.LVL28:
+ 337              	.L21:
+ 338              	.LCFI8:
+ 339              		.cfi_restore_state
   88:bsp/iic/bsp_iic.c ****             HAL_I2C_Master_Seq_Receive_IT(iic->handle, iic->dev_address, data, size, I2C_OTHER_AND_
- 345              		.loc 1 88 9 is_stmt 1 view .LVU94
+ 340              		.loc 1 88 9 is_stmt 1 view .LVU92
   89:bsp/iic/bsp_iic.c ****         else if (seq_mode == IIC_SEQ_HOLDON)
- 346              		.loc 1 89 13 view .LVU95
- 347 0030 4FF02A43 		mov	r3, #-1442840576
- 348 0034 0093     		str	r3, [sp]
- 349 0036 1346     		mov	r3, r2
- 350 0038 0A46     		mov	r2, r1
- 351              	.LVL28:
+ 341              		.loc 1 89 13 view .LVU93
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s 			page 9
+
+
+ 342 002e 4FF02A43 		mov	r3, #-1442840576
+ 343 0032 0093     		str	r3, [sp]
+ 344 0034 1346     		mov	r3, r2
+ 345 0036 0A46     		mov	r2, r1
+ 346              	.LVL29:
   89:bsp/iic/bsp_iic.c ****         else if (seq_mode == IIC_SEQ_HOLDON)
- 352              		.loc 1 89 13 is_stmt 0 view .LVU96
- 353 003a 0179     		ldrb	r1, [r0, #4]	@ zero_extendqisi2
- 354              	.LVL29:
+ 347              		.loc 1 89 13 is_stmt 0 view .LVU94
+ 348 0038 0179     		ldrb	r1, [r0, #4]	@ zero_extendqisi2
+ 349              	.LVL30:
   89:bsp/iic/bsp_iic.c ****         else if (seq_mode == IIC_SEQ_HOLDON)
- 355              		.loc 1 89 13 view .LVU97
- 356 003c 0068     		ldr	r0, [r0]
- 357              	.LVL30:
+ 350              		.loc 1 89 13 view .LVU95
+ 351 003a 0068     		ldr	r0, [r0]
+ 352              	.LVL31:
   89:bsp/iic/bsp_iic.c ****         else if (seq_mode == IIC_SEQ_HOLDON)
- 358              		.loc 1 89 13 view .LVU98
- 359 003e FFF7FEFF 		bl	HAL_I2C_Master_Seq_Receive_IT
- 360              	.LVL31:
+ 353              		.loc 1 89 13 view .LVU96
+ 354 003c FFF7FEFF 		bl	HAL_I2C_Master_Seq_Receive_IT
+ 355              	.LVL32:
   89:bsp/iic/bsp_iic.c ****         else if (seq_mode == IIC_SEQ_HOLDON)
- 361              		.loc 1 89 13 view .LVU99
- 362 0042 F2E7     		b	.L19
- 363              	.LVL32:
- 364              	.L23:
+ 356              		.loc 1 89 13 view .LVU97
+ 357 0040 F2E7     		b	.L18
+ 358              	.LVL33:
+ 359              	.L22:
   94:bsp/iic/bsp_iic.c ****             HAL_I2C_Master_Seq_Receive_DMA(iic->handle, iic->dev_address, data, size, I2C_OTHER_AND
- 365              		.loc 1 94 9 is_stmt 1 view .LVU100
+ 360              		.loc 1 94 9 is_stmt 1 view .LVU98
   95:bsp/iic/bsp_iic.c ****         else if (seq_mode == IIC_SEQ_HOLDON)
- 366              		.loc 1 95 13 view .LVU101
- 367 0044 4FF02A43 		mov	r3, #-1442840576
- 368 0048 0093     		str	r3, [sp]
- 369 004a 1346     		mov	r3, r2
- 370 004c 0A46     		mov	r2, r1
- 371              	.LVL33:
+ 361              		.loc 1 95 13 view .LVU99
+ 362 0042 4FF02A43 		mov	r3, #-1442840576
+ 363 0046 0093     		str	r3, [sp]
+ 364 0048 1346     		mov	r3, r2
+ 365 004a 0A46     		mov	r2, r1
+ 366              	.LVL34:
   95:bsp/iic/bsp_iic.c ****         else if (seq_mode == IIC_SEQ_HOLDON)
- 372              		.loc 1 95 13 is_stmt 0 view .LVU102
- 373 004e 0179     		ldrb	r1, [r0, #4]	@ zero_extendqisi2
- 374              	.LVL34:
+ 367              		.loc 1 95 13 is_stmt 0 view .LVU100
+ 368 004c 0179     		ldrb	r1, [r0, #4]	@ zero_extendqisi2
+ 369              	.LVL35:
   95:bsp/iic/bsp_iic.c ****         else if (seq_mode == IIC_SEQ_HOLDON)
- 375              		.loc 1 95 13 view .LVU103
- 376 0050 0068     		ldr	r0, [r0]
- 377              	.LVL35:
+ 370              		.loc 1 95 13 view .LVU101
+ 371 004e 0068     		ldr	r0, [r0]
+ 372              	.LVL36:
   95:bsp/iic/bsp_iic.c ****         else if (seq_mode == IIC_SEQ_HOLDON)
- 378              		.loc 1 95 13 view .LVU104
- 379 0052 FFF7FEFF 		bl	HAL_I2C_Master_Seq_Receive_DMA
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 10
-
-
- 380              	.LVL36:
+ 373              		.loc 1 95 13 view .LVU102
+ 374 0050 FFF7FEFF 		bl	HAL_I2C_Master_Seq_Receive_DMA
+ 375              	.LVL37:
   95:bsp/iic/bsp_iic.c ****         else if (seq_mode == IIC_SEQ_HOLDON)
- 381              		.loc 1 95 13 view .LVU105
- 382 0056 E8E7     		b	.L19
+ 376              		.loc 1 95 13 view .LVU103
+ 377 0054 E8E7     		b	.L18
+ 378              	.LVL38:
+ 379              	.L23:
+ 100:bsp/iic/bsp_iic.c ****             ; // 未知传输模式, 程序停止
+ 380              		.loc 1 100 9 is_stmt 1 view .LVU104
+ 100:bsp/iic/bsp_iic.c ****             ; // 未知传输模式, 程序停止
+ 381              		.loc 1 100 15 view .LVU105
+ 382 0056 FEE7     		b	.L23
  383              		.cfi_endproc
- 384              	.LFE238:
+ 384              	.LFE242:
  386              		.section	.text.IICAccessMem,"ax",%progbits
  387              		.align	1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s 			page 10
+
+
  388              		.global	IICAccessMem
  389              		.syntax unified
  390              		.thumb
  391              		.thumb_func
  393              	IICAccessMem:
- 394              	.LVL37:
- 395              	.LFB239:
+ 394              	.LVL39:
+ 395              	.LFB243:
  105:bsp/iic/bsp_iic.c **** 
  106:bsp/iic/bsp_iic.c **** void IICAccessMem(IICInstance *iic, uint16_t mem_addr, uint8_t *data, uint16_t size, IIC_Mem_Mode_e
  107:bsp/iic/bsp_iic.c **** {
- 396              		.loc 1 107 1 is_stmt 1 view -0
+ 396              		.loc 1 107 1 view -0
  397              		.cfi_startproc
  398              		@ args = 8, pretend = 0, frame = 0
  399              		@ frame_needed = 0, uses_anonymous_args = 0
@@ -574,121 +566,122 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 1
  408              		.cfi_def_cfa_offset 24
  409 0004 8446     		mov	ip, r0
  410 0006 9DF81800 		ldrb	r0, [sp, #24]	@ zero_extendqisi2
- 411              	.LVL38:
+ 411              	.LVL40:
  412              		.loc 1 107 1 view .LVU108
  413 000a 9DF81C40 		ldrb	r4, [sp, #28]	@ zero_extendqisi2
  108:bsp/iic/bsp_iic.c ****     uint16_t bit_flag = mem8bit_flag ? I2C_MEMADD_SIZE_8BIT : I2C_MEMADD_SIZE_16BIT;
  414              		.loc 1 108 5 is_stmt 1 view .LVU109
  415              		.loc 1 108 14 is_stmt 0 view .LVU110
- 416 000e 24B1     		cbz	r4, .L34
- 417 0010 0124     		movs	r4, #1
- 418              	.L30:
- 419              	.LVL39:
+ 416 000e 24B1     		cbz	r4, .L32
+ 417              		.loc 1 108 14 discriminator 1 view .LVU111
+ 418 0010 0124     		movs	r4, #1
+ 419              	.L28:
+ 420              	.LVL41:
  109:bsp/iic/bsp_iic.c ****     if (mem_mode == IIC_WRITE_MEM)
- 420              		.loc 1 109 5 is_stmt 1 discriminator 4 view .LVU111
- 421              		.loc 1 109 8 is_stmt 0 discriminator 4 view .LVU112
- 422 0012 0128     		cmp	r0, #1
- 423 0014 03D0     		beq	.L36
+ 421              		.loc 1 109 5 is_stmt 1 view .LVU112
+ 422              		.loc 1 109 8 is_stmt 0 view .LVU113
+ 423 0012 0128     		cmp	r0, #1
+ 424 0014 03D0     		beq	.L34
  110:bsp/iic/bsp_iic.c ****     {
  111:bsp/iic/bsp_iic.c ****         HAL_I2C_Mem_Write(iic->handle, iic->dev_address, mem_addr, bit_flag, data, size, 100);
  112:bsp/iic/bsp_iic.c ****     }
  113:bsp/iic/bsp_iic.c ****     else if (mem_mode == IIC_READ_MEM)
- 424              		.loc 1 113 10 is_stmt 1 view .LVU113
- 425              		.loc 1 113 13 is_stmt 0 view .LVU114
- 426 0016 78B1     		cbz	r0, .L37
- 427              	.L33:
+ 425              		.loc 1 113 10 is_stmt 1 view .LVU114
+ 426              		.loc 1 113 13 is_stmt 0 view .LVU115
+ 427 0016 78B1     		cbz	r0, .L35
+ 428              	.L31:
  114:bsp/iic/bsp_iic.c ****     {
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 11
-
-
  115:bsp/iic/bsp_iic.c ****         HAL_I2C_Mem_Read(iic->handle, iic->dev_address, mem_addr, bit_flag, data, size, 100);
  116:bsp/iic/bsp_iic.c ****     }
  117:bsp/iic/bsp_iic.c ****     else
  118:bsp/iic/bsp_iic.c ****     {
  119:bsp/iic/bsp_iic.c ****         while (1)
- 428              		.loc 1 119 9 is_stmt 1 discriminator 1 view .LVU115
- 429              		.loc 1 119 15 discriminator 1 view .LVU116
- 430 0018 FEE7     		b	.L33
- 431              	.LVL40:
- 432              	.L34:
+ 429              		.loc 1 119 9 is_stmt 1 view .LVU116
+ 430              		.loc 1 119 15 view .LVU117
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s 			page 11
+
+
+ 431 0018 FEE7     		b	.L31
+ 432              	.LVL42:
+ 433              	.L32:
  108:bsp/iic/bsp_iic.c ****     if (mem_mode == IIC_WRITE_MEM)
- 433              		.loc 1 108 14 is_stmt 0 view .LVU117
- 434 001a 1024     		movs	r4, #16
- 435 001c F9E7     		b	.L30
- 436              	.LVL41:
- 437              	.L36:
+ 434              		.loc 1 108 14 is_stmt 0 discriminator 2 view .LVU118
+ 435 001a 1024     		movs	r4, #16
+ 436 001c F9E7     		b	.L28
+ 437              	.LVL43:
+ 438              	.L34:
  111:bsp/iic/bsp_iic.c ****     }
- 438              		.loc 1 111 9 is_stmt 1 view .LVU118
- 439 001e 6420     		movs	r0, #100
- 440 0020 0290     		str	r0, [sp, #8]
- 441 0022 0193     		str	r3, [sp, #4]
- 442 0024 0092     		str	r2, [sp]
- 443 0026 2346     		mov	r3, r4
- 444              	.LVL42:
+ 439              		.loc 1 111 9 is_stmt 1 view .LVU119
+ 440 001e 6420     		movs	r0, #100
+ 441 0020 0290     		str	r0, [sp, #8]
+ 442 0022 0193     		str	r3, [sp, #4]
+ 443 0024 0092     		str	r2, [sp]
+ 444 0026 2346     		mov	r3, r4
+ 445              	.LVL44:
  111:bsp/iic/bsp_iic.c ****     }
- 445              		.loc 1 111 9 is_stmt 0 view .LVU119
- 446 0028 0A46     		mov	r2, r1
- 447              	.LVL43:
+ 446              		.loc 1 111 9 is_stmt 0 view .LVU120
+ 447 0028 0A46     		mov	r2, r1
+ 448              	.LVL45:
  111:bsp/iic/bsp_iic.c ****     }
- 448              		.loc 1 111 9 view .LVU120
- 449 002a 9CF80410 		ldrb	r1, [ip, #4]	@ zero_extendqisi2
- 450              	.LVL44:
+ 449              		.loc 1 111 9 view .LVU121
+ 450 002a 9CF80410 		ldrb	r1, [ip, #4]	@ zero_extendqisi2
+ 451              	.LVL46:
  111:bsp/iic/bsp_iic.c ****     }
- 451              		.loc 1 111 9 view .LVU121
- 452 002e DCF80000 		ldr	r0, [ip]
- 453 0032 FFF7FEFF 		bl	HAL_I2C_Mem_Write
- 454              	.LVL45:
+ 452              		.loc 1 111 9 view .LVU122
+ 453 002e DCF80000 		ldr	r0, [ip]
+ 454 0032 FFF7FEFF 		bl	HAL_I2C_Mem_Write
+ 455              	.LVL47:
  111:bsp/iic/bsp_iic.c ****     }
- 455              		.loc 1 111 9 view .LVU122
- 456 0036 0BE0     		b	.L29
- 457              	.LVL46:
- 458              	.L37:
+ 456              		.loc 1 111 9 view .LVU123
+ 457 0036 0BE0     		b	.L27
+ 458              	.LVL48:
+ 459              	.L35:
  115:bsp/iic/bsp_iic.c ****     }
- 459              		.loc 1 115 9 is_stmt 1 view .LVU123
- 460 0038 6420     		movs	r0, #100
- 461 003a 0290     		str	r0, [sp, #8]
- 462 003c 0193     		str	r3, [sp, #4]
- 463 003e 0092     		str	r2, [sp]
- 464 0040 2346     		mov	r3, r4
- 465              	.LVL47:
+ 460              		.loc 1 115 9 is_stmt 1 view .LVU124
+ 461 0038 6420     		movs	r0, #100
+ 462 003a 0290     		str	r0, [sp, #8]
+ 463 003c 0193     		str	r3, [sp, #4]
+ 464 003e 0092     		str	r2, [sp]
+ 465 0040 2346     		mov	r3, r4
+ 466              	.LVL49:
  115:bsp/iic/bsp_iic.c ****     }
- 466              		.loc 1 115 9 is_stmt 0 view .LVU124
- 467 0042 0A46     		mov	r2, r1
- 468              	.LVL48:
+ 467              		.loc 1 115 9 is_stmt 0 view .LVU125
+ 468 0042 0A46     		mov	r2, r1
+ 469              	.LVL50:
  115:bsp/iic/bsp_iic.c ****     }
- 469              		.loc 1 115 9 view .LVU125
- 470 0044 9CF80410 		ldrb	r1, [ip, #4]	@ zero_extendqisi2
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 12
+ 470              		.loc 1 115 9 view .LVU126
+ 471 0044 9CF80410 		ldrb	r1, [ip, #4]	@ zero_extendqisi2
+ 472              	.LVL51:
+ 115:bsp/iic/bsp_iic.c ****     }
+ 473              		.loc 1 115 9 view .LVU127
+ 474 0048 DCF80000 		ldr	r0, [ip]
+ 475 004c FFF7FEFF 		bl	HAL_I2C_Mem_Read
+ 476              	.LVL52:
+ 477              	.L27:
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s 			page 12
 
 
- 471              	.LVL49:
- 115:bsp/iic/bsp_iic.c ****     }
- 472              		.loc 1 115 9 view .LVU126
- 473 0048 DCF80000 		ldr	r0, [ip]
- 474 004c FFF7FEFF 		bl	HAL_I2C_Mem_Read
- 475              	.LVL50:
- 476              	.L29:
  120:bsp/iic/bsp_iic.c ****             ; // 未知模式, 程序停止
  121:bsp/iic/bsp_iic.c ****     }
  122:bsp/iic/bsp_iic.c **** }
- 477              		.loc 1 122 1 view .LVU127
- 478 0050 04B0     		add	sp, sp, #16
- 479              	.LCFI11:
- 480              		.cfi_def_cfa_offset 8
- 481              		@ sp needed
- 482 0052 10BD     		pop	{r4, pc}
- 483              		.loc 1 122 1 view .LVU128
- 484              		.cfi_endproc
- 485              	.LFE239:
- 487              		.section	.text.HAL_I2C_MasterRxCpltCallback,"ax",%progbits
- 488              		.align	1
- 489              		.global	HAL_I2C_MasterRxCpltCallback
- 490              		.syntax unified
- 491              		.thumb
- 492              		.thumb_func
- 494              	HAL_I2C_MasterRxCpltCallback:
- 495              	.LVL51:
- 496              	.LFB240:
+ 478              		.loc 1 122 1 view .LVU128
+ 479 0050 04B0     		add	sp, sp, #16
+ 480              	.LCFI11:
+ 481              		.cfi_def_cfa_offset 8
+ 482              		@ sp needed
+ 483 0052 10BD     		pop	{r4, pc}
+ 484              		.loc 1 122 1 view .LVU129
+ 485              		.cfi_endproc
+ 486              	.LFE243:
+ 488              		.section	.text.HAL_I2C_MasterRxCpltCallback,"ax",%progbits
+ 489              		.align	1
+ 490              		.global	HAL_I2C_MasterRxCpltCallback
+ 491              		.syntax unified
+ 492              		.thumb
+ 493              		.thumb_func
+ 495              	HAL_I2C_MasterRxCpltCallback:
+ 496              	.LVL53:
+ 497              	.LFB244:
  123:bsp/iic/bsp_iic.c **** 
  124:bsp/iic/bsp_iic.c **** /**
  125:bsp/iic/bsp_iic.c ****  * @brief IIC接收完成回调函数
@@ -697,170 +690,170 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 1
  128:bsp/iic/bsp_iic.c ****  */
  129:bsp/iic/bsp_iic.c **** void HAL_I2C_MasterRxCpltCallback(I2C_HandleTypeDef *hi2c)
  130:bsp/iic/bsp_iic.c **** {
- 497              		.loc 1 130 1 is_stmt 1 view -0
- 498              		.cfi_startproc
- 499              		@ args = 0, pretend = 0, frame = 0
- 500              		@ frame_needed = 0, uses_anonymous_args = 0
+ 498              		.loc 1 130 1 is_stmt 1 view -0
+ 499              		.cfi_startproc
+ 500              		@ args = 0, pretend = 0, frame = 0
+ 501              		@ frame_needed = 0, uses_anonymous_args = 0
  131:bsp/iic/bsp_iic.c ****     // 如果是当前i2c硬件发出的complete,且dev_address和之前发起接收的地址相同
  132:bsp/iic/bsp_iic.c ****     for (uint8_t i = 0; i < idx; i++)
- 501              		.loc 1 132 5 view .LVU130
- 502              	.LBB2:
- 503              		.loc 1 132 10 view .LVU131
- 504              		.loc 1 132 18 is_stmt 0 view .LVU132
- 505 0000 0023     		movs	r3, #0
- 506              		.loc 1 132 5 view .LVU133
- 507 0002 06E0     		b	.L45
- 508              	.LVL52:
- 509              	.L53:
- 510              	.LCFI12:
- 511              		.cfi_def_cfa_offset 8
- 512              		.cfi_offset 4, -8
- 513              		.cfi_offset 14, -4
+ 502              		.loc 1 132 5 view .LVU131
+ 503              	.LBB2:
+ 504              		.loc 1 132 10 view .LVU132
+ 505              		.loc 1 132 18 is_stmt 0 view .LVU133
+ 506 0000 0023     		movs	r3, #0
+ 507              		.loc 1 132 5 view .LVU134
+ 508 0002 06E0     		b	.L43
+ 509              	.LVL54:
+ 510              	.L51:
+ 511              	.LCFI12:
+ 512              		.cfi_def_cfa_offset 8
+ 513              		.cfi_offset 4, -8
+ 514              		.cfi_offset 14, -4
  133:bsp/iic/bsp_iic.c ****     {
  134:bsp/iic/bsp_iic.c ****         if (iic_instance[i]->handle == hi2c && hi2c->Devaddress == iic_instance[i]->dev_address)
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 13
-
-
  135:bsp/iic/bsp_iic.c ****         {
  136:bsp/iic/bsp_iic.c ****             if (iic_instance[i]->callback != NULL) // 回调函数不为空
- 514              		.loc 1 136 13 is_stmt 1 view .LVU134
- 515              		.loc 1 136 32 is_stmt 0 view .LVU135
- 516 0004 1369     		ldr	r3, [r2, #16]
- 517              	.LVL53:
- 518              		.loc 1 136 16 view .LVU136
- 519 0006 0BB1     		cbz	r3, .L38
+ 515              		.loc 1 136 13 is_stmt 1 view .LVU135
+ 516              		.loc 1 136 32 is_stmt 0 view .LVU136
+ 517 0004 1369     		ldr	r3, [r2, #16]
+ 518              	.LVL55:
+ 519              		.loc 1 136 16 view .LVU137
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s 			page 13
+
+
+ 520 0006 0BB1     		cbz	r3, .L36
  137:bsp/iic/bsp_iic.c ****                 iic_instance[i]->callback(iic_instance[i]);
- 520              		.loc 1 137 17 is_stmt 1 view .LVU137
- 521 0008 1046     		mov	r0, r2
- 522              	.LVL54:
- 523              		.loc 1 137 17 is_stmt 0 view .LVU138
- 524 000a 9847     		blx	r3
- 525              	.LVL55:
+ 521              		.loc 1 137 17 is_stmt 1 view .LVU138
+ 522 0008 1046     		mov	r0, r2
+ 523              	.LVL56:
+ 524              		.loc 1 137 17 is_stmt 0 view .LVU139
+ 525 000a 9847     		blx	r3
+ 526              	.LVL57:
  138:bsp/iic/bsp_iic.c ****             return;
- 526              		.loc 1 138 13 is_stmt 1 view .LVU139
- 527              	.L38:
- 528              		.loc 1 138 13 is_stmt 0 view .LVU140
- 529              	.LBE2:
+ 527              		.loc 1 138 13 is_stmt 1 view .LVU140
+ 528              	.L36:
+ 529              		.loc 1 138 13 is_stmt 0 view .LVU141
+ 530              	.LBE2:
  139:bsp/iic/bsp_iic.c ****         }
  140:bsp/iic/bsp_iic.c ****     }
  141:bsp/iic/bsp_iic.c **** }
- 530              		.loc 1 141 1 view .LVU141
- 531 000c 10BD     		pop	{r4, pc}
- 532              	.LVL56:
- 533              	.L52:
- 534              	.LCFI13:
- 535              		.cfi_def_cfa_offset 0
- 536              		.cfi_restore 4
- 537              		.cfi_restore 14
- 538              	.LBB3:
+ 531              		.loc 1 141 1 view .LVU142
+ 532 000c 10BD     		pop	{r4, pc}
+ 533              	.LVL58:
+ 534              	.L50:
+ 535              	.LCFI13:
+ 536              		.cfi_def_cfa_offset 0
+ 537              		.cfi_restore 4
+ 538              		.cfi_restore 14
+ 539              	.LBB3:
  132:bsp/iic/bsp_iic.c ****     {
- 539              		.loc 1 132 35 is_stmt 1 view .LVU142
- 540 000e 0133     		adds	r3, r3, #1
- 541              	.LVL57:
+ 540              		.loc 1 132 35 is_stmt 1 discriminator 2 view .LVU143
+ 541 000e 0133     		adds	r3, r3, #1
+ 542              	.LVL59:
  132:bsp/iic/bsp_iic.c ****     {
- 542              		.loc 1 132 35 is_stmt 0 view .LVU143
- 543 0010 DBB2     		uxtb	r3, r3
- 544              	.LVL58:
- 545              	.L45:
+ 543              		.loc 1 132 35 is_stmt 0 discriminator 2 view .LVU144
+ 544 0010 DBB2     		uxtb	r3, r3
+ 545              	.LVL60:
+ 546              	.L43:
  132:bsp/iic/bsp_iic.c ****     {
- 546              		.loc 1 132 27 is_stmt 1 view .LVU144
- 547 0012 0E4A     		ldr	r2, .L54
- 548 0014 1278     		ldrb	r2, [r2]	@ zero_extendqisi2
- 549 0016 9A42     		cmp	r2, r3
- 550 0018 17D9     		bls	.L51
+ 547              		.loc 1 132 27 is_stmt 1 discriminator 1 view .LVU145
+ 548 0012 0E4A     		ldr	r2, .L52
+ 549 0014 1278     		ldrb	r2, [r2]	@ zero_extendqisi2
+ 550 0016 9A42     		cmp	r2, r3
+ 551 0018 17D9     		bls	.L49
  134:bsp/iic/bsp_iic.c ****         {
- 551              		.loc 1 134 9 view .LVU145
+ 552              		.loc 1 134 9 view .LVU146
  134:bsp/iic/bsp_iic.c ****         {
- 552              		.loc 1 134 25 is_stmt 0 view .LVU146
- 553 001a 0D4A     		ldr	r2, .L54+4
- 554 001c 52F82320 		ldr	r2, [r2, r3, lsl #2]
+ 553              		.loc 1 134 25 is_stmt 0 view .LVU147
+ 554 001a 0D4A     		ldr	r2, .L52+4
+ 555 001c 52F82320 		ldr	r2, [r2, r3, lsl #2]
  134:bsp/iic/bsp_iic.c ****         {
- 555              		.loc 1 134 28 view .LVU147
- 556 0020 1168     		ldr	r1, [r2]
+ 556              		.loc 1 134 28 view .LVU148
+ 557 0020 1168     		ldr	r1, [r2]
  134:bsp/iic/bsp_iic.c ****         {
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 14
-
-
- 557              		.loc 1 134 12 view .LVU148
- 558 0022 8142     		cmp	r1, r0
- 559 0024 F3D1     		bne	.L52
- 560              	.LBE3:
+ 558              		.loc 1 134 12 view .LVU149
+ 559 0022 8142     		cmp	r1, r0
+ 560 0024 F3D1     		bne	.L50
+ 561              	.LBE3:
  130:bsp/iic/bsp_iic.c ****     // 如果是当前i2c硬件发出的complete,且dev_address和之前发起接收的地址相同
- 561              		.loc 1 130 1 view .LVU149
- 562 0026 10B5     		push	{r4, lr}
- 563              	.LCFI14:
- 564              		.cfi_def_cfa_offset 8
- 565              		.cfi_offset 4, -8
- 566              		.cfi_offset 14, -4
- 567              	.L46:
- 568              	.LBB4:
- 134:bsp/iic/bsp_iic.c ****         {
- 569              		.loc 1 134 52 discriminator 1 view .LVU150
- 570 0028 446C     		ldr	r4, [r0, #68]
- 134:bsp/iic/bsp_iic.c ****         {
- 571              		.loc 1 134 83 discriminator 1 view .LVU151
- 572 002a 1179     		ldrb	r1, [r2, #4]	@ zero_extendqisi2
- 134:bsp/iic/bsp_iic.c ****         {
- 573              		.loc 1 134 45 discriminator 1 view .LVU152
- 574 002c 8C42     		cmp	r4, r1
- 575 002e E9D0     		beq	.L53
- 576              	.L40:
- 132:bsp/iic/bsp_iic.c ****     {
- 577              		.loc 1 132 35 is_stmt 1 discriminator 2 view .LVU153
- 578 0030 0133     		adds	r3, r3, #1
- 579              	.LVL59:
- 132:bsp/iic/bsp_iic.c ****     {
- 580              		.loc 1 132 35 is_stmt 0 discriminator 2 view .LVU154
- 581 0032 DBB2     		uxtb	r3, r3
- 582              	.LVL60:
- 132:bsp/iic/bsp_iic.c ****     {
- 583              		.loc 1 132 27 is_stmt 1 discriminator 2 view .LVU155
- 584 0034 054A     		ldr	r2, .L54
- 585 0036 1278     		ldrb	r2, [r2]	@ zero_extendqisi2
- 586 0038 9A42     		cmp	r2, r3
- 587 003a E7D9     		bls	.L38
- 134:bsp/iic/bsp_iic.c ****         {
- 588              		.loc 1 134 9 view .LVU156
- 134:bsp/iic/bsp_iic.c ****         {
- 589              		.loc 1 134 25 is_stmt 0 view .LVU157
- 590 003c 044A     		ldr	r2, .L54+4
- 591 003e 52F82320 		ldr	r2, [r2, r3, lsl #2]
- 134:bsp/iic/bsp_iic.c ****         {
- 592              		.loc 1 134 28 view .LVU158
- 593 0042 1168     		ldr	r1, [r2]
- 134:bsp/iic/bsp_iic.c ****         {
- 594              		.loc 1 134 12 view .LVU159
- 595 0044 8142     		cmp	r1, r0
- 596 0046 F3D1     		bne	.L40
- 597 0048 EEE7     		b	.L46
- 598              	.L51:
- 599              	.LCFI15:
- 600              		.cfi_def_cfa_offset 0
- 601              		.cfi_restore 4
- 602              		.cfi_restore 14
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 15
+ 562              		.loc 1 130 1 view .LVU150
+ 563 0026 10B5     		push	{r4, lr}
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s 			page 14
 
 
+ 564              	.LCFI14:
+ 565              		.cfi_def_cfa_offset 8
+ 566              		.cfi_offset 4, -8
+ 567              		.cfi_offset 14, -4
+ 568              	.L44:
+ 569              	.LBB4:
  134:bsp/iic/bsp_iic.c ****         {
- 603              		.loc 1 134 12 view .LVU160
- 604 004a 7047     		bx	lr
- 605              	.L55:
- 606              		.align	2
- 607              	.L54:
- 608 004c 00000000 		.word	idx
- 609 0050 00000000 		.word	iic_instance
- 610              	.LBE4:
- 611              		.cfi_endproc
- 612              	.LFE240:
- 614              		.section	.text.HAL_I2C_MemRxCpltCallback,"ax",%progbits
- 615              		.align	1
- 616              		.global	HAL_I2C_MemRxCpltCallback
- 617              		.syntax unified
- 618              		.thumb
- 619              		.thumb_func
- 621              	HAL_I2C_MemRxCpltCallback:
- 622              	.LVL61:
- 623              	.LFB241:
+ 570              		.loc 1 134 52 discriminator 1 view .LVU151
+ 571 0028 446C     		ldr	r4, [r0, #68]
+ 134:bsp/iic/bsp_iic.c ****         {
+ 572              		.loc 1 134 83 discriminator 1 view .LVU152
+ 573 002a 1179     		ldrb	r1, [r2, #4]	@ zero_extendqisi2
+ 134:bsp/iic/bsp_iic.c ****         {
+ 574              		.loc 1 134 45 discriminator 1 view .LVU153
+ 575 002c 8C42     		cmp	r4, r1
+ 576 002e E9D0     		beq	.L51
+ 577              	.L38:
+ 132:bsp/iic/bsp_iic.c ****     {
+ 578              		.loc 1 132 35 is_stmt 1 discriminator 2 view .LVU154
+ 579 0030 0133     		adds	r3, r3, #1
+ 580              	.LVL61:
+ 132:bsp/iic/bsp_iic.c ****     {
+ 581              		.loc 1 132 35 is_stmt 0 discriminator 2 view .LVU155
+ 582 0032 DBB2     		uxtb	r3, r3
+ 583              	.LVL62:
+ 132:bsp/iic/bsp_iic.c ****     {
+ 584              		.loc 1 132 27 is_stmt 1 discriminator 1 view .LVU156
+ 585 0034 054A     		ldr	r2, .L52
+ 586 0036 1278     		ldrb	r2, [r2]	@ zero_extendqisi2
+ 587 0038 9A42     		cmp	r2, r3
+ 588 003a E7D9     		bls	.L36
+ 134:bsp/iic/bsp_iic.c ****         {
+ 589              		.loc 1 134 9 view .LVU157
+ 134:bsp/iic/bsp_iic.c ****         {
+ 590              		.loc 1 134 25 is_stmt 0 view .LVU158
+ 591 003c 044A     		ldr	r2, .L52+4
+ 592 003e 52F82320 		ldr	r2, [r2, r3, lsl #2]
+ 134:bsp/iic/bsp_iic.c ****         {
+ 593              		.loc 1 134 28 view .LVU159
+ 594 0042 1168     		ldr	r1, [r2]
+ 134:bsp/iic/bsp_iic.c ****         {
+ 595              		.loc 1 134 12 view .LVU160
+ 596 0044 8142     		cmp	r1, r0
+ 597 0046 F3D1     		bne	.L38
+ 598 0048 EEE7     		b	.L44
+ 599              	.L49:
+ 600              	.LCFI15:
+ 601              		.cfi_def_cfa_offset 0
+ 602              		.cfi_restore 4
+ 603              		.cfi_restore 14
+ 134:bsp/iic/bsp_iic.c ****         {
+ 604              		.loc 1 134 12 view .LVU161
+ 605 004a 7047     		bx	lr
+ 606              	.L53:
+ 607              		.align	2
+ 608              	.L52:
+ 609 004c 00000000 		.word	idx
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s 			page 15
+
+
+ 610 0050 00000000 		.word	iic_instance
+ 611              	.LBE4:
+ 612              		.cfi_endproc
+ 613              	.LFE244:
+ 615              		.section	.text.HAL_I2C_MemRxCpltCallback,"ax",%progbits
+ 616              		.align	1
+ 617              		.global	HAL_I2C_MemRxCpltCallback
+ 618              		.syntax unified
+ 619              		.thumb
+ 620              		.thumb_func
+ 622              	HAL_I2C_MemRxCpltCallback:
+ 623              	.LVL63:
+ 624              	.LFB245:
  142:bsp/iic/bsp_iic.c **** 
  143:bsp/iic/bsp_iic.c **** /**
  144:bsp/iic/bsp_iic.c ****  * @brief 内存访问回调函数,仅做形式上的封装,仍然使用HAL_I2C_MasterRxCpltCallbac
@@ -869,73 +862,73 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 1
  147:bsp/iic/bsp_iic.c ****  */
  148:bsp/iic/bsp_iic.c **** void HAL_I2C_MemRxCpltCallback(I2C_HandleTypeDef *hi2c)
  149:bsp/iic/bsp_iic.c **** {
- 624              		.loc 1 149 1 is_stmt 1 view -0
- 625              		.cfi_startproc
- 626              		@ args = 0, pretend = 0, frame = 0
- 627              		@ frame_needed = 0, uses_anonymous_args = 0
- 628              		.loc 1 149 1 is_stmt 0 view .LVU162
- 629 0000 08B5     		push	{r3, lr}
- 630              	.LCFI16:
- 631              		.cfi_def_cfa_offset 8
- 632              		.cfi_offset 3, -8
- 633              		.cfi_offset 14, -4
+ 625              		.loc 1 149 1 is_stmt 1 view -0
+ 626              		.cfi_startproc
+ 627              		@ args = 0, pretend = 0, frame = 0
+ 628              		@ frame_needed = 0, uses_anonymous_args = 0
+ 629              		.loc 1 149 1 is_stmt 0 view .LVU163
+ 630 0000 08B5     		push	{r3, lr}
+ 631              	.LCFI16:
+ 632              		.cfi_def_cfa_offset 8
+ 633              		.cfi_offset 3, -8
+ 634              		.cfi_offset 14, -4
  150:bsp/iic/bsp_iic.c ****     HAL_I2C_MasterRxCpltCallback(hi2c);
- 634              		.loc 1 150 5 is_stmt 1 view .LVU163
- 635 0002 FFF7FEFF 		bl	HAL_I2C_MasterRxCpltCallback
- 636              	.LVL62:
+ 635              		.loc 1 150 5 is_stmt 1 view .LVU164
+ 636 0002 FFF7FEFF 		bl	HAL_I2C_MasterRxCpltCallback
+ 637              	.LVL64:
  151:bsp/iic/bsp_iic.c **** }
- 637              		.loc 1 151 1 is_stmt 0 view .LVU164
- 638 0006 08BD     		pop	{r3, pc}
- 639              		.cfi_endproc
- 640              	.LFE241:
- 642              		.section	.bss.iic_instance,"aw",%nobits
- 643              		.align	2
- 646              	iic_instance:
- 647 0000 00000000 		.space	8
- 647      00000000 
- 648              		.section	.bss.idx,"aw",%nobits
- 651              	idx:
- 652 0000 00       		.space	1
- 653              		.text
- 654              	.Letext0:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 16
+ 638              		.loc 1 151 1 is_stmt 0 view .LVU165
+ 639 0006 08BD     		pop	{r3, pc}
+ 640              		.cfi_endproc
+ 641              	.LFE245:
+ 643              		.section	.bss.iic_instance,"aw",%nobits
+ 644              		.align	2
+ 647              	iic_instance:
+ 648 0000 00000000 		.space	8
+ 648      00000000 
+ 649              		.section	.bss.idx,"aw",%nobits
+ 652              	idx:
+ 653 0000 00       		.space	1
+ 654              		.text
+ 655              	.Letext0:
+ 656              		.file 2 "C:/msys64/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 657              		.file 3 "C:/msys64/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 658              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 659              		.file 5 "C:/msys64/mingw64/lib/gcc/arm-none-eabi/13.3.0/include/stddef.h"
+ 660              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 661              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 662              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c.h"
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s 			page 16
 
 
- 655              		.file 2 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
- 656              		.file 3 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
- 657              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
- 658              		.file 5 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/inc
- 659              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
- 660              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
- 661              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c.h"
- 662              		.file 9 "bsp/iic/bsp_iic.h"
- 663              		.file 10 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/..
- 664              		.file 11 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/..
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cceTnfer.s 			page 17
+ 663              		.file 9 "bsp/iic/bsp_iic.h"
+ 664              		.file 10 "C:/msys64/mingw64/arm-none-eabi/include/string.h"
+ 665              		.file 11 "C:/msys64/mingw64/arm-none-eabi/include/stdlib.h"
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s 			page 17
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 bsp_iic.c
-C:\Users\44300\AppData\Local\Temp\cceTnfer.s:21     .text.IICRegister:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cceTnfer.s:27     .text.IICRegister:00000000 IICRegister
-C:\Users\44300\AppData\Local\Temp\cceTnfer.s:114    .text.IICRegister:00000048 $d
-C:\Users\44300\AppData\Local\Temp\cceTnfer.s:651    .bss.idx:00000000 idx
-C:\Users\44300\AppData\Local\Temp\cceTnfer.s:646    .bss.iic_instance:00000000 iic_instance
-C:\Users\44300\AppData\Local\Temp\cceTnfer.s:120    .text.IICSetMode:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cceTnfer.s:126    .text.IICSetMode:00000000 IICSetMode
-C:\Users\44300\AppData\Local\Temp\cceTnfer.s:150    .text.IICTransmit:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cceTnfer.s:156    .text.IICTransmit:00000000 IICTransmit
-C:\Users\44300\AppData\Local\Temp\cceTnfer.s:265    .text.IICReceive:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cceTnfer.s:271    .text.IICReceive:00000000 IICReceive
-C:\Users\44300\AppData\Local\Temp\cceTnfer.s:387    .text.IICAccessMem:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cceTnfer.s:393    .text.IICAccessMem:00000000 IICAccessMem
-C:\Users\44300\AppData\Local\Temp\cceTnfer.s:488    .text.HAL_I2C_MasterRxCpltCallback:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cceTnfer.s:494    .text.HAL_I2C_MasterRxCpltCallback:00000000 HAL_I2C_MasterRxCpltCallback
-C:\Users\44300\AppData\Local\Temp\cceTnfer.s:608    .text.HAL_I2C_MasterRxCpltCallback:0000004c $d
-C:\Users\44300\AppData\Local\Temp\cceTnfer.s:615    .text.HAL_I2C_MemRxCpltCallback:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cceTnfer.s:621    .text.HAL_I2C_MemRxCpltCallback:00000000 HAL_I2C_MemRxCpltCallback
-C:\Users\44300\AppData\Local\Temp\cceTnfer.s:643    .bss.iic_instance:00000000 $d
-C:\Users\44300\AppData\Local\Temp\cceTnfer.s:652    .bss.idx:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s:21     .text.IICRegister:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s:27     .text.IICRegister:00000000 IICRegister
+C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s:114    .text.IICRegister:00000048 $d
+C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s:652    .bss.idx:00000000 idx
+C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s:647    .bss.iic_instance:00000000 iic_instance
+C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s:120    .text.IICSetMode:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s:126    .text.IICSetMode:00000000 IICSetMode
+C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s:150    .text.IICTransmit:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s:156    .text.IICTransmit:00000000 IICTransmit
+C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s:265    .text.IICReceive:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s:271    .text.IICReceive:00000000 IICReceive
+C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s:387    .text.IICAccessMem:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s:393    .text.IICAccessMem:00000000 IICAccessMem
+C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s:489    .text.HAL_I2C_MasterRxCpltCallback:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s:495    .text.HAL_I2C_MasterRxCpltCallback:00000000 HAL_I2C_MasterRxCpltCallback
+C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s:609    .text.HAL_I2C_MasterRxCpltCallback:0000004c $d
+C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s:616    .text.HAL_I2C_MemRxCpltCallback:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s:622    .text.HAL_I2C_MemRxCpltCallback:00000000 HAL_I2C_MemRxCpltCallback
+C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s:644    .bss.iic_instance:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccnIjsXz.s:653    .bss.idx:00000000 $d
 
 UNDEFINED SYMBOLS
 malloc
