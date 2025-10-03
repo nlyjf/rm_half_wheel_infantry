@@ -14,7 +14,7 @@
 
 #include "light_gate.h"
 #include "main.h"
-LightGateInstance *lightgateinit(LightGateInstance *light_gate)
+LightGateInstance *lightgate_init(LightGateInstance *light_gate)
 {
     LightGateInstance *instance = (LightGateInstance*)malloc(sizeof(LightGateInstance));
     memset(instance, 0, sizeof(LightGateInstance));
