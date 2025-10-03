@@ -41,6 +41,7 @@ static Referee_Interactive_info_t ui_data; // UI数据，将底盘中的数据�
 static SuperCapInstance *cap;                                       // 超级电容
 static Motor_Wheel_s *motor_wheel[2];
 static Motor_Steer_s *motor_steer[2];
+static LightGateInstance *light_gate[2];
 static float dt = 0;
 /* 用于自旋变速策略的时间变量 */
 static float t=0.3;
@@ -50,6 +51,14 @@ static float theta_l, theta_r;           // 舵轮与x轴正方向夹角
 //对于舵轮，我们希望在初始化阶段让舵向电机与从动全向轮同向，并将此时设为0度
 void ChassisInit()
 {
+    light_gate[left] = LightGateInit(Light_Gate_Left);
+    light_gate[right] = LightGateInit(Light_Gate_Right);
+    for (int i = 0; i < 2; i++)
+    {
+        motor_steer[i] = (Motor_Steer_s *)malloc(sizeof(Motor_Steer_s));
+        motor_wheel[i] = (Motor_Wheel_s *)malloc(sizeof(Motor_Wheel_s));
+    }
+    
     Motor_Init_Config_s chassis_motor_config = {
         .can_init_config.can_handle = &hcan1,
         .controller_param_init_config = {
@@ -107,6 +116,8 @@ void ChassisInit()
         }};
     cap = SuperCapInit(&cap_conf); // 超级电容初始化
 
+    //这里需要读取光电门
+
     // 发布订阅初始化,如果为双板,则需要can comm来传递消息
 #ifdef CHASSIS_BOARD
     Chassis_IMU_data = INS_Init(); // 底盘IMU初始化
@@ -129,7 +140,31 @@ void ChassisInit()
 #endif // ONE_BOARD
 }
 
+/**
+ * @brief 舵向电机依照轮向电机目标角速度就近转位
+ *
+ */
 
+static void Steer_Motor_Kinematics_Nearest_Transposition()
+{
+    for(int i =0; i<2; i++)
+    {
+        float tmp_delta_angle = Math_Modulus_Normalization(motor_steer[i]->Target_Steer_Angle -motor_steer[i]->motor->measure.angle_single_round,2.0f*PI);
+
+        if(-PI / 2.0f <= tmp_delta_angle && tmp_delta_angle <= PI / 2.0f)
+        {
+            //不用反转
+            motor_steer[i]->Target_Steer_Angle = tmp_delta_angle+motor_steer[i]->motor->measure.angle_single_round;
+        }
+        else
+        {
+            //要反转
+            motor_steer[i]->Target_Steer_Angle = Math_Modulus_Normalization(tmp_delta_angle + PI, 2.0f * PI) +motor_steer[i]->motor->measure.angle_single_round;
+            motor_steer[i]->Target_Steer_Angle*=-1.0f;
+        }
+    }
+
+}
 
 
 /**
@@ -157,33 +192,9 @@ static void Kinematics_Inverse_Calculate()
     Steer_Motor_Kinematics_Nearest_Transposition();
 }
 
+
 /**
- * @brief 舵向电机依照轮向电机目标角速度就近转位
- *
- */
-
-static void Steer_Motor_Kinematics_Nearest_Transposition()
-{
-    for(int i =0; i<2; i++)
-    {
-        float tmp_delta_angle = Math_Modulus_Normalization(motor_steer[i]->Target_Steer_Angle - motor_steer[i]->Target_Steer_Angle-motor_steer[i]->motor->measure.angle_single_round,2.0f*PI);
-
-        if(-PI / 2.0f <= tmp_delta_angle && tmp_delta_angle <= PI / 2.0f)
-        {
-            //不用反转
-            motor_steer[i]->Target_Steer_Angle = tmp_delta_angle+motor_steer[i]->motor->measure.angle_single_round;
-        }
-        else
-        {
-            //要反转
-            motor_steer[i]->Target_Steer_Angle = Math_Modulus_Normalization(tmp_delta_angle + PI, 2.0f * PI) +motor_steer[i]->motor->measure.angle_single_round;
-            motor_steer[i]->Target_Steer_Angle*=-1.0f;
-        }
-    }
-
-}
-/**
- * @brief 根据裁判系统和电容剩余容量对输出进行限制并设置电机参考值
+ * @brief 根据裁判系统和电容剩余容量对输出进行限制并设置电机参考值，待添加
  *
  */
 static void LimitChassisOutput()
@@ -278,7 +289,7 @@ void ChassisTask()
     sin_theta = arm_sin_f32(chassis_cmd_recv.offset_angle * DEGREE_2_RAD);
     chassis_velocity.Taget_chassis_vx = +chassis_cmd_recv.vx * cos_theta + chassis_cmd_recv.vy * sin_theta;
     chassis_velocity.Taget_chassis_vy = -chassis_cmd_recv.vx * sin_theta + chassis_cmd_recv.vy * cos_theta;
-    // 根据控制模式进行正运动学解算,计算底盘输出
+    //计算底盘输出
     Kinematics_Inverse_Calculate();
 
     // 根据裁判系统的反馈数据和电容数据对输出限幅并设定闭环参考值

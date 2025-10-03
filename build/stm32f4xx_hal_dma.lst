@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -27,7 +27,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
   24              		.thumb_func
   26              	DMA_SetConfig:
   27              	.LVL0:
-  28              	.LFB247:
+  28              	.LFB251:
    1:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** /**
    2:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   ******************************************************************************
    3:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   * @file    stm32f4xx_hal_dma.c
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
   28:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****    -@-   Prior to HAL_DMA_Init() the clock must be enabled for DMA through the following macros:
   29:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****          __HAL_RCC_DMA1_CLK_ENABLE() or __HAL_RCC_DMA2_CLK_ENABLE().
   30:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 2
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 2
 
 
   31:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****      *** Polling mode IO operation ***
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
   85:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   *
   86:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   * Copyright (c) 2017 STMicroelectronics.
   87:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   * All rights reserved.
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 3
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 3
 
 
   88:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   *
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  142:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   * @{
  143:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   */
  144:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 4
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 4
 
 
  145:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** /** @addtogroup DMA_Exported_Functions_Group1
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  199:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     assert_param(IS_DMA_PERIPHERAL_BURST(hdma->Init.PeriphBurst));
  200:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   }
  201:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 5
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 5
 
 
  202:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   /* Change DMA peripheral state */
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  256:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   tmp &= (uint32_t)~(DMA_SxFCR_DMDIS | DMA_SxFCR_FTH);
  257:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
  258:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   /* Prepare the DMA Stream FIFO configuration */
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 6
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 6
 
 
  259:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   tmp |= hdma->Init.FIFOMode;
@@ -358,7 +358,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  313:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   /* Check the DMA peripheral state */
  314:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   if(hdma == NULL)
  315:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   {
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 7
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 7
 
 
  316:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     return HAL_ERROR;
@@ -418,7 +418,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  370:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   /* Release Lock */
  371:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   __HAL_UNLOCK(hdma);
  372:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 8
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 8
 
 
  373:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   return HAL_OK;
@@ -478,7 +478,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  427:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
  428:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     /* Enable the Peripheral */
  429:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     __HAL_DMA_ENABLE(hdma);
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 9
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 9
 
 
  430:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   }
@@ -538,7 +538,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  484:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     }
  485:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     
  486:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     /* Enable the Peripheral */
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 10
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 10
 
 
  487:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     __HAL_DMA_ENABLE(hdma);
@@ -598,7 +598,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  541:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     __HAL_DMA_DISABLE(hdma);
  542:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     
  543:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     /* Check if the DMA Stream is effectively disabled */
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 11
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 11
 
 
  544:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     while((hdma->Instance->CR & DMA_SxCR_EN) != RESET)
@@ -658,7 +658,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  598:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
  599:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** /**
  600:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   * @brief  Polling for transfer complete.
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 12
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 12
 
 
  601:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   * @param  hdma          pointer to a DMA_HandleTypeDef structure that contains
@@ -718,7 +718,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  655:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       if((Timeout == 0U)||((HAL_GetTick() - tickstart ) > Timeout))
  656:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       {
  657:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****         /* Update error code */
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 13
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 13
 
 
  658:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****         hdma->ErrorCode = HAL_DMA_ERROR_TIMEOUT;
@@ -778,7 +778,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  712:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
  713:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       /* Process Unlocked */
  714:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       __HAL_UNLOCK(hdma);
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 14
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 14
 
 
  715:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
@@ -838,7 +838,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  769:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       hdma->ErrorCode |= HAL_DMA_ERROR_TE;
  770:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     }
  771:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   }
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 15
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 15
 
 
  772:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   /* FIFO Error Interrupt management ******************************************/
@@ -898,7 +898,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  826:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       else
  827:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       {
  828:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****         /* Disable the half transfer interrupt if the DMA mode is not CIRCULAR */
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 16
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 16
 
 
  829:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****         if((hdma->Instance->CR & DMA_SxCR_CIRC) == RESET)
@@ -958,7 +958,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  883:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****           if(hdma->XferM1CpltCallback != NULL)
  884:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****           {
  885:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****             /* Transfer complete Callback for memory1 */
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 17
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 17
 
 
  886:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****             hdma->XferM1CpltCallback(hdma);
@@ -1018,7 +1018,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  940:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       while((hdma->Instance->CR & DMA_SxCR_EN) != RESET);
  941:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
  942:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       /* Change the DMA state */
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 18
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 18
 
 
  943:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       hdma->State = HAL_DMA_STATE_READY;
@@ -1078,7 +1078,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  997:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       break;
  998:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
  999:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     case  HAL_DMA_XFER_ABORT_CB_ID:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 19
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 19
 
 
 1000:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       hdma->XferAbortCallback = pCallback;
@@ -1138,7 +1138,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
 1054:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       break;
 1055:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       
 1056:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     case  HAL_DMA_XFER_ERROR_CB_ID:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 20
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 20
 
 
 1057:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       hdma->XferErrorCallback = NULL;
@@ -1198,7 +1198,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
 1111:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   *               the configuration information for the specified DMA Stream.
 1112:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   * @retval HAL state
 1113:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   */
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 21
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 21
 
 
 1114:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** HAL_DMA_StateTypeDef HAL_DMA_GetState(DMA_HandleTypeDef *hdma)
@@ -1258,7 +1258,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
   42 0002 0568     		ldr	r5, [r0]
   43              		.loc 1 1154 17 view .LVU4
   44 0004 2C68     		ldr	r4, [r5]
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 22
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 22
 
 
   45              		.loc 1 1154 22 view .LVU5
@@ -1318,7 +1318,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
   76              		.cfi_restore 5
   77              		.cfi_restore 4
   78              		.cfi_def_cfa_offset 0
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 23
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 23
 
 
   79 0020 7047     		bx	lr
@@ -1345,7 +1345,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
   94 0028 D960     		str	r1, [r3, #12]
   95 002a F8E7     		b	.L1
   96              		.cfi_endproc
-  97              	.LFE247:
+  97              	.LFE251:
   99              		.section	.text.DMA_CalcBaseAndBitshift,"ax",%progbits
  100              		.align	1
  101              		.syntax unified
@@ -1353,7 +1353,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  103              		.thumb_func
  105              	DMA_CalcBaseAndBitshift:
  106              	.LVL5:
- 107              	.LFB248:
+ 107              	.LFB252:
 1178:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
 1179:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** /**
 1180:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   * @brief  Returns the DMA Stream base address depending on stream number
@@ -1378,7 +1378,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  119              		.loc 1 1187 44 is_stmt 0 view .LVU28
  120 0002 0368     		ldr	r3, [r0]
  121              		.loc 1 1187 55 view .LVU29
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 24
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 24
 
 
  122 0004 D9B2     		uxtb	r1, r3
@@ -1438,7 +1438,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  158              		.cfi_remember_state
  159              		.cfi_restore 4
  160              		.cfi_def_cfa_offset 0
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 25
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 25
 
 
  161 002c 7047     		bx	lr
@@ -1462,7 +1462,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  176 003c ABAAAAAA 		.word	-1431655765
  177 0040 00000000 		.word	flagBitshiftOffset.0
  178              		.cfi_endproc
- 179              	.LFE248:
+ 179              	.LFE252:
  181              		.section	.text.DMA_CheckFifoParam,"ax",%progbits
  182              		.align	1
  183              		.syntax unified
@@ -1470,7 +1470,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  185              		.thumb_func
  187              	DMA_CheckFifoParam:
  188              	.LVL10:
- 189              	.LFB249:
+ 189              	.LFB253:
 1206:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
 1207:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** /**
 1208:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   * @brief  Check compatibility between FIFO threshold level and size of the memory burst
@@ -1498,7 +1498,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  200              		.loc 1 1219 3 is_stmt 1 view .LVU52
  201              		.loc 1 1219 16 is_stmt 0 view .LVU53
  202 0002 8269     		ldr	r2, [r0, #24]
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 26
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 26
 
 
  203              		.loc 1 1219 5 view .LVU54
@@ -1558,7 +1558,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  241              		.loc 1 1215 21 view .LVU66
  242 002a 7047     		bx	lr
  243              	.LVL19:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 27
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 27
 
 
  244              	.L13:
@@ -1618,7 +1618,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
 1276:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     case DMA_FIFO_THRESHOLD_3QUARTERSFULL:
 1277:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       status = HAL_ERROR;
 1278:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       break;
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 28
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 28
 
 
 1279:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     case DMA_FIFO_THRESHOLD_FULL:
@@ -1678,7 +1678,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  297              	.LVL27:
  298              	.L19:
 1259:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       {
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 29
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 29
 
 
  299              		.loc 1 1259 7 is_stmt 1 view .LVU82
@@ -1738,7 +1738,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
 1261:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       }
  341              		.loc 1 1261 16 view .LVU95
  342 007e 0120     		movs	r0, #1
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 30
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 30
 
 
  343              	.LVL39:
@@ -1783,7 +1783,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  366              		.loc 1 1291 1 is_stmt 0 view .LVU103
  367 008c 7047     		bx	lr
  368              		.cfi_endproc
- 369              	.LFE249:
+ 369              	.LFE253:
  371              		.section	.text.HAL_DMA_Init,"ax",%progbits
  372              		.align	1
  373              		.global	HAL_DMA_Init
@@ -1792,13 +1792,13 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  376              		.thumb_func
  378              	HAL_DMA_Init:
  379              	.LVL46:
- 380              	.LFB235:
+ 380              	.LFB239:
  171:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   uint32_t tmp = 0U;
  381              		.loc 1 171 1 is_stmt 1 view -0
  382              		.cfi_startproc
  383              		@ args = 0, pretend = 0, frame = 0
  384              		@ frame_needed = 0, uses_anonymous_args = 0
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 31
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 31
 
 
  171:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   uint32_t tmp = 0U;
@@ -1858,7 +1858,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  199:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   }
  419              		.loc 1 199 5 view .LVU125
  203:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 32
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 32
 
 
  420              		.loc 1 203 3 view .LVU126
@@ -1918,7 +1918,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  221:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       
  458              		.loc 1 221 7 is_stmt 1 view .LVU143
  221:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 33
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 33
 
 
  459              		.loc 1 221 19 is_stmt 0 view .LVU144
@@ -1978,7 +1978,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  239:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****           hdma->Init.Mode                | hdma->Init.Priority;
  497              		.loc 1 239 54 view .LVU161
  498 005c A069     		ldr	r0, [r4, #24]
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 34
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 34
 
 
  239:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****           hdma->Init.Mode                | hdma->Init.Priority;
@@ -2038,7 +2038,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  259:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
  535              		.loc 1 259 7 view .LVU180
  536 007c 1D43     		orrs	r5, r5, r3
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 35
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 35
 
 
  537              	.LVL58:
@@ -2098,7 +2098,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  573 009c 3F23     		movs	r3, #63
  574 009e 9340     		lsls	r3, r3, r2
  292:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 36
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 36
 
 
  575              		.loc 1 292 14 view .LVU199
@@ -2158,7 +2158,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  612 00bc 0120     		movs	r0, #1
  613 00be 84F83500 		strb	r0, [r4, #53]
  279:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       }
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 37
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 37
 
 
  614              		.loc 1 279 9 is_stmt 1 view .LVU217
@@ -2179,7 +2179,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  626              	.L43:
  627 00c8 3F8010F0 		.word	-267354049
  628              		.cfi_endproc
- 629              	.LFE235:
+ 629              	.LFE239:
  631              		.section	.text.HAL_DMA_DeInit,"ax",%progbits
  632              		.align	1
  633              		.global	HAL_DMA_DeInit
@@ -2188,7 +2188,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  636              		.thumb_func
  638              	HAL_DMA_DeInit:
  639              	.LVL68:
- 640              	.LFB236:
+ 640              	.LFB240:
  310:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   DMA_Base_Registers *regs;
  641              		.loc 1 310 1 is_stmt 1 view -0
  642              		.cfi_startproc
@@ -2218,7 +2218,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  660              		.loc 1 320 10 is_stmt 0 view .LVU227
  661 0008 90F83500 		ldrb	r0, [r0, #53]	@ zero_extendqisi2
  662              	.LVL69:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 38
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 38
 
 
  320:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   {
@@ -2278,7 +2278,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  698              		.loc 1 345 24 view .LVU246
  699 0030 1C61     		str	r4, [r3, #16]
  348:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 39
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 39
 
 
  700              		.loc 1 348 3 is_stmt 1 view .LVU247
@@ -2338,7 +2338,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  362:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
  735              		.loc 1 362 14 view .LVU267
  736 0050 8360     		str	r3, [r0, #8]
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 40
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 40
 
 
  365:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
@@ -2384,7 +2384,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  765              		.loc 1 374 1 view .LVU279
  766 0062 7047     		bx	lr
  767              		.cfi_endproc
- 768              	.LFE236:
+ 768              	.LFE240:
  770              		.section	.text.HAL_DMA_Start,"ax",%progbits
  771              		.align	1
  772              		.global	HAL_DMA_Start
@@ -2393,12 +2393,12 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  775              		.thumb_func
  777              	HAL_DMA_Start:
  778              	.LVL74:
- 779              	.LFB237:
+ 779              	.LFB241:
  408:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   HAL_StatusTypeDef status = HAL_OK;
  780              		.loc 1 408 1 is_stmt 1 view -0
  781              		.cfi_startproc
  782              		@ args = 0, pretend = 0, frame = 0
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 41
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 41
 
 
  783              		@ frame_needed = 0, uses_anonymous_args = 0
@@ -2458,7 +2458,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  821              		.loc 1 437 5 view .LVU296
  822              	.LVL78:
  437:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   } 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 42
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 42
 
 
  823              		.loc 1 437 12 is_stmt 0 view .LVU297
@@ -2504,7 +2504,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  854 0044 0220     		movs	r0, #2
  855 0046 EDE7     		b	.L53
  856              		.cfi_endproc
- 857              	.LFE237:
+ 857              	.LFE241:
  859              		.section	.text.HAL_DMA_Start_IT,"ax",%progbits
  860              		.align	1
  861              		.global	HAL_DMA_Start_IT
@@ -2513,12 +2513,12 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  864              		.thumb_func
  866              	HAL_DMA_Start_IT:
  867              	.LVL83:
- 868              	.LFB238:
+ 868              	.LFB242:
  452:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   HAL_StatusTypeDef status = HAL_OK;
  869              		.loc 1 452 1 is_stmt 1 view -0
  870              		.cfi_startproc
  871              		@ args = 0, pretend = 0, frame = 0
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 43
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 43
 
 
  872              		@ frame_needed = 0, uses_anonymous_args = 0
@@ -2578,7 +2578,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  492:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     
  911              		.loc 1 492 5 is_stmt 0 view .LVU323
  912 0020 84F83430 		strb	r3, [r4, #52]
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 44
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 44
 
 
  492:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     
@@ -2638,7 +2638,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  950 0044 43F01603 		orr	r3, r3, #22
  951 0048 1360     		str	r3, [r2]
  481:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     {
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 45
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 45
 
 
  952              		.loc 1 481 5 is_stmt 1 view .LVU341
@@ -2678,7 +2678,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  977 0066 0220     		movs	r0, #2
  978 0068 DDE7     		b	.L59
  979              		.cfi_endproc
- 980              	.LFE238:
+ 980              	.LFE242:
  982              		.section	.text.HAL_DMA_Abort,"ax",%progbits
  983              		.align	1
  984              		.global	HAL_DMA_Abort
@@ -2687,7 +2687,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  987              		.thumb_func
  989              	HAL_DMA_Abort:
  990              	.LVL93:
- 991              	.LFB239:
+ 991              	.LFB243:
  514:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   /* calculate DMA base and stream number */
  992              		.loc 1 514 1 is_stmt 1 view -0
  993              		.cfi_startproc
@@ -2698,7 +2698,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  997 0000 70B5     		push	{r4, r5, r6, lr}
  998              	.LCFI11:
  999              		.cfi_def_cfa_offset 16
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 46
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 46
 
 
  1000              		.cfi_offset 4, -16
@@ -2758,7 +2758,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1038              		.loc 1 572 1 view .LVU368
  1039 0022 0546     		mov	r5, r0
  532:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     hdma->Instance->FCR &= ~(DMA_IT_FE);
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 47
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 47
 
 
  1040              		.loc 1 532 5 is_stmt 1 view .LVU369
@@ -2818,7 +2818,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1078              	.L70:
  544:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     {
  1079              		.loc 1 544 46 view .LVU386
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 48
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 48
 
 
  544:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     {
@@ -2878,7 +2878,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1116              		.loc 1 535 45 discriminator 1 view .LVU404
  1117 0078 002B     		cmp	r3, #0
  1118 007a DFD1     		bne	.L68
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 49
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 49
 
 
  1119 007c E3E7     		b	.L69
@@ -2916,7 +2916,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1140              		.loc 1 571 10 is_stmt 0 view .LVU415
  1141 0092 C5E7     		b	.L67
  1142              		.cfi_endproc
- 1143              	.LFE239:
+ 1143              	.LFE243:
  1145              		.section	.text.HAL_DMA_Abort_IT,"ax",%progbits
  1146              		.align	1
  1147              		.global	HAL_DMA_Abort_IT
@@ -2925,7 +2925,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1150              		.thumb_func
  1152              	HAL_DMA_Abort_IT:
  1153              	.LVL102:
- 1154              	.LFB240:
+ 1154              	.LFB244:
  581:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   if(hdma->State != HAL_DMA_STATE_BUSY)
  1155              		.loc 1 581 1 is_stmt 1 view -0
  1156              		.cfi_startproc
@@ -2938,7 +2938,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1161              		.loc 1 582 10 is_stmt 0 view .LVU418
  1162 0000 90F83530 		ldrb	r3, [r0, #53]	@ zero_extendqisi2
  1163 0004 DBB2     		uxtb	r3, r3
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 50
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 50
 
 
  582:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   {
@@ -2984,7 +2984,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1192              		.loc 1 597 1 view .LVU430
  1193 0024 7047     		bx	lr
  1194              		.cfi_endproc
- 1195              	.LFE240:
+ 1195              	.LFE244:
  1197              		.section	.text.HAL_DMA_PollForTransfer,"ax",%progbits
  1198              		.align	1
  1199              		.global	HAL_DMA_PollForTransfer
@@ -2993,12 +2993,12 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1202              		.thumb_func
  1204              	HAL_DMA_PollForTransfer:
  1205              	.LVL106:
- 1206              	.LFB241:
+ 1206              	.LFB245:
  611:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   HAL_StatusTypeDef status = HAL_OK; 
  1207              		.loc 1 611 1 is_stmt 1 view -0
  1208              		.cfi_startproc
  1209              		@ args = 0, pretend = 0, frame = 0
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 51
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 51
 
 
  1210              		@ frame_needed = 0, uses_anonymous_args = 0
@@ -3058,7 +3058,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  624:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     return HAL_ERROR;
  1250              		.loc 1 624 5 view .LVU446
  625:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   }
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 52
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 52
 
 
  1251              		.loc 1 625 5 view .LVU447
@@ -3118,7 +3118,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1289              	.LVL113:
  650:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   {
  1290              		.loc 1 650 3 is_stmt 1 view .LVU464
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 53
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 53
 
 
  1291              	.L84:
@@ -3178,7 +3178,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1329 0074 1A42     		tst	r2, r3
  1330 0076 04D0     		beq	.L87
  676:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 54
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 54
 
 
  1331              		.loc 1 676 7 is_stmt 1 view .LVU481
@@ -3238,7 +3238,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1368 009e D3D0     		beq	.L84
  694:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       
  1369              		.loc 1 694 7 is_stmt 1 view .LVU499
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 55
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 55
 
 
  694:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       
@@ -3298,7 +3298,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1408              		.loc 1 661 9 is_stmt 1 view .LVU515
  661:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****         
  1409              		.loc 1 661 21 is_stmt 0 view .LVU516
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 56
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 56
 
 
  1410 00c6 0123     		movs	r3, #1
@@ -3358,7 +3358,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1446              		.loc 1 726 5 is_stmt 1 view .LVU534
  726:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     
  1447              		.loc 1 726 17 is_stmt 0 view .LVU535
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 57
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 57
 
 
  1448 00f0 0123     		movs	r3, #1
@@ -3418,7 +3418,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  734:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   }
  1485              		.loc 1 734 44 is_stmt 0 view .LVU553
  1486 011c E26D     		ldr	r2, [r4, #92]
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 58
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 58
 
 
  734:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   }
@@ -3433,7 +3433,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1493 0124 0020     		movs	r0, #0
  1494 0126 7DE7     		b	.L80
  1495              		.cfi_endproc
- 1496              	.LFE241:
+ 1496              	.LFE245:
  1498              		.section	.text.HAL_DMA_IRQHandler,"ax",%progbits
  1499              		.align	1
  1500              		.global	HAL_DMA_IRQHandler
@@ -3442,7 +3442,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1503              		.thumb_func
  1505              	HAL_DMA_IRQHandler:
  1506              	.LVL123:
- 1507              	.LFB242:
+ 1507              	.LFB246:
  747:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   uint32_t tmpisr;
  1508              		.loc 1 747 1 is_stmt 1 view -0
  1509              		.cfi_startproc
@@ -3478,7 +3478,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1533 000c 1D68     		ldr	r5, [r3]
  750:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
  1534              		.loc 1 750 12 view .LVU564
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 59
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 59
 
 
  1535 000e 724B     		ldr	r3, .L120+4
@@ -3538,7 +3538,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1572              		.loc 1 766 37 view .LVU581
  1573 0038 0823     		movs	r3, #8
  1574 003a 9340     		lsls	r3, r3, r2
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 60
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 60
 
 
  766:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       
@@ -3598,7 +3598,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1611              		.loc 1 785 43 is_stmt 0 view .LVU599
  1612 0064 E26D     		ldr	r2, [r4, #92]
  785:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   {
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 61
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 61
 
 
  1613              		.loc 1 785 36 view .LVU600
@@ -3658,7 +3658,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1651 0094 1FD0     		beq	.L101
  802:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       
  1652              		.loc 1 802 7 is_stmt 1 view .LVU617
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 62
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 62
 
 
  802:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       
@@ -3718,7 +3718,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1690              	.LVL130:
  822:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****           }
  1691              		.loc 1 822 13 is_stmt 0 view .LVU635
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 63
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 63
 
 
  1692 00ba 9847     		blx	r3
@@ -3778,7 +3778,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  846:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     {
  1731              		.loc 1 846 5 is_stmt 1 view .LVU651
  846:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     {
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 64
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 64
 
 
  1732              		.loc 1 846 8 is_stmt 0 view .LVU652
@@ -3838,7 +3838,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1769 010e 2046     		mov	r0, r4
  1770 0110 9847     		blx	r3
  1771              	.LVL135:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 65
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 65
 
 
  1772 0112 3BE0     		b	.L105
@@ -3898,7 +3898,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1808              		.loc 1 863 28 view .LVU687
  1809 0138 3F23     		movs	r3, #63
  1810 013a 9340     		lsls	r3, r3, r2
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 66
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 66
 
 
  863:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
@@ -3958,7 +3958,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1848 0162 2046     		mov	r0, r4
  1849 0164 9847     		blx	r3
  1850              	.LVL137:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 67
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 67
 
 
  1851 0166 11E0     		b	.L105
@@ -4018,7 +4018,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  924:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   {
  1888              		.loc 1 924 5 view .LVU722
  1889 018e FBB1     		cbz	r3, .L97
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 68
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 68
 
 
  926:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     {
@@ -4078,7 +4078,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  946:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     }
  1928              		.loc 1 946 7 is_stmt 1 view .LVU739
  946:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****     }
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 69
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 69
 
 
  1929              		.loc 1 946 7 view .LVU740
@@ -4117,7 +4117,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1955 01d4 00000000 		.word	SystemCoreClock
  1956 01d8 B5814E1B 		.word	458129845
  1957              		.cfi_endproc
- 1958              	.LFE242:
+ 1958              	.LFE246:
  1960              		.section	.text.HAL_DMA_RegisterCallback,"ax",%progbits
  1961              		.align	1
  1962              		.global	HAL_DMA_RegisterCallback
@@ -4126,7 +4126,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1965              		.thumb_func
  1967              	HAL_DMA_RegisterCallback:
  1968              	.LVL141:
- 1969              	.LFB243:
+ 1969              	.LFB247:
  968:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
  1970              		.loc 1 968 1 is_stmt 1 view -0
  1971              		.cfi_startproc
@@ -4138,7 +4138,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  1976 0000 0346     		mov	r3, r0
  970:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
  1977              		.loc 1 970 3 is_stmt 1 view .LVU750
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 70
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 70
 
 
  1978              	.LVL142:
@@ -4198,7 +4198,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  2016 0028 DFE801F0 		tbb	[pc, r1]
  2017              	.L126:
  2018 002c 03       		.byte	(.L131-.L126)/2
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 71
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 71
 
 
  2019 002d 06       		.byte	(.L130-.L126)/2
@@ -4258,7 +4258,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  993:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
  2056              		.loc 1 993 7 is_stmt 1 view .LVU784
  970:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c **** 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 72
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 72
 
 
  2057              		.loc 1 970 21 is_stmt 0 view .LVU785
@@ -4302,7 +4302,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  2082              		.loc 1 1019 1 view .LVU798
  2083 0058 7047     		bx	lr
  2084              		.cfi_endproc
- 2085              	.LFE243:
+ 2085              	.LFE247:
  2087              		.section	.text.HAL_DMA_UnRegisterCallback,"ax",%progbits
  2088              		.align	1
  2089              		.global	HAL_DMA_UnRegisterCallback
@@ -4311,14 +4311,14 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  2092              		.thumb_func
  2094              	HAL_DMA_UnRegisterCallback:
  2095              	.LVL147:
- 2096              	.LFB244:
+ 2096              	.LFB248:
 1030:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   HAL_StatusTypeDef status = HAL_OK;
  2097              		.loc 1 1030 1 is_stmt 1 view -0
  2098              		.cfi_startproc
  2099              		@ args = 0, pretend = 0, frame = 0
  2100              		@ frame_needed = 0, uses_anonymous_args = 0
  2101              		@ link register save eliminated.
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 73
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 73
 
 
 1030:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   HAL_StatusTypeDef status = HAL_OK;
@@ -4378,7 +4378,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  2139 0024 0629     		cmp	r1, #6
  2140 0026 F9D8     		bhi	.L138
  2141 0028 DFE801F0 		tbb	[pc, r1]
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 74
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 74
 
 
  2142              	.L140:
@@ -4438,7 +4438,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  2182              	.L142:
 1057:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       break;
  2183              		.loc 1 1057 7 view .LVU831
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 75
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 75
 
 
 1057:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****       break;
@@ -4498,7 +4498,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
 1034:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   
  2220              		.loc 1 1034 3 is_stmt 0 view .LVU850
  2221 006a 0220     		movs	r0, #2
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 76
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 76
 
 
  2222              	.LVL153:
@@ -4506,7 +4506,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  2223              		.loc 1 1087 1 view .LVU851
  2224 006c 7047     		bx	lr
  2225              		.cfi_endproc
- 2226              	.LFE244:
+ 2226              	.LFE248:
  2228              		.section	.text.HAL_DMA_GetState,"ax",%progbits
  2229              		.align	1
  2230              		.global	HAL_DMA_GetState
@@ -4515,7 +4515,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  2233              		.thumb_func
  2235              	HAL_DMA_GetState:
  2236              	.LVL154:
- 2237              	.LFB245:
+ 2237              	.LFB249:
 1115:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   return hdma->State;
  2238              		.loc 1 1115 1 is_stmt 1 view -0
  2239              		.cfi_startproc
@@ -4532,7 +4532,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  2247              		.loc 1 1117 1 view .LVU855
  2248 0004 7047     		bx	lr
  2249              		.cfi_endproc
- 2250              	.LFE245:
+ 2250              	.LFE249:
  2252              		.section	.text.HAL_DMA_GetError,"ax",%progbits
  2253              		.align	1
  2254              		.global	HAL_DMA_GetError
@@ -4541,7 +4541,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  2257              		.thumb_func
  2259              	HAL_DMA_GetError:
  2260              	.LVL156:
- 2261              	.LFB246:
+ 2261              	.LFB250:
 1126:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_dma.c ****   return hdma->ErrorCode;
  2262              		.loc 1 1126 1 is_stmt 1 view -0
  2263              		.cfi_startproc
@@ -4558,10 +4558,10 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  2271              		.loc 1 1128 1 view .LVU859
  2272 0002 7047     		bx	lr
  2273              		.cfi_endproc
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 77
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 77
 
 
- 2274              	.LFE246:
+ 2274              	.LFE250:
  2276              		.section	.rodata.flagBitshiftOffset.0,"a"
  2277              		.align	2
  2280              	flagBitshiftOffset.0:
@@ -4577,53 +4577,53 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 1
  2289              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
  2290              		.file 8 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/system_stm32f4xx.h"
  2291              		.file 9 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h"
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s 			page 78
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s 			page 78
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 stm32f4xx_hal_dma.c
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:21     .text.DMA_SetConfig:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:26     .text.DMA_SetConfig:00000000 DMA_SetConfig
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:100    .text.DMA_CalcBaseAndBitshift:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:105    .text.DMA_CalcBaseAndBitshift:00000000 DMA_CalcBaseAndBitshift
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:176    .text.DMA_CalcBaseAndBitshift:0000003c $d
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:2280   .rodata.flagBitshiftOffset.0:00000000 flagBitshiftOffset.0
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:182    .text.DMA_CheckFifoParam:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:187    .text.DMA_CheckFifoParam:00000000 DMA_CheckFifoParam
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:273    .text.DMA_CheckFifoParam:0000004e $d
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:277    .text.DMA_CheckFifoParam:00000052 $t
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:372    .text.HAL_DMA_Init:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:378    .text.HAL_DMA_Init:00000000 HAL_DMA_Init
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:627    .text.HAL_DMA_Init:000000c8 $d
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:632    .text.HAL_DMA_DeInit:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:638    .text.HAL_DMA_DeInit:00000000 HAL_DMA_DeInit
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:771    .text.HAL_DMA_Start:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:777    .text.HAL_DMA_Start:00000000 HAL_DMA_Start
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:860    .text.HAL_DMA_Start_IT:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:866    .text.HAL_DMA_Start_IT:00000000 HAL_DMA_Start_IT
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:983    .text.HAL_DMA_Abort:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:989    .text.HAL_DMA_Abort:00000000 HAL_DMA_Abort
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:1146   .text.HAL_DMA_Abort_IT:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:1152   .text.HAL_DMA_Abort_IT:00000000 HAL_DMA_Abort_IT
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:1198   .text.HAL_DMA_PollForTransfer:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:1204   .text.HAL_DMA_PollForTransfer:00000000 HAL_DMA_PollForTransfer
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:1499   .text.HAL_DMA_IRQHandler:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:1505   .text.HAL_DMA_IRQHandler:00000000 HAL_DMA_IRQHandler
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:1955   .text.HAL_DMA_IRQHandler:000001d4 $d
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:1961   .text.HAL_DMA_RegisterCallback:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:1967   .text.HAL_DMA_RegisterCallback:00000000 HAL_DMA_RegisterCallback
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:2018   .text.HAL_DMA_RegisterCallback:0000002c $d
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:2024   .text.HAL_DMA_RegisterCallback:00000032 $t
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:2088   .text.HAL_DMA_UnRegisterCallback:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:2094   .text.HAL_DMA_UnRegisterCallback:00000000 HAL_DMA_UnRegisterCallback
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:2143   .text.HAL_DMA_UnRegisterCallback:0000002c $d
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:2229   .text.HAL_DMA_GetState:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:2235   .text.HAL_DMA_GetState:00000000 HAL_DMA_GetState
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:2253   .text.HAL_DMA_GetError:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:2259   .text.HAL_DMA_GetError:00000000 HAL_DMA_GetError
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:2277   .rodata.flagBitshiftOffset.0:00000000 $d
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:2150   .text.HAL_DMA_UnRegisterCallback:00000033 $d
-C:\Users\44300\AppData\Local\Temp\ccVY1mgk.s:2150   .text.HAL_DMA_UnRegisterCallback:00000034 $t
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:21     .text.DMA_SetConfig:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:26     .text.DMA_SetConfig:00000000 DMA_SetConfig
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:100    .text.DMA_CalcBaseAndBitshift:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:105    .text.DMA_CalcBaseAndBitshift:00000000 DMA_CalcBaseAndBitshift
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:176    .text.DMA_CalcBaseAndBitshift:0000003c $d
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:2280   .rodata.flagBitshiftOffset.0:00000000 flagBitshiftOffset.0
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:182    .text.DMA_CheckFifoParam:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:187    .text.DMA_CheckFifoParam:00000000 DMA_CheckFifoParam
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:273    .text.DMA_CheckFifoParam:0000004e $d
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:277    .text.DMA_CheckFifoParam:00000052 $t
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:372    .text.HAL_DMA_Init:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:378    .text.HAL_DMA_Init:00000000 HAL_DMA_Init
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:627    .text.HAL_DMA_Init:000000c8 $d
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:632    .text.HAL_DMA_DeInit:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:638    .text.HAL_DMA_DeInit:00000000 HAL_DMA_DeInit
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:771    .text.HAL_DMA_Start:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:777    .text.HAL_DMA_Start:00000000 HAL_DMA_Start
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:860    .text.HAL_DMA_Start_IT:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:866    .text.HAL_DMA_Start_IT:00000000 HAL_DMA_Start_IT
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:983    .text.HAL_DMA_Abort:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:989    .text.HAL_DMA_Abort:00000000 HAL_DMA_Abort
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:1146   .text.HAL_DMA_Abort_IT:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:1152   .text.HAL_DMA_Abort_IT:00000000 HAL_DMA_Abort_IT
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:1198   .text.HAL_DMA_PollForTransfer:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:1204   .text.HAL_DMA_PollForTransfer:00000000 HAL_DMA_PollForTransfer
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:1499   .text.HAL_DMA_IRQHandler:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:1505   .text.HAL_DMA_IRQHandler:00000000 HAL_DMA_IRQHandler
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:1955   .text.HAL_DMA_IRQHandler:000001d4 $d
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:1961   .text.HAL_DMA_RegisterCallback:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:1967   .text.HAL_DMA_RegisterCallback:00000000 HAL_DMA_RegisterCallback
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:2018   .text.HAL_DMA_RegisterCallback:0000002c $d
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:2024   .text.HAL_DMA_RegisterCallback:00000032 $t
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:2088   .text.HAL_DMA_UnRegisterCallback:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:2094   .text.HAL_DMA_UnRegisterCallback:00000000 HAL_DMA_UnRegisterCallback
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:2143   .text.HAL_DMA_UnRegisterCallback:0000002c $d
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:2229   .text.HAL_DMA_GetState:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:2235   .text.HAL_DMA_GetState:00000000 HAL_DMA_GetState
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:2253   .text.HAL_DMA_GetError:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:2259   .text.HAL_DMA_GetError:00000000 HAL_DMA_GetError
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:2277   .rodata.flagBitshiftOffset.0:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:2150   .text.HAL_DMA_UnRegisterCallback:00000033 $d
+C:\Users\44300\AppData\Local\Temp\ccA4ldEb.s:2150   .text.HAL_DMA_UnRegisterCallback:00000034 $t
 
 UNDEFINED SYMBOLS
 HAL_GetTick

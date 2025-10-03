@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 1
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -20,184 +20,15 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 1
   17              	.Ltext0:
   18              		.cfi_sections	.debug_frame
   19              		.file 1 "modules/Math/drv_math.c"
-  20              		.global	__aeabi_f2d
-  21              		.global	__aeabi_d2f
-  22              		.section	.text.Math_Modulus_Normalization,"ax",%progbits
-  23              		.align	1
-  24              		.global	Math_Modulus_Normalization
-  25              		.syntax unified
-  26              		.thumb
-  27              		.thumb_func
-  29              	Math_Modulus_Normalization:
-  30              	.LVL0:
-  31              	.LFB268:
-  32              		.file 2 "modules/Math/drv_math.h"
-   1:modules/Math/drv_math.h **** /**
-   2:modules/Math/drv_math.h ****  * @file drv_math,c
-   3:modules/Math/drv_math.h ****  * @author scj (443002340@qq.com)
-   4:modules/Math/drv_math.h ****  * @brief 移植的数学函数实现
-   5:modules/Math/drv_math.h ****  * @version 0.1
-   6:modules/Math/drv_math.h ****  * @date 2025-10-02
-   7:modules/Math/drv_math.h ****  * 
-   8:modules/Math/drv_math.h ****  * @copyright Copyright (c) 2025
-   9:modules/Math/drv_math.h ****  * 
-  10:modules/Math/drv_math.h ****  */
-  11:modules/Math/drv_math.h **** 
-  12:modules/Math/drv_math.h **** #ifndef DRV_MATH_H
-  13:modules/Math/drv_math.h **** #define DRV_MATH_H
-  14:modules/Math/drv_math.h **** 
-  15:modules/Math/drv_math.h **** #include "stm32f4xx_hal.h"
-  16:modules/Math/drv_math.h **** #include "arm_math.h"
-  17:modules/Math/drv_math.h **** #include "stdbool.h"
-  18:modules/Math/drv_math.h **** #include <float.h>
-  19:modules/Math/drv_math.h **** 
-  20:modules/Math/drv_math.h **** // rpm换算到rad/s
-  21:modules/Math/drv_math.h **** #define RPM_TO_RADPS (2.0f * PI / 60.0f)
-  22:modules/Math/drv_math.h **** // deg换算到rad
-  23:modules/Math/drv_math.h **** #define DEG_TO_RAD (PI / 180.0f)
-  24:modules/Math/drv_math.h **** // 摄氏度换算到开氏度
-  25:modules/Math/drv_math.h **** #define CELSIUS_TO_KELVIN (273.15f)
-  26:modules/Math/drv_math.h **** 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 2
-
-
-  27:modules/Math/drv_math.h **** 
-  28:modules/Math/drv_math.h **** void Math_Boolean_Logical_Not(bool *Value);
-  29:modules/Math/drv_math.h **** 
-  30:modules/Math/drv_math.h **** 
-  31:modules/Math/drv_math.h **** uint16_t Math_Endian_Reverse_16(void *Source, void *Destination);
-  32:modules/Math/drv_math.h **** 
-  33:modules/Math/drv_math.h **** 
-  34:modules/Math/drv_math.h **** 
-  35:modules/Math/drv_math.h **** uint32_t Math_Endian_Reverse_32(void *Source, void *Destination);
-  36:modules/Math/drv_math.h **** 
-  37:modules/Math/drv_math.h **** uint8_t Math_Sum_8(uint8_t *Address, uint32_t Length);
-  38:modules/Math/drv_math.h **** 
-  39:modules/Math/drv_math.h **** uint16_t Math_Sum_16(uint16_t *Address, uint32_t Length);
-  40:modules/Math/drv_math.h **** 
-  41:modules/Math/drv_math.h **** uint32_t Math_Sum_32(uint32_t *Address, uint32_t Length);
-  42:modules/Math/drv_math.h **** 
-  43:modules/Math/drv_math.h **** float Math_Sinc(float x);
-  44:modules/Math/drv_math.h **** 
-  45:modules/Math/drv_math.h **** int32_t Math_Float_To_Int(float x, float Float_1, float Float_2, int32_t Int_1, int32_t Int_2);
-  46:modules/Math/drv_math.h **** 
-  47:modules/Math/drv_math.h **** float Math_Int_To_Float(int32_t x, int32_t Int_1, int32_t Int_2, float Float_1, float Float_2);
-  48:modules/Math/drv_math.h **** 
-  49:modules/Math/drv_math.h **** float Math_Modulus_Normalization(float x, float modulus)
-  50:modules/Math/drv_math.h **** {
-  33              		.loc 2 50 1 view -0
-  34              		.cfi_startproc
-  35              		@ args = 0, pretend = 0, frame = 0
-  36              		@ frame_needed = 0, uses_anonymous_args = 0
-  37              		.loc 2 50 1 is_stmt 0 view .LVU1
-  38 0000 08B5     		push	{r3, lr}
-  39              	.LCFI0:
-  40              		.cfi_def_cfa_offset 8
-  41              		.cfi_offset 3, -8
-  42              		.cfi_offset 14, -4
-  43 0002 2DED068B 		vpush.64	{d8, d9, d10}
-  44              	.LCFI1:
-  45              		.cfi_def_cfa_offset 32
-  46              		.cfi_offset 80, -32
-  47              		.cfi_offset 81, -28
-  48              		.cfi_offset 82, -24
-  49              		.cfi_offset 83, -20
-  50              		.cfi_offset 84, -16
-  51              		.cfi_offset 85, -12
-  52 0006 B0EE608A 		vmov.f32	s16, s1
-  51:modules/Math/drv_math.h ****     float tmp;
-  53              		.loc 2 51 5 is_stmt 1 view .LVU2
-  52:modules/Math/drv_math.h **** 
-  53:modules/Math/drv_math.h ****     tmp = fmod(x + modulus / 2.0f, modulus);
-  54              		.loc 2 53 5 view .LVU3
-  55              		.loc 2 53 28 is_stmt 0 view .LVU4
-  56 000a F6EE008A 		vmov.f32	s17, #5.0e-1
-  57 000e 60EEA88A 		vmul.f32	s17, s1, s17
-  58              		.loc 2 53 18 view .LVU5
-  59 0012 38EE80AA 		vadd.f32	s20, s17, s0
-  60              		.loc 2 53 11 view .LVU6
-  61 0016 10EE900A 		vmov	r0, s1
-  62 001a FFF7FEFF 		bl	__aeabi_f2d
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 3
-
-
-  63              	.LVL1:
-  64              		.loc 2 53 11 view .LVU7
-  65 001e 41EC190B 		vmov	d9, r0, r1
-  66 0022 1AEE100A 		vmov	r0, s20
-  67 0026 FFF7FEFF 		bl	__aeabi_f2d
-  68              	.LVL2:
-  69 002a B0EE491A 		vmov.f32	s2, s18
-  70 002e F0EE691A 		vmov.f32	s3, s19
-  71 0032 41EC100B 		vmov	d0, r0, r1
-  72 0036 FFF7FEFF 		bl	fmod
-  73              	.LVL3:
-  74 003a 51EC100B 		vmov	r0, r1, d0
-  75              		.loc 2 53 9 view .LVU8
-  76 003e FFF7FEFF 		bl	__aeabi_d2f
-  77              	.LVL4:
-  78 0042 00EE100A 		vmov	s0, r0
-  79              	.LVL5:
-  54:modules/Math/drv_math.h **** 
-  55:modules/Math/drv_math.h ****     if (tmp < 0.0f)
-  80              		.loc 2 55 5 is_stmt 1 view .LVU9
-  81              		.loc 2 55 8 is_stmt 0 view .LVU10
-  82 0046 B5EEC00A 		vcmpe.f32	s0, #0
-  83 004a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
-  84 004e 04D4     		bmi	.L6
-  85              	.LVL6:
-  86              	.L2:
-  56:modules/Math/drv_math.h ****     {
-  57:modules/Math/drv_math.h ****         tmp += modulus;
-  58:modules/Math/drv_math.h ****     }
-  59:modules/Math/drv_math.h **** 
-  60:modules/Math/drv_math.h ****     return (tmp - modulus / 2.0f);
-  87              		.loc 2 60 5 is_stmt 1 view .LVU11
-  61:modules/Math/drv_math.h **** }
-  88              		.loc 2 61 1 is_stmt 0 view .LVU12
-  89 0050 30EE680A 		vsub.f32	s0, s0, s17
-  90              	.LVL7:
-  91              		.loc 2 61 1 view .LVU13
-  92 0054 BDEC068B 		vldm	sp!, {d8-d10}
-  93              	.LCFI2:
-  94              		.cfi_remember_state
-  95              		.cfi_restore 84
-  96              		.cfi_restore 85
-  97              		.cfi_restore 82
-  98              		.cfi_restore 83
-  99              		.cfi_restore 80
- 100              		.cfi_restore 81
- 101              		.cfi_def_cfa_offset 8
- 102              	.LVL8:
- 103              		.loc 2 61 1 view .LVU14
- 104 0058 08BD     		pop	{r3, pc}
- 105              	.LVL9:
- 106              	.L6:
- 107              	.LCFI3:
- 108              		.cfi_restore_state
-  57:modules/Math/drv_math.h ****     }
- 109              		.loc 2 57 9 is_stmt 1 view .LVU15
-  57:modules/Math/drv_math.h ****     }
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 4
-
-
- 110              		.loc 2 57 13 is_stmt 0 view .LVU16
- 111 005a 30EE080A 		vadd.f32	s0, s0, s16
- 112              	.LVL10:
-  57:modules/Math/drv_math.h ****     }
- 113              		.loc 2 57 13 view .LVU17
- 114 005e F7E7     		b	.L2
- 115              		.cfi_endproc
- 116              	.LFE268:
- 118              		.section	.text.Math_Boolean_Logical_Not,"ax",%progbits
- 119              		.align	1
- 120              		.global	Math_Boolean_Logical_Not
- 121              		.syntax unified
- 122              		.thumb
- 123              		.thumb_func
- 125              	Math_Boolean_Logical_Not:
- 126              	.LVL11:
- 127              	.LFB269:
+  20              		.section	.text.Math_Boolean_Logical_Not,"ax",%progbits
+  21              		.align	1
+  22              		.global	Math_Boolean_Logical_Not
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	Math_Boolean_Logical_Not:
+  28              	.LVL0:
+  29              	.LFB272:
    1:modules/Math/drv_math.c **** /**
    2:modules/Math/drv_math.c ****  * @file drv_math,c
    3:modules/Math/drv_math.c ****  * @author scj (443002340@qq.com)
@@ -218,52 +49,52 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 1
   18:modules/Math/drv_math.c ****  */
   19:modules/Math/drv_math.c **** void Math_Boolean_Logical_Not(bool *Value)
   20:modules/Math/drv_math.c **** {
- 128              		.loc 1 20 1 is_stmt 1 view -0
- 129              		.cfi_startproc
- 130              		@ args = 0, pretend = 0, frame = 0
- 131              		@ frame_needed = 0, uses_anonymous_args = 0
- 132              		@ link register save eliminated.
+  30              		.loc 1 20 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		@ link register save eliminated.
   21:modules/Math/drv_math.c ****     if (*Value == false)
- 133              		.loc 1 21 5 view .LVU19
- 134              		.loc 1 21 9 is_stmt 0 view .LVU20
- 135 0000 0378     		ldrb	r3, [r0]	@ zero_extendqisi2
- 136              		.loc 1 21 8 view .LVU21
- 137 0002 13B9     		cbnz	r3, .L8
+  35              		.loc 1 21 5 view .LVU1
+  36              		.loc 1 21 9 is_stmt 0 view .LVU2
+  37 0000 0378     		ldrb	r3, [r0]	@ zero_extendqisi2
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s 			page 2
+
+
+  38              		.loc 1 21 8 view .LVU3
+  39 0002 13B9     		cbnz	r3, .L2
   22:modules/Math/drv_math.c ****     {
   23:modules/Math/drv_math.c ****         *Value = true;
- 138              		.loc 1 23 9 is_stmt 1 view .LVU22
- 139              		.loc 1 23 16 is_stmt 0 view .LVU23
- 140 0004 0123     		movs	r3, #1
- 141 0006 0370     		strb	r3, [r0]
- 142 0008 7047     		bx	lr
- 143              	.L8:
+  40              		.loc 1 23 9 is_stmt 1 view .LVU4
+  41              		.loc 1 23 16 is_stmt 0 view .LVU5
+  42 0004 0123     		movs	r3, #1
+  43 0006 0370     		strb	r3, [r0]
+  44 0008 7047     		bx	lr
+  45              	.L2:
   24:modules/Math/drv_math.c ****     }
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 5
-
-
   25:modules/Math/drv_math.c ****     else if (*Value == true)
- 144              		.loc 1 25 10 is_stmt 1 view .LVU24
+  46              		.loc 1 25 10 is_stmt 1 view .LVU6
   26:modules/Math/drv_math.c ****     {
   27:modules/Math/drv_math.c ****         *Value = false;
- 145              		.loc 1 27 9 view .LVU25
- 146              		.loc 1 27 16 is_stmt 0 view .LVU26
- 147 000a 0023     		movs	r3, #0
- 148 000c 0370     		strb	r3, [r0]
+  47              		.loc 1 27 9 view .LVU7
+  48              		.loc 1 27 16 is_stmt 0 view .LVU8
+  49 000a 0023     		movs	r3, #0
+  50 000c 0370     		strb	r3, [r0]
   28:modules/Math/drv_math.c ****     }
   29:modules/Math/drv_math.c **** }
- 149              		.loc 1 29 1 view .LVU27
- 150 000e 7047     		bx	lr
- 151              		.cfi_endproc
- 152              	.LFE269:
- 154              		.section	.text.Math_Endian_Reverse_16,"ax",%progbits
- 155              		.align	1
- 156              		.global	Math_Endian_Reverse_16
- 157              		.syntax unified
- 158              		.thumb
- 159              		.thumb_func
- 161              	Math_Endian_Reverse_16:
- 162              	.LVL12:
- 163              	.LFB270:
+  51              		.loc 1 29 1 view .LVU9
+  52 000e 7047     		bx	lr
+  53              		.cfi_endproc
+  54              	.LFE272:
+  56              		.section	.text.Math_Endian_Reverse_16,"ax",%progbits
+  57              		.align	1
+  58              		.global	Math_Endian_Reverse_16
+  59              		.syntax unified
+  60              		.thumb
+  61              		.thumb_func
+  63              	Math_Endian_Reverse_16:
+  64              	.LVL1:
+  65              	.LFB273:
   30:modules/Math/drv_math.c **** 
   31:modules/Math/drv_math.c **** 
   32:modules/Math/drv_math.c **** /**
@@ -275,79 +106,82 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 1
   38:modules/Math/drv_math.c ****  */
   39:modules/Math/drv_math.c **** uint16_t Math_Endian_Reverse_16(void *Source, void *Destination)
   40:modules/Math/drv_math.c **** {
- 164              		.loc 1 40 1 is_stmt 1 view -0
- 165              		.cfi_startproc
- 166              		@ args = 0, pretend = 0, frame = 0
- 167              		@ frame_needed = 0, uses_anonymous_args = 0
- 168              		@ link register save eliminated.
- 169              		.loc 1 40 1 is_stmt 0 view .LVU29
- 170 0000 0346     		mov	r3, r0
+  66              		.loc 1 40 1 is_stmt 1 view -0
+  67              		.cfi_startproc
+  68              		@ args = 0, pretend = 0, frame = 0
+  69              		@ frame_needed = 0, uses_anonymous_args = 0
+  70              		@ link register save eliminated.
+  71              		.loc 1 40 1 is_stmt 0 view .LVU11
+  72 0000 0346     		mov	r3, r0
   41:modules/Math/drv_math.c ****     uint8_t *temp_address_8 = (uint8_t *) Source;
- 171              		.loc 1 41 5 is_stmt 1 view .LVU30
- 172              	.LVL13:
+  73              		.loc 1 41 5 is_stmt 1 view .LVU12
+  74              	.LVL2:
   42:modules/Math/drv_math.c ****     uint16_t temp_address_16;
- 173              		.loc 1 42 5 view .LVU31
+  75              		.loc 1 42 5 view .LVU13
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s 			page 3
+
+
   43:modules/Math/drv_math.c ****     temp_address_16 = temp_address_8[0] << 8 | temp_address_8[1];
- 174              		.loc 1 43 5 view .LVU32
- 175              		.loc 1 43 37 is_stmt 0 view .LVU33
- 176 0002 0078     		ldrb	r0, [r0]	@ zero_extendqisi2
- 177              	.LVL14:
- 178              		.loc 1 43 62 view .LVU34
- 179 0004 5A78     		ldrb	r2, [r3, #1]	@ zero_extendqisi2
- 180              		.loc 1 43 21 view .LVU35
- 181 0006 42EA0020 		orr	r0, r2, r0, lsl #8
- 182              	.LVL15:
+  76              		.loc 1 43 5 view .LVU14
+  77              		.loc 1 43 37 is_stmt 0 view .LVU15
+  78 0002 0078     		ldrb	r0, [r0]	@ zero_extendqisi2
+  79              	.LVL3:
+  80              		.loc 1 43 62 view .LVU16
+  81 0004 5A78     		ldrb	r2, [r3, #1]	@ zero_extendqisi2
+  82              		.loc 1 43 21 view .LVU17
+  83 0006 42EA0020 		orr	r0, r2, r0, lsl #8
+  84              	.LVL4:
   44:modules/Math/drv_math.c **** 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 6
-
-
   45:modules/Math/drv_math.c ****     if (Destination != NULL)
- 183              		.loc 1 45 5 is_stmt 1 view .LVU36
- 184              		.loc 1 45 8 is_stmt 0 view .LVU37
- 185 000a 11B1     		cbz	r1, .L11
- 186              	.LBB2:
+  85              		.loc 1 45 5 is_stmt 1 view .LVU18
+  86              		.loc 1 45 8 is_stmt 0 view .LVU19
+  87 000a 11B1     		cbz	r1, .L5
+  88              	.LBB2:
   46:modules/Math/drv_math.c ****     {
   47:modules/Math/drv_math.c ****         uint8_t *temp_source, *temp_destination;
- 187              		.loc 1 47 9 is_stmt 1 view .LVU38
+  89              		.loc 1 47 9 is_stmt 1 view .LVU20
   48:modules/Math/drv_math.c ****         temp_source = (uint8_t *) Source;
- 188              		.loc 1 48 9 view .LVU39
- 189              	.LVL16:
+  90              		.loc 1 48 9 view .LVU21
+  91              	.LVL5:
   49:modules/Math/drv_math.c ****         temp_destination = (uint8_t *) Destination;
- 190              		.loc 1 49 9 view .LVU40
+  92              		.loc 1 49 9 view .LVU22
   50:modules/Math/drv_math.c **** 
   51:modules/Math/drv_math.c ****         temp_destination[0] = temp_source[1];
- 191              		.loc 1 51 9 view .LVU41
- 192              		.loc 1 51 29 is_stmt 0 view .LVU42
- 193 000c 0A70     		strb	r2, [r1]
+  93              		.loc 1 51 9 view .LVU23
+  94              		.loc 1 51 29 is_stmt 0 view .LVU24
+  95 000c 0A70     		strb	r2, [r1]
   52:modules/Math/drv_math.c ****         temp_destination[1] = temp_source[0];
- 194              		.loc 1 52 9 is_stmt 1 view .LVU43
- 195              		.loc 1 52 42 is_stmt 0 view .LVU44
- 196 000e 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
- 197              	.LVL17:
- 198              		.loc 1 52 29 view .LVU45
- 199 0010 4B70     		strb	r3, [r1, #1]
- 200              	.LVL18:
- 201              	.L11:
- 202              		.loc 1 52 29 view .LVU46
- 203              	.LBE2:
+  96              		.loc 1 52 9 is_stmt 1 view .LVU25
+  97              		.loc 1 52 42 is_stmt 0 view .LVU26
+  98 000e 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  99              	.LVL6:
+ 100              		.loc 1 52 29 view .LVU27
+ 101 0010 4B70     		strb	r3, [r1, #1]
+ 102              	.LVL7:
+ 103              	.L5:
+ 104              		.loc 1 52 29 view .LVU28
+ 105              	.LBE2:
   53:modules/Math/drv_math.c ****     }
   54:modules/Math/drv_math.c **** 
   55:modules/Math/drv_math.c ****     return temp_address_16;
- 204              		.loc 1 55 5 is_stmt 1 view .LVU47
+ 106              		.loc 1 55 5 is_stmt 1 view .LVU29
   56:modules/Math/drv_math.c **** }
- 205              		.loc 1 56 1 is_stmt 0 view .LVU48
- 206 0012 7047     		bx	lr
- 207              		.cfi_endproc
- 208              	.LFE270:
- 210              		.section	.text.Math_Endian_Reverse_32,"ax",%progbits
- 211              		.align	1
- 212              		.global	Math_Endian_Reverse_32
- 213              		.syntax unified
- 214              		.thumb
- 215              		.thumb_func
- 217              	Math_Endian_Reverse_32:
- 218              	.LVL19:
- 219              	.LFB271:
+ 107              		.loc 1 56 1 is_stmt 0 view .LVU30
+ 108 0012 7047     		bx	lr
+ 109              		.cfi_endproc
+ 110              	.LFE273:
+ 112              		.section	.text.Math_Endian_Reverse_32,"ax",%progbits
+ 113              		.align	1
+ 114              		.global	Math_Endian_Reverse_32
+ 115              		.syntax unified
+ 116              		.thumb
+ 117              		.thumb_func
+ 119              	Math_Endian_Reverse_32:
+ 120              	.LVL8:
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s 			page 4
+
+
+ 121              	.LFB274:
   57:modules/Math/drv_math.c **** 
   58:modules/Math/drv_math.c **** 
   59:modules/Math/drv_math.c **** /**
@@ -358,105 +192,102 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 1
   64:modules/Math/drv_math.c ****  * @return uint32_t 结果
   65:modules/Math/drv_math.c ****  */
   66:modules/Math/drv_math.c **** uint32_t Math_Endian_Reverse_32(void *Source, void *Destination)
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 7
-
-
   67:modules/Math/drv_math.c **** {
- 220              		.loc 1 67 1 is_stmt 1 view -0
- 221              		.cfi_startproc
- 222              		@ args = 0, pretend = 0, frame = 0
- 223              		@ frame_needed = 0, uses_anonymous_args = 0
- 224              		@ link register save eliminated.
- 225              		.loc 1 67 1 is_stmt 0 view .LVU50
- 226 0000 0246     		mov	r2, r0
+ 122              		.loc 1 67 1 is_stmt 1 view -0
+ 123              		.cfi_startproc
+ 124              		@ args = 0, pretend = 0, frame = 0
+ 125              		@ frame_needed = 0, uses_anonymous_args = 0
+ 126              		@ link register save eliminated.
+ 127              		.loc 1 67 1 is_stmt 0 view .LVU32
+ 128 0000 0246     		mov	r2, r0
   68:modules/Math/drv_math.c ****     uint8_t *temp_address_8 = (uint8_t *) Source;
- 227              		.loc 1 68 5 is_stmt 1 view .LVU51
- 228              	.LVL20:
+ 129              		.loc 1 68 5 is_stmt 1 view .LVU33
+ 130              	.LVL9:
   69:modules/Math/drv_math.c ****     uint32_t temp_address_32;
- 229              		.loc 1 69 5 view .LVU52
+ 131              		.loc 1 69 5 view .LVU34
   70:modules/Math/drv_math.c ****     temp_address_32 = temp_address_8[0] << 24 | temp_address_8[1] << 16 | temp_address_8[2] << 8 | 
- 230              		.loc 1 70 5 view .LVU53
- 231              		.loc 1 70 37 is_stmt 0 view .LVU54
- 232 0002 0078     		ldrb	r0, [r0]	@ zero_extendqisi2
- 233              	.LVL21:
- 234              		.loc 1 70 63 view .LVU55
- 235 0004 5378     		ldrb	r3, [r2, #1]	@ zero_extendqisi2
- 236              		.loc 1 70 67 view .LVU56
- 237 0006 1B04     		lsls	r3, r3, #16
- 238              		.loc 1 70 47 view .LVU57
- 239 0008 43EA0063 		orr	r3, r3, r0, lsl #24
- 240              		.loc 1 70 89 view .LVU58
- 241 000c 9078     		ldrb	r0, [r2, #2]	@ zero_extendqisi2
- 242              		.loc 1 70 73 view .LVU59
- 243 000e 43EA0023 		orr	r3, r3, r0, lsl #8
- 244              		.loc 1 70 114 view .LVU60
- 245 0012 92F803C0 		ldrb	ip, [r2, #3]	@ zero_extendqisi2
- 246              		.loc 1 70 98 view .LVU61
- 247 0016 43EA0C00 		orr	r0, r3, ip
- 248              	.LVL22:
+ 132              		.loc 1 70 5 view .LVU35
+ 133              		.loc 1 70 37 is_stmt 0 view .LVU36
+ 134 0002 0078     		ldrb	r0, [r0]	@ zero_extendqisi2
+ 135              	.LVL10:
+ 136              		.loc 1 70 63 view .LVU37
+ 137 0004 5378     		ldrb	r3, [r2, #1]	@ zero_extendqisi2
+ 138              		.loc 1 70 67 view .LVU38
+ 139 0006 1B04     		lsls	r3, r3, #16
+ 140              		.loc 1 70 47 view .LVU39
+ 141 0008 43EA0063 		orr	r3, r3, r0, lsl #24
+ 142              		.loc 1 70 89 view .LVU40
+ 143 000c 9078     		ldrb	r0, [r2, #2]	@ zero_extendqisi2
+ 144              		.loc 1 70 73 view .LVU41
+ 145 000e 43EA0023 		orr	r3, r3, r0, lsl #8
+ 146              		.loc 1 70 114 view .LVU42
+ 147 0012 92F803C0 		ldrb	ip, [r2, #3]	@ zero_extendqisi2
+ 148              		.loc 1 70 98 view .LVU43
+ 149 0016 43EA0C00 		orr	r0, r3, ip
+ 150              	.LVL11:
   71:modules/Math/drv_math.c **** 
   72:modules/Math/drv_math.c ****     if (Destination != NULL)
- 249              		.loc 1 72 5 is_stmt 1 view .LVU62
- 250              		.loc 1 72 8 is_stmt 0 view .LVU63
- 251 001a 0B46     		mov	r3, r1
- 252 001c 39B1     		cbz	r1, .L12
- 253              	.LBB3:
+ 151              		.loc 1 72 5 is_stmt 1 view .LVU44
+ 152              		.loc 1 72 8 is_stmt 0 view .LVU45
+ 153 001a 0B46     		mov	r3, r1
+ 154 001c 39B1     		cbz	r1, .L6
+ 155              	.LBB3:
   73:modules/Math/drv_math.c ****     {
   74:modules/Math/drv_math.c ****         uint8_t *temp_source, *temp_destination;
- 254              		.loc 1 74 9 is_stmt 1 view .LVU64
+ 156              		.loc 1 74 9 is_stmt 1 view .LVU46
   75:modules/Math/drv_math.c ****         temp_source = (uint8_t *) Source;
- 255              		.loc 1 75 9 view .LVU65
- 256              	.LVL23:
+ 157              		.loc 1 75 9 view .LVU47
+ 158              	.LVL12:
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s 			page 5
+
+
   76:modules/Math/drv_math.c ****         temp_destination = (uint8_t *) Destination;
- 257              		.loc 1 76 9 view .LVU66
+ 159              		.loc 1 76 9 view .LVU48
   77:modules/Math/drv_math.c **** 
   78:modules/Math/drv_math.c ****         temp_destination[0] = temp_source[3];
- 258              		.loc 1 78 9 view .LVU67
- 259              		.loc 1 78 29 is_stmt 0 view .LVU68
- 260 001e 81F800C0 		strb	ip, [r1]
+ 160              		.loc 1 78 9 view .LVU49
+ 161              		.loc 1 78 29 is_stmt 0 view .LVU50
+ 162 001e 81F800C0 		strb	ip, [r1]
   79:modules/Math/drv_math.c ****         temp_destination[1] = temp_source[2];
- 261              		.loc 1 79 9 is_stmt 1 view .LVU69
- 262              		.loc 1 79 29 is_stmt 0 view .LVU70
- 263 0022 9178     		ldrb	r1, [r2, #2]	@ zero_extendqisi2
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 8
-
-
- 264              	.LVL24:
- 265              		.loc 1 79 29 view .LVU71
- 266 0024 5970     		strb	r1, [r3, #1]
+ 163              		.loc 1 79 9 is_stmt 1 view .LVU51
+ 164              		.loc 1 79 29 is_stmt 0 view .LVU52
+ 165 0022 9178     		ldrb	r1, [r2, #2]	@ zero_extendqisi2
+ 166              	.LVL13:
+ 167              		.loc 1 79 29 view .LVU53
+ 168 0024 5970     		strb	r1, [r3, #1]
   80:modules/Math/drv_math.c ****         temp_destination[2] = temp_source[1];
- 267              		.loc 1 80 9 is_stmt 1 view .LVU72
- 268              		.loc 1 80 29 is_stmt 0 view .LVU73
- 269 0026 5178     		ldrb	r1, [r2, #1]	@ zero_extendqisi2
- 270 0028 9970     		strb	r1, [r3, #2]
+ 169              		.loc 1 80 9 is_stmt 1 view .LVU54
+ 170              		.loc 1 80 29 is_stmt 0 view .LVU55
+ 171 0026 5178     		ldrb	r1, [r2, #1]	@ zero_extendqisi2
+ 172 0028 9970     		strb	r1, [r3, #2]
   81:modules/Math/drv_math.c ****         temp_destination[3] = temp_source[0];
- 271              		.loc 1 81 9 is_stmt 1 view .LVU74
- 272              		.loc 1 81 42 is_stmt 0 view .LVU75
- 273 002a 1278     		ldrb	r2, [r2]	@ zero_extendqisi2
- 274              	.LVL25:
- 275              		.loc 1 81 29 view .LVU76
- 276 002c DA70     		strb	r2, [r3, #3]
- 277              	.LBE3:
+ 173              		.loc 1 81 9 is_stmt 1 view .LVU56
+ 174              		.loc 1 81 42 is_stmt 0 view .LVU57
+ 175 002a 1278     		ldrb	r2, [r2]	@ zero_extendqisi2
+ 176              	.LVL14:
+ 177              		.loc 1 81 29 view .LVU58
+ 178 002c DA70     		strb	r2, [r3, #3]
+ 179              	.LBE3:
   82:modules/Math/drv_math.c ****     }
   83:modules/Math/drv_math.c **** 
   84:modules/Math/drv_math.c ****     return temp_address_32;
- 278              		.loc 1 84 5 is_stmt 1 view .LVU77
- 279              	.LVL26:
- 280              	.L12:
+ 180              		.loc 1 84 5 is_stmt 1 view .LVU59
+ 181              	.LVL15:
+ 182              	.L6:
   85:modules/Math/drv_math.c **** }
- 281              		.loc 1 85 1 is_stmt 0 view .LVU78
- 282 002e 7047     		bx	lr
- 283              		.cfi_endproc
- 284              	.LFE271:
- 286              		.section	.text.Math_Sum_8,"ax",%progbits
- 287              		.align	1
- 288              		.global	Math_Sum_8
- 289              		.syntax unified
- 290              		.thumb
- 291              		.thumb_func
- 293              	Math_Sum_8:
- 294              	.LVL27:
- 295              	.LFB272:
+ 183              		.loc 1 85 1 is_stmt 0 view .LVU60
+ 184 002e 7047     		bx	lr
+ 185              		.cfi_endproc
+ 186              	.LFE274:
+ 188              		.section	.text.Math_Sum_8,"ax",%progbits
+ 189              		.align	1
+ 190              		.global	Math_Sum_8
+ 191              		.syntax unified
+ 192              		.thumb
+ 193              		.thumb_func
+ 195              	Math_Sum_8:
+ 196              	.LVL16:
+ 197              	.LFB275:
   86:modules/Math/drv_math.c **** 
   87:modules/Math/drv_math.c **** /**
   88:modules/Math/drv_math.c ****  * @brief 求和
@@ -467,153 +298,153 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 1
   93:modules/Math/drv_math.c ****  */
   94:modules/Math/drv_math.c **** uint8_t Math_Sum_8(uint8_t *Address, uint32_t Length)
   95:modules/Math/drv_math.c **** {
- 296              		.loc 1 95 1 is_stmt 1 view -0
- 297              		.cfi_startproc
- 298              		@ args = 0, pretend = 0, frame = 0
- 299              		@ frame_needed = 0, uses_anonymous_args = 0
- 300              		@ link register save eliminated.
- 301              		.loc 1 95 1 is_stmt 0 view .LVU80
- 302 0000 8446     		mov	ip, r0
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s 			page 6
+
+
+ 198              		.loc 1 95 1 is_stmt 1 view -0
+ 199              		.cfi_startproc
+ 200              		@ args = 0, pretend = 0, frame = 0
+ 201              		@ frame_needed = 0, uses_anonymous_args = 0
+ 202              		@ link register save eliminated.
+ 203              		.loc 1 95 1 is_stmt 0 view .LVU62
+ 204 0000 8446     		mov	ip, r0
   96:modules/Math/drv_math.c ****     uint8_t sum = 0;
- 303              		.loc 1 96 5 is_stmt 1 view .LVU81
- 304              	.LVL28:
+ 205              		.loc 1 96 5 is_stmt 1 view .LVU63
+ 206              	.LVL17:
   97:modules/Math/drv_math.c ****     for (int i = 0; i < Length; i++)
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 9
-
-
- 305              		.loc 1 97 5 view .LVU82
- 306              	.LBB4:
- 307              		.loc 1 97 10 view .LVU83
- 308              		.loc 1 97 14 is_stmt 0 view .LVU84
- 309 0002 0023     		movs	r3, #0
- 310              	.LBE4:
+ 207              		.loc 1 97 5 view .LVU64
+ 208              	.LBB4:
+ 209              		.loc 1 97 10 view .LVU65
+ 210              		.loc 1 97 14 is_stmt 0 view .LVU66
+ 211 0002 0023     		movs	r3, #0
+ 212              	.LBE4:
   96:modules/Math/drv_math.c ****     uint8_t sum = 0;
- 311              		.loc 1 96 13 view .LVU85
- 312 0004 1846     		mov	r0, r3
- 313              	.LVL29:
- 314              	.LBB5:
- 315              		.loc 1 97 5 view .LVU86
- 316 0006 04E0     		b	.L15
- 317              	.LVL30:
- 318              	.L16:
+ 213              		.loc 1 96 13 view .LVU67
+ 214 0004 1846     		mov	r0, r3
+ 215              	.LVL18:
+ 216              	.LBB5:
+ 217              		.loc 1 97 5 view .LVU68
+ 218 0006 04E0     		b	.L9
+ 219              	.LVL19:
+ 220              	.L10:
   98:modules/Math/drv_math.c ****     {
   99:modules/Math/drv_math.c ****         sum += Address[i];
- 319              		.loc 1 99 9 is_stmt 1 discriminator 3 view .LVU87
- 320              		.loc 1 99 23 is_stmt 0 discriminator 3 view .LVU88
- 321 0008 1CF80320 		ldrb	r2, [ip, r3]	@ zero_extendqisi2
- 322              		.loc 1 99 13 discriminator 3 view .LVU89
- 323 000c 1044     		add	r0, r0, r2
- 324              	.LVL31:
- 325              		.loc 1 99 13 discriminator 3 view .LVU90
- 326 000e C0B2     		uxtb	r0, r0
- 327              	.LVL32:
+ 221              		.loc 1 99 9 is_stmt 1 discriminator 3 view .LVU69
+ 222              		.loc 1 99 23 is_stmt 0 discriminator 3 view .LVU70
+ 223 0008 1CF80320 		ldrb	r2, [ip, r3]	@ zero_extendqisi2
+ 224              		.loc 1 99 13 discriminator 3 view .LVU71
+ 225 000c 1044     		add	r0, r0, r2
+ 226              	.LVL20:
+ 227              		.loc 1 99 13 discriminator 3 view .LVU72
+ 228 000e C0B2     		uxtb	r0, r0
+ 229              	.LVL21:
   97:modules/Math/drv_math.c ****     for (int i = 0; i < Length; i++)
- 328              		.loc 1 97 34 is_stmt 1 discriminator 3 view .LVU91
- 329 0010 0133     		adds	r3, r3, #1
- 330              	.LVL33:
- 331              	.L15:
+ 230              		.loc 1 97 34 is_stmt 1 discriminator 3 view .LVU73
+ 231 0010 0133     		adds	r3, r3, #1
+ 232              	.LVL22:
+ 233              	.L9:
   97:modules/Math/drv_math.c ****     for (int i = 0; i < Length; i++)
- 332              		.loc 1 97 23 discriminator 1 view .LVU92
- 333 0012 8B42     		cmp	r3, r1
- 334 0014 F8D3     		bcc	.L16
- 335              	.LBE5:
+ 234              		.loc 1 97 23 discriminator 1 view .LVU74
+ 235 0012 8B42     		cmp	r3, r1
+ 236 0014 F8D3     		bcc	.L10
+ 237              	.LBE5:
  100:modules/Math/drv_math.c ****     }
  101:modules/Math/drv_math.c ****     return (sum);
- 336              		.loc 1 101 5 view .LVU93
+ 238              		.loc 1 101 5 view .LVU75
  102:modules/Math/drv_math.c **** }
- 337              		.loc 1 102 1 is_stmt 0 view .LVU94
- 338 0016 7047     		bx	lr
- 339              		.cfi_endproc
- 340              	.LFE272:
- 342              		.section	.text.Math_Sum_16,"ax",%progbits
- 343              		.align	1
- 344              		.global	Math_Sum_16
- 345              		.syntax unified
- 346              		.thumb
- 347              		.thumb_func
- 349              	Math_Sum_16:
- 350              	.LVL34:
- 351              	.LFB273:
+ 239              		.loc 1 102 1 is_stmt 0 view .LVU76
+ 240 0016 7047     		bx	lr
+ 241              		.cfi_endproc
+ 242              	.LFE275:
+ 244              		.section	.text.Math_Sum_16,"ax",%progbits
+ 245              		.align	1
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s 			page 7
+
+
+ 246              		.global	Math_Sum_16
+ 247              		.syntax unified
+ 248              		.thumb
+ 249              		.thumb_func
+ 251              	Math_Sum_16:
+ 252              	.LVL23:
+ 253              	.LFB276:
  103:modules/Math/drv_math.c **** 
  104:modules/Math/drv_math.c **** /**
  105:modules/Math/drv_math.c ****  * @brief 求和
  106:modules/Math/drv_math.c ****  *
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 10
-
-
  107:modules/Math/drv_math.c ****  * @param Address 起始地址
  108:modules/Math/drv_math.c ****  * @param Length 被加的数据的数量, 注意不是字节数
  109:modules/Math/drv_math.c ****  * @return uint16_t 结果
  110:modules/Math/drv_math.c ****  */
  111:modules/Math/drv_math.c **** uint16_t Math_Sum_16(uint16_t *Address, uint32_t Length)
  112:modules/Math/drv_math.c **** {
- 352              		.loc 1 112 1 is_stmt 1 view -0
- 353              		.cfi_startproc
- 354              		@ args = 0, pretend = 0, frame = 0
- 355              		@ frame_needed = 0, uses_anonymous_args = 0
- 356              		@ link register save eliminated.
- 357              		.loc 1 112 1 is_stmt 0 view .LVU96
- 358 0000 8446     		mov	ip, r0
+ 254              		.loc 1 112 1 is_stmt 1 view -0
+ 255              		.cfi_startproc
+ 256              		@ args = 0, pretend = 0, frame = 0
+ 257              		@ frame_needed = 0, uses_anonymous_args = 0
+ 258              		@ link register save eliminated.
+ 259              		.loc 1 112 1 is_stmt 0 view .LVU78
+ 260 0000 8446     		mov	ip, r0
  113:modules/Math/drv_math.c ****     uint16_t sum = 0;
- 359              		.loc 1 113 5 is_stmt 1 view .LVU97
- 360              	.LVL35:
+ 261              		.loc 1 113 5 is_stmt 1 view .LVU79
+ 262              	.LVL24:
  114:modules/Math/drv_math.c ****     for (int i = 0; i < Length; i++)
- 361              		.loc 1 114 5 view .LVU98
- 362              	.LBB6:
- 363              		.loc 1 114 10 view .LVU99
- 364              		.loc 1 114 14 is_stmt 0 view .LVU100
- 365 0002 0023     		movs	r3, #0
- 366              	.LBE6:
+ 263              		.loc 1 114 5 view .LVU80
+ 264              	.LBB6:
+ 265              		.loc 1 114 10 view .LVU81
+ 266              		.loc 1 114 14 is_stmt 0 view .LVU82
+ 267 0002 0023     		movs	r3, #0
+ 268              	.LBE6:
  113:modules/Math/drv_math.c ****     uint16_t sum = 0;
- 367              		.loc 1 113 14 view .LVU101
- 368 0004 1846     		mov	r0, r3
- 369              	.LVL36:
- 370              	.LBB7:
- 371              		.loc 1 114 5 view .LVU102
- 372 0006 04E0     		b	.L18
- 373              	.LVL37:
- 374              	.L19:
+ 269              		.loc 1 113 14 view .LVU83
+ 270 0004 1846     		mov	r0, r3
+ 271              	.LVL25:
+ 272              	.LBB7:
+ 273              		.loc 1 114 5 view .LVU84
+ 274 0006 04E0     		b	.L12
+ 275              	.LVL26:
+ 276              	.L13:
  115:modules/Math/drv_math.c ****     {
  116:modules/Math/drv_math.c ****         sum += Address[i];
- 375              		.loc 1 116 9 is_stmt 1 discriminator 3 view .LVU103
- 376              		.loc 1 116 23 is_stmt 0 discriminator 3 view .LVU104
- 377 0008 3CF81320 		ldrh	r2, [ip, r3, lsl #1]
- 378              		.loc 1 116 13 discriminator 3 view .LVU105
- 379 000c 1044     		add	r0, r0, r2
- 380              	.LVL38:
- 381              		.loc 1 116 13 discriminator 3 view .LVU106
- 382 000e 80B2     		uxth	r0, r0
- 383              	.LVL39:
+ 277              		.loc 1 116 9 is_stmt 1 discriminator 3 view .LVU85
+ 278              		.loc 1 116 23 is_stmt 0 discriminator 3 view .LVU86
+ 279 0008 3CF81320 		ldrh	r2, [ip, r3, lsl #1]
+ 280              		.loc 1 116 13 discriminator 3 view .LVU87
+ 281 000c 1044     		add	r0, r0, r2
+ 282              	.LVL27:
+ 283              		.loc 1 116 13 discriminator 3 view .LVU88
+ 284 000e 80B2     		uxth	r0, r0
+ 285              	.LVL28:
  114:modules/Math/drv_math.c ****     for (int i = 0; i < Length; i++)
- 384              		.loc 1 114 34 is_stmt 1 discriminator 3 view .LVU107
- 385 0010 0133     		adds	r3, r3, #1
- 386              	.LVL40:
- 387              	.L18:
+ 286              		.loc 1 114 34 is_stmt 1 discriminator 3 view .LVU89
+ 287 0010 0133     		adds	r3, r3, #1
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s 			page 8
+
+
+ 288              	.LVL29:
+ 289              	.L12:
  114:modules/Math/drv_math.c ****     for (int i = 0; i < Length; i++)
- 388              		.loc 1 114 23 discriminator 1 view .LVU108
- 389 0012 8B42     		cmp	r3, r1
- 390 0014 F8D3     		bcc	.L19
- 391              	.LBE7:
+ 290              		.loc 1 114 23 discriminator 1 view .LVU90
+ 291 0012 8B42     		cmp	r3, r1
+ 292 0014 F8D3     		bcc	.L13
+ 293              	.LBE7:
  117:modules/Math/drv_math.c ****     }
  118:modules/Math/drv_math.c ****     return (sum);
- 392              		.loc 1 118 5 view .LVU109
+ 294              		.loc 1 118 5 view .LVU91
  119:modules/Math/drv_math.c **** }
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 11
-
-
- 393              		.loc 1 119 1 is_stmt 0 view .LVU110
- 394 0016 7047     		bx	lr
- 395              		.cfi_endproc
- 396              	.LFE273:
- 398              		.section	.text.Math_Sum_32,"ax",%progbits
- 399              		.align	1
- 400              		.global	Math_Sum_32
- 401              		.syntax unified
- 402              		.thumb
- 403              		.thumb_func
- 405              	Math_Sum_32:
- 406              	.LVL41:
- 407              	.LFB274:
+ 295              		.loc 1 119 1 is_stmt 0 view .LVU92
+ 296 0016 7047     		bx	lr
+ 297              		.cfi_endproc
+ 298              	.LFE276:
+ 300              		.section	.text.Math_Sum_32,"ax",%progbits
+ 301              		.align	1
+ 302              		.global	Math_Sum_32
+ 303              		.syntax unified
+ 304              		.thumb
+ 305              		.thumb_func
+ 307              	Math_Sum_32:
+ 308              	.LVL30:
+ 309              	.LFB277:
  120:modules/Math/drv_math.c **** 
  121:modules/Math/drv_math.c **** /**
  122:modules/Math/drv_math.c ****  * @brief 求和
@@ -624,70 +455,70 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 1
  127:modules/Math/drv_math.c ****  */
  128:modules/Math/drv_math.c **** uint32_t Math_Sum_32(uint32_t *Address, uint32_t Length)
  129:modules/Math/drv_math.c **** {
- 408              		.loc 1 129 1 is_stmt 1 view -0
- 409              		.cfi_startproc
- 410              		@ args = 0, pretend = 0, frame = 0
- 411              		@ frame_needed = 0, uses_anonymous_args = 0
- 412              		@ link register save eliminated.
- 413              		.loc 1 129 1 is_stmt 0 view .LVU112
- 414 0000 8446     		mov	ip, r0
+ 310              		.loc 1 129 1 is_stmt 1 view -0
+ 311              		.cfi_startproc
+ 312              		@ args = 0, pretend = 0, frame = 0
+ 313              		@ frame_needed = 0, uses_anonymous_args = 0
+ 314              		@ link register save eliminated.
+ 315              		.loc 1 129 1 is_stmt 0 view .LVU94
+ 316 0000 8446     		mov	ip, r0
  130:modules/Math/drv_math.c ****     uint32_t sum = 0;
- 415              		.loc 1 130 5 is_stmt 1 view .LVU113
- 416              	.LVL42:
+ 317              		.loc 1 130 5 is_stmt 1 view .LVU95
+ 318              	.LVL31:
  131:modules/Math/drv_math.c ****     for (int i = 0; i < Length; i++)
- 417              		.loc 1 131 5 view .LVU114
- 418              	.LBB8:
- 419              		.loc 1 131 10 view .LVU115
- 420              		.loc 1 131 14 is_stmt 0 view .LVU116
- 421 0002 0023     		movs	r3, #0
- 422              	.LBE8:
+ 319              		.loc 1 131 5 view .LVU96
+ 320              	.LBB8:
+ 321              		.loc 1 131 10 view .LVU97
+ 322              		.loc 1 131 14 is_stmt 0 view .LVU98
+ 323 0002 0023     		movs	r3, #0
+ 324              	.LBE8:
  130:modules/Math/drv_math.c ****     uint32_t sum = 0;
- 423              		.loc 1 130 14 view .LVU117
- 424 0004 1846     		mov	r0, r3
- 425              	.LVL43:
- 426              	.LBB9:
- 427              		.loc 1 131 5 view .LVU118
- 428 0006 03E0     		b	.L21
- 429              	.LVL44:
- 430              	.L22:
+ 325              		.loc 1 130 14 view .LVU99
+ 326 0004 1846     		mov	r0, r3
+ 327              	.LVL32:
+ 328              	.LBB9:
+ 329              		.loc 1 131 5 view .LVU100
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s 			page 9
+
+
+ 330 0006 03E0     		b	.L15
+ 331              	.LVL33:
+ 332              	.L16:
  132:modules/Math/drv_math.c ****     {
  133:modules/Math/drv_math.c ****         sum += Address[i];
- 431              		.loc 1 133 9 is_stmt 1 discriminator 3 view .LVU119
- 432              		.loc 1 133 23 is_stmt 0 discriminator 3 view .LVU120
- 433 0008 5CF82320 		ldr	r2, [ip, r3, lsl #2]
- 434              		.loc 1 133 13 discriminator 3 view .LVU121
- 435 000c 1044     		add	r0, r0, r2
- 436              	.LVL45:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 12
-
-
+ 333              		.loc 1 133 9 is_stmt 1 discriminator 3 view .LVU101
+ 334              		.loc 1 133 23 is_stmt 0 discriminator 3 view .LVU102
+ 335 0008 5CF82320 		ldr	r2, [ip, r3, lsl #2]
+ 336              		.loc 1 133 13 discriminator 3 view .LVU103
+ 337 000c 1044     		add	r0, r0, r2
+ 338              	.LVL34:
  131:modules/Math/drv_math.c ****     for (int i = 0; i < Length; i++)
- 437              		.loc 1 131 34 is_stmt 1 discriminator 3 view .LVU122
- 438 000e 0133     		adds	r3, r3, #1
- 439              	.LVL46:
- 440              	.L21:
+ 339              		.loc 1 131 34 is_stmt 1 discriminator 3 view .LVU104
+ 340 000e 0133     		adds	r3, r3, #1
+ 341              	.LVL35:
+ 342              	.L15:
  131:modules/Math/drv_math.c ****     for (int i = 0; i < Length; i++)
- 441              		.loc 1 131 23 discriminator 1 view .LVU123
- 442 0010 8B42     		cmp	r3, r1
- 443 0012 F9D3     		bcc	.L22
- 444              	.LBE9:
+ 343              		.loc 1 131 23 discriminator 1 view .LVU105
+ 344 0010 8B42     		cmp	r3, r1
+ 345 0012 F9D3     		bcc	.L16
+ 346              	.LBE9:
  134:modules/Math/drv_math.c ****     }
  135:modules/Math/drv_math.c ****     return (sum);
- 445              		.loc 1 135 5 view .LVU124
+ 347              		.loc 1 135 5 view .LVU106
  136:modules/Math/drv_math.c **** }
- 446              		.loc 1 136 1 is_stmt 0 view .LVU125
- 447 0014 7047     		bx	lr
- 448              		.cfi_endproc
- 449              	.LFE274:
- 451              		.section	.text.Math_Sinc,"ax",%progbits
- 452              		.align	1
- 453              		.global	Math_Sinc
- 454              		.syntax unified
- 455              		.thumb
- 456              		.thumb_func
- 458              	Math_Sinc:
- 459              	.LVL47:
- 460              	.LFB275:
+ 348              		.loc 1 136 1 is_stmt 0 view .LVU107
+ 349 0014 7047     		bx	lr
+ 350              		.cfi_endproc
+ 351              	.LFE277:
+ 353              		.section	.text.Math_Sinc,"ax",%progbits
+ 354              		.align	1
+ 355              		.global	Math_Sinc
+ 356              		.syntax unified
+ 357              		.thumb
+ 358              		.thumb_func
+ 360              	Math_Sinc:
+ 361              	.LVL36:
+ 362              	.LFB278:
  137:modules/Math/drv_math.c **** 
  138:modules/Math/drv_math.c **** /**
  139:modules/Math/drv_math.c ****  * @brief sinc函数的实现
@@ -697,90 +528,90 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 1
  143:modules/Math/drv_math.c ****  */
  144:modules/Math/drv_math.c **** float Math_Sinc(float x)
  145:modules/Math/drv_math.c **** {
- 461              		.loc 1 145 1 is_stmt 1 view -0
- 462              		.cfi_startproc
- 463              		@ args = 0, pretend = 0, frame = 0
- 464              		@ frame_needed = 0, uses_anonymous_args = 0
+ 363              		.loc 1 145 1 is_stmt 1 view -0
+ 364              		.cfi_startproc
+ 365              		@ args = 0, pretend = 0, frame = 0
+ 366              		@ frame_needed = 0, uses_anonymous_args = 0
  146:modules/Math/drv_math.c ****     // 分母为0则按极限求法
  147:modules/Math/drv_math.c ****     if (fabs(x) <= 2.0f * FLT_EPSILON)
- 465              		.loc 1 147 5 view .LVU127
- 466              		.loc 1 147 9 is_stmt 0 view .LVU128
- 467 0000 B0EEC07A 		vabs.f32	s14, s0
- 468              		.loc 1 147 8 view .LVU129
- 469 0004 DFED0B7A 		vldr.32	s15, .L31
- 470 0008 B4EEE77A 		vcmpe.f32	s14, s15
- 471 000c F1EE10FA 		vmrs	APSR_nzcv, FPSCR
- 472 0010 02D8     		bhi	.L30
+ 367              		.loc 1 147 5 view .LVU109
+ 368              		.loc 1 147 9 is_stmt 0 view .LVU110
+ 369 0000 B0EEC07A 		vabs.f32	s14, s0
+ 370              		.loc 1 147 8 view .LVU111
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s 			page 10
+
+
+ 371 0004 DFED0B7A 		vldr.32	s15, .L25
+ 372 0008 B4EEE77A 		vcmpe.f32	s14, s15
+ 373 000c F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 374 0010 02D8     		bhi	.L24
  148:modules/Math/drv_math.c ****     {
  149:modules/Math/drv_math.c ****         return (1.0f);
- 473              		.loc 1 149 16 view .LVU130
- 474 0012 B7EE000A 		vmov.f32	s0, #1.0e+0
- 475              	.LVL48:
+ 375              		.loc 1 149 16 view .LVU112
+ 376 0012 B7EE000A 		vmov.f32	s0, #1.0e+0
+ 377              	.LVL37:
  150:modules/Math/drv_math.c ****     }
  151:modules/Math/drv_math.c **** 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 13
-
-
  152:modules/Math/drv_math.c ****     return (arm_sin_f32(x) / x);
  153:modules/Math/drv_math.c **** }
- 476              		.loc 1 153 1 view .LVU131
- 477 0016 7047     		bx	lr
- 478              	.LVL49:
- 479              	.L30:
+ 378              		.loc 1 153 1 view .LVU113
+ 379 0016 7047     		bx	lr
+ 380              	.LVL38:
+ 381              	.L24:
  145:modules/Math/drv_math.c ****     // 分母为0则按极限求法
- 480              		.loc 1 145 1 view .LVU132
- 481 0018 08B5     		push	{r3, lr}
- 482              	.LCFI4:
- 483              		.cfi_def_cfa_offset 8
- 484              		.cfi_offset 3, -8
- 485              		.cfi_offset 14, -4
- 486 001a 2DED028B 		vpush.64	{d8}
- 487              	.LCFI5:
- 488              		.cfi_def_cfa_offset 16
- 489              		.cfi_offset 80, -16
- 490              		.cfi_offset 81, -12
- 491 001e B0EE408A 		vmov.f32	s16, s0
+ 382              		.loc 1 145 1 view .LVU114
+ 383 0018 08B5     		push	{r3, lr}
+ 384              	.LCFI0:
+ 385              		.cfi_def_cfa_offset 8
+ 386              		.cfi_offset 3, -8
+ 387              		.cfi_offset 14, -4
+ 388 001a 2DED028B 		vpush.64	{d8}
+ 389              	.LCFI1:
+ 390              		.cfi_def_cfa_offset 16
+ 391              		.cfi_offset 80, -16
+ 392              		.cfi_offset 81, -12
+ 393 001e B0EE408A 		vmov.f32	s16, s0
  152:modules/Math/drv_math.c **** }
- 492              		.loc 1 152 5 is_stmt 1 view .LVU133
+ 394              		.loc 1 152 5 is_stmt 1 view .LVU115
  152:modules/Math/drv_math.c **** }
- 493              		.loc 1 152 13 is_stmt 0 view .LVU134
- 494 0022 FFF7FEFF 		bl	arm_sin_f32
- 495              	.LVL50:
+ 395              		.loc 1 152 13 is_stmt 0 view .LVU116
+ 396 0022 FFF7FEFF 		bl	arm_sin_f32
+ 397              	.LVL39:
  152:modules/Math/drv_math.c **** }
- 496              		.loc 1 152 13 view .LVU135
- 497 0026 F0EE407A 		vmov.f32	s15, s0
+ 398              		.loc 1 152 13 view .LVU117
+ 399 0026 F0EE407A 		vmov.f32	s15, s0
  152:modules/Math/drv_math.c **** }
- 498              		.loc 1 152 28 view .LVU136
- 499 002a 87EE880A 		vdiv.f32	s0, s15, s16
- 500              		.loc 1 153 1 view .LVU137
- 501 002e BDEC028B 		vldm	sp!, {d8}
- 502              	.LCFI6:
- 503              		.cfi_restore 80
- 504              		.cfi_restore 81
- 505              		.cfi_def_cfa_offset 8
- 506              	.LVL51:
- 507              		.loc 1 153 1 view .LVU138
- 508 0032 08BD     		pop	{r3, pc}
- 509              	.L32:
- 510              		.align	2
- 511              	.L31:
- 512 0034 00008034 		.word	880803840
- 513              		.cfi_endproc
- 514              	.LFE275:
- 516              		.section	.text.Math_Float_To_Int,"ax",%progbits
- 517              		.align	1
- 518              		.global	Math_Float_To_Int
- 519              		.syntax unified
- 520              		.thumb
- 521              		.thumb_func
- 523              	Math_Float_To_Int:
- 524              	.LVL52:
- 525              	.LFB276:
+ 400              		.loc 1 152 28 view .LVU118
+ 401 002a 87EE880A 		vdiv.f32	s0, s15, s16
+ 402              		.loc 1 153 1 view .LVU119
+ 403 002e BDEC028B 		vldm	sp!, {d8}
+ 404              	.LCFI2:
+ 405              		.cfi_restore 80
+ 406              		.cfi_restore 81
+ 407              		.cfi_def_cfa_offset 8
+ 408              	.LVL40:
+ 409              		.loc 1 153 1 view .LVU120
+ 410 0032 08BD     		pop	{r3, pc}
+ 411              	.L26:
+ 412              		.align	2
+ 413              	.L25:
+ 414 0034 00008034 		.word	880803840
+ 415              		.cfi_endproc
+ 416              	.LFE278:
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s 			page 11
+
+
+ 418              		.section	.text.Math_Float_To_Int,"ax",%progbits
+ 419              		.align	1
+ 420              		.global	Math_Float_To_Int
+ 421              		.syntax unified
+ 422              		.thumb
+ 423              		.thumb_func
+ 425              	Math_Float_To_Int:
+ 426              	.LVL41:
+ 427              	.LFB279:
  154:modules/Math/drv_math.c **** 
  155:modules/Math/drv_math.c **** /**
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 14
-
-
  156:modules/Math/drv_math.c ****  * @brief 将浮点数映射到整型
  157:modules/Math/drv_math.c ****  *
  158:modules/Math/drv_math.c ****  * @param x 浮点数
@@ -792,63 +623,63 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 1
  164:modules/Math/drv_math.c ****  */
  165:modules/Math/drv_math.c **** int32_t Math_Float_To_Int(float x, float Float_1, float Float_2, int32_t Int_1, int32_t Int_2)
  166:modules/Math/drv_math.c **** {
- 526              		.loc 1 166 1 is_stmt 1 view -0
- 527              		.cfi_startproc
- 528              		@ args = 0, pretend = 0, frame = 0
- 529              		@ frame_needed = 0, uses_anonymous_args = 0
- 530              		@ link register save eliminated.
+ 428              		.loc 1 166 1 is_stmt 1 view -0
+ 429              		.cfi_startproc
+ 430              		@ args = 0, pretend = 0, frame = 0
+ 431              		@ frame_needed = 0, uses_anonymous_args = 0
+ 432              		@ link register save eliminated.
  167:modules/Math/drv_math.c ****     float tmp = (x - Float_1) / (Float_2 - Float_1);
- 531              		.loc 1 167 5 view .LVU140
- 532              		.loc 1 167 20 is_stmt 0 view .LVU141
- 533 0000 30EE600A 		vsub.f32	s0, s0, s1
- 534              	.LVL53:
- 535              		.loc 1 167 42 view .LVU142
- 536 0004 31EE601A 		vsub.f32	s2, s2, s1
- 537              	.LVL54:
- 538              		.loc 1 167 11 view .LVU143
- 539 0008 C0EE017A 		vdiv.f32	s15, s0, s2
- 540              	.LVL55:
+ 433              		.loc 1 167 5 view .LVU122
+ 434              		.loc 1 167 20 is_stmt 0 view .LVU123
+ 435 0000 30EE600A 		vsub.f32	s0, s0, s1
+ 436              	.LVL42:
+ 437              		.loc 1 167 42 view .LVU124
+ 438 0004 31EE601A 		vsub.f32	s2, s2, s1
+ 439              	.LVL43:
+ 440              		.loc 1 167 11 view .LVU125
+ 441 0008 C0EE017A 		vdiv.f32	s15, s0, s2
+ 442              	.LVL44:
  168:modules/Math/drv_math.c ****     int32_t out = tmp * (float) (Int_2 - Int_1) + Int_1;
- 541              		.loc 1 168 5 is_stmt 1 view .LVU144
- 542              		.loc 1 168 40 is_stmt 0 view .LVU145
- 543 000c 0B1A     		subs	r3, r1, r0
- 544 000e 07EE103A 		vmov	s14, r3	@ int
- 545              		.loc 1 168 25 view .LVU146
- 546 0012 B8EEC77A 		vcvt.f32.s32	s14, s14
- 547              		.loc 1 168 23 view .LVU147
- 548 0016 27EE277A 		vmul.f32	s14, s14, s15
- 549              		.loc 1 168 49 view .LVU148
- 550 001a 07EE900A 		vmov	s15, r0	@ int
- 551              	.LVL56:
- 552              		.loc 1 168 49 view .LVU149
- 553 001e F8EEE77A 		vcvt.f32.s32	s15, s15
- 554 0022 77EE877A 		vadd.f32	s15, s15, s14
- 555              	.LVL57:
+ 443              		.loc 1 168 5 is_stmt 1 view .LVU126
+ 444              		.loc 1 168 40 is_stmt 0 view .LVU127
+ 445 000c 0B1A     		subs	r3, r1, r0
+ 446 000e 07EE103A 		vmov	s14, r3	@ int
+ 447              		.loc 1 168 25 view .LVU128
+ 448 0012 B8EEC77A 		vcvt.f32.s32	s14, s14
+ 449              		.loc 1 168 23 view .LVU129
+ 450 0016 27EE277A 		vmul.f32	s14, s14, s15
+ 451              		.loc 1 168 49 view .LVU130
+ 452 001a 07EE900A 		vmov	s15, r0	@ int
+ 453              	.LVL45:
+ 454              		.loc 1 168 49 view .LVU131
+ 455 001e F8EEE77A 		vcvt.f32.s32	s15, s15
+ 456 0022 77EE877A 		vadd.f32	s15, s15, s14
+ 457              	.LVL46:
  169:modules/Math/drv_math.c ****     return (out);
- 556              		.loc 1 169 5 is_stmt 1 view .LVU150
+ 458              		.loc 1 169 5 is_stmt 1 view .LVU132
  170:modules/Math/drv_math.c **** }
- 557              		.loc 1 170 1 is_stmt 0 view .LVU151
- 558 0026 FDEEE77A 		vcvt.s32.f32	s15, s15
- 559              	.LVL58:
- 560              		.loc 1 170 1 view .LVU152
- 561 002a 17EE900A 		vmov	r0, s15	@ int
- 562              	.LVL59:
- 563              		.loc 1 170 1 view .LVU153
- 564 002e 7047     		bx	lr
- 565              		.cfi_endproc
- 566              	.LFE276:
- 568              		.section	.text.Math_Int_To_Float,"ax",%progbits
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 15
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s 			page 12
 
 
- 569              		.align	1
- 570              		.global	Math_Int_To_Float
- 571              		.syntax unified
- 572              		.thumb
- 573              		.thumb_func
- 575              	Math_Int_To_Float:
- 576              	.LVL60:
- 577              	.LFB277:
+ 459              		.loc 1 170 1 is_stmt 0 view .LVU133
+ 460 0026 FDEEE77A 		vcvt.s32.f32	s15, s15
+ 461              	.LVL47:
+ 462              		.loc 1 170 1 view .LVU134
+ 463 002a 17EE900A 		vmov	r0, s15	@ int
+ 464              	.LVL48:
+ 465              		.loc 1 170 1 view .LVU135
+ 466 002e 7047     		bx	lr
+ 467              		.cfi_endproc
+ 468              	.LFE279:
+ 470              		.section	.text.Math_Int_To_Float,"ax",%progbits
+ 471              		.align	1
+ 472              		.global	Math_Int_To_Float
+ 473              		.syntax unified
+ 474              		.thumb
+ 475              		.thumb_func
+ 477              	Math_Int_To_Float:
+ 478              	.LVL49:
+ 479              	.LFB280:
  171:modules/Math/drv_math.c **** 
  172:modules/Math/drv_math.c **** /**
  173:modules/Math/drv_math.c ****  * @brief 将整型映射到浮点数
@@ -862,85 +693,202 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 1
  181:modules/Math/drv_math.c ****  */
  182:modules/Math/drv_math.c **** float Math_Int_To_Float(int32_t x, int32_t Int_1, int32_t Int_2, float Float_1, float Float_2)
  183:modules/Math/drv_math.c **** {
- 578              		.loc 1 183 1 is_stmt 1 view -0
- 579              		.cfi_startproc
- 580              		@ args = 0, pretend = 0, frame = 0
- 581              		@ frame_needed = 0, uses_anonymous_args = 0
- 582              		@ link register save eliminated.
+ 480              		.loc 1 183 1 is_stmt 1 view -0
+ 481              		.cfi_startproc
+ 482              		@ args = 0, pretend = 0, frame = 0
+ 483              		@ frame_needed = 0, uses_anonymous_args = 0
+ 484              		@ link register save eliminated.
  184:modules/Math/drv_math.c ****     float tmp = (float) (x - Int_1) / (float) (Int_2 - Int_1);
- 583              		.loc 1 184 5 view .LVU155
- 584              		.loc 1 184 28 is_stmt 0 view .LVU156
- 585 0000 401A     		subs	r0, r0, r1
- 586              	.LVL61:
- 587              		.loc 1 184 17 view .LVU157
- 588 0002 07EE900A 		vmov	s15, r0	@ int
- 589 0006 B8EEE77A 		vcvt.f32.s32	s14, s15
- 590              		.loc 1 184 54 view .LVU158
- 591 000a 521A     		subs	r2, r2, r1
- 592              	.LVL62:
- 593              		.loc 1 184 39 view .LVU159
- 594 000c 07EE902A 		vmov	s15, r2	@ int
- 595 0010 F8EEE77A 		vcvt.f32.s32	s15, s15
- 596              		.loc 1 184 11 view .LVU160
- 597 0014 C7EE276A 		vdiv.f32	s13, s14, s15
- 598              	.LVL63:
+ 485              		.loc 1 184 5 view .LVU137
+ 486              		.loc 1 184 28 is_stmt 0 view .LVU138
+ 487 0000 401A     		subs	r0, r0, r1
+ 488              	.LVL50:
+ 489              		.loc 1 184 17 view .LVU139
+ 490 0002 07EE900A 		vmov	s15, r0	@ int
+ 491 0006 B8EEE77A 		vcvt.f32.s32	s14, s15
+ 492              		.loc 1 184 54 view .LVU140
+ 493 000a 521A     		subs	r2, r2, r1
+ 494              	.LVL51:
+ 495              		.loc 1 184 39 view .LVU141
+ 496 000c 07EE902A 		vmov	s15, r2	@ int
+ 497 0010 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 498              		.loc 1 184 11 view .LVU142
+ 499 0014 C7EE276A 		vdiv.f32	s13, s14, s15
+ 500              	.LVL52:
  185:modules/Math/drv_math.c ****     float out = tmp * (Float_2 - Float_1) + Float_1;
- 599              		.loc 1 185 5 is_stmt 1 view .LVU161
- 600              		.loc 1 185 32 is_stmt 0 view .LVU162
- 601 0018 70EEC00A 		vsub.f32	s1, s1, s0
- 602              	.LVL64:
- 603              		.loc 1 185 21 view .LVU163
- 604 001c 60EEA60A 		vmul.f32	s1, s1, s13
- 605              	.LVL65:
+ 501              		.loc 1 185 5 is_stmt 1 view .LVU143
+ 502              		.loc 1 185 32 is_stmt 0 view .LVU144
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s 			page 13
+
+
+ 503 0018 70EEC00A 		vsub.f32	s1, s1, s0
+ 504              	.LVL53:
+ 505              		.loc 1 185 21 view .LVU145
+ 506 001c 60EEA60A 		vmul.f32	s1, s1, s13
+ 507              	.LVL54:
  186:modules/Math/drv_math.c ****     return (out);
- 606              		.loc 1 186 5 is_stmt 1 view .LVU164
- 187:modules/Math/drv_math.c **** }...
- 607              		.loc 1 187 1 is_stmt 0 view .LVU165
- 608 0020 30EE800A 		vadd.f32	s0, s1, s0
- 609              	.LVL66:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 16
+ 508              		.loc 1 186 5 is_stmt 1 view .LVU146
+ 187:modules/Math/drv_math.c **** }
+ 509              		.loc 1 187 1 is_stmt 0 view .LVU147
+ 510 0020 30EE800A 		vadd.f32	s0, s1, s0
+ 511              	.LVL55:
+ 512              		.loc 1 187 1 view .LVU148
+ 513 0024 7047     		bx	lr
+ 514              		.cfi_endproc
+ 515              	.LFE280:
+ 517              		.global	__aeabi_f2d
+ 518              		.global	__aeabi_d2f
+ 519              		.section	.text.Math_Modulus_Normalization,"ax",%progbits
+ 520              		.align	1
+ 521              		.global	Math_Modulus_Normalization
+ 522              		.syntax unified
+ 523              		.thumb
+ 524              		.thumb_func
+ 526              	Math_Modulus_Normalization:
+ 527              	.LVL56:
+ 528              	.LFB281:
+ 188:modules/Math/drv_math.c **** float Math_Modulus_Normalization(float x, float modulus)
+ 189:modules/Math/drv_math.c **** {
+ 529              		.loc 1 189 1 is_stmt 1 view -0
+ 530              		.cfi_startproc
+ 531              		@ args = 0, pretend = 0, frame = 0
+ 532              		@ frame_needed = 0, uses_anonymous_args = 0
+ 533              		.loc 1 189 1 is_stmt 0 view .LVU150
+ 534 0000 08B5     		push	{r3, lr}
+ 535              	.LCFI3:
+ 536              		.cfi_def_cfa_offset 8
+ 537              		.cfi_offset 3, -8
+ 538              		.cfi_offset 14, -4
+ 539 0002 2DED068B 		vpush.64	{d8, d9, d10}
+ 540              	.LCFI4:
+ 541              		.cfi_def_cfa_offset 32
+ 542              		.cfi_offset 80, -32
+ 543              		.cfi_offset 81, -28
+ 544              		.cfi_offset 82, -24
+ 545              		.cfi_offset 83, -20
+ 546              		.cfi_offset 84, -16
+ 547              		.cfi_offset 85, -12
+ 548 0006 B0EE608A 		vmov.f32	s16, s1
+ 190:modules/Math/drv_math.c ****     float tmp;
+ 549              		.loc 1 190 5 is_stmt 1 view .LVU151
+ 191:modules/Math/drv_math.c **** 
+ 192:modules/Math/drv_math.c ****     tmp = fmod(x + modulus / 2.0f, modulus);
+ 550              		.loc 1 192 5 view .LVU152
+ 551              		.loc 1 192 28 is_stmt 0 view .LVU153
+ 552 000a F6EE008A 		vmov.f32	s17, #5.0e-1
+ 553 000e 60EEA88A 		vmul.f32	s17, s1, s17
+ 554              		.loc 1 192 18 view .LVU154
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s 			page 14
 
 
- 610              		.loc 1 187 1 view .LVU166
- 611 0024 7047     		bx	lr
- 612              		.cfi_endproc
- 613              	.LFE277:
- 615              		.text
- 616              	.Letext0:
+ 555 0012 38EE80AA 		vadd.f32	s20, s17, s0
+ 556              		.loc 1 192 11 view .LVU155
+ 557 0016 10EE900A 		vmov	r0, s1
+ 558 001a FFF7FEFF 		bl	__aeabi_f2d
+ 559              	.LVL57:
+ 560              		.loc 1 192 11 view .LVU156
+ 561 001e 41EC190B 		vmov	d9, r0, r1
+ 562 0022 1AEE100A 		vmov	r0, s20
+ 563 0026 FFF7FEFF 		bl	__aeabi_f2d
+ 564              	.LVL58:
+ 565 002a B0EE491A 		vmov.f32	s2, s18
+ 566 002e F0EE691A 		vmov.f32	s3, s19
+ 567 0032 41EC100B 		vmov	d0, r0, r1
+ 568 0036 FFF7FEFF 		bl	fmod
+ 569              	.LVL59:
+ 570 003a 51EC100B 		vmov	r0, r1, d0
+ 571              		.loc 1 192 9 view .LVU157
+ 572 003e FFF7FEFF 		bl	__aeabi_d2f
+ 573              	.LVL60:
+ 574 0042 00EE100A 		vmov	s0, r0
+ 575              	.LVL61:
+ 193:modules/Math/drv_math.c **** 
+ 194:modules/Math/drv_math.c ****     if (tmp < 0.0f)
+ 576              		.loc 1 194 5 is_stmt 1 view .LVU158
+ 577              		.loc 1 194 8 is_stmt 0 view .LVU159
+ 578 0046 B5EEC00A 		vcmpe.f32	s0, #0
+ 579 004a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 580 004e 04D4     		bmi	.L34
+ 581              	.LVL62:
+ 582              	.L30:
+ 195:modules/Math/drv_math.c ****     {
+ 196:modules/Math/drv_math.c ****         tmp += modulus;
+ 197:modules/Math/drv_math.c ****     }
+ 198:modules/Math/drv_math.c **** 
+ 199:modules/Math/drv_math.c ****     return (tmp - modulus / 2.0f);
+ 583              		.loc 1 199 5 is_stmt 1 view .LVU160
+ 200:modules/Math/drv_math.c **** }...
+ 584              		.loc 1 200 1 is_stmt 0 view .LVU161
+ 585 0050 30EE680A 		vsub.f32	s0, s0, s17
+ 586              	.LVL63:
+ 587              		.loc 1 200 1 view .LVU162
+ 588 0054 BDEC068B 		vldm	sp!, {d8-d10}
+ 589              	.LCFI5:
+ 590              		.cfi_remember_state
+ 591              		.cfi_restore 84
+ 592              		.cfi_restore 85
+ 593              		.cfi_restore 82
+ 594              		.cfi_restore 83
+ 595              		.cfi_restore 80
+ 596              		.cfi_restore 81
+ 597              		.cfi_def_cfa_offset 8
+ 598              	.LVL64:
+ 599              		.loc 1 200 1 view .LVU163
+ 600 0058 08BD     		pop	{r3, pc}
+ 601              	.LVL65:
+ 602              	.L34:
+ 603              	.LCFI6:
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s 			page 15
+
+
+ 604              		.cfi_restore_state
+ 196:modules/Math/drv_math.c ****         tmp += modulus;
+ 605              		.loc 1 196 9 is_stmt 1 view .LVU164
+ 196:modules/Math/drv_math.c ****         tmp += modulus;
+ 606              		.loc 1 196 13 is_stmt 0 view .LVU165
+ 607 005a 30EE080A 		vadd.f32	s0, s0, s16
+ 608              	.LVL66:
+ 196:modules/Math/drv_math.c ****         tmp += modulus;
+ 609              		.loc 1 196 13 view .LVU166
+ 610 005e F7E7     		b	.L30
+ 611              		.cfi_endproc
+ 612              	.LFE281:
+ 614              		.text
+ 615              	.Letext0:
+ 616              		.file 2 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
  617              		.file 3 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
- 618              		.file 4 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
- 619              		.file 5 "Middlewares/ST/ARM/DSP/Include/arm_math_types.h"
+ 618              		.file 4 "Middlewares/ST/ARM/DSP/Include/arm_math_types.h"
+ 619              		.file 5 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
  620              		.file 6 "Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h"
- 621              		.file 7 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s 			page 17
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s 			page 16
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 drv_math.c
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:23     .text.Math_Modulus_Normalization:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:29     .text.Math_Modulus_Normalization:00000000 Math_Modulus_Normalization
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:119    .text.Math_Boolean_Logical_Not:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:125    .text.Math_Boolean_Logical_Not:00000000 Math_Boolean_Logical_Not
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:155    .text.Math_Endian_Reverse_16:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:161    .text.Math_Endian_Reverse_16:00000000 Math_Endian_Reverse_16
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:211    .text.Math_Endian_Reverse_32:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:217    .text.Math_Endian_Reverse_32:00000000 Math_Endian_Reverse_32
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:287    .text.Math_Sum_8:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:293    .text.Math_Sum_8:00000000 Math_Sum_8
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:343    .text.Math_Sum_16:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:349    .text.Math_Sum_16:00000000 Math_Sum_16
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:399    .text.Math_Sum_32:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:405    .text.Math_Sum_32:00000000 Math_Sum_32
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:452    .text.Math_Sinc:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:458    .text.Math_Sinc:00000000 Math_Sinc
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:512    .text.Math_Sinc:00000034 $d
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:517    .text.Math_Float_To_Int:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:523    .text.Math_Float_To_Int:00000000 Math_Float_To_Int
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:569    .text.Math_Int_To_Float:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccRRT8Ow.s:575    .text.Math_Int_To_Float:00000000 Math_Int_To_Float
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:21     .text.Math_Boolean_Logical_Not:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:27     .text.Math_Boolean_Logical_Not:00000000 Math_Boolean_Logical_Not
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:57     .text.Math_Endian_Reverse_16:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:63     .text.Math_Endian_Reverse_16:00000000 Math_Endian_Reverse_16
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:113    .text.Math_Endian_Reverse_32:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:119    .text.Math_Endian_Reverse_32:00000000 Math_Endian_Reverse_32
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:189    .text.Math_Sum_8:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:195    .text.Math_Sum_8:00000000 Math_Sum_8
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:245    .text.Math_Sum_16:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:251    .text.Math_Sum_16:00000000 Math_Sum_16
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:301    .text.Math_Sum_32:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:307    .text.Math_Sum_32:00000000 Math_Sum_32
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:354    .text.Math_Sinc:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:360    .text.Math_Sinc:00000000 Math_Sinc
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:414    .text.Math_Sinc:00000034 $d
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:419    .text.Math_Float_To_Int:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:425    .text.Math_Float_To_Int:00000000 Math_Float_To_Int
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:471    .text.Math_Int_To_Float:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:477    .text.Math_Int_To_Float:00000000 Math_Int_To_Float
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:520    .text.Math_Modulus_Normalization:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccbSOTDo.s:526    .text.Math_Modulus_Normalization:00000000 Math_Modulus_Normalization
 
 UNDEFINED SYMBOLS
+arm_sin_f32
 __aeabi_f2d
 __aeabi_d2f
 fmod
-arm_sin_f32

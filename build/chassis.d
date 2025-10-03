@@ -97,7 +97,8 @@ build/chassis.o: application/chassis/chassis.c \
  Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h \
  Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h \
  Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h \
- modules/general_def.h modules/referee/referee_UI.h
+ modules/general_def.h modules/referee/referee_UI.h \
+ modules/Math/drv_math.h modules/light_gate/light_gate.h
 application/chassis/chassis.h:
 modules/motor/LKmotor/LK_motor.h:
 bsp/can/bsp_can.h:
@@ -213,3 +214,5 @@ Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h:
 Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h:
 modules/general_def.h:
 modules/referee/referee_UI.h:
+modules/Math/drv_math.h:
+modules/light_gate/light_gate.h:

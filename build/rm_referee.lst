@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -27,7 +27,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
   24              		.thumb_func
   26              	RefereeLostCallback:
   27              	.LVL0:
-  28              	.LFB278:
+  28              	.LFB282:
    1:modules/referee/rm_referee.c **** /**
    2:modules/referee/rm_referee.c ****  * @file rm_referee.C
    3:modules/referee/rm_referee.c ****  * @author kidneygood (you@domain.com)
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
   28:modules/referee/rm_referee.c ****  * @brief  读取裁判数据,中断中读取保证速度
   29:modules/referee/rm_referee.c ****  * @param  buff: 读取到的裁判系统原始数据
   30:modules/referee/rm_referee.c ****  * @retval 是否对正误判断做处理
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 2
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s 			page 2
 
 
   31:modules/referee/rm_referee.c ****  * @attention  在此判断帧头和CRC校验,无误再写入数据，不重复判断帧头
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
   85:modules/referee/rm_referee.c **** 					break;
   86:modules/referee/rm_referee.c **** 				case ID_aerial_robot_energy: // 0x0205
   87:modules/referee/rm_referee.c **** 					memcpy(&referee_info.AerialRobotEnergy, (buff + DATA_Offset), LEN_aerial_robot_energy);
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 3
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s 			page 3
 
 
   88:modules/referee/rm_referee.c **** 					break;
@@ -178,11 +178,11 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
   50              		.align	2
   51              	.L3:
   52 000c 00000000 		.word	referee_usart_instance
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 4
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s 			page 4
 
 
   53              		.cfi_endproc
-  54              	.LFE278:
+  54              	.LFE282:
   56              		.section	.text.JudgeReadData,"ax",%progbits
   57              		.align	1
   58              		.syntax unified
@@ -190,7 +190,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
   60              		.thumb_func
   62              	JudgeReadData:
   63              	.LVL3:
-  64              	.LFB276:
+  64              	.LFB280:
   34:modules/referee/rm_referee.c **** 	uint16_t judge_length; // 统计一帧数据长度
   65              		.loc 1 34 1 is_stmt 1 view -0
   66              		.cfi_startproc
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
   46:modules/referee/rm_referee.c **** 		{
   99              		.loc 1 46 3 is_stmt 1 view .LVU16
   46:modules/referee/rm_referee.c **** 		{
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 5
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s 			page 5
 
 
  100              		.loc 1 46 7 is_stmt 0 view .LVU17
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
  140              		.loc 1 54 5 is_stmt 1 view .LVU31
   54:modules/referee/rm_referee.c **** 				// 解析数据命令码,将数据拷贝到相应结构体中(注意拷贝数据的长度)
  141              		.loc 1 54 31 is_stmt 0 view .LVU32
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 6
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s 			page 6
 
 
  142 004a A279     		ldrb	r2, [r4, #6]	@ zero_extendqisi2
@@ -358,7 +358,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
   63:modules/referee/rm_referee.c **** 					break;
  189              		.loc 1 63 6 is_stmt 1 view .LVU40
  190 009e E279     		ldrb	r2, [r4, #7]	@ zero_extendqisi2
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 7
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s 			page 7
 
 
  191 00a0 4B4B     		ldr	r3, .L34
@@ -418,7 +418,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
  238 0112 C3F83210 		str	r1, [r3, #50]	@ unaligned
  239 0116 C3F83620 		str	r2, [r3, #54]	@ unaligned
   67:modules/referee/rm_referee.c **** 				case ID_event_data: // 0x0101
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 8
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s 			page 8
 
 
  240              		.loc 1 67 6 view .LVU48
@@ -478,7 +478,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
  286              		.loc 1 82 6 view .LVU56
  287 018a 4DE7     		b	.L7
  288              	.L18:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 9
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s 			page 9
 
 
   84:modules/referee/rm_referee.c **** 					break;
@@ -538,17 +538,17 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
  334 01d4 7B000000 		.word	referee_info+123
  335 01d8 5F000000 		.word	referee_info+95
  336              		.cfi_endproc
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 10
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s 			page 10
 
 
- 337              	.LFE276:
+ 337              	.LFE280:
  339              		.section	.text.RefereeRxCallback,"ax",%progbits
  340              		.align	1
  341              		.syntax unified
  342              		.thumb
  343              		.thumb_func
  345              	RefereeRxCallback:
- 346              	.LFB277:
+ 346              	.LFB281:
  111:modules/referee/rm_referee.c **** 	DaemonReload(referee_daemon);
  347              		.loc 1 111 1 is_stmt 1 view -0
  348              		.cfi_startproc
@@ -580,7 +580,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
  371 0014 00000000 		.word	referee_daemon
  372 0018 00000000 		.word	referee_usart_instance
  373              		.cfi_endproc
- 374              	.LFE277:
+ 374              	.LFE281:
  376              		.section	.text.RefereeInit,"ax",%progbits
  377              		.align	1
  378              		.global	RefereeInit
@@ -589,7 +589,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
  381              		.thumb_func
  383              	RefereeInit:
  384              	.LVL15:
- 385              	.LFB279:
+ 385              	.LFB283:
  121:modules/referee/rm_referee.c **** 
  122:modules/referee/rm_referee.c **** /* 裁判系统通信初始化 */
  123:modules/referee/rm_referee.c **** referee_info_t *RefereeInit(UART_HandleTypeDef *referee_usart_handle)
@@ -598,7 +598,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
  387              		.cfi_startproc
  388              		@ args = 0, pretend = 0, frame = 24
  389              		@ frame_needed = 0, uses_anonymous_args = 0
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 11
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s 			page 11
 
 
  390              		.loc 1 124 1 is_stmt 0 view .LVU71
@@ -658,7 +658,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
  432              		.loc 1 136 19 is_stmt 0 view .LVU86
  433 002e 6846     		mov	r0, sp
  434 0030 FFF7FEFF 		bl	DaemonRegister
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 12
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s 			page 12
 
 
  435              	.LVL18:
@@ -685,7 +685,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
  453 004c 00000000 		.word	referee_daemon
  454 0050 00000000 		.word	referee_info
  455              		.cfi_endproc
- 456              	.LFE279:
+ 456              	.LFE283:
  458              		.section	.text.RefereeSend,"ax",%progbits
  459              		.align	1
  460              		.global	RefereeSend
@@ -694,7 +694,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
  463              		.thumb_func
  465              	RefereeSend:
  466              	.LVL19:
- 467              	.LFB280:
+ 467              	.LFB284:
  140:modules/referee/rm_referee.c **** 
  141:modules/referee/rm_referee.c **** 
  142:modules/referee/rm_referee.c **** /**
@@ -718,7 +718,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
  479              		.loc 1 148 2 is_stmt 1 view .LVU92
  480 0004 0323     		movs	r3, #3
  481 0006 0146     		mov	r1, r0
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 13
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s 			page 13
 
 
  482              	.LVL20:
@@ -742,7 +742,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
  498              	.L46:
  499 0018 00000000 		.word	referee_usart_instance
  500              		.cfi_endproc
- 501              	.LFE280:
+ 501              	.LFE284:
  503              		.section	.text.Get_referee_info,"ax",%progbits
  504              		.align	1
  505              		.global	Get_referee_info
@@ -750,7 +750,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
  507              		.thumb
  508              		.thumb_func
  510              	Get_referee_info:
- 511              	.LFB281:
+ 511              	.LFB285:
  151:modules/referee/rm_referee.c **** 
  152:modules/referee/rm_referee.c **** 
  153:modules/referee/rm_referee.c **** /**
@@ -774,11 +774,11 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
  523              	.L49:
  524 0004 00000000 		.word	referee_info
  525              		.cfi_endproc
- 526              	.LFE281:
+ 526              	.LFE285:
  528              		.section	.bss.referee_info,"aw",%nobits
  529              		.align	2
  532              	referee_info:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 14
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s 			page 14
 
 
  533 0000 00000000 		.space	230
@@ -811,38 +811,38 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 1
  560              		.file 14 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/..
  561              		.file 15 "modules/referee/crc_ref.h"
  562              		.file 16 "<built-in>"
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s 			page 15
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s 			page 15
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 rm_referee.c
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:21     .text.RefereeLostCallback:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:26     .text.RefereeLostCallback:00000000 RefereeLostCallback
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:52     .text.RefereeLostCallback:0000000c $d
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:544    .bss.referee_usart_instance:00000000 referee_usart_instance
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:57     .text.JudgeReadData:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:62     .text.JudgeReadData:00000000 JudgeReadData
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:160    .text.JudgeReadData:0000006e $d
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:333    .text.JudgeReadData:000001d0 $d
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:532    .bss.referee_info:00000000 referee_info
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:340    .text.RefereeRxCallback:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:345    .text.RefereeRxCallback:00000000 RefereeRxCallback
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:371    .text.RefereeRxCallback:00000014 $d
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:538    .bss.referee_daemon:00000000 referee_daemon
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:377    .text.RefereeInit:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:383    .text.RefereeInit:00000000 RefereeInit
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:450    .text.RefereeInit:00000040 $d
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:459    .text.RefereeSend:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:465    .text.RefereeSend:00000000 RefereeSend
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:499    .text.RefereeSend:00000018 $d
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:504    .text.Get_referee_info:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:510    .text.Get_referee_info:00000000 Get_referee_info
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:524    .text.Get_referee_info:00000004 $d
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:529    .bss.referee_info:00000000 $d
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:535    .bss.referee_daemon:00000000 $d
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:541    .bss.referee_usart_instance:00000000 $d
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:167    .text.JudgeReadData:00000075 $d
-C:\Users\44300\AppData\Local\Temp\cc3rbiW8.s:167    .text.JudgeReadData:00000076 $t
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:21     .text.RefereeLostCallback:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:26     .text.RefereeLostCallback:00000000 RefereeLostCallback
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:52     .text.RefereeLostCallback:0000000c $d
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:544    .bss.referee_usart_instance:00000000 referee_usart_instance
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:57     .text.JudgeReadData:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:62     .text.JudgeReadData:00000000 JudgeReadData
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:160    .text.JudgeReadData:0000006e $d
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:333    .text.JudgeReadData:000001d0 $d
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:532    .bss.referee_info:00000000 referee_info
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:340    .text.RefereeRxCallback:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:345    .text.RefereeRxCallback:00000000 RefereeRxCallback
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:371    .text.RefereeRxCallback:00000014 $d
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:538    .bss.referee_daemon:00000000 referee_daemon
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:377    .text.RefereeInit:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:383    .text.RefereeInit:00000000 RefereeInit
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:450    .text.RefereeInit:00000040 $d
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:459    .text.RefereeSend:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:465    .text.RefereeSend:00000000 RefereeSend
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:499    .text.RefereeSend:00000018 $d
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:504    .text.Get_referee_info:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:510    .text.Get_referee_info:00000000 Get_referee_info
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:524    .text.Get_referee_info:00000004 $d
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:529    .bss.referee_info:00000000 $d
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:535    .bss.referee_daemon:00000000 $d
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:541    .bss.referee_usart_instance:00000000 $d
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:167    .text.JudgeReadData:00000075 $d
+C:\Users\44300\AppData\Local\Temp\cc7z3JjJ.s:167    .text.JudgeReadData:00000076 $t
 
 UNDEFINED SYMBOLS
 USARTServiceInit

@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccezGegt.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -28,7 +28,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
   25              		.thumb_func
   27              	HAL_CRC_MspInit:
   28              	.LVL0:
-  29              	.LFB237:
+  29              	.LFB241:
    1:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** /**
    2:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   ******************************************************************************
    3:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   * @file    stm32f4xx_hal_crc.c
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
   27:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****     [..]
   28:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****          (+) Enable CRC AHB clock using __HAL_RCC_CRC_CLK_ENABLE();
   29:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****          (+) Initialize CRC calculator
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 2
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccezGegt.s 			page 2
 
 
   30:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****              (++) specify generating polynomial (peripheral default or non-default one)
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
   84:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
   85:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** @endverbatim
   86:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   * @{
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 3
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccezGegt.s 			page 3
 
 
   87:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   */
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
  141:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   }
  142:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
  143:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   /* Change CRC peripheral state */
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 4
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccezGegt.s 			page 4
 
 
  144:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   hcrc->State = HAL_CRC_STATE_BUSY;
@@ -187,7 +187,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
  147:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   __HAL_CRC_DR_RESET(hcrc);
  148:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
  149:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   /* Reset IDR register content */
- 150:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   CLEAR_BIT(hcrc->Instance->IDR, CRC_IDR_IDR);
+ 150:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   __HAL_CRC_SET_IDR(hcrc, 0);
  151:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
  152:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   /* DeInit the low level hardware */
  153:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   HAL_CRC_MspDeInit(hcrc);
@@ -225,7 +225,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
   36              		.loc 1 178 1 is_stmt 0 view .LVU2
   37 0000 7047     		bx	lr
   38              		.cfi_endproc
-  39              	.LFE237:
+  39              	.LFE241:
   41              		.section	.text.HAL_CRC_Init,"ax",%progbits
   42              		.align	1
   43              		.global	HAL_CRC_Init
@@ -234,11 +234,11 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
   46              		.thumb_func
   48              	HAL_CRC_Init:
   49              	.LVL1:
-  50              	.LFB235:
+  50              	.LFB239:
   96:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   /* Check the CRC handle allocation */
   51              		.loc 1 96 1 is_stmt 1 view -0
   52              		.cfi_startproc
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 5
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccezGegt.s 			page 5
 
 
   53              		@ args = 0, pretend = 0, frame = 0
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
   91 0018 F7E7     		b	.L4
   92              	.LVL5:
   93              	.L5:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 6
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccezGegt.s 			page 6
 
 
   94              	.LCFI1:
@@ -313,7 +313,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
  101              		.loc 1 119 1 view .LVU21
  102 001c 7047     		bx	lr
  103              		.cfi_endproc
- 104              	.LFE235:
+ 104              	.LFE239:
  106              		.section	.text.HAL_CRC_MspDeInit,"ax",%progbits
  107              		.align	1
  108              		.weak	HAL_CRC_MspDeInit
@@ -322,7 +322,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
  111              		.thumb_func
  113              	HAL_CRC_MspDeInit:
  114              	.LVL7:
- 115              	.LFB238:
+ 115              	.LFB242:
  179:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
  180:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** /**
  181:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   * @brief  DeInitialize the CRC MSP.
@@ -347,7 +347,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
  122              		.loc 1 193 1 is_stmt 0 view .LVU24
  123 0000 7047     		bx	lr
  124              		.cfi_endproc
- 125              	.LFE238:
+ 125              	.LFE242:
  127              		.section	.text.HAL_CRC_DeInit,"ax",%progbits
  128              		.align	1
  129              		.global	HAL_CRC_DeInit
@@ -356,9 +356,9 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
  132              		.thumb_func
  134              	HAL_CRC_DeInit:
  135              	.LVL8:
- 136              	.LFB236:
+ 136              	.LFB240:
  127:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   /* Check the CRC handle allocation */
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 7
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccezGegt.s 			page 7
 
 
  137              		.loc 1 127 1 is_stmt 1 view -0
@@ -369,7 +369,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
  141              		.loc 1 129 3 view .LVU26
  129:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   {
  142              		.loc 1 129 6 is_stmt 0 view .LVU27
- 143 0000 B8B1     		cbz	r0, .L14
+ 143 0000 B0B1     		cbz	r0, .L14
  127:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   /* Check the CRC handle allocation */
  144              		.loc 1 127 1 view .LVU28
  145 0002 38B5     		push	{r3, r4, r5, lr}
@@ -394,7 +394,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
  138:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   {
  160              		.loc 1 138 6 view .LVU33
  161 000a 0228     		cmp	r0, #2
- 162 000c 10D0     		beq	.L13
+ 162 000c 0FD0     		beq	.L13
  144:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
  163              		.loc 1 144 3 is_stmt 1 view .LVU34
  144:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
@@ -410,64 +410,63 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
  150:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
  172              		.loc 1 150 3 view .LVU37
  173 001c 2B68     		ldr	r3, [r5]
- 174 001e 1A79     		ldrb	r2, [r3, #4]	@ zero_extendqisi2
- 175 0020 0024     		movs	r4, #0
- 176 0022 1C71     		strb	r4, [r3, #4]
+ 174 001e 0024     		movs	r4, #0
+ 175 0020 1C71     		strb	r4, [r3, #4]
  153:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
- 177              		.loc 1 153 3 view .LVU38
- 178 0024 2846     		mov	r0, r5
- 179 0026 FFF7FEFF 		bl	HAL_CRC_MspDeInit
- 180              	.LVL10:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 8
+ 176              		.loc 1 153 3 view .LVU38
+ 177 0022 2846     		mov	r0, r5
+ 178 0024 FFF7FEFF 		bl	HAL_CRC_MspDeInit
+ 179              	.LVL10:
+ 156:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccezGegt.s 			page 8
 
 
+ 180              		.loc 1 156 3 view .LVU39
  156:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
- 181              		.loc 1 156 3 view .LVU39
- 156:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
- 182              		.loc 1 156 15 is_stmt 0 view .LVU40
- 183 002a 6C71     		strb	r4, [r5, #5]
+ 181              		.loc 1 156 15 is_stmt 0 view .LVU40
+ 182 0028 6C71     		strb	r4, [r5, #5]
  159:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
- 184              		.loc 1 159 3 is_stmt 1 view .LVU41
+ 183              		.loc 1 159 3 is_stmt 1 view .LVU41
  159:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
- 185              		.loc 1 159 3 view .LVU42
- 186 002c 2C71     		strb	r4, [r5, #4]
+ 184              		.loc 1 159 3 view .LVU42
+ 185 002a 2C71     		strb	r4, [r5, #4]
  159:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
- 187              		.loc 1 159 3 view .LVU43
+ 186              		.loc 1 159 3 view .LVU43
  162:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** }
- 188              		.loc 1 162 3 view .LVU44
+ 187              		.loc 1 162 3 view .LVU44
  162:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** }
- 189              		.loc 1 162 10 is_stmt 0 view .LVU45
- 190 002e 2046     		mov	r0, r4
- 191              	.L13:
+ 188              		.loc 1 162 10 is_stmt 0 view .LVU45
+ 189 002c 2046     		mov	r0, r4
+ 190              	.L13:
  163:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
- 192              		.loc 1 163 1 view .LVU46
- 193 0030 38BD     		pop	{r3, r4, r5, pc}
- 194              	.LVL11:
- 195              	.L14:
- 196              	.LCFI3:
- 197              		.cfi_def_cfa_offset 0
- 198              		.cfi_restore 3
- 199              		.cfi_restore 4
- 200              		.cfi_restore 5
- 201              		.cfi_restore 14
+ 191              		.loc 1 163 1 view .LVU46
+ 192 002e 38BD     		pop	{r3, r4, r5, pc}
+ 193              	.LVL11:
+ 194              	.L14:
+ 195              	.LCFI3:
+ 196              		.cfi_def_cfa_offset 0
+ 197              		.cfi_restore 3
+ 198              		.cfi_restore 4
+ 199              		.cfi_restore 5
+ 200              		.cfi_restore 14
  131:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   }
- 202              		.loc 1 131 12 view .LVU47
- 203 0032 0120     		movs	r0, #1
- 204              	.LVL12:
+ 201              		.loc 1 131 12 view .LVU47
+ 202 0030 0120     		movs	r0, #1
+ 203              	.LVL12:
  163:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
- 205              		.loc 1 163 1 view .LVU48
- 206 0034 7047     		bx	lr
- 207              		.cfi_endproc
- 208              	.LFE236:
- 210              		.section	.text.HAL_CRC_Accumulate,"ax",%progbits
- 211              		.align	1
- 212              		.global	HAL_CRC_Accumulate
- 213              		.syntax unified
- 214              		.thumb
- 215              		.thumb_func
- 217              	HAL_CRC_Accumulate:
- 218              	.LVL13:
- 219              	.LFB239:
+ 204              		.loc 1 163 1 view .LVU48
+ 205 0032 7047     		bx	lr
+ 206              		.cfi_endproc
+ 207              	.LFE240:
+ 209              		.section	.text.HAL_CRC_Accumulate,"ax",%progbits
+ 210              		.align	1
+ 211              		.global	HAL_CRC_Accumulate
+ 212              		.syntax unified
+ 213              		.thumb
+ 214              		.thumb_func
+ 216              	HAL_CRC_Accumulate:
+ 217              	.LVL13:
+ 218              	.LFB243:
  194:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
  195:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** /**
  196:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   * @}
@@ -478,10 +477,10 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
  201:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   *
  202:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** @verbatim
  203:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****  ===============================================================================
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 9
-
-
  204:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****                       ##### Peripheral Control functions #####
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccezGegt.s 			page 9
+
+
  205:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****  ===============================================================================
  206:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****     [..]  This section provides functions allowing to:
  207:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****       (+) compute the 32-bit CRC value of a 32-bit data buffer
@@ -506,125 +505,125 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
  226:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   */
  227:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** uint32_t HAL_CRC_Accumulate(CRC_HandleTypeDef *hcrc, uint32_t pBuffer[], uint32_t BufferLength)
  228:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** {
- 220              		.loc 1 228 1 is_stmt 1 view -0
- 221              		.cfi_startproc
- 222              		@ args = 0, pretend = 0, frame = 0
- 223              		@ frame_needed = 0, uses_anonymous_args = 0
- 224              		@ link register save eliminated.
- 225              		.loc 1 228 1 is_stmt 0 view .LVU50
- 226 0000 8446     		mov	ip, r0
+ 219              		.loc 1 228 1 is_stmt 1 view -0
+ 220              		.cfi_startproc
+ 221              		@ args = 0, pretend = 0, frame = 0
+ 222              		@ frame_needed = 0, uses_anonymous_args = 0
+ 223              		@ link register save eliminated.
+ 224              		.loc 1 228 1 is_stmt 0 view .LVU50
+ 225 0000 8446     		mov	ip, r0
  229:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   uint32_t index;      /* CRC input data buffer index */
- 227              		.loc 1 229 3 is_stmt 1 view .LVU51
+ 226              		.loc 1 229 3 is_stmt 1 view .LVU51
  230:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   uint32_t temp = 0U;  /* CRC output (read from hcrc->Instance->DR register) */
- 228              		.loc 1 230 3 view .LVU52
- 229              	.LVL14:
+ 227              		.loc 1 230 3 view .LVU52
+ 228              	.LVL14:
  231:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
  232:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   /* Change CRC peripheral state */
  233:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   hcrc->State = HAL_CRC_STATE_BUSY;
- 230              		.loc 1 233 3 view .LVU53
- 231              		.loc 1 233 15 is_stmt 0 view .LVU54
- 232 0002 0223     		movs	r3, #2
- 233 0004 4371     		strb	r3, [r0, #5]
+ 229              		.loc 1 233 3 view .LVU53
+ 230              		.loc 1 233 15 is_stmt 0 view .LVU54
+ 231 0002 0223     		movs	r3, #2
+ 232 0004 4371     		strb	r3, [r0, #5]
  234:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
  235:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   /* Enter Data to the CRC calculator */
  236:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   for (index = 0U; index < BufferLength; index++)
- 234              		.loc 1 236 3 is_stmt 1 view .LVU55
- 235              	.LVL15:
- 236              		.loc 1 236 14 is_stmt 0 view .LVU56
- 237 0006 0023     		movs	r3, #0
- 238              	.LVL16:
- 239              		.loc 1 236 26 is_stmt 1 view .LVU57
- 240 0008 9342     		cmp	r3, r2
- 241 000a 11D2     		bcs	.L26
+ 233              		.loc 1 236 3 is_stmt 1 view .LVU55
+ 234              	.LVL15:
+ 235              		.loc 1 236 14 is_stmt 0 view .LVU56
+ 236 0006 0023     		movs	r3, #0
+ 237              	.LVL16:
+ 238              		.loc 1 236 26 is_stmt 1 view .LVU57
+ 239 0008 9342     		cmp	r3, r2
+ 240 000a 11D2     		bcs	.L26
  228:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   uint32_t index;      /* CRC input data buffer index */
- 242              		.loc 1 228 1 is_stmt 0 view .LVU58
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 10
+ 241              		.loc 1 228 1 is_stmt 0 view .LVU58
+ 242 000c 10B4     		push	{r4}
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccezGegt.s 			page 10
 
 
- 243 000c 10B4     		push	{r4}
- 244              	.LCFI4:
- 245              		.cfi_def_cfa_offset 4
- 246              		.cfi_offset 4, -4
- 247              	.LVL17:
- 248              	.L21:
+ 243              	.LCFI4:
+ 244              		.cfi_def_cfa_offset 4
+ 245              		.cfi_offset 4, -4
+ 246              	.LVL17:
+ 247              	.L21:
  237:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   {
  238:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****     hcrc->Instance->DR = pBuffer[index];
- 249              		.loc 1 238 5 is_stmt 1 discriminator 3 view .LVU59
- 250              		.loc 1 238 24 is_stmt 0 discriminator 3 view .LVU60
- 251 000e DCF80000 		ldr	r0, [ip]
- 252 0012 51F82340 		ldr	r4, [r1, r3, lsl #2]
- 253 0016 0460     		str	r4, [r0]
+ 248              		.loc 1 238 5 is_stmt 1 discriminator 3 view .LVU59
+ 249              		.loc 1 238 24 is_stmt 0 discriminator 3 view .LVU60
+ 250 000e DCF80000 		ldr	r0, [ip]
+ 251 0012 51F82340 		ldr	r4, [r1, r3, lsl #2]
+ 252 0016 0460     		str	r4, [r0]
  236:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   {
- 254              		.loc 1 236 47 is_stmt 1 discriminator 3 view .LVU61
- 255 0018 0133     		adds	r3, r3, #1
- 256              	.LVL18:
+ 253              		.loc 1 236 47 is_stmt 1 discriminator 3 view .LVU61
+ 254 0018 0133     		adds	r3, r3, #1
+ 255              	.LVL18:
  236:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   {
- 257              		.loc 1 236 26 discriminator 3 view .LVU62
- 258 001a 9342     		cmp	r3, r2
- 259 001c F7D3     		bcc	.L21
+ 256              		.loc 1 236 26 discriminator 3 view .LVU62
+ 257 001a 9342     		cmp	r3, r2
+ 258 001c F7D3     		bcc	.L21
  239:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   }
  240:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   temp = hcrc->Instance->DR;
- 260              		.loc 1 240 3 view .LVU63
- 261              		.loc 1 240 14 is_stmt 0 view .LVU64
- 262 001e DCF80030 		ldr	r3, [ip]
- 263              	.LVL19:
- 264              		.loc 1 240 8 view .LVU65
- 265 0022 1868     		ldr	r0, [r3]
- 266              	.LVL20:
+ 259              		.loc 1 240 3 view .LVU63
+ 260              		.loc 1 240 14 is_stmt 0 view .LVU64
+ 261 001e DCF80030 		ldr	r3, [ip]
+ 262              	.LVL19:
+ 263              		.loc 1 240 8 view .LVU65
+ 264 0022 1868     		ldr	r0, [r3]
+ 265              	.LVL20:
  241:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
  242:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   /* Change CRC peripheral state */
  243:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   hcrc->State = HAL_CRC_STATE_READY;
- 267              		.loc 1 243 3 is_stmt 1 view .LVU66
- 268              		.loc 1 243 15 is_stmt 0 view .LVU67
- 269 0024 0123     		movs	r3, #1
- 270 0026 8CF80530 		strb	r3, [ip, #5]
+ 266              		.loc 1 243 3 is_stmt 1 view .LVU66
+ 267              		.loc 1 243 15 is_stmt 0 view .LVU67
+ 268 0024 0123     		movs	r3, #1
+ 269 0026 8CF80530 		strb	r3, [ip, #5]
  244:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
  245:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   /* Return the CRC computed value */
  246:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   return temp;
- 271              		.loc 1 246 3 is_stmt 1 view .LVU68
+ 270              		.loc 1 246 3 is_stmt 1 view .LVU68
  247:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** }
- 272              		.loc 1 247 1 is_stmt 0 view .LVU69
- 273 002a 5DF8044B 		ldr	r4, [sp], #4
- 274              	.LCFI5:
- 275              		.cfi_restore 4
- 276              		.cfi_def_cfa_offset 0
- 277 002e 7047     		bx	lr
- 278              	.LVL21:
- 279              	.L26:
+ 271              		.loc 1 247 1 is_stmt 0 view .LVU69
+ 272 002a 5DF8044B 		ldr	r4, [sp], #4
+ 273              	.LCFI5:
+ 274              		.cfi_restore 4
+ 275              		.cfi_def_cfa_offset 0
+ 276 002e 7047     		bx	lr
+ 277              	.LVL21:
+ 278              	.L26:
  240:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
- 280              		.loc 1 240 3 is_stmt 1 view .LVU70
+ 279              		.loc 1 240 3 is_stmt 1 view .LVU70
  240:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
- 281              		.loc 1 240 14 is_stmt 0 view .LVU71
- 282 0030 0368     		ldr	r3, [r0]
- 283              	.LVL22:
+ 280              		.loc 1 240 14 is_stmt 0 view .LVU71
+ 281 0030 0368     		ldr	r3, [r0]
+ 282              	.LVL22:
  240:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 11
+ 283              		.loc 1 240 8 view .LVU72
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccezGegt.s 			page 11
 
 
- 284              		.loc 1 240 8 view .LVU72
- 285 0032 1868     		ldr	r0, [r3]
- 286              	.LVL23:
+ 284 0032 1868     		ldr	r0, [r3]
+ 285              	.LVL23:
  243:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
- 287              		.loc 1 243 3 is_stmt 1 view .LVU73
+ 286              		.loc 1 243 3 is_stmt 1 view .LVU73
  243:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
- 288              		.loc 1 243 15 is_stmt 0 view .LVU74
- 289 0034 0123     		movs	r3, #1
- 290 0036 8CF80530 		strb	r3, [ip, #5]
+ 287              		.loc 1 243 15 is_stmt 0 view .LVU74
+ 288 0034 0123     		movs	r3, #1
+ 289 0036 8CF80530 		strb	r3, [ip, #5]
  246:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** }
- 291              		.loc 1 246 3 is_stmt 1 view .LVU75
- 292              		.loc 1 247 1 is_stmt 0 view .LVU76
- 293 003a 7047     		bx	lr
- 294              		.cfi_endproc
- 295              	.LFE239:
- 297              		.section	.text.HAL_CRC_Calculate,"ax",%progbits
- 298              		.align	1
- 299              		.global	HAL_CRC_Calculate
- 300              		.syntax unified
- 301              		.thumb
- 302              		.thumb_func
- 304              	HAL_CRC_Calculate:
- 305              	.LVL24:
- 306              	.LFB240:
+ 290              		.loc 1 246 3 is_stmt 1 view .LVU75
+ 291              		.loc 1 247 1 is_stmt 0 view .LVU76
+ 292 003a 7047     		bx	lr
+ 293              		.cfi_endproc
+ 294              	.LFE243:
+ 296              		.section	.text.HAL_CRC_Calculate,"ax",%progbits
+ 297              		.align	1
+ 298              		.global	HAL_CRC_Calculate
+ 299              		.syntax unified
+ 300              		.thumb
+ 301              		.thumb_func
+ 303              	HAL_CRC_Calculate:
+ 304              	.LVL24:
+ 305              	.LFB244:
  248:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
  249:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** /**
  250:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   * @brief  Compute the 32-bit CRC value of a 32-bit data buffer
@@ -636,135 +635,135 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
  256:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   */
  257:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** uint32_t HAL_CRC_Calculate(CRC_HandleTypeDef *hcrc, uint32_t pBuffer[], uint32_t BufferLength)
  258:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** {
- 307              		.loc 1 258 1 is_stmt 1 view -0
- 308              		.cfi_startproc
- 309              		@ args = 0, pretend = 0, frame = 0
- 310              		@ frame_needed = 0, uses_anonymous_args = 0
- 311              		@ link register save eliminated.
- 312              		.loc 1 258 1 is_stmt 0 view .LVU78
- 313 0000 8446     		mov	ip, r0
+ 306              		.loc 1 258 1 is_stmt 1 view -0
+ 307              		.cfi_startproc
+ 308              		@ args = 0, pretend = 0, frame = 0
+ 309              		@ frame_needed = 0, uses_anonymous_args = 0
+ 310              		@ link register save eliminated.
+ 311              		.loc 1 258 1 is_stmt 0 view .LVU78
+ 312 0000 8446     		mov	ip, r0
  259:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   uint32_t index;      /* CRC input data buffer index */
- 314              		.loc 1 259 3 is_stmt 1 view .LVU79
+ 313              		.loc 1 259 3 is_stmt 1 view .LVU79
  260:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   uint32_t temp = 0U;  /* CRC output (read from hcrc->Instance->DR register) */
- 315              		.loc 1 260 3 view .LVU80
- 316              	.LVL25:
+ 314              		.loc 1 260 3 view .LVU80
+ 315              	.LVL25:
  261:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
  262:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   /* Change CRC peripheral state */
  263:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   hcrc->State = HAL_CRC_STATE_BUSY;
- 317              		.loc 1 263 3 view .LVU81
- 318              		.loc 1 263 15 is_stmt 0 view .LVU82
- 319 0002 0223     		movs	r3, #2
- 320 0004 4371     		strb	r3, [r0, #5]
+ 316              		.loc 1 263 3 view .LVU81
+ 317              		.loc 1 263 15 is_stmt 0 view .LVU82
+ 318 0002 0223     		movs	r3, #2
+ 319 0004 4371     		strb	r3, [r0, #5]
  264:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
  265:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   /* Reset CRC Calculation Unit (hcrc->Instance->INIT is
  266:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   *  written in hcrc->Instance->DR) */
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 12
-
-
  267:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   __HAL_CRC_DR_RESET(hcrc);
- 321              		.loc 1 267 3 is_stmt 1 view .LVU83
- 322 0006 0068     		ldr	r0, [r0]
- 323              	.LVL26:
- 324              		.loc 1 267 3 is_stmt 0 view .LVU84
- 325 0008 8368     		ldr	r3, [r0, #8]
- 326 000a 43F00103 		orr	r3, r3, #1
- 327 000e 8360     		str	r3, [r0, #8]
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccezGegt.s 			page 12
+
+
+ 320              		.loc 1 267 3 is_stmt 1 view .LVU83
+ 321 0006 0068     		ldr	r0, [r0]
+ 322              	.LVL26:
+ 323              		.loc 1 267 3 is_stmt 0 view .LVU84
+ 324 0008 8368     		ldr	r3, [r0, #8]
+ 325 000a 43F00103 		orr	r3, r3, #1
+ 326 000e 8360     		str	r3, [r0, #8]
  268:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
  269:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   /* Enter 32-bit input data to the CRC calculator */
  270:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   for (index = 0U; index < BufferLength; index++)
- 328              		.loc 1 270 3 is_stmt 1 view .LVU85
- 329              	.LVL27:
- 330              		.loc 1 270 14 is_stmt 0 view .LVU86
- 331 0010 0023     		movs	r3, #0
- 332              	.LVL28:
- 333              		.loc 1 270 26 is_stmt 1 view .LVU87
- 334 0012 9342     		cmp	r3, r2
- 335 0014 11D2     		bcs	.L34
+ 327              		.loc 1 270 3 is_stmt 1 view .LVU85
+ 328              	.LVL27:
+ 329              		.loc 1 270 14 is_stmt 0 view .LVU86
+ 330 0010 0023     		movs	r3, #0
+ 331              	.LVL28:
+ 332              		.loc 1 270 26 is_stmt 1 view .LVU87
+ 333 0012 9342     		cmp	r3, r2
+ 334 0014 11D2     		bcs	.L34
  258:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   uint32_t index;      /* CRC input data buffer index */
- 336              		.loc 1 258 1 is_stmt 0 view .LVU88
- 337 0016 10B4     		push	{r4}
- 338              	.LCFI6:
- 339              		.cfi_def_cfa_offset 4
- 340              		.cfi_offset 4, -4
- 341              	.L29:
+ 335              		.loc 1 258 1 is_stmt 0 view .LVU88
+ 336 0016 10B4     		push	{r4}
+ 337              	.LCFI6:
+ 338              		.cfi_def_cfa_offset 4
+ 339              		.cfi_offset 4, -4
+ 340              	.L29:
  271:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   {
  272:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****     hcrc->Instance->DR = pBuffer[index];
- 342              		.loc 1 272 5 is_stmt 1 discriminator 3 view .LVU89
- 343              		.loc 1 272 24 is_stmt 0 discriminator 3 view .LVU90
- 344 0018 DCF80000 		ldr	r0, [ip]
- 345 001c 51F82340 		ldr	r4, [r1, r3, lsl #2]
- 346 0020 0460     		str	r4, [r0]
+ 341              		.loc 1 272 5 is_stmt 1 discriminator 3 view .LVU89
+ 342              		.loc 1 272 24 is_stmt 0 discriminator 3 view .LVU90
+ 343 0018 DCF80000 		ldr	r0, [ip]
+ 344 001c 51F82340 		ldr	r4, [r1, r3, lsl #2]
+ 345 0020 0460     		str	r4, [r0]
  270:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   {
- 347              		.loc 1 270 47 is_stmt 1 discriminator 3 view .LVU91
- 348 0022 0133     		adds	r3, r3, #1
- 349              	.LVL29:
+ 346              		.loc 1 270 47 is_stmt 1 discriminator 3 view .LVU91
+ 347 0022 0133     		adds	r3, r3, #1
+ 348              	.LVL29:
  270:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   {
- 350              		.loc 1 270 26 discriminator 3 view .LVU92
- 351 0024 9342     		cmp	r3, r2
- 352 0026 F7D3     		bcc	.L29
+ 349              		.loc 1 270 26 discriminator 3 view .LVU92
+ 350 0024 9342     		cmp	r3, r2
+ 351 0026 F7D3     		bcc	.L29
  273:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   }
  274:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   temp = hcrc->Instance->DR;
- 353              		.loc 1 274 3 view .LVU93
- 354              		.loc 1 274 14 is_stmt 0 view .LVU94
- 355 0028 DCF80030 		ldr	r3, [ip]
- 356              	.LVL30:
- 357              		.loc 1 274 8 view .LVU95
- 358 002c 1868     		ldr	r0, [r3]
- 359              	.LVL31:
+ 352              		.loc 1 274 3 view .LVU93
+ 353              		.loc 1 274 14 is_stmt 0 view .LVU94
+ 354 0028 DCF80030 		ldr	r3, [ip]
+ 355              	.LVL30:
+ 356              		.loc 1 274 8 view .LVU95
+ 357 002c 1868     		ldr	r0, [r3]
+ 358              	.LVL31:
  275:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
  276:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   /* Change CRC peripheral state */
  277:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   hcrc->State = HAL_CRC_STATE_READY;
- 360              		.loc 1 277 3 is_stmt 1 view .LVU96
- 361              		.loc 1 277 15 is_stmt 0 view .LVU97
- 362 002e 0123     		movs	r3, #1
- 363 0030 8CF80530 		strb	r3, [ip, #5]
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 13
-
-
+ 359              		.loc 1 277 3 is_stmt 1 view .LVU96
+ 360              		.loc 1 277 15 is_stmt 0 view .LVU97
+ 361 002e 0123     		movs	r3, #1
+ 362 0030 8CF80530 		strb	r3, [ip, #5]
  278:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccezGegt.s 			page 13
+
+
  279:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   /* Return the CRC computed value */
  280:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   return temp;
- 364              		.loc 1 280 3 is_stmt 1 view .LVU98
+ 363              		.loc 1 280 3 is_stmt 1 view .LVU98
  281:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** }
- 365              		.loc 1 281 1 is_stmt 0 view .LVU99
- 366 0034 5DF8044B 		ldr	r4, [sp], #4
- 367              	.LCFI7:
- 368              		.cfi_restore 4
- 369              		.cfi_def_cfa_offset 0
- 370 0038 7047     		bx	lr
- 371              	.LVL32:
- 372              	.L34:
+ 364              		.loc 1 281 1 is_stmt 0 view .LVU99
+ 365 0034 5DF8044B 		ldr	r4, [sp], #4
+ 366              	.LCFI7:
+ 367              		.cfi_restore 4
+ 368              		.cfi_def_cfa_offset 0
+ 369 0038 7047     		bx	lr
+ 370              	.LVL32:
+ 371              	.L34:
  274:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
- 373              		.loc 1 274 3 is_stmt 1 view .LVU100
+ 372              		.loc 1 274 3 is_stmt 1 view .LVU100
  274:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
- 374              		.loc 1 274 14 is_stmt 0 view .LVU101
- 375 003a DCF80030 		ldr	r3, [ip]
- 376              	.LVL33:
+ 373              		.loc 1 274 14 is_stmt 0 view .LVU101
+ 374 003a DCF80030 		ldr	r3, [ip]
+ 375              	.LVL33:
  274:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
- 377              		.loc 1 274 8 view .LVU102
- 378 003e 1868     		ldr	r0, [r3]
- 379              	.LVL34:
+ 376              		.loc 1 274 8 view .LVU102
+ 377 003e 1868     		ldr	r0, [r3]
+ 378              	.LVL34:
  277:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
- 380              		.loc 1 277 3 is_stmt 1 view .LVU103
+ 379              		.loc 1 277 3 is_stmt 1 view .LVU103
  277:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
- 381              		.loc 1 277 15 is_stmt 0 view .LVU104
- 382 0040 0123     		movs	r3, #1
- 383 0042 8CF80530 		strb	r3, [ip, #5]
+ 380              		.loc 1 277 15 is_stmt 0 view .LVU104
+ 381 0040 0123     		movs	r3, #1
+ 382 0042 8CF80530 		strb	r3, [ip, #5]
  280:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** }
- 384              		.loc 1 280 3 is_stmt 1 view .LVU105
- 385              		.loc 1 281 1 is_stmt 0 view .LVU106
- 386 0046 7047     		bx	lr
- 387              		.cfi_endproc
- 388              	.LFE240:
- 390              		.section	.text.HAL_CRC_GetState,"ax",%progbits
- 391              		.align	1
- 392              		.global	HAL_CRC_GetState
- 393              		.syntax unified
- 394              		.thumb
- 395              		.thumb_func
- 397              	HAL_CRC_GetState:
- 398              	.LVL35:
- 399              	.LFB241:
+ 383              		.loc 1 280 3 is_stmt 1 view .LVU105
+ 384              		.loc 1 281 1 is_stmt 0 view .LVU106
+ 385 0046 7047     		bx	lr
+ 386              		.cfi_endproc
+ 387              	.LFE244:
+ 389              		.section	.text.HAL_CRC_GetState,"ax",%progbits
+ 390              		.align	1
+ 391              		.global	HAL_CRC_GetState
+ 392              		.syntax unified
+ 393              		.thumb
+ 394              		.thumb_func
+ 396              	HAL_CRC_GetState:
+ 397              	.LVL35:
+ 398              	.LFB245:
  282:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
  283:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** /**
  284:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   * @}
@@ -778,10 +777,10 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
  292:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****                       ##### Peripheral State functions #####
  293:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****  ===============================================================================
  294:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****     [..]
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 14
-
-
  295:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****     This subsection permits to get in run-time the status of the peripheral.
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccezGegt.s 			page 14
+
+
  296:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** 
  297:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** @endverbatim
  298:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   * @{
@@ -792,49 +791,49 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 1
  303:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   * @param  hcrc CRC handle
  304:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   * @retval HAL state
  305:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   */
- 306:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** HAL_CRC_StateTypeDef HAL_CRC_GetState(CRC_HandleTypeDef *hcrc)
+ 306:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** HAL_CRC_StateTypeDef HAL_CRC_GetState(const CRC_HandleTypeDef *hcrc)
  307:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** {
- 400              		.loc 1 307 1 is_stmt 1 view -0
- 401              		.cfi_startproc
- 402              		@ args = 0, pretend = 0, frame = 0
- 403              		@ frame_needed = 0, uses_anonymous_args = 0
- 404              		@ link register save eliminated.
+ 399              		.loc 1 307 1 is_stmt 1 view -0
+ 400              		.cfi_startproc
+ 401              		@ args = 0, pretend = 0, frame = 0
+ 402              		@ frame_needed = 0, uses_anonymous_args = 0
+ 403              		@ link register save eliminated.
  308:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   /* Return CRC handle state */
  309:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c ****   return hcrc->State;
- 405              		.loc 1 309 3 view .LVU108
- 406              		.loc 1 309 14 is_stmt 0 view .LVU109
- 407 0000 4079     		ldrb	r0, [r0, #5]	@ zero_extendqisi2
- 408              	.LVL36:
+ 404              		.loc 1 309 3 view .LVU108
+ 405              		.loc 1 309 14 is_stmt 0 view .LVU109
+ 406 0000 4079     		ldrb	r0, [r0, #5]	@ zero_extendqisi2
+ 407              	.LVL36:
  310:Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_crc.c **** }
- 409              		.loc 1 310 1 view .LVU110
- 410 0002 7047     		bx	lr
- 411              		.cfi_endproc
- 412              	.LFE241:
- 414              		.text
- 415              	.Letext0:
- 416              		.file 2 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
- 417              		.file 3 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
- 418              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
- 419              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
- 420              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_crc.h"
-ARM GAS  C:\Users\44300\AppData\Local\Temp\ccLL0leh.s 			page 15
+ 408              		.loc 1 310 1 view .LVU110
+ 409 0002 7047     		bx	lr
+ 410              		.cfi_endproc
+ 411              	.LFE245:
+ 413              		.text
+ 414              	.Letext0:
+ 415              		.file 2 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
+ 416              		.file 3 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
+ 417              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 418              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 419              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_crc.h"
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccezGegt.s 			page 15
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 stm32f4xx_hal_crc.c
-C:\Users\44300\AppData\Local\Temp\ccLL0leh.s:21     .text.HAL_CRC_MspInit:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccLL0leh.s:27     .text.HAL_CRC_MspInit:00000000 HAL_CRC_MspInit
-C:\Users\44300\AppData\Local\Temp\ccLL0leh.s:42     .text.HAL_CRC_Init:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccLL0leh.s:48     .text.HAL_CRC_Init:00000000 HAL_CRC_Init
-C:\Users\44300\AppData\Local\Temp\ccLL0leh.s:107    .text.HAL_CRC_MspDeInit:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccLL0leh.s:113    .text.HAL_CRC_MspDeInit:00000000 HAL_CRC_MspDeInit
-C:\Users\44300\AppData\Local\Temp\ccLL0leh.s:128    .text.HAL_CRC_DeInit:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccLL0leh.s:134    .text.HAL_CRC_DeInit:00000000 HAL_CRC_DeInit
-C:\Users\44300\AppData\Local\Temp\ccLL0leh.s:211    .text.HAL_CRC_Accumulate:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccLL0leh.s:217    .text.HAL_CRC_Accumulate:00000000 HAL_CRC_Accumulate
-C:\Users\44300\AppData\Local\Temp\ccLL0leh.s:298    .text.HAL_CRC_Calculate:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccLL0leh.s:304    .text.HAL_CRC_Calculate:00000000 HAL_CRC_Calculate
-C:\Users\44300\AppData\Local\Temp\ccLL0leh.s:391    .text.HAL_CRC_GetState:00000000 $t
-C:\Users\44300\AppData\Local\Temp\ccLL0leh.s:397    .text.HAL_CRC_GetState:00000000 HAL_CRC_GetState
+C:\Users\44300\AppData\Local\Temp\ccezGegt.s:21     .text.HAL_CRC_MspInit:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccezGegt.s:27     .text.HAL_CRC_MspInit:00000000 HAL_CRC_MspInit
+C:\Users\44300\AppData\Local\Temp\ccezGegt.s:42     .text.HAL_CRC_Init:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccezGegt.s:48     .text.HAL_CRC_Init:00000000 HAL_CRC_Init
+C:\Users\44300\AppData\Local\Temp\ccezGegt.s:107    .text.HAL_CRC_MspDeInit:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccezGegt.s:113    .text.HAL_CRC_MspDeInit:00000000 HAL_CRC_MspDeInit
+C:\Users\44300\AppData\Local\Temp\ccezGegt.s:128    .text.HAL_CRC_DeInit:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccezGegt.s:134    .text.HAL_CRC_DeInit:00000000 HAL_CRC_DeInit
+C:\Users\44300\AppData\Local\Temp\ccezGegt.s:210    .text.HAL_CRC_Accumulate:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccezGegt.s:216    .text.HAL_CRC_Accumulate:00000000 HAL_CRC_Accumulate
+C:\Users\44300\AppData\Local\Temp\ccezGegt.s:297    .text.HAL_CRC_Calculate:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccezGegt.s:303    .text.HAL_CRC_Calculate:00000000 HAL_CRC_Calculate
+C:\Users\44300\AppData\Local\Temp\ccezGegt.s:390    .text.HAL_CRC_GetState:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccezGegt.s:396    .text.HAL_CRC_GetState:00000000 HAL_CRC_GetState
 
 NO UNDEFINED SYMBOLS

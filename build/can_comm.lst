@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -27,7 +27,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
   24              		.thumb_func
   26              	CANCommResetRx:
   27              	.LVL0:
-  28              	.LFB238:
+  28              	.LFB242:
    1:modules/can_comm/can_comm.c **** #include "can_comm.h"
    2:modules/can_comm/can_comm.c **** #include "memory.h"
    3:modules/can_comm/can_comm.c **** #include "stdlib.h"
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
   40              		.loc 1 16 5 is_stmt 1 view .LVU2
   41 0004 90F8C520 		ldrb	r2, [r0, #197]	@ zero_extendqisi2
   42 0008 0021     		movs	r1, #0
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 2
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s 			page 2
 
 
   43 000a 4830     		adds	r0, r0, #72
@@ -80,7 +80,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
   56 001a 10BD     		pop	{r4, pc}
   57              		.loc 1 19 1 view .LVU9
   58              		.cfi_endproc
-  59              	.LFE238:
+  59              	.LFE242:
   61              		.section	.text.CANCommLostCallback,"ax",%progbits
   62              		.align	1
   63              		.syntax unified
@@ -88,7 +88,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
   65              		.thumb_func
   67              	CANCommLostCallback:
   68              	.LVL3:
-  69              	.LFB240:
+  69              	.LFB244:
   20:modules/can_comm/can_comm.c **** 
   21:modules/can_comm/can_comm.c **** /**
   22:modules/can_comm/can_comm.c ****  * @brief cancomm的接收回调函数
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
   46:modules/can_comm/can_comm.c ****             CANCommResetRx(comm);
   47:modules/can_comm/can_comm.c ****             return; // 重置状态然后返回
   48:modules/can_comm/can_comm.c ****         }
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 3
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s 			page 3
 
 
   49:modules/can_comm/can_comm.c **** 
@@ -170,7 +170,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
   86              		.loc 1 78 1 is_stmt 0 view .LVU15
   87 0006 08BD     		pop	{r3, pc}
   88              		.cfi_endproc
-  89              	.LFE240:
+  89              	.LFE244:
   91              		.section	.text.CANCommRxCallback,"ax",%progbits
   92              		.align	1
   93              		.syntax unified
@@ -178,10 +178,10 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
   95              		.thumb_func
   97              	CANCommRxCallback:
   98              	.LVL6:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 4
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s 			page 4
 
 
-  99              	.LFB239:
+  99              	.LFB243:
   27:modules/can_comm/can_comm.c ****     CANCommInstance *comm = (CANCommInstance *)_instance->id; // 注意写法,将can instance的id�
  100              		.loc 1 27 1 is_stmt 1 view -0
  101              		.cfi_startproc
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
  138 0020 95F84710 		ldrb	r1, [r5, #71]	@ zero_extendqisi2
   44:modules/can_comm/can_comm.c ****         {
  139              		.loc 1 44 12 view .LVU31
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 5
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s 			page 5
 
 
  140 0024 8842     		cmp	r0, r1
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
   33:modules/can_comm/can_comm.c ****         {
  179              		.loc 1 33 42 view .LVU47
  180 005c 95F84630 		ldrb	r3, [r5, #70]	@ zero_extendqisi2
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 6
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s 			page 6
 
 
   33:modules/can_comm/can_comm.c ****         {
@@ -358,7 +358,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
  221 008a 2B44     		add	r3, r3, r5
  222 008c 93F84860 		ldrb	r6, [r3, #72]	@ zero_extendqisi2
   60:modules/can_comm/can_comm.c ****                 { // 数据量大的话考虑使用DMA
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 7
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s 			page 7
 
 
  223              		.loc 1 60 66 view .LVU62
@@ -394,7 +394,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
  247              	.LVL20:
  248 00be DFE7     		b	.L9
  249              		.cfi_endproc
- 250              	.LFE239:
+ 250              	.LFE243:
  252              		.section	.text.CANCommInit,"ax",%progbits
  253              		.align	1
  254              		.global	CANCommInit
@@ -403,7 +403,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
  257              		.thumb_func
  259              	CANCommInit:
  260              	.LVL21:
- 261              	.LFB241:
+ 261              	.LFB245:
   79:modules/can_comm/can_comm.c **** 
   80:modules/can_comm/can_comm.c **** CANCommInstance *CANCommInit(CANComm_Init_Config_s *comm_config)
   81:modules/can_comm/can_comm.c **** {
@@ -418,7 +418,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
  270              		.cfi_offset 4, -12
  271              		.cfi_offset 5, -8
  272              		.cfi_offset 14, -4
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 8
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s 			page 8
 
 
  273 0002 85B0     		sub	sp, sp, #20
@@ -478,7 +478,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
   91:modules/can_comm/can_comm.c ****     ins->raw_sendbuf[comm_config->send_data_len + CAN_COMM_OFFSET_BYTES - 1] = CAN_COMM_TAIL;
  318              		.loc 1 91 5 is_stmt 1 view .LVU91
  319              		.loc 1 91 73 is_stmt 0 view .LVU92
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 9
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s 			page 9
 
 
  320 0030 0333     		adds	r3, r3, #3
@@ -538,7 +538,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
  360              		.loc 1 104 1 is_stmt 0 view .LVU109
  361 0064 2046     		mov	r0, r4
  362 0066 05B0     		add	sp, sp, #20
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 10
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s 			page 10
 
 
  363              	.LCFI5:
@@ -553,7 +553,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
  372 006c 00000000 		.word	CANCommRxCallback
  373 0070 00000000 		.word	CANCommLostCallback
  374              		.cfi_endproc
- 375              	.LFE241:
+ 375              	.LFE245:
  377              		.section	.text.CANCommSend,"ax",%progbits
  378              		.align	1
  379              		.global	CANCommSend
@@ -562,7 +562,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
  382              		.thumb_func
  384              	CANCommSend:
  385              	.LVL29:
- 386              	.LFB242:
+ 386              	.LFB246:
  105:modules/can_comm/can_comm.c **** 
  106:modules/can_comm/can_comm.c **** void CANCommSend(CANCommInstance *instance, uint8_t *data)
  107:modules/can_comm/can_comm.c **** {
@@ -598,7 +598,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
  412              	.LVL31:
  112:modules/can_comm/can_comm.c ****     crc8 = crc_8(data, instance->send_data_len);
  413              		.loc 1 112 5 is_stmt 1 view .LVU119
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 11
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s 			page 11
 
 
  414              		.loc 1 112 12 is_stmt 0 view .LVU120
@@ -658,7 +658,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
  460              		.loc 1 120 9 discriminator 3 view .LVU137
  461 0042 3278     		ldrb	r2, [r6]	@ zero_extendqisi2
  462 0044 2144     		add	r1, r1, r4
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 12
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s 			page 12
 
 
  463 0046 2430     		adds	r0, r0, #36
@@ -697,7 +697,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
  489 0060 00000000 		.word	crc8.1
  490 0064 00000000 		.word	send_len.0
  491              		.cfi_endproc
- 492              	.LFE242:
+ 492              	.LFE246:
  494              		.section	.text.CANCommGet,"ax",%progbits
  495              		.align	1
  496              		.global	CANCommGet
@@ -706,7 +706,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
  499              		.thumb_func
  501              	CANCommGet:
  502              	.LVL41:
- 503              	.LFB243:
+ 503              	.LFB247:
  124:modules/can_comm/can_comm.c **** 
  125:modules/can_comm/can_comm.c **** void *CANCommGet(CANCommInstance *instance)
  126:modules/can_comm/can_comm.c **** {
@@ -718,7 +718,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
  127:modules/can_comm/can_comm.c ****     instance->update_flag = 0; // 读取后将更新flag置为0
  509              		.loc 1 127 5 view .LVU146
  510              		.loc 1 127 27 is_stmt 0 view .LVU147
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 13
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s 			page 13
 
 
  511 0000 0023     		movs	r3, #0
@@ -732,7 +732,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
  517              		.loc 1 129 1 view .LVU150
  518 0008 7047     		bx	lr
  519              		.cfi_endproc
- 520              	.LFE243:
+ 520              	.LFE247:
  522              		.section	.text.CANCommIsOnline,"ax",%progbits
  523              		.align	1
  524              		.global	CANCommIsOnline
@@ -741,7 +741,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
  527              		.thumb_func
  529              	CANCommIsOnline:
  530              	.LVL43:
- 531              	.LFB244:
+ 531              	.LFB248:
  130:modules/can_comm/can_comm.c **** 
  131:modules/can_comm/can_comm.c **** uint8_t CANCommIsOnline(CANCommInstance *instance)
  132:modules/can_comm/can_comm.c **** {
@@ -767,7 +767,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
  549              		.loc 1 134 1 view .LVU156
  550 000a 08BD     		pop	{r3, pc}
  551              		.cfi_endproc
- 552              	.LFE244:
+ 552              	.LFE248:
  554              		.section	.bss.send_len.0,"aw",%nobits
  557              	send_len.0:
  558 0000 00       		.space	1
@@ -778,7 +778,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
  565              	.Letext0:
  566              		.file 2 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
  567              		.file 3 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 14
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s 			page 14
 
 
  568              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
@@ -792,31 +792,31 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 1
  576              		.file 12 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/..
  577              		.file 13 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/..
  578              		.file 14 "<built-in>"
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s 			page 15
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s 			page 15
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 can_comm.c
-C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s:21     .text.CANCommResetRx:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s:26     .text.CANCommResetRx:00000000 CANCommResetRx
-C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s:62     .text.CANCommLostCallback:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s:67     .text.CANCommLostCallback:00000000 CANCommLostCallback
-C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s:92     .text.CANCommRxCallback:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s:97     .text.CANCommRxCallback:00000000 CANCommRxCallback
-C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s:253    .text.CANCommInit:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s:259    .text.CANCommInit:00000000 CANCommInit
-C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s:372    .text.CANCommInit:0000006c $d
-C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s:378    .text.CANCommSend:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s:384    .text.CANCommSend:00000000 CANCommSend
-C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s:489    .text.CANCommSend:00000060 $d
-C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s:562    .bss.crc8.1:00000000 crc8.1
-C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s:557    .bss.send_len.0:00000000 send_len.0
-C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s:495    .text.CANCommGet:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s:501    .text.CANCommGet:00000000 CANCommGet
-C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s:523    .text.CANCommIsOnline:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s:529    .text.CANCommIsOnline:00000000 CANCommIsOnline
-C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s:558    .bss.send_len.0:00000000 $d
-C:\Users\44300\AppData\Local\Temp\cc7jmRyb.s:563    .bss.crc8.1:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s:21     .text.CANCommResetRx:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s:26     .text.CANCommResetRx:00000000 CANCommResetRx
+C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s:62     .text.CANCommLostCallback:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s:67     .text.CANCommLostCallback:00000000 CANCommLostCallback
+C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s:92     .text.CANCommRxCallback:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s:97     .text.CANCommRxCallback:00000000 CANCommRxCallback
+C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s:253    .text.CANCommInit:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s:259    .text.CANCommInit:00000000 CANCommInit
+C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s:372    .text.CANCommInit:0000006c $d
+C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s:378    .text.CANCommSend:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s:384    .text.CANCommSend:00000000 CANCommSend
+C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s:489    .text.CANCommSend:00000060 $d
+C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s:562    .bss.crc8.1:00000000 crc8.1
+C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s:557    .bss.send_len.0:00000000 send_len.0
+C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s:495    .text.CANCommGet:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s:501    .text.CANCommGet:00000000 CANCommGet
+C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s:523    .text.CANCommIsOnline:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s:529    .text.CANCommIsOnline:00000000 CANCommIsOnline
+C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s:558    .bss.send_len.0:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccDm1hqY.s:563    .bss.crc8.1:00000000 $d
 
 UNDEFINED SYMBOLS
 memset

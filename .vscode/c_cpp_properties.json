@@ -57,6 +57,8 @@
                 "${workspaceFolder}/modules/message_center",
                 "${workspaceFolder}/modules/daemon",
                 "${workspaceFolder}/modules/alarm",
+                "${workspaceFolder}/modules/light_gate",
+                "${workspaceFolder}/modules/Math",
                 "${workspaceFolder}/modules",
                 "${workspaceFolder}/Middlewares/ST/ARM/DSP/Inc"
             ],

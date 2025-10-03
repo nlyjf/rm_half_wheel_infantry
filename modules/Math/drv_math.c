@@ -185,3 +185,16 @@ float Math_Int_To_Float(int32_t x, int32_t Int_1, int32_t Int_2, float Float_1, 
     float out = tmp * (Float_2 - Float_1) + Float_1;
     return (out);
 }
+float Math_Modulus_Normalization(float x, float modulus)
+{
+    float tmp;
+
+    tmp = fmod(x + modulus / 2.0f, modulus);
+
+    if (tmp < 0.0f)
+    {
+        tmp += modulus;
+    }
+
+    return (tmp - modulus / 2.0f);
+}

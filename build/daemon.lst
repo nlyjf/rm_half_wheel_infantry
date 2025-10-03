@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 1
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -28,7 +28,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 1
   25              		.thumb_func
   27              	DaemonRegister:
   28              	.LVL0:
-  29              	.LFB238:
+  29              	.LFB242:
    1:modules/daemon/daemon.c **** #include "daemon.h"
    2:modules/daemon/daemon.c **** #include "bsp_dwt.h" // 后续通过定时器来计时?
    3:modules/daemon/daemon.c **** #include "stdlib.h"
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 1
   43 0004 1020     		movs	r0, #16
   44              	.LVL1:
   45              		.loc 1 13 50 view .LVU4
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 2
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s 			page 2
 
 
   46 0006 FFF7FEFF 		bl	malloc
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 1
   91 0032 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
   92 0034 591C     		adds	r1, r3, #1
   93 0036 1170     		strb	r1, [r2]
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 3
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s 			page 3
 
 
   94              		.loc 1 22 29 discriminator 4 view .LVU26
@@ -137,7 +137,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 1
  105 0040 00000000 		.word	idx
  106 0044 00000000 		.word	daemon_instances
  107              		.cfi_endproc
- 108              	.LFE238:
+ 108              	.LFE242:
  110              		.section	.text.DaemonReload,"ax",%progbits
  111              		.align	1
  112              		.global	DaemonReload
@@ -146,7 +146,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 1
  115              		.thumb_func
  117              	DaemonReload:
  118              	.LVL4:
- 119              	.LFB239:
+ 119              	.LFB243:
   25:modules/daemon/daemon.c **** 
   26:modules/daemon/daemon.c **** /* "喂狗"函数 */
   27:modules/daemon/daemon.c **** void DaemonReload(DaemonInstance *instance)
@@ -166,7 +166,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 1
  130              		.loc 1 30 1 view .LVU34
  131 0004 7047     		bx	lr
  132              		.cfi_endproc
- 133              	.LFE239:
+ 133              	.LFE243:
  135              		.section	.text.DaemonIsOnline,"ax",%progbits
  136              		.align	1
  137              		.global	DaemonIsOnline
@@ -175,10 +175,10 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 1
  140              		.thumb_func
  142              	DaemonIsOnline:
  143              	.LVL5:
- 144              	.LFB240:
+ 144              	.LFB244:
   31:modules/daemon/daemon.c **** 
   32:modules/daemon/daemon.c **** uint8_t DaemonIsOnline(DaemonInstance *instance)
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 4
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s 			page 4
 
 
   33:modules/daemon/daemon.c **** {
@@ -199,7 +199,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 1
  157 0006 0120     		movne	r0, #1
  158 0008 7047     		bx	lr
  159              		.cfi_endproc
- 160              	.LFE240:
+ 160              	.LFE244:
  162              		.section	.text.DaemonTask,"ax",%progbits
  163              		.align	1
  164              		.global	DaemonTask
@@ -207,7 +207,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 1
  166              		.thumb
  167              		.thumb_func
  169              	DaemonTask:
- 170              	.LFB241:
+ 170              	.LFB245:
   36:modules/daemon/daemon.c **** 
   37:modules/daemon/daemon.c **** void DaemonTask()
   38:modules/daemon/daemon.c **** {
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 1
   43:modules/daemon/daemon.c ****         dins = daemon_instances[i];
   44:modules/daemon/daemon.c ****         if (dins->temp_count > 0) // 如果计数器还有值,说明上一次喂狗后还没有超�
   45:modules/daemon/daemon.c ****             dins->temp_count--;
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 5
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s 			page 5
 
 
   46:modules/daemon/daemon.c ****         else if (dins->callback) // 等于零说明超时了,调用回调函数(如果有的话)
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 1
   51:modules/daemon/daemon.c ****     }
   52:modules/daemon/daemon.c **** }
  230              		.loc 1 52 1 view .LVU59
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 6
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s 			page 6
 
 
  231 002a 10BD     		pop	{r4, pc}
@@ -310,7 +310,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 1
  237 002c 00000000 		.word	idx
  238 0030 00000000 		.word	daemon_instances
  239              		.cfi_endproc
- 240              	.LFE241:
+ 240              	.LFE245:
  242              		.section	.bss.idx,"aw",%nobits
  245              	idx:
  246 0000 00       		.space	1
@@ -330,25 +330,25 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 1
  258              		.file 5 "modules/daemon/daemon.h"
  259              		.file 6 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
  260              		.file 7 "C:\\ST\\STM32CubeCLT_1.17.0\\GNU-tools-for-STM32\\bin/../lib/gcc/arm-none-eabi/12.3.1/../
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc7N91ee.s 			page 7
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s 			page 7
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 daemon.c
-C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:21     .text.DaemonRegister:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:27     .text.DaemonRegister:00000000 DaemonRegister
-C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:105    .text.DaemonRegister:00000040 $d
-C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:245    .bss.idx:00000000 idx
-C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:251    .bss.daemon_instances:00000000 daemon_instances
-C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:111    .text.DaemonReload:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:117    .text.DaemonReload:00000000 DaemonReload
-C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:136    .text.DaemonIsOnline:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:142    .text.DaemonIsOnline:00000000 DaemonIsOnline
-C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:163    .text.DaemonTask:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:169    .text.DaemonTask:00000000 DaemonTask
-C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:237    .text.DaemonTask:0000002c $d
-C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:246    .bss.idx:00000000 $d
-C:\Users\44300\AppData\Local\Temp\cc7N91ee.s:248    .bss.daemon_instances:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s:21     .text.DaemonRegister:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s:27     .text.DaemonRegister:00000000 DaemonRegister
+C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s:105    .text.DaemonRegister:00000040 $d
+C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s:245    .bss.idx:00000000 idx
+C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s:251    .bss.daemon_instances:00000000 daemon_instances
+C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s:111    .text.DaemonReload:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s:117    .text.DaemonReload:00000000 DaemonReload
+C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s:136    .text.DaemonIsOnline:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s:142    .text.DaemonIsOnline:00000000 DaemonIsOnline
+C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s:163    .text.DaemonTask:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s:169    .text.DaemonTask:00000000 DaemonTask
+C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s:237    .text.DaemonTask:0000002c $d
+C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s:246    .bss.idx:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccrWh2H5.s:248    .bss.daemon_instances:00000000 $d
 
 UNDEFINED SYMBOLS
 malloc

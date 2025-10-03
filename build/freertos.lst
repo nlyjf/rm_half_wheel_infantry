@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s 			page 1
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -28,7 +28,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s 			page 1
   25              		.thumb_func
   27              	StartDefaultTask:
   28              	.LVL0:
-  29              	.LFB242:
+  29              	.LFB246:
    1:Src/freertos.c **** /* USER CODE BEGIN Header */
    2:Src/freertos.c **** /**
    3:Src/freertos.c ****  ******************************************************************************
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s 			page 1
   27:Src/freertos.c **** /* USER CODE BEGIN Includes */
   28:Src/freertos.c **** 
   29:Src/freertos.c **** /* USER CODE END Includes */
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s 			page 2
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s 			page 2
 
 
   30:Src/freertos.c **** 
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s 			page 1
   84:Src/freertos.c ****   /* USER CODE BEGIN Init */
   85:Src/freertos.c **** 
   86:Src/freertos.c ****   /* USER CODE END Init */
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s 			page 3
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s 			page 3
 
 
   87:Src/freertos.c **** 
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s 			page 1
  128:Src/freertos.c ****   osThreadTerminate(NULL); // 避免空置和切换占用cpu
   43              		.loc 1 128 3 view .LVU3
   44 0006 0020     		movs	r0, #0
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s 			page 4
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s 			page 4
 
 
   45 0008 FFF7FEFF 		bl	osThreadTerminate
@@ -188,7 +188,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s 			page 1
   47              		.loc 1 130 1 is_stmt 0 view .LVU4
   48 000c 08BD     		pop	{r3, pc}
   49              		.cfi_endproc
-  50              	.LFE242:
+  50              	.LFE246:
   52              		.section	.text.vApplicationGetIdleTaskMemory,"ax",%progbits
   53              		.align	1
   54              		.global	vApplicationGetIdleTaskMemory
@@ -197,7 +197,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s 			page 1
   57              		.thumb_func
   59              	vApplicationGetIdleTaskMemory:
   60              	.LVL3:
-  61              	.LFB240:
+  61              	.LFB244:
   70:Src/freertos.c ****   *ppxIdleTaskTCBBuffer = &xIdleTaskTCBBuffer;
   62              		.loc 1 70 1 is_stmt 1 view -0
   63              		.cfi_startproc
@@ -231,18 +231,18 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s 			page 1
   84 0010 00000000 		.word	xIdleTaskTCBBuffer
   85 0014 00000000 		.word	xIdleStack
   86              		.cfi_endproc
-  87              	.LFE240:
+  87              	.LFE244:
   89              		.section	.text.MX_FREERTOS_Init,"ax",%progbits
   90              		.align	1
   91              		.global	MX_FREERTOS_Init
   92              		.syntax unified
   93              		.thumb
   94              		.thumb_func
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s 			page 5
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s 			page 5
 
 
   96              	MX_FREERTOS_Init:
-  97              	.LFB241:
+  97              	.LFB245:
   83:Src/freertos.c ****   /* USER CODE BEGIN Init */
   98              		.loc 1 83 29 is_stmt 1 view -0
   99              		.cfi_startproc
@@ -289,7 +289,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s 			page 1
  135 0028 00000000 		.word	.LANCHOR0
  136 002c 00000000 		.word	defaultTaskHandle
  137              		.cfi_endproc
- 138              	.LFE241:
+ 138              	.LFE245:
  140              		.section	.rodata.str1.4,"aMS",%progbits,1
  141              		.align	2
  142              	.LC0:
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s 			page 1
  143      61736B00 
  144              		.section	.bss.xIdleStack,"aw",%nobits
  145              		.align	2
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s 			page 6
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s 			page 6
 
 
  148              	xIdleStack:
@@ -340,27 +340,27 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s 			page 1
  180              		.file 5 "Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h"
  181              		.file 6 "Middlewares/Third_Party/FreeRTOS/Source/include/task.h"
  182              		.file 7 "Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h"
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s 			page 7
+ARM GAS  C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s 			page 7
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 freertos.c
-C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s:21     .text.StartDefaultTask:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s:27     .text.StartDefaultTask:00000000 StartDefaultTask
-C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s:53     .text.vApplicationGetIdleTaskMemory:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s:59     .text.vApplicationGetIdleTaskMemory:00000000 vApplicationGetIdleTaskMemory
-C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s:84     .text.vApplicationGetIdleTaskMemory:00000010 $d
-C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s:154    .bss.xIdleTaskTCBBuffer:00000000 xIdleTaskTCBBuffer
-C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s:148    .bss.xIdleStack:00000000 xIdleStack
-C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s:90     .text.MX_FREERTOS_Init:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s:96     .text.MX_FREERTOS_Init:00000000 MX_FREERTOS_Init
-C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s:135    .text.MX_FREERTOS_Init:00000028 $d
-C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s:161    .bss.defaultTaskHandle:00000000 defaultTaskHandle
-C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s:141    .rodata.str1.4:00000000 $d
-C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s:145    .bss.xIdleStack:00000000 $d
-C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s:151    .bss.xIdleTaskTCBBuffer:00000000 $d
-C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s:158    .bss.defaultTaskHandle:00000000 $d
-C:\Users\44300\AppData\Local\Temp\cclcZ0Na.s:164    .rodata:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s:21     .text.StartDefaultTask:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s:27     .text.StartDefaultTask:00000000 StartDefaultTask
+C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s:53     .text.vApplicationGetIdleTaskMemory:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s:59     .text.vApplicationGetIdleTaskMemory:00000000 vApplicationGetIdleTaskMemory
+C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s:84     .text.vApplicationGetIdleTaskMemory:00000010 $d
+C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s:154    .bss.xIdleTaskTCBBuffer:00000000 xIdleTaskTCBBuffer
+C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s:148    .bss.xIdleStack:00000000 xIdleStack
+C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s:90     .text.MX_FREERTOS_Init:00000000 $t
+C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s:96     .text.MX_FREERTOS_Init:00000000 MX_FREERTOS_Init
+C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s:135    .text.MX_FREERTOS_Init:00000028 $d
+C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s:161    .bss.defaultTaskHandle:00000000 defaultTaskHandle
+C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s:141    .rodata.str1.4:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s:145    .bss.xIdleStack:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s:151    .bss.xIdleTaskTCBBuffer:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s:158    .bss.defaultTaskHandle:00000000 $d
+C:\Users\44300\AppData\Local\Temp\ccJjUN4o.s:164    .rodata:00000000 $d
 
 UNDEFINED SYMBOLS
 MX_USB_DEVICE_Init
