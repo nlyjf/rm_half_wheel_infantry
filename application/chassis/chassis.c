@@ -53,13 +53,36 @@ void ChassisInit()
 {
     light_gate[left] = LightGateInit(Light_Gate_Left);
     light_gate[right] = LightGateInit(Light_Gate_Right);
-    for (int i = 0; i < 2; i++)
-    {
-        motor_steer[i] = (Motor_Steer_s *)malloc(sizeof(Motor_Steer_s));
-        motor_wheel[i] = (Motor_Wheel_s *)malloc(sizeof(Motor_Wheel_s));
-    }
-    
-    Motor_Init_Config_s chassis_motor_config = {
+    Motor_Init_Config_s motor_steer_config = {
+        .can_init_config.can_handle = &hcan1,
+        .controller_param_init_config = {
+            .speed_PID = {
+                .Kp = 8, // 4.5
+                .Ki = 5,  // 0
+                .Kd = 0,  // 0
+                .IntegralLimit = 45000,
+                .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
+                .MaxOut = 50000,
+            },
+            .current_PID = {
+                .Kp = 0.5, // 0.4
+                .Ki = 0.1,   // 0
+                .Kd = 0,
+                .IntegralLimit = 45000,
+                .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
+                .MaxOut = 50000,
+            },
+        },
+        .controller_setting_init_config = {
+            .angle_feedback_source = MOTOR_FEED,
+            .speed_feedback_source = MOTOR_FEED,
+            .outer_loop_type = ANGLE_LOOP,
+            .close_loop_type = ANGLE_LOOP|SPEED_LOOP | CURRENT_LOOP,
+            
+        },
+        .motor_type = M3508,
+    };
+    Motor_Init_Config_s motor_wheel_config = {
         .can_init_config.can_handle = &hcan1,
         .controller_param_init_config = {
             .speed_PID = {
@@ -88,24 +111,19 @@ void ChassisInit()
         },
         .motor_type = LK7015,
     };
+    for (int i = 0; i < 2; i++)
+    {
+        motor_steer[i] = (Motor_Steer_s *)malloc(sizeof(Motor_Steer_s));
+        motor_steer_config.can_init_config.tx_id = i + 1;
+        motor_steer_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_NORMAL;
+        motor_steer[i]->motor = DJIMotorInit(&motor_steer_config);
+        motor_wheel[i] = (Motor_Wheel_s *)malloc(sizeof(Motor_Wheel_s));
+        motor_wheel_config.can_init_config.tx_id = i + 1;
+        motor_wheel_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_NORMAL;
+        motor_wheel[i]->motor = LKMotorInit(&motor_wheel_config);
+    }
     //  @todo: 当前还没有设置电机的正反转,仍然需要手动添加reference的正负号,需要电机module的支持,待修改.
-    chassis_motor_config.can_init_config.tx_id = 1;
-    chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE;
-    motor_wheel[left]->motor = LKMotorInit(&chassis_motor_config);
-
-    chassis_motor_config.can_init_config.tx_id = 2;
-    chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE;//
-    motor_wheel[right]->motor= LKMotorInit(&chassis_motor_config);
-
-    chassis_motor_config.can_init_config.tx_id = 1;
-    chassis_motor_config.motor_type=M3508;
-    chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE;//
-    motor_steer[left]->motor = DJIMotorInit(&chassis_motor_config);
-
-    chassis_motor_config.can_init_config.tx_id = 2;
-    chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE;
-    motor_steer[right]->motor = DJIMotorInit(&chassis_motor_config);
-
+    
     // referee_data = UITaskInit(&huart6,&ui_data); // 裁判系统初始化,会同时初始化UI
     
     SuperCap_Init_Config_s cap_conf = {
@@ -117,7 +135,27 @@ void ChassisInit()
     cap = SuperCapInit(&cap_conf); // 超级电容初始化
 
     //这里需要读取光电门
-
+    while(LightGateUpdate(light_gate[left])==0||LightGateUpdate(light_gate[right])==0)
+    {
+        int i=0;
+        if(LightGateUpdate(light_gate[i])==0)
+        {
+            DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->motor->measure.total_angle + 0.1f);
+        }
+        else
+        {
+            motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.total_angle=0;
+        }
+        i++;
+        if(LightGateUpdate(light_gate[i])!=true)
+        {
+            DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->motor->measure.total_angle + 0.1f);
+        }
+        else 
+        {
+            motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.total_angle=0;
+        }
+    }
     // 发布订阅初始化,如果为双板,则需要can comm来传递消息
 #ifdef CHASSIS_BOARD
     Chassis_IMU_data = INS_Init(); // 底盘IMU初始化
@@ -133,27 +171,6 @@ void ChassisInit()
     };
     chasiss_can_comm = CANCommInit(&comm_conf); // can comm初始化
 #endif                                          // CHASSIS_BOARD
-    while(LightGateUpdate(light_gate[left])!=true||LightGateUpdate(light_gate[right])!=true)
-    {
-        int i=0;
-        if(LightGateUpdate(light_gate[i])!=true)
-        {
-            DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->motor->measure.total_angle + 0.1f);
-        }
-        else 
-        {
-            motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.total_angle=0;
-        }
-        i++;
-        if(LightGateUpdate(light_gate[i])!=true)
-        {
-            DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->motor->measure.total_angle + 0.1f);
-        }
-        else 
-        {
-            motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.total_angle=0;
-        }
-    }
 #ifdef ONE_BOARD // 单板控制整车,则通过pubsub来传递消息
     chassis_sub = SubRegister("chassis_cmd", sizeof(Chassis_Ctrl_Cmd_s));
     chassis_pub = PubRegister("chassis_feed", sizeof(Chassis_Upload_Data_s));

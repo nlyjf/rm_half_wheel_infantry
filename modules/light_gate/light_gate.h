@@ -22,5 +22,5 @@ typedef struct {
     GPIO_PinState Init_state;     //初始读取状态
 } LightGateInstance;
 LightGateInstance *LightGateInit(uint16_t GPIO_Pin);
-bool LightGateUpdate(LightGateInstance *instance);
+uint8_t LightGateUpdate(LightGateInstance *instance);
 #endif

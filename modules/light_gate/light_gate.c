@@ -5,21 +5,23 @@ LightGateInstance *LightGateInit(uint16_t GPIO_Pin)//因为3pin可配置io口只
 {
     
     LightGateInstance *instance = (LightGateInstance*)malloc(sizeof(LightGateInstance));
+    memset(instance, 0, sizeof(LightGateInstance));
     instance->gpio_instance = GPIO_Pin;
     instance->Init_state = HAL_GPIO_ReadPin(GPIOC,instance->gpio_instance);
     instance-> now_state = HAL_GPIO_ReadPin(GPIOC,instance->gpio_instance);
     return instance;
 }
 
-bool LightGateUpdate(LightGateInstance *instance)
+uint8_t LightGateUpdate(LightGateInstance *instance)
 {
     instance->now_state = HAL_GPIO_ReadPin(GPIOC,instance->gpio_instance);
-    if(instance->now_state == instance->Init_state)
+    if(instance->now_state ==1 && instance->Init_state==0)
     {
-        return false;
+        return 1;
     }
-    else
+    else if(instance->now_state ==0 && instance->Init_state==1)
     {
-        return true;
+        return 2;
     }
+    return 0;
 }
