@@ -8,12 +8,7 @@
  * @copyright Copyright (c) 2025
  * 
  */
-#include "stm32f4xx_hal_def.h"
-#include "general_def.h"
-#include "stdint.h"
-
 #include "light_gate.h"
-#include "main.h"
 LightGateInstance *lightgate_init(LightGateInstance *light_gate)
 {
     LightGateInstance *instance = (LightGateInstance*)malloc(sizeof(LightGateInstance));

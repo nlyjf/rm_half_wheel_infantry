@@ -11,11 +11,12 @@
 #ifndef LIGHT_GATE_H
 #define LIGHT_GATE_H
 
-#define LIGHT_GATE_CNT 2
+#include "stm32f4xx_hal_def.h"
+#include "general_def.h"
+#include "stdint.h"
+
 #define BLOCK_TO_UNBLOCK 0
 #define UNBLOCK_TO_BLOCK 1
-#define LEFT 0
-#define RIGHT 1
 
 typedef struct { 
     uint8_t gpio_port;
@@ -30,4 +31,5 @@ typedef enum {
     GATE_BLOCK_TO_UNBLOCK,
     GATE_UNBLOCK_TO_BLOCK,
 } Gate_Change_State_e;
+
 #endif // !LIGHT_GATE_H

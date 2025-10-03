@@ -5,6 +5,7 @@
 #include "robot_def.h"
 #include "dji_motor.h"
 #include "super_cap.h"
+#include "light_gate.h"
 #include "message_center.h"
 #include "referee_task.h"
 #include <stdio.h>
