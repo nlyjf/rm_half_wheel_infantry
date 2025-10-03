@@ -16,11 +16,18 @@
 #include "referee_UI.h"
 #include "arm_math.h"
 
+#define STEER_MOTOR_ZERO_SPEED 500
+
 enum
 {
     left,
     right,
 };
+typedef enum {
+    ZERO_REVERSE = 0,
+    ZERO_FORWARD = 1
+} ZeroDirection_e;
+
 typedef struct
 {
     LKMotorInstance *motor;    //目前轮向电机我们只选了翎控
@@ -30,6 +37,7 @@ typedef struct
 typedef struct
 {
     DJIMotorInstance *motor;    //目前舵向电机我们只选了DJI电机
+    ZeroDirection_e zero_direction;        //舵向电机零点方向
     float Target_Steer_Angle;  //目标舵向电机的角度
     float Now_Steer_Angle;     //当前舵向电机的角度
 } Motor_Steer_s;        //舵向电机类
