@@ -63,13 +63,14 @@ void Error_Handler(void);
 #define IMU_TEMP_GPIO_Port GPIOF
 #define LED_R_Pin GPIO_PIN_12
 #define LED_R_GPIO_Port GPIOH
-#define INT_MAG_Pin GPIO_PIN_3
-#define INT_MAG_GPIO_Port GPIOG
-#define INT_MAG_EXTI_IRQn EXTI3_IRQn
 #define LED_G_Pin GPIO_PIN_11
 #define LED_G_GPIO_Port GPIOH
 #define LED_B_Pin GPIO_PIN_10
 #define LED_B_GPIO_Port GPIOH
+#define light_gate_l_Pin GPIO_PIN_2
+#define light_gate_l_GPIO_Port GPIOC
+#define light_gate_r_Pin GPIO_PIN_3
+#define light_gate_r_GPIO_Port GPIOC
 #define BUZZER_Pin GPIO_PIN_14
 #define BUZZER_GPIO_Port GPIOD
 #define KEY_Pin GPIO_PIN_0

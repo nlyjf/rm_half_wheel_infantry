@@ -20,7 +20,10 @@
         "chassis.h": "c",
         "bsp_dwt.h": "c",
         "arm_math.h": "c",
-        "lk_motor.h": "c"
+        "lk_motor.h": "c",
+        "gpio.h": "c",
+        "cstdlib": "c",
+        "dji_motor.h": "c"
     },
     // "terminal.integrated.defaultProfile.windows": "mysys2-mingw64", // 若希望为默认终端可以加入这一句
     "terminal.integrated.profiles.windows": {
