@@ -21,8 +21,7 @@ static referee_info_t* referee_data;
 
 // dwt定时,计算冷却用
 static float hibernate_time = 0, dead_time = 0;
-float i= 0.0;
-float j= 0;
+
 void ShootInit()
 {
 

@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5WaCMm.s 			page 1
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc2BWA5z.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,11 +58,14 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5WaCMm.s 			page 1
   41              		.loc 1 15 5 view .LVU2
   42 0006 FFF7FEFF 		bl	JZMotorControl
   43              	.LVL1:
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5WaCMm.s 			page 2
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc2BWA5z.s 			page 2
 
 
   16:modules/motor/motor_task.c ****     /* 如果有对应的电机则取消注释,可以加入条件编译或者register对应的idx�
-  17:modules/motor/motor_task.c ****     //LKMotorControl();
+  17:modules/motor/motor_task.c ****     LKMotorControl();
+  44              		.loc 1 17 5 view .LVU3
+  45 000a FFF7FEFF 		bl	LKMotorControl
+  46              	.LVL2:
   18:modules/motor/motor_task.c **** 
   19:modules/motor/motor_task.c ****     // legacy support
   20:modules/motor/motor_task.c ****     // 由于ht04电机的反馈方式为接收到一帧消息后立刻回传,以此方式连续发
@@ -72,22 +75,24 @@ ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5WaCMm.s 			page 1
   24:modules/motor/motor_task.c **** 
   25:modules/motor/motor_task.c ****     //StepMotorControl();
   26:modules/motor/motor_task.c **** }
-  44              		.loc 1 26 1 is_stmt 0 view .LVU3
-  45 000a 08BD     		pop	{r3, pc}
-  46              		.cfi_endproc
-  47              	.LFE275:
-  49              		.text
-  50              	.Letext0:
-  51              		.file 2 "modules/motor/JZmotor/jz_motor.h"
-  52              		.file 3 "modules/motor/DJImotor/dji_motor.h"
-ARM GAS  C:\Users\44300\AppData\Local\Temp\cc5WaCMm.s 			page 3
+  47              		.loc 1 26 1 is_stmt 0 view .LVU4
+  48 000e 08BD     		pop	{r3, pc}
+  49              		.cfi_endproc
+  50              	.LFE275:
+  52              		.text
+  53              	.Letext0:
+  54              		.file 2 "modules/motor/LKmotor/LK_motor.h"
+  55              		.file 3 "modules/motor/JZmotor/jz_motor.h"
+  56              		.file 4 "modules/motor/DJImotor/dji_motor.h"
+ARM GAS  C:\Users\44300\AppData\Local\Temp\cc2BWA5z.s 			page 3
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 motor_task.c
-C:\Users\44300\AppData\Local\Temp\cc5WaCMm.s:21     .text.MotorControlTask:00000000 $t
-C:\Users\44300\AppData\Local\Temp\cc5WaCMm.s:27     .text.MotorControlTask:00000000 MotorControlTask
+C:\Users\44300\AppData\Local\Temp\cc2BWA5z.s:21     .text.MotorControlTask:00000000 $t
+C:\Users\44300\AppData\Local\Temp\cc2BWA5z.s:27     .text.MotorControlTask:00000000 MotorControlTask
 
 UNDEFINED SYMBOLS
 DJIMotorControl
 JZMotorControl
+LKMotorControl
