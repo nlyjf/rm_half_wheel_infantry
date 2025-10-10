@@ -67,10 +67,10 @@ void Error_Handler(void);
 #define LED_G_GPIO_Port GPIOH
 #define LED_B_Pin GPIO_PIN_10
 #define LED_B_GPIO_Port GPIOH
-#define Light_Gate_Left GPIO_PIN_2
-#define Light_Gate_Left_GPIO_Port GPIOC
-#define Light_Gate_Right GPIO_PIN_3
-#define Light_Gate_Right_GPIO_Port GPIOC
+#define light_gate_l_Pin GPIO_PIN_2
+#define light_gate_l_GPIO_Port GPIOC
+#define light_gate_r_Pin GPIO_PIN_3
+#define light_gate_r_GPIO_Port GPIOC
 #define BUZZER_Pin GPIO_PIN_14
 #define BUZZER_GPIO_Port GPIOD
 #define KEY_Pin GPIO_PIN_0

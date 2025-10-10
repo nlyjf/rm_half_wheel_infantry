@@ -1,19 +1,54 @@
-# Build outputs
-build/
-!build/.gitkeep
+# Prerequisites
+*.d
 
-# IDE files
-.vscode/
-*.swp
-*.swo
+# Object files
+*.o
+*.ko
+*.obj
+*.elf
 
-# Temporary files
-*.tmp
-*.temp
+# Linker output
+*.ilk
+*.map
+*.exp
 
-# Log files
-*.log
+# Precompiled Headers
+*.gch
+*.pch
 
-# OS generated files
-.DS_Store
-Thumbs.db
+# Libraries
+*.la
+*.lo
+
+# Shared objects (inc. Windows DLLs)
+*.dll
+*.so
+*.so.*
+*.dylib
+
+# Executables
+*.exe
+*.out
+*.app
+*.i*86
+*.x86_64
+
+# Debug files
+*.dSYM/
+*.su
+*.idb
+*.pdb
+
+# Kernel Module Compile Results
+*.mod*
+*.cmd
+.tmp_versions/
+modules.order
+Module.symvers
+Mkfile.old
+dkms.conf
+build
+./idea
+.vscode/.cortex-debug.peripherals.state.json
+.vscode/.cortex-debug.registers.state.json
+*.jdebug*

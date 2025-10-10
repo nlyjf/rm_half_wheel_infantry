@@ -2,7 +2,7 @@
  * @file chassis.c
  * @author NeoZeng neozng1@hnu.edu.cn
  * @brief 底盘应用,负责接收robot_cmd的控制命令并根据命令进行运动学解算,得到输出
- *        注意底盘采取右手系,对于平面视图,底盘纵向运动的正前方为x正方向;横向运动的右侧为y正方向
+ *        注意底盘采取右手系,对于平面视图,底盘纵向运动的正前方为x正方向;横向运动的左侧为y正方向
  *
  * @version 0.1
  * @date 2022-12-04
@@ -12,7 +12,6 @@
  */
 
 #include "chassis.h"
-
 
 /* 根据robot_def.h中的macro自动计算的参数 */
 #define HALF_WHEEL_BASE (WHEEL_BASE / 2.0f)     // 半轴距
@@ -87,15 +86,15 @@ void ChassisInit()
         .controller_param_init_config = {
             .speed_PID = {
                 .Kp = 8, // 4.5
-                .Ki = 5,  // 0
-                .Kd = 0,  // 0
+                .Ki = 5, // 0
+                .Kd = 0, // 0
                 .IntegralLimit = 45000,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .MaxOut = 50000,
             },
             .current_PID = {
                 .Kp = 0.5, // 0.4
-                .Ki = 0.1,   // 0
+                .Ki = 0.1, // 0
                 .Kd = 0,
                 .IntegralLimit = 45000,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
@@ -125,7 +124,7 @@ void ChassisInit()
     //  @todo: 当前还没有设置电机的正反转,仍然需要手动添加reference的正负号,需要电机module的支持,待修改.
     
     // referee_data = UITaskInit(&huart6,&ui_data); // 裁判系统初始化,会同时初始化UI
-    
+
     SuperCap_Init_Config_s cap_conf = {
         .can_config = {
             .can_handle = &hcan2,

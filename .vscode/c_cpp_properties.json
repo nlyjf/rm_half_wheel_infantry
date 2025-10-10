@@ -65,15 +65,11 @@
             "defines": [
                 "_DEBUG",
                 "UNICODE",
-                "_UNICODE",
-                "USE_HAL_DRIVER",
-                "STM32F407xx",
-                "ARM_MATH_CM4",
-                "DISABLE_LOG_SYSTEM"
+                "_UNICODE"
             ],
             "cStandard": "c17",
             "cppStandard": "gnu++14",
-            "intelliSenseMode": "windows-gcc-arm",
+            "intelliSenseMode": "windows-gcc-x86",
             "configurationProvider": "ms-vscode.makefile-tools"
         }
     ],
