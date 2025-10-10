@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s 			page 1
   43 0004 1020     		movs	r0, #16
   44              	.LVL1:
   45              		.loc 1 13 50 view .LVU4
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s 			page 2
 
 
   46 0006 FFF7FEFF 		bl	malloc
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s 			page 1
   91 0030 034A     		ldr	r2, .L5
   92 0032 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
   93 0034 591C     		adds	r1, r3, #1
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s 			page 3
 
 
   94 0036 1170     		strb	r1, [r2]
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s 			page 1
  144              	.LVL5:
  145              	.LFB244:
   31:modules/daemon/daemon.c **** 
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s 			page 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s 			page 4
 
 
   32:modules/daemon/daemon.c **** uint8_t DaemonIsOnline(DaemonInstance *instance)
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s 			page 1
   42:modules/daemon/daemon.c **** 
   43:modules/daemon/daemon.c ****         dins = daemon_instances[i];
   44:modules/daemon/daemon.c ****         if (dins->temp_count > 0) // 如果计数器还有值,说明上一次喂狗后还没有超�
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s 			page 5
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s 			page 5
 
 
   45:modules/daemon/daemon.c ****             dins->temp_count--;
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s 			page 1
   50:modules/daemon/daemon.c ****         }
   51:modules/daemon/daemon.c ****     }
   52:modules/daemon/daemon.c **** }
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s 			page 6
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s 			page 6
 
 
  231              		.loc 1 52 1 view .LVU60
@@ -331,25 +331,25 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s 			page 1
  259              		.file 5 "modules/daemon/daemon.h"
  260              		.file 6 "C:/msys64/mingw64/arm-none-eabi/include/string.h"
  261              		.file 7 "C:/msys64/mingw64/arm-none-eabi/include/stdlib.h"
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s 			page 7
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s 			page 7
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 daemon.c
-C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s:21     .text.DaemonRegister:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s:27     .text.DaemonRegister:00000000 DaemonRegister
-C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s:106    .text.DaemonRegister:00000040 $d
-C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s:246    .bss.idx:00000000 idx
-C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s:252    .bss.daemon_instances:00000000 daemon_instances
-C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s:112    .text.DaemonReload:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s:118    .text.DaemonReload:00000000 DaemonReload
-C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s:137    .text.DaemonIsOnline:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s:143    .text.DaemonIsOnline:00000000 DaemonIsOnline
-C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s:164    .text.DaemonTask:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s:170    .text.DaemonTask:00000000 DaemonTask
-C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s:238    .text.DaemonTask:0000002c $d
-C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s:247    .bss.idx:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\cc2r4DGf.s:249    .bss.daemon_instances:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s:21     .text.DaemonRegister:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s:27     .text.DaemonRegister:00000000 DaemonRegister
+C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s:106    .text.DaemonRegister:00000040 $d
+C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s:246    .bss.idx:00000000 idx
+C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s:252    .bss.daemon_instances:00000000 daemon_instances
+C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s:112    .text.DaemonReload:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s:118    .text.DaemonReload:00000000 DaemonReload
+C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s:137    .text.DaemonIsOnline:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s:143    .text.DaemonIsOnline:00000000 DaemonIsOnline
+C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s:164    .text.DaemonTask:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s:170    .text.DaemonTask:00000000 DaemonTask
+C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s:238    .text.DaemonTask:0000002c $d
+C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s:247    .bss.idx:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccUuAgff.s:249    .bss.daemon_instances:00000000 $d
 
 UNDEFINED SYMBOLS
 malloc

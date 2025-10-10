@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
   28:modules/motor/DJImotor/dji_motor.c ****     [5] = {.can_handle = &hcan2, .txconf.StdId = 0x2ff, .txconf.IDE = CAN_ID_STD, .txconf.RTR = CAN
   29:modules/motor/DJImotor/dji_motor.c **** };
   30:modules/motor/DJImotor/dji_motor.c **** 
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 2
 
 
   31:modules/motor/DJImotor/dji_motor.c **** /**
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
   62              		.loc 1 51 9 is_stmt 1 view .LVU10
   63              		.loc 1 51 12 is_stmt 0 view .LVU11
   64 0022 032B     		cmp	r3, #3
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 3
 
 
   65 0024 16D8     		bhi	.L4
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
   69:modules/motor/DJImotor/dji_motor.c ****         for (size_t i = 0; i < idx; ++i)
  101              		.loc 1 69 9 is_stmt 1 view .LVU28
  102              	.LBB2:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 4
 
 
  103              		.loc 1 69 14 view .LVU29
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  149 0072 47D9     		bls	.L1
   70:modules/motor/DJImotor/dji_motor.c ****         {
   71:modules/motor/DJImotor/dji_motor.c ****             if (dji_motor_instance[i]->motor_can_instance->can_handle == config->can_handle && dji_
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 5
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 5
 
 
  150              		.loc 1 71 13 view .LVU43
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
   84:modules/motor/DJImotor/dji_motor.c ****             motor_grouping = config->can_handle == &hcan1 ? 0 : 3;
  190              		.loc 1 84 28 view .LVU60
  191 009e 1A46     		mov	r2, r3
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 6
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 6
 
 
  192              		.loc 1 85 28 discriminator 2 view .LVU61
@@ -358,7 +358,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  231 00c0 0024     		movs	r4, #0
  232 00c2 EEE7     		b	.L12
  233              	.LVL21:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 7
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 7
 
 
  234              	.L11:
@@ -418,7 +418,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  280              		.loc 1 100 154 discriminator 1 view .LVU94
  281 00fa 8A68     		ldr	r2, [r1, #8]
  282              		.loc 1 100 93 discriminator 1 view .LVU95
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 8
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 8
 
 
  283 00fc 9042     		cmp	r0, r2
@@ -478,7 +478,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  115:modules/motor/DJImotor/dji_motor.c **** 
  116:modules/motor/DJImotor/dji_motor.c **** /**
  117:modules/motor/DJImotor/dji_motor.c ****  * @todo  是否可以简化多圈角度的计算？
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 9
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 9
 
 
  118:modules/motor/DJImotor/dji_motor.c ****  * @brief 根据返回的can_instance对反馈报文进行解析
@@ -538,7 +538,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  341              		.thumb
  342              		.thumb_func
  344              	DecodeDJIMotor:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 10
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 10
 
 
  345              	.LVL29:
@@ -598,7 +598,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  135:modules/motor/DJImotor/dji_motor.c ****     measure->angle_single_round = ECD_ANGLE_COEF_DJI * (float)measure->ecd;
  385              		.loc 1 135 5 is_stmt 1 view .LVU121
  135:modules/motor/DJImotor/dji_motor.c ****     measure->angle_single_round = ECD_ANGLE_COEF_DJI * (float)measure->ecd;
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 11
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 11
 
 
  386              		.loc 1 135 37 is_stmt 0 view .LVU122
@@ -658,7 +658,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  137:modules/motor/DJImotor/dji_motor.c ****                          RPM_2_ANGLE_PER_SEC * SPEED_SMOOTH_COEF * (float)((int16_t)(rxbuff[2] << 8
  424              		.loc 1 137 24 view .LVU139
  425 0070 C4ED037A 		vstr.32	s15, [r4, #12]
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 12
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 12
 
 
  139:modules/motor/DJImotor/dji_motor.c ****                             CURRENT_SMOOTH_COEF * (float)((int16_t)(rxbuff[4] << 8 | rxbuff[5]));
@@ -718,7 +718,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  145:modules/motor/DJImotor/dji_motor.c ****     else if (measure->ecd - measure->last_ecd < -4096)
  464              		.loc 1 145 16 is_stmt 0 view .LVU156
  465 00c2 A369     		ldr	r3, [r4, #24]
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 13
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 13
 
 
  145:modules/motor/DJImotor/dji_motor.c ****     else if (measure->ecd - measure->last_ecd < -4096)
@@ -778,7 +778,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  509              		.align	1
  510              		.global	DJIMotorChangeFeed
  511              		.syntax unified
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 14
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 14
 
 
  512              		.thumb
@@ -838,7 +838,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  522              		@ link register save eliminated.
  202:modules/motor/DJImotor/dji_motor.c ****     if (loop == ANGLE_LOOP)
  523              		.loc 1 202 5 view .LVU170
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 15
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 15
 
 
  524              		.loc 1 202 8 is_stmt 0 view .LVU171
@@ -898,7 +898,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  566 0002 80F8DF31 		strb	r3, [r0, #479]
  213:modules/motor/DJImotor/dji_motor.c **** }
  567              		.loc 1 213 1 view .LVU183
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 16
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 16
 
 
  568 0006 7047     		bx	lr
@@ -958,7 +958,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  619              	.LCFI4:
  620              		.cfi_def_cfa_offset 32
  621 0004 0546     		mov	r5, r0
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 17
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 17
 
 
  161:modules/motor/DJImotor/dji_motor.c ****     memset(instance, 0, sizeof(DJIMotorInstance));
@@ -1018,7 +1018,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  172:modules/motor/DJImotor/dji_motor.c ****     instance->motor_controller.other_speed_feedback_ptr = config->controller_param_init_config.othe
  664              		.loc 1 172 5 view .LVU202
  172:modules/motor/DJImotor/dji_motor.c ****     instance->motor_controller.other_speed_feedback_ptr = config->controller_param_init_config.othe
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 18
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 18
 
 
  665              		.loc 1 172 95 is_stmt 0 view .LVU203
@@ -1078,7 +1078,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  184:modules/motor/DJImotor/dji_motor.c **** 
  702              		.loc 1 184 34 discriminator 1 view .LVU221
  703 0084 C4F8D801 		str	r0, [r4, #472]
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 19
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 19
 
 
  187:modules/motor/DJImotor/dji_motor.c ****         .callback = DJIMotorLostCallback,
@@ -1138,7 +1138,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  746              		.align	2
  747              	.L44:
  748 00c0 00000000 		.word	DecodeDJIMotor
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 20
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 20
 
 
  749 00c4 00000000 		.word	DJIMotorLostCallback
@@ -1198,7 +1198,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  230:modules/motor/DJImotor/dji_motor.c **** }
  796              		.loc 1 230 1 view .LVU241
  797 0004 7047     		bx	lr
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 21
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 21
 
 
  798              		.cfi_endproc
@@ -1258,7 +1258,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  247:modules/motor/DJImotor/dji_motor.c ****         motor = dji_motor_instance[i];
  248:modules/motor/DJImotor/dji_motor.c ****         motor_setting = &motor->motor_settings;
  249:modules/motor/DJImotor/dji_motor.c ****         motor_controller = &motor->motor_controller;
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 22
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 22
 
 
  250:modules/motor/DJImotor/dji_motor.c ****         measure = &motor->measure;
@@ -1318,7 +1318,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  260:modules/motor/DJImotor/dji_motor.c ****                 pid_measure = *motor_controller->other_angle_feedback_ptr;
  874              		.loc 1 260 29 view .LVU269
  875 002c F4E7     		b	.L53
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 23
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 23
 
 
  876              	.LVL62:
@@ -1378,7 +1378,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  911              	.LVL66:
  912              	.L58:
  284:modules/motor/DJImotor/dji_motor.c ****         if (motor_setting->close_loop_type & CURRENT_LOOP)
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 24
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 24
 
 
  913              		.loc 1 284 9 is_stmt 1 view .LVU285
@@ -1438,7 +1438,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  952              		.loc 1 299 50 is_stmt 0 view .LVU302
  953 0090 0130     		adds	r0, r0, #1
  954              		.loc 1 299 55 view .LVU303
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 25
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 25
 
 
  955 0092 0244     		add	r2, r2, r0
@@ -1498,7 +1498,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  257:modules/motor/DJImotor/dji_motor.c ****         {
  994              		.loc 1 257 9 is_stmt 1 view .LVU319
  257:modules/motor/DJImotor/dji_motor.c ****         {
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 26
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 26
 
 
  995              		.loc 1 257 27 is_stmt 0 view .LVU320
@@ -1558,7 +1558,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  1033              	.L68:
  274:modules/motor/DJImotor/dji_motor.c ****             else // MOTOR_FEED
  1034              		.loc 1 274 17 is_stmt 1 view .LVU337
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 27
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 27
 
 
  274:modules/motor/DJImotor/dji_motor.c ****             else // MOTOR_FEED
@@ -1618,7 +1618,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  1077 0124 21F81C30 		strh	r3, [r1, ip, lsl #1]	@ unaligned
  1078              	.LVL83:
  1079              		.loc 1 303 13 view .LVU352
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 28
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 28
 
 
  1080 0128 BAE7     		b	.L61
@@ -1678,7 +1678,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  1123 0154 00000000 		.word	idx
  1124 0158 00000000 		.word	dji_motor_instance
  1125 015c 00000000 		.word	sender_enable_flag
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 29
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 29
 
 
  1126              		.cfi_endproc
@@ -1738,7 +1738,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  1171 00a8 00000000 		.space	6
  1171      0000
  1172 00ae 00000000 		.space	21
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 30
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 30
 
 
  1172      00000000 
@@ -1798,7 +1798,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  1205      00000000 
  1206              		.section	.bss.dji_motor_instance,"aw",%nobits
  1207              		.align	2
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 31
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 31
 
 
  1210              	dji_motor_instance:
@@ -1828,43 +1828,43 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 1
  1232              		.file 15 "C:/msys64/mingw64/arm-none-eabi/include/string.h"
  1233              		.file 16 "C:/msys64/mingw64/arm-none-eabi/include/stdlib.h"
  1234              		.file 17 "<built-in>"
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s 			page 32
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s 			page 32
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 dji_motor.c
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:21     .text.MotorSenderGrouping:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:26     .text.MotorSenderGrouping:00000000 MotorSenderGrouping
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:309    .text.MotorSenderGrouping:00000108 $d
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:1133   .bss.sender_enable_flag:00000000 sender_enable_flag
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:1215   .bss.idx:00000000 idx
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:1210   .bss.dji_motor_instance:00000000 dji_motor_instance
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:317    .text.DJIMotorLostCallback:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:322    .text.DJIMotorLostCallback:00000000 DJIMotorLostCallback
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:339    .text.DecodeDJIMotor:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:344    .text.DecodeDJIMotor:00000000 DecodeDJIMotor
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:500    .text.DecodeDJIMotor:000000f4 $d
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:509    .text.DJIMotorChangeFeed:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:515    .text.DJIMotorChangeFeed:00000000 DJIMotorChangeFeed
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:549    .text.DJIMotorStop:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:555    .text.DJIMotorStop:00000000 DJIMotorStop
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:573    .text.DJIMotorEnable:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:579    .text.DJIMotorEnable:00000000 DJIMotorEnable
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:597    .text.DJIMotorInit:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:603    .text.DJIMotorInit:00000000 DJIMotorInit
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:748    .text.DJIMotorInit:000000c0 $d
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:756    .text.DJIMotorOuterLoop:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:762    .text.DJIMotorOuterLoop:00000000 DJIMotorOuterLoop
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:779    .text.DJIMotorSetRef:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:785    .text.DJIMotorSetRef:00000000 DJIMotorSetRef
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:802    .text.DJIMotorControl:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:808    .text.DJIMotorControl:00000000 DJIMotorControl
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:1122   .text.DJIMotorControl:00000150 $d
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:1139   .data.sender_assignment:00000000 sender_assignment
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:1130   .bss.sender_enable_flag:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:1136   .data.sender_assignment:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:1207   .bss.dji_motor_instance:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccnxU0Ak.s:1216   .bss.idx:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:21     .text.MotorSenderGrouping:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:26     .text.MotorSenderGrouping:00000000 MotorSenderGrouping
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:309    .text.MotorSenderGrouping:00000108 $d
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:1133   .bss.sender_enable_flag:00000000 sender_enable_flag
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:1215   .bss.idx:00000000 idx
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:1210   .bss.dji_motor_instance:00000000 dji_motor_instance
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:317    .text.DJIMotorLostCallback:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:322    .text.DJIMotorLostCallback:00000000 DJIMotorLostCallback
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:339    .text.DecodeDJIMotor:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:344    .text.DecodeDJIMotor:00000000 DecodeDJIMotor
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:500    .text.DecodeDJIMotor:000000f4 $d
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:509    .text.DJIMotorChangeFeed:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:515    .text.DJIMotorChangeFeed:00000000 DJIMotorChangeFeed
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:549    .text.DJIMotorStop:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:555    .text.DJIMotorStop:00000000 DJIMotorStop
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:573    .text.DJIMotorEnable:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:579    .text.DJIMotorEnable:00000000 DJIMotorEnable
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:597    .text.DJIMotorInit:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:603    .text.DJIMotorInit:00000000 DJIMotorInit
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:748    .text.DJIMotorInit:000000c0 $d
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:756    .text.DJIMotorOuterLoop:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:762    .text.DJIMotorOuterLoop:00000000 DJIMotorOuterLoop
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:779    .text.DJIMotorSetRef:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:785    .text.DJIMotorSetRef:00000000 DJIMotorSetRef
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:802    .text.DJIMotorControl:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:808    .text.DJIMotorControl:00000000 DJIMotorControl
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:1122   .text.DJIMotorControl:00000150 $d
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:1139   .data.sender_assignment:00000000 sender_assignment
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:1130   .bss.sender_enable_flag:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:1136   .data.sender_assignment:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:1207   .bss.dji_motor_instance:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cckV2LWx.s:1216   .bss.idx:00000000 $d
 
 UNDEFINED SYMBOLS
 hcan1

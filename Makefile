@@ -144,7 +144,7 @@ modules/Math/drv_math.c \
 modules/light_gate/light_gate.c \
 modules/oled/oled.c \
 modules/referee/crc_ref.c \
-modules/referee/imageRoad.c\ \
+modules/referee/imageRoad.c \
 modules/referee/rm_referee.c \
 modules/referee/referee_UI.c \
 modules/referee/referee_task.c \

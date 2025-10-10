@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
   35              		.loc 1 21 11 is_stmt 0 view .LVU2
   36 0000 31EE601A 		vsub.f32	s2, s2, s1
   37              	.LVL1:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 2
 
 
   22:modules/motor/JZmotor/jz_motor.c ****     float offset = x_min;
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
   41:modules/motor/JZmotor/jz_motor.c ****     measure->position = measure->position;
   42:modules/motor/JZmotor/jz_motor.c ****     measure->position = (rx_buff[1] << 8) + rx_buff[2];
   43:modules/motor/JZmotor/jz_motor.c **** 
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 3
 
 
   44:modules/motor/JZmotor/jz_motor.c ****     //measure->angle_single_round = ECD_ANGLE_COEF_JZ * measure->position;
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
  108              		.cfi_offset 14, -4
  109 0002 0446     		mov	r4, r0
   34:modules/motor/JZmotor/jz_motor.c ****     JZMotorInstance *motor = (JZMotorInstance *)_instance->id;
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 4
 
 
  110              		.loc 1 34 5 is_stmt 1 view .LVU21
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
   46:modules/motor/JZmotor/jz_motor.c **** 
  147              		.loc 1 46 76 view .LVU39
  148 003c 1B09     		lsrs	r3, r3, #4
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 5
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 5
 
 
   46:modules/motor/JZmotor/jz_motor.c **** 
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
  191              	.LCFI1:
  192              		.cfi_def_cfa_offset 8
  193              		.cfi_offset 3, -8
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 6
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 6
 
 
  194              		.cfi_offset 14, -4
@@ -358,7 +358,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
   77:modules/motor/JZmotor/jz_motor.c ****     instance->motor_controller.other_angle_feedback_ptr = config->controller_param_init_config.othe
   78:modules/motor/JZmotor/jz_motor.c ****     instance->motor_controller.other_speed_feedback_ptr = config->controller_param_init_config.othe
   79:modules/motor/JZmotor/jz_motor.c ****     instance->motor_controller.current_feedforward_ptr = config->controller_param_init_config.curre
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 7
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 7
 
 
   80:modules/motor/JZmotor/jz_motor.c ****     instance->motor_controller.speed_feedforward_ptr = config->controller_param_init_config.speed_f
@@ -418,7 +418,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
  255              		@ args = 0, pretend = 0, frame = 0
  256              		@ frame_needed = 0, uses_anonymous_args = 0
  257              		@ link register save eliminated.
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 8
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 8
 
 
  110:modules/motor/JZmotor/jz_motor.c ****     motor->stop_flag = MOTOR_ENALBED;
@@ -478,7 +478,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
  306              	.LCFI2:
  307              		.cfi_def_cfa_offset 8
  308              		.cfi_offset 3, -8
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 9
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 9
 
 
  309              		.cfi_offset 14, -4
@@ -538,7 +538,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
   68:modules/motor/JZmotor/jz_motor.c ****     memset(instance, 0, sizeof(JZMotorInstance));
  360              		.loc 1 68 5 is_stmt 1 view .LVU83
   68:modules/motor/JZmotor/jz_motor.c ****     memset(instance, 0, sizeof(JZMotorInstance));
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 10
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 10
 
 
  361              		.loc 1 68 52 is_stmt 0 view .LVU84
@@ -598,7 +598,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
  403              		.loc 1 77 95 is_stmt 0 view .LVU96
  404 005c 2B68     		ldr	r3, [r5]
   77:modules/motor/JZmotor/jz_motor.c ****     instance->motor_controller.other_speed_feedback_ptr = config->controller_param_init_config.othe
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 11
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 11
 
 
  405              		.loc 1 77 57 view .LVU97
@@ -658,7 +658,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
  441 0088 0393     		str	r3, [sp, #12]
  442 008a 0223     		movs	r3, #2
  443 008c ADF80430 		strh	r3, [sp, #4]	@ movhi
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 12
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 12
 
 
  444 0090 144B     		ldr	r3, .L16+4
@@ -718,7 +718,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
  101:modules/motor/JZmotor/jz_motor.c **** 
  486              		.loc 1 101 1 is_stmt 0 view .LVU128
  487 00d6 2046     		mov	r0, r4
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 13
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 13
 
 
  488 00d8 05B0     		add	sp, sp, #20
@@ -778,7 +778,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
  539              		.thumb_func
  541              	JZMotorControl:
  542              	.LFB291:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 14
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 14
 
 
  128:modules/motor/JZmotor/jz_motor.c **** void JZMotorControl()
@@ -838,7 +838,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
  579 0010 54E0     		b	.L21
  580              	.L41:
  146:modules/motor/JZmotor/jz_motor.c **** 
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 15
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 15
 
 
  147:modules/motor/JZmotor/jz_motor.c ****         if ((setting->close_loop_type & ANGLE_LOOP) && setting->outer_loop_type == ANGLE_LOOP)
@@ -898,7 +898,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
  160:modules/motor/JZmotor/jz_motor.c ****                 pid_ref += *motor->motor_controller.speed_feedforward_ptr;
  161:modules/motor/JZmotor/jz_motor.c **** 
  162:modules/motor/JZmotor/jz_motor.c ****             if (setting->angle_feedback_source == OTHER_FEED)
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 16
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 16
 
 
  163:modules/motor/JZmotor/jz_motor.c ****                 pid_measure = *motor->motor_controller.other_speed_feedback_ptr;
@@ -958,7 +958,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
  654 0070 B8EEE70A 		vcvt.f32.s32	s0, s15
  655 0074 FFF7FEFF 		bl	float_to_uint
  656              	.LVL54:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 17
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 17
 
 
  181:modules/motor/JZmotor/jz_motor.c ****         if (motor->stop_flag == MOTOR_STOP)
@@ -1018,7 +1018,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
  701 00ae 53F82540 		ldr	r4, [r3, r5, lsl #2]
  702              	.LVL59:
  141:modules/motor/JZmotor/jz_motor.c ****         setting = &motor->motor_settings;
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 18
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 18
 
 
  703              		.loc 1 141 9 is_stmt 1 view .LVU193
@@ -1078,7 +1078,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
  159:modules/motor/JZmotor/jz_motor.c ****                 pid_ref += *motor->motor_controller.speed_feedforward_ptr;
  740              		.loc 1 159 24 is_stmt 0 view .LVU211
  741 00da 94F82230 		ldrb	r3, [r4, #34]	@ zero_extendqisi2
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 19
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 19
 
 
  159:modules/motor/JZmotor/jz_motor.c ****                 pid_ref += *motor->motor_controller.speed_feedforward_ptr;
@@ -1138,7 +1138,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
  780              		.loc 1 170 20 is_stmt 0 view .LVU227
  781 0116 94F82230 		ldrb	r3, [r4, #34]	@ zero_extendqisi2
  170:modules/motor/JZmotor/jz_motor.c ****             pid_ref += *motor->motor_controller.current_feedforward_ptr;
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 20
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 20
 
 
  782              		.loc 1 170 12 view .LVU228
@@ -1198,7 +1198,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
  187:modules/motor/JZmotor/jz_motor.c ****             CANTransmit(motor_can, 0.5);
  822              		.loc 1 187 13 is_stmt 1 view .LVU243
  823 014a B6EE000A 		vmov.f32	s0, #5.0e-1
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 21
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 21
 
 
  824 014e 3046     		mov	r0, r6
@@ -1256,40 +1256,40 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 1
  876              		.file 17 "C:/msys64/mingw64/arm-none-eabi/include/stdlib.h"
  877              		.file 18 "Inc/can.h"
  878              		.file 19 "<built-in>"
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s 			page 22
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s 			page 22
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 jz_motor.c
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:21     .text.float_to_uint:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:26     .text.float_to_uint:00000000 float_to_uint
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:67     .text.JZMotorLostCallback:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:72     .text.JZMotorLostCallback:00000000 JZMotorLostCallback
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:89     .text.DecodeJZMotor:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:94     .text.DecodeJZMotor:00000000 DecodeJZMotor
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:177    .text.JZMotorSetMode:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:182    .text.JZMotorSetMode:00000000 JZMotorSetMode
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:220    .text.JZMotorStop:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:226    .text.JZMotorStop:00000000 JZMotorStop
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:244    .text.JZMotorEnable:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:250    .text.JZMotorEnable:00000000 JZMotorEnable
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:268    .text.JZMotorOuterLoop:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:274    .text.JZMotorOuterLoop:00000000 JZMotorOuterLoop
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:291    .text.JZMotorCaliEncoder:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:297    .text.JZMotorCaliEncoder:00000000 JZMotorCaliEncoder
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:326    .text.JZMotorCaliEncoder:00000014 $d
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:331    .text.JZMotorInit:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:337    .text.JZMotorInit:00000000 JZMotorInit
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:503    .text.JZMotorInit:000000e0 $d
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:857    .bss.idx:00000000 idx
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:852    .bss.jz_motor_instance:00000000 jz_motor_instance
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:512    .text.JZMotorSetRef:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:518    .text.JZMotorSetRef:00000000 JZMotorSetRef
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:535    .text.JZMotorControl:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:541    .text.JZMotorControl:00000000 JZMotorControl
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:841    .text.JZMotorControl:00000158 $d
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:849    .bss.jz_motor_instance:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccVYL24J.s:858    .bss.idx:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:21     .text.float_to_uint:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:26     .text.float_to_uint:00000000 float_to_uint
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:67     .text.JZMotorLostCallback:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:72     .text.JZMotorLostCallback:00000000 JZMotorLostCallback
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:89     .text.DecodeJZMotor:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:94     .text.DecodeJZMotor:00000000 DecodeJZMotor
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:177    .text.JZMotorSetMode:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:182    .text.JZMotorSetMode:00000000 JZMotorSetMode
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:220    .text.JZMotorStop:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:226    .text.JZMotorStop:00000000 JZMotorStop
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:244    .text.JZMotorEnable:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:250    .text.JZMotorEnable:00000000 JZMotorEnable
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:268    .text.JZMotorOuterLoop:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:274    .text.JZMotorOuterLoop:00000000 JZMotorOuterLoop
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:291    .text.JZMotorCaliEncoder:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:297    .text.JZMotorCaliEncoder:00000000 JZMotorCaliEncoder
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:326    .text.JZMotorCaliEncoder:00000014 $d
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:331    .text.JZMotorInit:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:337    .text.JZMotorInit:00000000 JZMotorInit
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:503    .text.JZMotorInit:000000e0 $d
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:857    .bss.idx:00000000 idx
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:852    .bss.jz_motor_instance:00000000 jz_motor_instance
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:512    .text.JZMotorSetRef:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:518    .text.JZMotorSetRef:00000000 JZMotorSetRef
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:535    .text.JZMotorControl:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:541    .text.JZMotorControl:00000000 JZMotorControl
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:841    .text.JZMotorControl:00000158 $d
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:849    .bss.jz_motor_instance:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccY5s6TY.s:858    .bss.idx:00000000 $d
 
 UNDEFINED SYMBOLS
 DaemonReload

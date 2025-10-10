@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 1
   17:application/gimbal/gimbal.c **** static Gimbal_Upload_Data_s gimbal_feedback_data; // 回传给cmd的云台状态信息
   18:application/gimbal/gimbal.c **** static Gimbal_Ctrl_Cmd_s gimbal_cmd_recv;         // 来自cmd的控制信息
   19:application/gimbal/gimbal.c **** 
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s 			page 2
 
 
   20:application/gimbal/gimbal.c **** static BMI088Instance *bmi088; // 云台IMU
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 1
   83              		.loc 1 26 41 is_stmt 0 discriminator 4 view .LVU9
   84 0030 77EEC77A 		vsub.f32	s15, s15, s14
   85              		.loc 1 26 14 discriminator 4 view .LVU10
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s 			page 3
 
 
   86 0034 5B4B     		ldr	r3, .L16+8
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 1
   54:application/gimbal/gimbal.c ****             .other_angle_feedback_ptr = &gimba_IMU_data->YawTotalAngle,
   55:application/gimbal/gimbal.c ****             // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的body
   56:application/gimbal/gimbal.c ****             .other_speed_feedback_ptr = &gimba_IMU_data->Gyro[2],
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s 			page 4
 
 
  113              		.loc 1 56 41 view .LVU19
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 1
  155 00d4 0021     		movs	r1, #0
  156 00d6 6846     		mov	r0, sp
  157 00d8 FFF7FEFF 		bl	memset
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 5
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s 			page 5
 
 
  158              	.LVL2:
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 1
   91:application/gimbal/gimbal.c ****             .other_speed_feedback_ptr =&gy_re,//(&gimba_IMU_data->Gyro[0]),//&gy_re,
   92:application/gimbal/gimbal.c ****         },
   93:application/gimbal/gimbal.c ****         .controller_setting_init_config = {
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 6
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s 			page 6
 
 
   94:application/gimbal/gimbal.c ****             .angle_feedback_source = OTHER_FEED,
@@ -358,7 +358,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 1
  226              		.cfi_remember_state
  227              		.cfi_def_cfa_offset 52
  228              		@ sp needed
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 7
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s 			page 7
 
 
  229 0162 BDEC048B 		vldm	sp!, {d8-d9}
@@ -418,7 +418,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 1
  277 01cc 00004842 		.word	1112014848
  278 01d0 0000F041 		.word	1106247680
  279 01d4 00002041 		.word	1092616192
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 8
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s 			page 8
 
 
  280 01d8 CDCC4C3D 		.word	1028443341
@@ -478,7 +478,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 1
  325 0012 48D0     		beq	.L19
  326 0014 022B     		cmp	r3, #2
  327 0016 1ED0     		beq	.L20
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 9
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s 			page 9
 
 
  328 0018 3BB9     		cbnz	r3, .L21
@@ -538,7 +538,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 1
  343 002a 5A4B     		ldr	r3, .L36+16
  344 002c 1B68     		ldr	r3, [r3]
  345 002e D3ED077A 		vldr.32	s15, [r3, #28]
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 10
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s 			page 10
 
 
  346              		.loc 1 160 7 view .LVU52
@@ -598,7 +598,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 1
  393 0084 0122     		movs	r2, #1
  394 0086 0221     		movs	r1, #2
  395 0088 2068     		ldr	r0, [r4]
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 11
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s 			page 11
 
 
  396 008a FFF7FEFF 		bl	DJIMotorChangeFeed
@@ -658,7 +658,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 1
  441 00d4 0122     		movs	r2, #1
  442 00d6 0221     		movs	r1, #2
  443 00d8 2068     		ldr	r0, [r4]
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 12
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s 			page 12
 
 
  444 00da FFF7FEFF 		bl	DJIMotorChangeFeed
@@ -718,7 +718,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 1
  490 012c FCEEE77A 		vcvt.u32.f32	s15, s15
  491 0130 17EE902A 		vmov	r2, s15	@ int
  492 0134 2285     		strh	r2, [r4, #40]	@ movhi
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 13
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s 			page 13
 
 
  167:application/gimbal/gimbal.c ****     VisionSetAltitude(yaw_motor->measure.total_angle,pitch_motor->measure.total_angle,0);
@@ -778,7 +778,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 1
  537 0184 00000000 		.word	gimbal_cmd_recv
  538 0188 00000000 		.word	gimbal_sub
  539 018c 00000000 		.word	yaw_motor
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 14
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s 			page 14
 
 
  540 0190 00000000 		.word	pitch_motor
@@ -838,7 +838,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 1
  606              	gimba_IMU_data:
  607 0000 00000000 		.space	4
  608              		.text
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 15
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s 			page 15
 
 
  609              	.Letext0:
@@ -868,36 +868,36 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 1
  633              		.file 25 "Inc/can.h"
  634              		.file 26 "modules/master_machine/master_process.h"
  635              		.file 27 "<built-in>"
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s 			page 16
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s 			page 16
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 gimbal.c
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:21     .rodata.GimbalInit.str1.4:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:28     .text.GimbalInit:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:34     .text.GimbalInit:00000000 GimbalInit
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:265    .text.GimbalInit:0000019c $d
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:606    .bss.gimba_IMU_data:00000000 gimba_IMU_data
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:588    .bss.pitch_re:00000000 pitch_re
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:581    .bss.gy_re:00000000 gy_re
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:600    .bss.yaw_motor:00000000 yaw_motor
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:594    .bss.pitch_motor:00000000 pitch_motor
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:574    .bss.gimbal_pub:00000000 gimbal_pub
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:568    .bss.gimbal_sub:00000000 gimbal_sub
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:294    .text.GimbalTask:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:300    .text.GimbalTask:00000000 GimbalTask
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:537    .text.GimbalTask:00000184 $d
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:556    .bss.gimbal_cmd_recv:00000000 gimbal_cmd_recv
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:562    .bss.gimbal_feedback_data:00000000 gimbal_feedback_data
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:553    .bss.gimbal_cmd_recv:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:559    .bss.gimbal_feedback_data:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:565    .bss.gimbal_sub:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:571    .bss.gimbal_pub:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:578    .bss.gy_re:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:585    .bss.pitch_re:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:591    .bss.pitch_motor:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:597    .bss.yaw_motor:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccJd1Jpc.s:603    .bss.gimba_IMU_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:21     .rodata.GimbalInit.str1.4:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:28     .text.GimbalInit:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:34     .text.GimbalInit:00000000 GimbalInit
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:265    .text.GimbalInit:0000019c $d
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:606    .bss.gimba_IMU_data:00000000 gimba_IMU_data
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:588    .bss.pitch_re:00000000 pitch_re
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:581    .bss.gy_re:00000000 gy_re
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:600    .bss.yaw_motor:00000000 yaw_motor
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:594    .bss.pitch_motor:00000000 pitch_motor
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:574    .bss.gimbal_pub:00000000 gimbal_pub
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:568    .bss.gimbal_sub:00000000 gimbal_sub
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:294    .text.GimbalTask:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:300    .text.GimbalTask:00000000 GimbalTask
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:537    .text.GimbalTask:00000184 $d
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:556    .bss.gimbal_cmd_recv:00000000 gimbal_cmd_recv
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:562    .bss.gimbal_feedback_data:00000000 gimbal_feedback_data
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:553    .bss.gimbal_cmd_recv:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:559    .bss.gimbal_feedback_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:565    .bss.gimbal_sub:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:571    .bss.gimbal_pub:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:578    .bss.gy_re:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:585    .bss.pitch_re:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:591    .bss.pitch_motor:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:597    .bss.yaw_motor:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccWzVP4n.s:603    .bss.gimba_IMU_data:00000000 $d
 
 UNDEFINED SYMBOLS
 INS_Init

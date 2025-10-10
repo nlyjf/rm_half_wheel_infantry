@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
   28:application/chassis/chassis.c **** #ifdef ONE_BOARD
   29:application/chassis/chassis.c **** static Publisher_t *chassis_pub;                    // 用于发布底盘的数据
   30:application/chassis/chassis.c **** static Subscriber_t *chassis_sub;                   // 用于订阅底盘的控制命令
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 2
 
 
   31:application/chassis/chassis.c **** #endif                                              // !ONE_BOARD
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
   85:application/chassis/chassis.c ****         .motor_type = M3508,
   86:application/chassis/chassis.c ****     };
   87:application/chassis/chassis.c ****     //  @todo: 当前还没有设置电机的正反转,仍然需要手动添加reference的正负�
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 3
 
 
   88:application/chassis/chassis.c ****     chassis_motor_config.can_init_config.tx_id = 1;
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  142:application/chassis/chassis.c ****             .tx_id = 0x311,
  143:application/chassis/chassis.c ****             .rx_id = 0x312,
  144:application/chassis/chassis.c ****         },
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 4
 
 
  145:application/chassis/chassis.c ****         .recv_data_len = sizeof(Chassis_Ctrl_Cmd_s),
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  161:application/chassis/chassis.c ****     while (gate_change_state = LightGateTask(light_gate) == GATE_NONE)
   63              		.loc 1 161 32 is_stmt 0 view .LVU9
   64 0018 2846     		mov	r0, r5
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 5
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 5
 
 
   65 001a FFF7FEFF 		bl	LightGateTask
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  101              		.global	__aeabi_dsub
  102              		.global	__aeabi_dadd
  103              		.global	__aeabi_d2f
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 6
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 6
 
 
  104              		.section	.text.Direct_Calculate,"ax",%progbits
@@ -358,7 +358,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  144 0014 0F46     		mov	r7, r1
  145              		.loc 1 192 68 view .LVU22
  146 0016 A068     		ldr	r0, [r4, #8]	@ float
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 7
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 7
 
 
  147 0018 FFF7FEFF 		bl	__aeabi_f2d
@@ -418,7 +418,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
    8:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h **** /*
    9:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****  * Copyright (c) 2010-2020 Arm Limited or its affiliates. All rights reserved.
   10:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****  *
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 8
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 8
 
 
   11:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****  * SPDX-License-Identifier: Apache-2.0
@@ -478,7 +478,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
   65:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****  * This set of functions provides a fast approximation to sine, cosine, and square root.
   66:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****  * As compared to most of the other functions in the CMSIS math library, the fast math functions
   67:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****  * operate on individual values and not arrays.
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 9
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 9
 
 
   68:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****  * There are separate functions for Q15, Q31, and floating-point data.
@@ -538,7 +538,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  122:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****   q15_t arm_cos_q15(
  123:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****   q15_t x);
  124:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h **** 
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 10
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 10
 
 
  125:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h **** 
@@ -598,7 +598,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  179:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****   @brief         Floating-point vector of exp values.
  180:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****   @param[in]     pSrc       points to the input vector
  181:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****   @param[out]    pDst       points to the output vector
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 11
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 11
 
 
  182:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****   @param[in]     blockSize  number of samples in each vector
@@ -658,7 +658,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  236:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****   @return        execution status
  237:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****                    - \ref ARM_MATH_SUCCESS        : input value is positive
  238:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****                    - \ref ARM_MATH_ARGUMENT_ERROR : input value is negative; *pOut is set to 0
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 12
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 12
 
 
  239:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****  */
@@ -718,7 +718,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  212              	.LBE7:
  213              	.LBE6:
  193:application/chassis/chassis.c ****     arm_sqrt_f32((chassis_cmd_recv.vx + B_CENTER * chassis_cmd_recv.wz) * (chassis_cmd_recv.vx + B_
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 13
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 13
 
 
  214              		.loc 1 193 5 is_stmt 1 view .LVU36
@@ -778,7 +778,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  263              		.loc 1 194 5 is_stmt 1 view .LVU47
  264              		.loc 1 194 12 is_stmt 0 view .LVU48
  265 00b6 1F4B     		ldr	r3, .L23+12
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 14
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 14
 
 
  266 00b8 83ED008A 		vstr.32	s16, [r3]
@@ -838,7 +838,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  313              		.loc 1 201 1 view .LVU64
  314 0112 03B0     		add	sp, sp, #12
  315              	.LCFI4:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 15
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 15
 
 
  316              		.cfi_remember_state
@@ -898,7 +898,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  365      636D6400 
  366              		.align	2
  367              	.LC3:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 16
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 16
 
 
  368 000c 63686173 		.ascii	"chassis_feed\000"
@@ -958,7 +958,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  417 0038 0225     		movs	r5, #2
  418 003a 8DF8BC50 		strb	r5, [sp, #188]
  419 003e 0326     		movs	r6, #3
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 17
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 17
 
 
  420 0040 8DF8BD60 		strb	r6, [sp, #189]
@@ -1018,7 +1018,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
   97:application/chassis/chassis.c ****     chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERS
  457              		.loc 1 97 37 is_stmt 0 view .LVU87
  458 0070 8DF8C350 		strb	r5, [sp, #195]
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 18
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 18
 
 
   98:application/chassis/chassis.c ****     str_motor_l = DJIMotorInit(&chassis_motor_config);
@@ -1078,7 +1078,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  495 009c 2371     		strb	r3, [r4, #4]
  109:application/chassis/chassis.c **** 
  496              		.loc 1 109 5 is_stmt 1 view .LVU106
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 19
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 19
 
 
  109:application/chassis/chassis.c **** 
@@ -1138,7 +1138,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  538 00e2 1C4F     		ldr	r7, .L27+52
  539 00e4 3860     		str	r0, [r7]
  130:application/chassis/chassis.c **** 
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 20
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 20
 
 
  540              		.loc 1 130 5 is_stmt 1 view .LVU120
@@ -1198,7 +1198,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  583 011e 00BF     		.align	2
  584              	.L27:
  585 0120 CDCCCC3D 		.word	1036831949
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 21
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 21
 
 
  586 0124 00504347 		.word	1195593728
@@ -1258,7 +1258,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  228:application/chassis/chassis.c ****     //  ...
  229:application/chassis/chassis.c **** }
  230:application/chassis/chassis.c **** 
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 22
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 22
 
 
  231:application/chassis/chassis.c **** /* 机器人底盘控制核心任务 */
@@ -1318,7 +1318,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  247:application/chassis/chassis.c ****         LKMotorStop(whl_motor_l);
  654              		.loc 1 247 9 view .LVU139
  655 0026 4E4B     		ldr	r3, .L45+16
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 23
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 23
 
 
  656 0028 1868     		ldr	r0, [r3]
@@ -1378,7 +1378,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  277:application/chassis/chassis.c ****         // wz=0;
  278:application/chassis/chassis.c ****         break;
  279:application/chassis/chassis.c ****     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 24
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 24
 
 
  280:application/chassis/chassis.c ****         // chassis_cmd_recv.wz = 3500;
@@ -1438,7 +1438,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  722              		.loc 1 264 30 is_stmt 0 view .LVU158
  723 0082 394B     		ldr	r3, .L45+24
  724 0084 0222     		movs	r2, #2
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 25
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 25
 
 
  725 0086 9A70     		strb	r2, [r3, #2]
@@ -1498,7 +1498,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  767              		.loc 1 295 39 is_stmt 0 view .LVU177
  768 00d0 67EEC07A 		vnmul.f32	s15, s15, s0
  769              		.loc 1 295 73 view .LVU178
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 26
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 26
 
 
  770 00d4 27EE067A 		vmul.f32	s14, s14, s12
@@ -1558,7 +1558,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  271:application/chassis/chassis.c ****         if (chassis_cmd_recv.wz >= 2500)
  799              		.loc 1 271 54 is_stmt 0 view .LVU187
  800 00f6 164B     		ldr	r3, .L45
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 27
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 27
 
 
  801 00f8 93ED037A 		vldr.32	s14, [r3, #12]
@@ -1618,7 +1618,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  840 0142 094B     		ldr	r3, .L45+24
  841 0144 0322     		movs	r2, #3
  842 0146 9A70     		strb	r2, [r3, #2]
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 28
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 28
 
 
  278:application/chassis/chassis.c ****     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规
@@ -1678,7 +1678,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  908              		.section	.bss.drv_vr,"aw",%nobits
  909              		.align	2
  912              	drv_vr:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 29
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 29
 
 
  913 0000 00000000 		.space	4
@@ -1738,7 +1738,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  985      00000000 
  985      00000000 
  985      00000000 
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 30
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 30
 
 
  986              		.section	.bss.chassis_feedback_data,"aw",%nobits
@@ -1797,74 +1797,74 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 1
  1043              		.file 23 "application/chassis/chassis.h"
  1044              		.file 24 "C:/msys64/mingw64/arm-none-eabi/include/math.h"
  1045              		.file 25 "<built-in>"
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 31
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 31
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 chassis.c
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:21     .text.SteerMotorSetZeroPoint:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:26     .text.SteerMotorSetZeroPoint:00000000 SteerMotorSetZeroPoint
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:95     .text.SteerMotorSetZeroPoint:00000038 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:105    .text.Direct_Calculate:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:110    .text.Direct_Calculate:00000000 Direct_Calculate
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:346    .text.Direct_Calculate:00000128 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:996    .bss.chassis_cmd_recv:00000000 chassis_cmd_recv
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:918    .bss.drv_vl:00000000 drv_vl
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:912    .bss.drv_vr:00000000 drv_vr
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:906    .bss.drv_wl:00000000 drv_wl
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:900    .bss.drv_wr:00000000 drv_wr
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:894    .bss.str_angle_l:00000000 str_angle_l
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:888    .bss.str_angle_r:00000000 str_angle_r
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:363    .rodata.ChassisInit.str1.4:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:370    .text.ChassisInit:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:376    .text.ChassisInit:00000000 ChassisInit
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:585    .text.ChassisInit:00000120 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:960    .bss.whl_motor_l:00000000 whl_motor_l
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:954    .bss.whl_motor_r:00000000 whl_motor_r
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:972    .bss.str_motor_l:00000000 str_motor_l
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:966    .bss.str_motor_r:00000000 str_motor_r
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:936    .bss.steer_motor:00000000 steer_motor
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:978    .bss.cap:00000000 cap
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:948    .bss.light_gate_l:00000000 light_gate_l
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:942    .bss.light_gate_r:00000000 light_gate_r
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:1002   .bss.chassis_sub:00000000 chassis_sub
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:1008   .bss.chassis_pub:00000000 chassis_pub
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:608    .text.ChassisTask:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:614    .text.ChassisTask:00000000 ChassisTask
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:852    .text.ChassisTask:00000150 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:984    .bss.ui_data:00000000 ui_data
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:882    .bss.cos_theta.1:00000000 cos_theta.1
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:876    .bss.sin_theta.0:00000000 sin_theta.0
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:930    .bss.chassis_vx:00000000 chassis_vx
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:924    .bss.chassis_vy:00000000 chassis_vy
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:990    .bss.chassis_feedback_data:00000000 chassis_feedback_data
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:873    .bss.sin_theta.0:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:879    .bss.cos_theta.1:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:885    .bss.str_angle_r:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:891    .bss.str_angle_l:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:897    .bss.drv_wr:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:903    .bss.drv_wl:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:909    .bss.drv_vr:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:915    .bss.drv_vl:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:921    .bss.chassis_vy:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:927    .bss.chassis_vx:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:933    .bss.steer_motor:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:939    .bss.light_gate_r:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:945    .bss.light_gate_l:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:951    .bss.whl_motor_r:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:957    .bss.whl_motor_l:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:963    .bss.str_motor_r:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:969    .bss.str_motor_l:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:975    .bss.cap:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:981    .bss.ui_data:00000000 $d
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s 			page 32
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:21     .text.SteerMotorSetZeroPoint:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:26     .text.SteerMotorSetZeroPoint:00000000 SteerMotorSetZeroPoint
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:95     .text.SteerMotorSetZeroPoint:00000038 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:105    .text.Direct_Calculate:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:110    .text.Direct_Calculate:00000000 Direct_Calculate
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:346    .text.Direct_Calculate:00000128 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:996    .bss.chassis_cmd_recv:00000000 chassis_cmd_recv
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:918    .bss.drv_vl:00000000 drv_vl
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:912    .bss.drv_vr:00000000 drv_vr
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:906    .bss.drv_wl:00000000 drv_wl
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:900    .bss.drv_wr:00000000 drv_wr
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:894    .bss.str_angle_l:00000000 str_angle_l
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:888    .bss.str_angle_r:00000000 str_angle_r
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:363    .rodata.ChassisInit.str1.4:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:370    .text.ChassisInit:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:376    .text.ChassisInit:00000000 ChassisInit
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:585    .text.ChassisInit:00000120 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:960    .bss.whl_motor_l:00000000 whl_motor_l
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:954    .bss.whl_motor_r:00000000 whl_motor_r
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:972    .bss.str_motor_l:00000000 str_motor_l
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:966    .bss.str_motor_r:00000000 str_motor_r
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:936    .bss.steer_motor:00000000 steer_motor
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:978    .bss.cap:00000000 cap
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:948    .bss.light_gate_l:00000000 light_gate_l
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:942    .bss.light_gate_r:00000000 light_gate_r
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:1002   .bss.chassis_sub:00000000 chassis_sub
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:1008   .bss.chassis_pub:00000000 chassis_pub
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:608    .text.ChassisTask:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:614    .text.ChassisTask:00000000 ChassisTask
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:852    .text.ChassisTask:00000150 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:984    .bss.ui_data:00000000 ui_data
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:882    .bss.cos_theta.1:00000000 cos_theta.1
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:876    .bss.sin_theta.0:00000000 sin_theta.0
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:930    .bss.chassis_vx:00000000 chassis_vx
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:924    .bss.chassis_vy:00000000 chassis_vy
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:990    .bss.chassis_feedback_data:00000000 chassis_feedback_data
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:873    .bss.sin_theta.0:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:879    .bss.cos_theta.1:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:885    .bss.str_angle_r:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:891    .bss.str_angle_l:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:897    .bss.drv_wr:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:903    .bss.drv_wl:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:909    .bss.drv_vr:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:915    .bss.drv_vl:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:921    .bss.chassis_vy:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:927    .bss.chassis_vx:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:933    .bss.steer_motor:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:939    .bss.light_gate_r:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:945    .bss.light_gate_l:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:951    .bss.whl_motor_r:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:957    .bss.whl_motor_l:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:963    .bss.str_motor_r:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:969    .bss.str_motor_l:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:975    .bss.cap:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:981    .bss.ui_data:00000000 $d
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s 			page 32
 
 
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:987    .bss.chassis_feedback_data:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:993    .bss.chassis_cmd_recv:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:999    .bss.chassis_sub:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:1005   .bss.chassis_pub:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccoNjX8g.s:1011   .rodata:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:987    .bss.chassis_feedback_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:993    .bss.chassis_cmd_recv:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:999    .bss.chassis_sub:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:1005   .bss.chassis_pub:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cc6oVYup.s:1011   .rodata:00000000 $d
 
 UNDEFINED SYMBOLS
 DJIMotorEnable
