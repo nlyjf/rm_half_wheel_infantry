@@ -20,7 +20,7 @@
 
 enum
 {
-    left,
+    left = 0,
     right,
 };
 typedef enum {
