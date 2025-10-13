@@ -199,6 +199,7 @@ static void Direct_Calculate()
     // atan2函数包含了边界情况，故不需要除零
     str_angle_l = atan2f(-chassis_cmd_recv.vy, chassis_cmd_recv.vx - F_CENTER * chassis_cmd_recv.wz);
     str_angle_r = atan2f(-chassis_cmd_recv.vy, chassis_cmd_recv.vx + B_CENTER * chassis_cmd_recv.wz);
+    
 }
 /**
  * @brief 根据裁判系统和电容剩余容量对输出进行限制并设置电机参考值
