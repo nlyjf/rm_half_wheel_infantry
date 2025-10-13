@@ -189,7 +189,7 @@ static void SteerMotorSetZeroPoint(Motor_Steer_s *steer_motor, LightGateInstance
 static void Direct_Calculate()
 {
     // 底盘逆时针旋转为角度正方向;采用左手系(x指向正北时y在正东,wz逆时针为正)
-    float32_t temp_l, temp_r;
+    float temp_l, temp_r;
     arm_sqrt_f32((chassis_cmd_recv.vx - F_CENTER * chassis_cmd_recv.wz) * (chassis_cmd_recv.vx - F_CENTER * chassis_cmd_recv.wz) + (chassis_cmd_recv.vy) * (chassis_cmd_recv.vy), &temp_l);
     arm_sqrt_f32((chassis_cmd_recv.vx + B_CENTER * chassis_cmd_recv.wz) * (chassis_cmd_recv.vx + B_CENTER * chassis_cmd_recv.wz) + (chassis_cmd_recv.vy) * (chassis_cmd_recv.vy), &temp_r);
     drv_vl = temp_l;

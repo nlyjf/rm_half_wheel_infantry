@@ -8,6 +8,7 @@
 #include "light_gate.h"
 #include "message_center.h"
 #include "referee_task.h"
+#include "controller.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
