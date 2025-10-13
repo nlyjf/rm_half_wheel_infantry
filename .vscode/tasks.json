@@ -5,7 +5,7 @@
         {
             "label": "build task",
             "type": "shell",
-            "command": "mingw32-make -j24",
+            "command": "mingw32-make -j32",
             "problemMatcher": [],
             "group": {
                 "kind": "build",

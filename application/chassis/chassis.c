@@ -50,8 +50,8 @@ static float theta_l, theta_r;           // 舵轮与x轴正方向夹角
 //对于舵轮，我们希望在初始化阶段让舵向电机与从动全向轮同向，并将此时设为0度
 void ChassisInit()
 {
-    light_gate[left] = LightGateInit(Light_Gate_Left);
-    light_gate[right] = LightGateInit(Light_Gate_Right);
+    light_gate[left] = LightGateInit(light_gate_l_Pin);
+    light_gate[right] = LightGateInit(light_gate_r_Pin);
     Motor_Init_Config_s motor_steer_config = {
         .can_init_config.can_handle = &hcan1,
         .controller_param_init_config = {
