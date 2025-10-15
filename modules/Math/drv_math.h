@@ -46,17 +46,6 @@ int32_t Math_Float_To_Int(float x, float Float_1, float Float_2, int32_t Int_1, 
 
 float Math_Int_To_Float(int32_t x, int32_t Int_1, int32_t Int_2, float Float_1, float Float_2);
 
-float Math_Modulus_Normalization(float x, float modulus)
-{
-    float tmp;
+float Math_Modulus_Normalization(float x, float modulus);
 
-    tmp = fmod(x + modulus / 2.0f, modulus);
-
-    if (tmp < 0.0f)
-    {
-        tmp += modulus;
-    }
-
-    return (tmp - modulus / 2.0f);
-}
 #endif // !DRV_MATH_H

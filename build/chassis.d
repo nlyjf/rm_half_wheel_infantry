@@ -107,7 +107,8 @@ build/chassis.o: application/chassis/chassis.c \
  Middlewares/Third_Party/FreeRTOS/Source/include/timers.h \
  modules/message_center/message_center.h modules/referee/referee_task.h \
  modules/referee/rm_referee.h Inc/usart.h \
- modules/referee/referee_protocol.h modules/referee/referee_UI.h
+ modules/referee/referee_protocol.h modules/Math/drv_math.h \
+ modules/referee/referee_UI.h
 application/chassis/chassis.h:
 modules/motor/LKmotor/LK_motor.h:
 bsp/can/bsp_can.h:
@@ -233,4 +234,5 @@ modules/referee/referee_task.h:
 modules/referee/rm_referee.h:
 Inc/usart.h:
 modules/referee/referee_protocol.h:
+modules/Math/drv_math.h:
 modules/referee/referee_UI.h:

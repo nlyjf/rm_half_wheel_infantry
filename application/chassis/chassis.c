@@ -17,7 +17,8 @@
 #define HALF_WHEEL_BASE (WHEEL_BASE / 2.0f)     // 半轴距
 #define HALF_TRACK_WIDTH (TRACK_WIDTH / 2.0f)   // 半轮距
 #define PERIMETER_WHEEL (RADIUS_WHEEL * 2 * PI) // 轮子周长
-
+#define L_CENTER ((HALF_TRACK_WIDTH - CENTER_GIMBAL_OFFSET_X) /1000.f)
+#define R_CENTER ((HALF_TRACK_WIDTH + CENTER_GIMBAL_OFFSET_X) /1000.f)
 /* 底盘应用包含的模块和信息存储,底盘是单例模式,因此不需要为底盘建立单独的结构体 */
 #ifdef CHASSIS_BOARD // 如果是底盘板,使用板载IMU获取底盘转动角速度
 #include "can_comm.h"
@@ -31,32 +32,58 @@ static Subscriber_t *chassis_sub;                   // 用于订阅底盘的控�
 #endif                                              // !ONE_BOARD
 static Chassis_Ctrl_Cmd_s chassis_cmd_recv;         // 底盘接收到的控制命令
 static Chassis_Upload_Data_s chassis_feedback_data; // 底盘回传的反馈数据
-
-static referee_info_t *referee_data;       // 用于获取裁判系统的数据
+static const float Wheel_To_Core_Distance[2]={L_CENTER,R_CENTER};
+static const float Wheel_Azimuth[2] = {PI, 0.0f};
+static referee_info_t* referee_data; // 用于获取裁判系统的数据
 static Referee_Interactive_info_t ui_data; // UI数据，将底盘中的数据传入此结构体的对应变量中，UI会自动检测是否变化，对应显示UI
 
-static SuperCapInstance *cap;                          // 超级电容
-static DJIMotorInstance *str_motor_l, *str_motor_r;    // 舵向电机实例
-static LKMotorInstance *whl_motor_l, *whl_motor_r;     // 轮向电机实例
+static SuperCapInstance *cap;                                       // 超级电容
+static Motor_Wheel_s *motor_wheel[2];
+static Motor_Steer_s *motor_steer[2];
 static LightGateInstance *light_gate_l, *light_gate_r; // 左右光电门
-
-static Motor_Steer_s steer_motor[2];
-static Motor_Wheel_s wheel_motor[2];
 
 static float dt = 0;
 /* 用于自旋变速策略的时间变量 */
-static float t = 0.3;
-
+static float t=0.3;
+static Chassis_Velocity_s chassis_velocity;
 /* 私有函数计算的中介变量,设为静态避免参数传递的开销 */
-static float chassis_vx, chassis_vy;         // 将云台系的速度投影到底盘
-static float drv_vl, drv_vr, drv_wl, drv_wr; // 底盘速度解算后的临时输出,待进行限幅
-static float str_angle_l, str_angle_r;       // 舵轮与x正半轴的夹角角度值,逆时针angle值增加
+static float theta_l, theta_r;           // 舵轮与x轴正方向夹角
+//对于舵轮，我们希望在初始化阶段让舵向电机与从动全向轮同向，并将此时设为0度
 
 static void SteerMotorSetZeroPoint(Motor_Steer_s *steer_motor, LightGateInstance *light_gate);
+
 void ChassisInit()
 {
-    // 四个轮子的参数一样,改tx_id和反转标志位即可
-    Motor_Init_Config_s chassis_motor_config = {
+    Motor_Init_Config_s motor_steer_config = {
+        .can_init_config.can_handle = &hcan1,
+        .controller_param_init_config = {
+            .speed_PID = {
+                .Kp = 8, // 4.5
+                .Ki = 5,  // 0
+                .Kd = 0,  // 0
+                .IntegralLimit = 45000,
+                .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
+                .MaxOut = 50000,
+            },
+            .current_PID = {
+                .Kp = 0.5, // 0.4
+                .Ki = 0.1,   // 0
+                .Kd = 0,
+                .IntegralLimit = 45000,
+                .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
+                .MaxOut = 50000,
+            },
+        },
+        .controller_setting_init_config = {
+            .angle_feedback_source = MOTOR_FEED,
+            .speed_feedback_source = MOTOR_FEED,
+            .outer_loop_type = ANGLE_LOOP,
+            .close_loop_type = ANGLE_LOOP|SPEED_LOOP | CURRENT_LOOP,
+            
+        },
+        .motor_type = M3508,
+    };
+    Motor_Init_Config_s motor_wheel_config = {
         .can_init_config.can_handle = &hcan1,
         .controller_param_init_config = {
             .speed_PID = {
@@ -81,34 +108,23 @@ void ChassisInit()
             .speed_feedback_source = MOTOR_FEED,
             .outer_loop_type = SPEED_LOOP,
             .close_loop_type = SPEED_LOOP | CURRENT_LOOP,
+            
         },
-        .motor_type = Lk7015,
+        .motor_type = LK7015,
     };
+    for (int i = 0; i < 2; i++)
+    {
+        motor_steer[i] = (Motor_Steer_s *)malloc(sizeof(Motor_Steer_s));
+        motor_steer_config.can_init_config.tx_id = i + 1;
+        motor_steer_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_NORMAL;
+        motor_steer[i]->motor = DJIMotorInit(&motor_steer_config);
+        motor_wheel[i] = (Motor_Wheel_s *)malloc(sizeof(Motor_Wheel_s));
+        motor_wheel_config.can_init_config.tx_id = i + 1;
+        motor_wheel_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_NORMAL;
+        motor_wheel[i]->motor = LKMotorInit(&motor_wheel_config);
+    }
     //  @todo: 当前还没有设置电机的正反转,仍然需要手动添加reference的正负号,需要电机module的支持,待修改.
-    chassis_motor_config.can_init_config.tx_id = 1;
-    chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE;
-    whl_motor_l = LKMotorInit(&chassis_motor_config);
-
-    chassis_motor_config.can_init_config.tx_id = 2;
-    chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE; //
-    whl_motor_r = LKMotorInit(&chassis_motor_config);
-
-    chassis_motor_config.can_init_config.tx_id = 1;
-    chassis_motor_config.motor_type = M3508;
-    chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE; //
-    str_motor_l = DJIMotorInit(&chassis_motor_config);
-
-    chassis_motor_config.can_init_config.tx_id = 2;
-    chassis_motor_config.motor_type = M3508;
-    chassis_motor_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE;
-    str_motor_r = DJIMotorInit(&chassis_motor_config);
-
-    // 初始化舵向电机结构体
-    steer_motor[left].motor = str_motor_l;
-    steer_motor[right].motor = str_motor_r;
-    steer_motor[left].zero_direction = ZERO_REVERSE;   // 默认初始值
-    steer_motor[right].zero_direction = ZERO_REVERSE;  // 默认初始值
-
+    
     // referee_data = UITaskInit(&huart6,&ui_data); // 裁判系统初始化,会同时初始化UI
 
     SuperCap_Init_Config_s cap_conf = {
@@ -129,9 +145,8 @@ void ChassisInit()
     };
     light_gate_l = LightGateInit(&gate_l_conf); // 左光电门初始化
     light_gate_r = LightGateInit(&gate_r_conf); // 右光电门初始化
-
-    SteerMotorSetZeroPoint(&steer_motor[left],light_gate_l); // 左舵向电机零点校准
-    SteerMotorSetZeroPoint(&steer_motor[right],light_gate_r); // 右舵向电机零点校准
+    SteerMotorSetZeroPoint(motor_steer[left],light_gate_l); // 左舵向电机零点校准
+    SteerMotorSetZeroPoint(motor_steer[right],light_gate_r); // 右舵向电机零点校准
 
     // 发布订阅初始化,如果为双板,则需要can comm来传递消息
 #ifdef CHASSIS_BOARD
@@ -148,13 +163,17 @@ void ChassisInit()
     };
     chasiss_can_comm = CANCommInit(&comm_conf); // can comm初始化
 #endif                                          // CHASSIS_BOARD
-
 #ifdef ONE_BOARD // 单板控制整车,则通过pubsub来传递消息
     chassis_sub = SubRegister("chassis_cmd", sizeof(Chassis_Ctrl_Cmd_s));
     chassis_pub = PubRegister("chassis_feed", sizeof(Chassis_Upload_Data_s));
 #endif // ONE_BOARD
 }
-
+/**
+ * @brief 舵向电机零点校准
+ * 
+ * @param steer_motor 
+ * @param light_gate 
+ */
 static void SteerMotorSetZeroPoint(Motor_Steer_s *steer_motor, LightGateInstance *light_gate)
 {
     uint8_t gate_change_state = GATE_NONE;
@@ -177,32 +196,60 @@ static void SteerMotorSetZeroPoint(Motor_Steer_s *steer_motor, LightGateInstance
     }
 }
 
-#define F_CENTER ((HALF_TRACK_WIDTH - CENTER_GIMBAL_OFFSET_Y) * DEGREE_2_RAD)
-#define B_CENTER ((HALF_TRACK_WIDTH + CENTER_GIMBAL_OFFSET_Y) * DEGREE_2_RAD)
-// #define LB_CENTER ((HALF_TRACK_WIDTH + CENTER_GIMBAL_OFFSET_X + HALF_WHEEL_BASE + CENTER_GIMBAL_OFFSET_Y) * DEGREE_2_RAD)
-// #define RB_CENTER ((HALF_TRACK_WIDTH - CENTER_GIMBAL_OFFSET_X + HALF_WHEEL_BASE + CENTER_GIMBAL_OFFSET_Y) * DEGREE_2_RAD)全向轮用的，舵轮不熟
+/**
+ * @brief 舵向电机依照轮向电机目标角速度就近转位
+ *
+ */
+static void Steer_Motor_Kinematics_Nearest_Transposition()
+{
+    for(int i =0; i<2; i++)
+    {
+        float tmp_delta_angle = Math_Modulus_Normalization(motor_steer[i]->Target_Steer_Angle -motor_steer[i]->motor->measure.angle_single_round,2.0f*PI);
+
+        if(-PI / 2.0f <= tmp_delta_angle && tmp_delta_angle <= PI / 2.0f)
+        {
+            //不用反转
+            motor_steer[i]->Target_Steer_Angle = tmp_delta_angle+motor_steer[i]->motor->measure.angle_single_round;
+        }
+        else
+        {
+            //要反转
+            motor_steer[i]->Target_Steer_Angle = Math_Modulus_Normalization(tmp_delta_angle + PI, 2.0f * PI) +motor_steer[i]->motor->measure.angle_single_round;
+            motor_steer[i]->Target_Steer_Angle*=-1.0f;
+        }
+    }
+
+}
+
 
 /**
- * @brief 计算每个电机的输出,正运动学解算
+ * @brief 计算每个轮毂电机的输出,底盘逆解,统一认为舵向电机逆时针旋转时角度增加
  *        用宏进行预替换减小开销,运动解算具体过程参考教程
  */
-static void Direct_Calculate()
+static void Kinematics_Inverse_Calculate()
 {
-    // 底盘逆时针旋转为角度正方向;采用左手系(x指向正北时y在正东,wz逆时针为正)
-    float temp_l, temp_r;
-    arm_sqrt_f32((chassis_cmd_recv.vx - F_CENTER * chassis_cmd_recv.wz) * (chassis_cmd_recv.vx - F_CENTER * chassis_cmd_recv.wz) + (chassis_cmd_recv.vy) * (chassis_cmd_recv.vy), &temp_l);
-    arm_sqrt_f32((chassis_cmd_recv.vx + B_CENTER * chassis_cmd_recv.wz) * (chassis_cmd_recv.vx + B_CENTER * chassis_cmd_recv.wz) + (chassis_cmd_recv.vy) * (chassis_cmd_recv.vy), &temp_r);
-    drv_vl = temp_l;
-    drv_vr = temp_r;
-    drv_wl = drv_vl / RADIUS_WHEEL;
-    drv_wr = drv_vr / RADIUS_WHEEL;
-    // atan2函数包含了边界情况，故不需要除零
-    str_angle_l = atan2f(-chassis_cmd_recv.vy, chassis_cmd_recv.vx - F_CENTER * chassis_cmd_recv.wz);
-    str_angle_r = atan2f(-chassis_cmd_recv.vy, chassis_cmd_recv.vx + B_CENTER * chassis_cmd_recv.wz);
-    
+    for(int i=0;i<2;i++)
+    {
+        float tmp_velocity_x, tmp_velocity_y, tmp_velocity_modulus;
+        tmp_velocity_x=(chassis_velocity.Taget_chassis_vx - Wheel_To_Core_Distance[i] * chassis_velocity.Taget_chassis_wz*arm_sin_f32(Wheel_Azimuth[i]));
+        tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
+        arm_sqrt_f32( tmp_velocity_x*tmp_velocity_x+tmp_velocity_y*tmp_velocity_y, &tmp_velocity_modulus);    
+        motor_wheel[i]->Target_Wheel_Omega = tmp_velocity_modulus / RADIUS_WHEEL/1000.0f;
+        if (tmp_velocity_modulus == 0.0f)
+        {
+            motor_steer[i]->Target_Steer_Angle = motor_steer[i]->motor->measure.angle_single_round;
+        }
+        else
+        {
+            motor_steer[i]->Target_Steer_Angle = atan2f(-tmp_velocity_y, tmp_velocity_x);
+        }
+    }
+    Steer_Motor_Kinematics_Nearest_Transposition();
 }
+
+
 /**
- * @brief 根据裁判系统和电容剩余容量对输出进行限制并设置电机参考值
+ * @brief 根据裁判系统和电容剩余容量对输出进行限制并设置电机参考值，待添加
  *
  */
 static void LimitChassisOutput()
@@ -212,10 +259,11 @@ static void LimitChassisOutput()
     // referee_data->PowerHeatData.chassis_power_buffer;
 
     // 完成功率限制后进行电机参考输入设定
-    // DJIMotorSetRef(drv_motor_f, vt_f);目前未实现翎控电机封装
-    // DJIMotorSetRef(drv_motor_b, vt_b);
-    // DJIMotorSetRef(motor_lb, vt_lb);
-    // DJIMotorSetRef(motor_rb, vt_rb);后续改为舵向电机
+    for(int i=0; i<2; i++)
+    {
+        LKMotorSetRef(motor_wheel[i]->motor, motor_wheel[i]->Target_Wheel_Omega);
+        DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->Target_Steer_Angle);
+    }
 }
 
 /**
@@ -225,9 +273,18 @@ static void LimitChassisOutput()
  */
 static void EstimateSpeed()
 {
-    // 根据电机速度和陀螺仪的角速度进行解算,还可以利用加速度计判断是否打滑(如果有)
-    // chassis_feedback_data.vx vy wz =
-    //  ...
+    //清零速度变量，开始正解
+    chassis_velocity.Now_chassis_vx = 0;
+    chassis_velocity.Now_chassis_vy = 0;
+    chassis_velocity.Now_chassis_wz = 0;
+
+    for(int i=0 ; i<2 ;i++)
+    {
+        chassis_velocity.Now_chassis_vx +=motor_wheel[i]->motor->measure.speed_rads*RADIUS_WHEEL;//单位未统一
+
+    }
+
+
 }
 
 /* 机器人底盘控制核心任务 */
@@ -244,44 +301,36 @@ void ChassisTask()
 
     if (chassis_cmd_recv.chassis_mode == CHASSIS_ZERO_FORCE)
     { // 如果出现重要模块离线或遥控器设置为急停,让电机停止
-        DJIMotorStop(str_motor_l);
-        DJIMotorStop(str_motor_r);
-        LKMotorStop(whl_motor_l);
-        LKMotorStop(whl_motor_r);
+        LKMotorStop(motor_wheel[left] -> motor);
+        LKMotorStop(motor_wheel[right] ->motor);
+        DJIMotorStop(motor_steer[left] ->motor);
+        DJIMotorStop(motor_steer[right]->motor);
         ui_data.chassis_mode = CHASSIS_ZERO_FORCE;
     }
     else
     { // 正常工作
-        DJIMotorEnable(str_motor_l);
-        DJIMotorEnable(str_motor_r);
-        LKMotorEnable(whl_motor_l);
-        LKMotorEnable(whl_motor_r);
+        LKMotorEnable(motor_wheel[left] -> motor);
+        LKMotorEnable(motor_wheel[right]-> motor);
+        DJIMotorEnable(motor_steer[left]-> motor);
+        DJIMotorEnable(motor_steer[right]->motor);
     }
-
     // 根据控制模式设定旋转速度
     switch (chassis_cmd_recv.chassis_mode)
     {
     case CHASSIS_NO_FOLLOW: // 底盘不旋转,但维持全向机动,一般用于调整云台姿态
         chassis_cmd_recv.wz = 0;
         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
-        // wz=0;
-
-        // chassis_cmd_recv.wz = 0.1*(float)rc_data[LAST].rc.rocker_r_;
         break;
     case CHASSIS_FOLLOW_GIMBAL_YAW: // 跟随云台,不单独设置pid,以误差角度平方为速度输出
-        // chassis_cmd_recv.wz = -1.5f * chassis_cmd_recv.offset_angle * abs(chassis_cmd_recv.offset_angle);
-        chassis_cmd_recv.wz = 5.0f * chassis_cmd_recv.offset_angle * abs(chassis_cmd_recv.offset_angle);
-        if (chassis_cmd_recv.wz >= 2500)
-            chassis_cmd_recv.wz = 2500;
-        if (chassis_cmd_recv.wz <= -2500)
-            chassis_cmd_recv.wz = -2500;
+        chassis_velocity.Taget_chassis_wz = 5.0f * chassis_cmd_recv.offset_angle * abs(chassis_cmd_recv.offset_angle);
+        if(chassis_velocity.Taget_chassis_wz>=2500)chassis_velocity.Taget_chassis_wz=2500;
+        if(chassis_velocity.Taget_chassis_wz<=-2500)chassis_velocity.Taget_chassis_wz=-2500;
         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
         // wz=0;
         break;
     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规则的变速策略
-        // chassis_cmd_recv.wz = 3500;
-        //  int get_wz =get();
-        chassis_cmd_recv.wz = 3500;
+        // int get_wz =get();
+        chassis_velocity.Taget_chassis_wz = 3500;
         ui_data.chassis_mode = CHASSIS_ROTATE;
         break;
     default:
@@ -293,10 +342,10 @@ void ChassisTask()
     static float sin_theta, cos_theta;
     cos_theta = arm_cos_f32(chassis_cmd_recv.offset_angle * DEGREE_2_RAD);
     sin_theta = arm_sin_f32(chassis_cmd_recv.offset_angle * DEGREE_2_RAD);
-    chassis_vx = -chassis_cmd_recv.vx * cos_theta + chassis_cmd_recv.vy * sin_theta;
-    chassis_vy = -chassis_cmd_recv.vx * sin_theta - chassis_cmd_recv.vy * cos_theta;
-    // 根据控制模式进行正运动学解算,计算底盘输出
-    Direct_Calculate();
+    chassis_velocity.Taget_chassis_vx = +chassis_cmd_recv.vx * cos_theta + chassis_cmd_recv.vy * sin_theta;
+    chassis_velocity.Taget_chassis_vy = -chassis_cmd_recv.vx * sin_theta + chassis_cmd_recv.vy * cos_theta;
+    //计算底盘输出
+    Kinematics_Inverse_Calculate();
 
     // 根据裁判系统的反馈数据和电容数据对输出限幅并设定闭环参考值
     LimitChassisOutput();

@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
   38              		.loc 1 18 5 is_stmt 1 view .LVU3
   19:modules/motor/DMmotor/dmmotor.c ****     return (uint16_t)((x - offset) * ((float)((1 << bits) - 1)) / span);
   39              		.loc 1 19 5 view .LVU4
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 2
 
 
   40              		.loc 1 19 26 is_stmt 0 view .LVU5
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
   90              		.loc 1 25 27 view .LVU21
   91 000c 27EEA07A 		vmul.f32	s14, s15, s1
   92              		.loc 1 25 48 view .LVU22
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 3
 
 
   93 0010 0123     		movs	r3, #1
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
   56:modules/motor/DMmotor/dmmotor.c **** }
   57:modules/motor/DMmotor/dmmotor.c **** 
   58:modules/motor/DMmotor/dmmotor.c **** static void DMMotorLostCallback(void *motor_ptr)
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 4
 
 
   59:modules/motor/DMmotor/dmmotor.c **** {
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
   32:modules/motor/DMmotor/dmmotor.c **** }
  164              		.loc 1 32 5 is_stmt 0 view .LVU39
  165 0020 FFF7FEFF 		bl	CANTransmit
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 5
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 5
 
 
  166              	.LVL10:
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
  210 0010 EB68     		ldr	r3, [r5, #12]	@ float
   44:modules/motor/DMmotor/dmmotor.c ****     tmp = (uint16_t)((rxbuff[1] << 8) | rxbuff[2]);
  211              		.loc 1 44 28 view .LVU52
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 6
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 6
 
 
  212 0012 AB60     		str	r3, [r5, #8]	@ float
@@ -358,7 +358,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
   51:modules/motor/DMmotor/dmmotor.c ****     measure->torque = uint_to_float(tmp, DM_T_MIN, DM_T_MAX, 12);
  251              		.loc 1 51 5 is_stmt 1 view .LVU68
   51:modules/motor/DMmotor/dmmotor.c ****     measure->torque = uint_to_float(tmp, DM_T_MIN, DM_T_MAX, 12);
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 7
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 7
 
 
  252              		.loc 1 51 30 is_stmt 0 view .LVU69
@@ -418,7 +418,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
  291              	.L9:
   56:modules/motor/DMmotor/dmmotor.c **** 
  292              		.loc 1 56 1 view .LVU85
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 8
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 8
 
 
  293 0096 00BF     		.align	2
@@ -478,7 +478,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
  100:modules/motor/DMmotor/dmmotor.c ****     motor->pid_ref = ref;
  101:modules/motor/DMmotor/dmmotor.c **** }
  102:modules/motor/DMmotor/dmmotor.c **** 
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 9
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 9
 
 
  103:modules/motor/DMmotor/dmmotor.c **** void DMMotorEnable(DMMotorInstance *motor)
@@ -538,7 +538,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
  127:modules/motor/DMmotor/dmmotor.c ****     //uint16_t tmp;
  128:modules/motor/DMmotor/dmmotor.c ****     DMMotor_Send_s motor_send_mailbox;
  129:modules/motor/DMmotor/dmmotor.c ****     while (1)
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 10
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 10
 
 
  130:modules/motor/DMmotor/dmmotor.c ****     {
@@ -598,7 +598,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
  152:modules/motor/DMmotor/dmmotor.c ****         motor->motor_can_instance->tx_buff[4] = (uint8_t)(motor_send_mailbox.Kp);
  372              		.loc 1 152 9 is_stmt 1 view .LVU108
  373              		.loc 1 152 14 is_stmt 0 view .LVU109
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 11
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 11
 
 
  374 003c D4F8D821 		ldr	r2, [r4, #472]
@@ -658,7 +658,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
  135:modules/motor/DMmotor/dmmotor.c ****        
  414              		.loc 1 135 13 view .LVU130
  137:modules/motor/DMmotor/dmmotor.c ****         motor_send_mailbox.position_des = float_to_uint(0, DM_P_MIN, DM_P_MAX, 16);
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 12
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 12
 
 
  415              		.loc 1 137 9 view .LVU131
@@ -718,7 +718,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
  456 00c8 ADF80C30 		strh	r3, [sp, #12]	@ movhi
  143:modules/motor/DMmotor/dmmotor.c ****             DMMotorSetMode(DM_CMD_MOTOR_MODE,motor);
  457              		.loc 1 143 9 is_stmt 1 view .LVU145
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 13
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 13
 
 
  143:modules/motor/DMmotor/dmmotor.c ****             DMMotorSetMode(DM_CMD_MOTOR_MODE,motor);
@@ -778,7 +778,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
   63:modules/motor/DMmotor/dmmotor.c ****     DWT_Delay(0.1);
  506              		.loc 1 63 5 is_stmt 0 view .LVU154
  507 0006 FFF7FEFF 		bl	DMMotorSetMode
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 14
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 14
 
 
  508              	.LVL39:
@@ -838,7 +838,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
  559              		@ link register save eliminated.
  105:modules/motor/DMmotor/dmmotor.c **** }
  560              		.loc 1 105 5 view .LVU162
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 15
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 15
 
 
  105:modules/motor/DMmotor/dmmotor.c **** }
@@ -898,7 +898,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
  609 0014 4FF4F472 		mov	r2, #488
  610 0018 0021     		movs	r1, #0
  611 001a FFF7FEFF 		bl	memset
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 16
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 16
 
 
  612              	.LVL47:
@@ -958,7 +958,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
  651              		.loc 1 79 32 is_stmt 0 view .LVU185
  652 0066 C5F8AC40 		str	r4, [r5, #172]
   80:modules/motor/DMmotor/dmmotor.c **** 
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 17
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 17
 
 
  653              		.loc 1 80 5 is_stmt 1 view .LVU186
@@ -1018,7 +1018,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
   93:modules/motor/DMmotor/dmmotor.c ****     dm_motor_instance[idx++] = motor;
  696              		.loc 1 93 5 view .LVU198
  697 00b4 B0EE480A 		vmov.f32	s0, s16
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 18
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 18
 
 
  698 00b8 FFF7FEFF 		bl	DWT_Delay
@@ -1078,7 +1078,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
  747              		@ args = 0, pretend = 0, frame = 0
  748              		@ frame_needed = 0, uses_anonymous_args = 0
  749              		@ link register save eliminated.
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 19
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 19
 
 
  110:modules/motor/DMmotor/dmmotor.c **** }
@@ -1138,7 +1138,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
  797              		.cfi_def_cfa_offset 12
  798              		.cfi_offset 4, -12
  799              		.cfi_offset 5, -8
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 20
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 20
 
 
  800              		.cfi_offset 14, -4
@@ -1198,7 +1198,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
  844 0042 8CE80700 		stm	ip, {r0, r1, r2}
  174:modules/motor/DMmotor/dmmotor.c ****         dm_task_handle[i] = osThreadCreate(osThread(dm_task_name), dm_motor_instance[i]);
  845              		.loc 1 174 9 view .LVU225
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 21
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 21
 
 
  846              		.loc 1 174 29 is_stmt 0 view .LVU226
@@ -1258,7 +1258,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
  894      00000000 
  894      00000000 
  894      00000000 
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 22
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 22
 
 
  895              		.section	.bss.dm_motor_instance,"aw",%nobits
@@ -1304,50 +1304,50 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 1
  936              		.file 18 "C:/msys64/mingw64/arm-none-eabi/include/stdlib.h"
  937              		.file 19 "bsp/dwt/bsp_dwt.h"
  938              		.file 20 "<built-in>"
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s 			page 23
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s 			page 23
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 dmmotor.c
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:21     .text.float_to_uint:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:26     .text.float_to_uint:00000000 float_to_uint
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:67     .text.uint_to_float:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:72     .text.uint_to_float:00000000 uint_to_float
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:111    .text.DMMotorLostCallback:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:116    .text.DMMotorLostCallback:00000000 DMMotorLostCallback
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:130    .text.DMMotorSetMode:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:135    .text.DMMotorSetMode:00000000 DMMotorSetMode
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:173    .text.DMMotorDecode:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:178    .text.DMMotorDecode:00000000 DMMotorDecode
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:295    .text.DMMotorDecode:00000098 $d
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:301    .text.DMMotorTask:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:307    .text.DMMotorTask:00000000 DMMotorTask
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:476    .text.DMMotorTask:000000e4 $d
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:483    .text.DMMotorCaliEncoder:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:489    .text.DMMotorCaliEncoder:00000000 DMMotorCaliEncoder
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:518    .text.DMMotorCaliEncoder:00000014 $d
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:523    .text.DMMotorSetRef:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:529    .text.DMMotorSetRef:00000000 DMMotorSetRef
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:546    .text.DMMotorEnable:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:552    .text.DMMotorEnable:00000000 DMMotorEnable
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:570    .text.DMMotorInit:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:576    .text.DMMotorInit:00000000 DMMotorInit
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:727    .text.DMMotorInit:000000d4 $d
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:904    .bss.idx:00000000 idx
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:899    .bss.dm_motor_instance:00000000 dm_motor_instance
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:736    .text.DMMotorStop:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:742    .text.DMMotorStop:00000000 DMMotorStop
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:760    .text.DMMotorOuterLoop:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:766    .text.DMMotorOuterLoop:00000000 DMMotorOuterLoop
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:783    .text.DMMotorControlInit:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:789    .text.DMMotorControlInit:00000000 DMMotorControlInit
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:878    .text.DMMotorControlInit:00000068 $d
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:893    .bss.dm_task_handle:00000000 dm_task_handle
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:886    .rodata.str1.4:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:890    .bss.dm_task_handle:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:896    .bss.dm_motor_instance:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:905    .bss.idx:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccCW04zU.s:907    .rodata:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:21     .text.float_to_uint:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:26     .text.float_to_uint:00000000 float_to_uint
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:67     .text.uint_to_float:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:72     .text.uint_to_float:00000000 uint_to_float
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:111    .text.DMMotorLostCallback:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:116    .text.DMMotorLostCallback:00000000 DMMotorLostCallback
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:130    .text.DMMotorSetMode:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:135    .text.DMMotorSetMode:00000000 DMMotorSetMode
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:173    .text.DMMotorDecode:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:178    .text.DMMotorDecode:00000000 DMMotorDecode
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:295    .text.DMMotorDecode:00000098 $d
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:301    .text.DMMotorTask:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:307    .text.DMMotorTask:00000000 DMMotorTask
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:476    .text.DMMotorTask:000000e4 $d
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:483    .text.DMMotorCaliEncoder:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:489    .text.DMMotorCaliEncoder:00000000 DMMotorCaliEncoder
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:518    .text.DMMotorCaliEncoder:00000014 $d
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:523    .text.DMMotorSetRef:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:529    .text.DMMotorSetRef:00000000 DMMotorSetRef
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:546    .text.DMMotorEnable:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:552    .text.DMMotorEnable:00000000 DMMotorEnable
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:570    .text.DMMotorInit:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:576    .text.DMMotorInit:00000000 DMMotorInit
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:727    .text.DMMotorInit:000000d4 $d
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:904    .bss.idx:00000000 idx
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:899    .bss.dm_motor_instance:00000000 dm_motor_instance
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:736    .text.DMMotorStop:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:742    .text.DMMotorStop:00000000 DMMotorStop
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:760    .text.DMMotorOuterLoop:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:766    .text.DMMotorOuterLoop:00000000 DMMotorOuterLoop
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:783    .text.DMMotorControlInit:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:789    .text.DMMotorControlInit:00000000 DMMotorControlInit
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:878    .text.DMMotorControlInit:00000068 $d
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:893    .bss.dm_task_handle:00000000 dm_task_handle
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:886    .rodata.str1.4:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:890    .bss.dm_task_handle:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:896    .bss.dm_motor_instance:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:905    .bss.idx:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccIgE6Z3.s:907    .rodata:00000000 $d
 
 UNDEFINED SYMBOLS
 CANTransmit

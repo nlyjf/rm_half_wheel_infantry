@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoDpBVd.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCLTDC8.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoDpBVd.s 			page 1
   41              		.loc 1 15 5 view .LVU2
   42 0006 FFF7FEFF 		bl	JZMotorControl
   43              	.LVL1:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoDpBVd.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCLTDC8.s 			page 2
 
 
   16:modules/motor/motor_task.c ****     /* 如果有对应的电机则取消注释,可以加入条件编译或者register对应的idx�
@@ -80,13 +80,13 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoDpBVd.s 			page 1
   50              	.Letext0:
   51              		.file 2 "modules/motor/JZmotor/jz_motor.h"
   52              		.file 3 "modules/motor/DJImotor/dji_motor.h"
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccoDpBVd.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCLTDC8.s 			page 3
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 motor_task.c
-C:\Users\yjf\AppData\Local\Temp\ccoDpBVd.s:21     .text.MotorControlTask:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccoDpBVd.s:27     .text.MotorControlTask:00000000 MotorControlTask
+C:\Users\yjf\AppData\Local\Temp\ccCLTDC8.s:21     .text.MotorControlTask:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccCLTDC8.s:27     .text.MotorControlTask:00000000 MotorControlTask
 
 UNDEFINED SYMBOLS
 DJIMotorControl

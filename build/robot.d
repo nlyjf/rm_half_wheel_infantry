@@ -119,9 +119,9 @@ build/robot.o: application/robot.c bsp/bsp_init.h bsp/bsp_init.h \
  application/chassis/chassis.h modules/motor/LKmotor/LK_motor.h \
  modules/motor/DJImotor/dji_motor.h modules/super_cap/super_cap.h \
  modules/light_gate/light_gate.h modules/general_def.h \
- modules/message_center/message_center.h modules/referee/referee_UI.h \
- application/gimbal/gimbal.h application/shoot/shoot.h \
- application/cmd/robot_cmd.h
+ modules/message_center/message_center.h modules/Math/drv_math.h \
+ modules/referee/referee_UI.h application/gimbal/gimbal.h \
+ application/shoot/shoot.h application/cmd/robot_cmd.h
 bsp/bsp_init.h:
 bsp/bsp_init.h:
 bsp/log/bsp_log.h:
@@ -268,6 +268,7 @@ modules/super_cap/super_cap.h:
 modules/light_gate/light_gate.h:
 modules/general_def.h:
 modules/message_center/message_center.h:
+modules/Math/drv_math.h:
 modules/referee/referee_UI.h:
 application/gimbal/gimbal.h:
 application/shoot/shoot.h:

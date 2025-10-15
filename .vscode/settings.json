@@ -12,7 +12,10 @@
         "arm_math.h": "c",
         "can_comm.h": "c",
         "dji_motor.h": "c",
-        "bsp_log.h": "c"
+        "bsp_log.h": "c",
+        "drv_math.h": "c",
+        "light_gate.h": "c",
+        "compare": "c"
     },
     "cortex-debug.armToolchainPath": "C:\\Users\\yjf\\.eide\\tools\\gcc_arm\\bin",
     "cortex-debug.openocdPath": "C:\\msys64\\mingw64\\bin\\openocd.EXE"

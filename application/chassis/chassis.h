@@ -9,6 +9,7 @@
 #include "message_center.h"
 #include "referee_task.h"
 #include "controller.h"
+#include "drv_math.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
