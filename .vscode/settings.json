@@ -14,8 +14,9 @@
         "light_gate.h": "c",
         "compare": "c",
         "stm32f4xx_hal.h": "c",
-        "gpio.h": "c"
+        "gpio.h": "c",
+        "energy_sampling.h": "c"
     },
-    "cortex-debug.armToolchainPath": "C:\\Users\\yjf\\.eide\\tools\\gcc_arm\\bin",
-    "cortex-debug.openocdPath": "C:\\msys64\\mingw64\\bin\\openocd.EXE"
+    // "cortex-debug.armToolchainPath": "C:\\Users\\yjf\\.eide\\tools\\gcc_arm\\bin",
+    // "cortex-debug.openocdPath": "C:\\msys64\\mingw64\\bin\\openocd.EXE"
 }

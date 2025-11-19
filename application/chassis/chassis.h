@@ -14,6 +14,7 @@
 #include "referee_UI.h"
 #include "drv_math.h"
 #include "light_gate.h"
+#include "energy_sampling.h"
 
 enum
 {
@@ -41,6 +42,38 @@ typedef struct
     float Now_chassis_vy;
     float Now_chassis_wz;
 } Chassis_Velocity_s;   //底盘速度类
+#ifdef  POWER_PRIORITY//功率优先
+typedef enum
+{
+    POWER_LEVEL_1=60,
+    POWER_LEVEL_2=65,
+    POWER_LEVEL_3=70,
+    POWER_LEVEL_4=75,
+    POWER_LEVEL_5=80,
+    POWER_LEVEL_6=85,
+    POWER_LEVEL_7=90,
+    POWER_LEVEL_8=95,
+    POWER_LEVEL_9=100,
+    POWER_LEVEL_10=100
+}power_level_e;
+#else//#define HEALTH_PRIORITY       // 血量优先
+typedef enum
+{
+    POWER_LEVEL_1=45,
+    POWER_LEVEL_2=50,
+    POWER_LEVEL_3=55,
+    POWER_LEVEL_4=60,
+    POWER_LEVEL_5=65,
+    POWER_LEVEL_6=70,
+    POWER_LEVEL_7=75,
+    POWER_LEVEL_8=80,
+    POWER_LEVEL_9=90,
+    POWER_LEVEL_10=100
+}power_level_e;
+#endif // !
+
+
+
 /**
  * @brief 底盘应用初始化,请在开启rtos之前调用(目前会被RobotInit()调用)
  * 

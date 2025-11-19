@@ -17,8 +17,8 @@
 #define HALF_WHEEL_BASE (WHEEL_BASE / 2.0f)     // 半轴距
 #define HALF_TRACK_WIDTH (TRACK_WIDTH / 2.0f)   // 半轮距
 #define PERIMETER_WHEEL (RADIUS_WHEEL * 2 * PI) // 轮子周长
-#define L_CENTER ((HALF_TRACK_WIDTH - CENTER_GIMBAL_OFFSET_X) /1000.f)
-#define R_CENTER ((HALF_TRACK_WIDTH + CENTER_GIMBAL_OFFSET_X) /1000.f)
+#define L_CENTER ((HALF_TRACK_WIDTH - CENTER_GIMBAL_OFFSET_X) /1000.f)//转换为m
+#define R_CENTER ((HALF_TRACK_WIDTH + CENTER_GIMBAL_OFFSET_X) /1000.f)//转换为m
 /* 底盘应用包含的模块和信息存储,底盘是单例模式,因此不需要为底盘建立单独的结构体 */
 #ifdef CHASSIS_BOARD // 如果是底盘板,使用板载IMU获取底盘转动角速度
 #include "can_comm.h"
@@ -33,7 +33,7 @@ static Subscriber_t *chassis_sub;                   // 用于订阅底盘的控�
 static Chassis_Ctrl_Cmd_s chassis_cmd_recv;         // 底盘接收到的控制命令
 static Chassis_Upload_Data_s chassis_feedback_data; // 底盘回传的反馈数据
 static const float Wheel_To_Core_Distance[2]={L_CENTER,R_CENTER};
-static const float Wheel_Azimuth[2] = {PI, 0.0f};
+static const float Wheel_Azimuth[2] = {PI, 0.0f};   // 舵轮与x轴正方向夹角
 static referee_info_t* referee_data; // 用于获取裁判系统的数据
 static Referee_Interactive_info_t ui_data; // UI数据，将底盘中的数据传入此结构体的对应变量中，UI会自动检测是否变化，对应显示UI
 
@@ -41,6 +41,7 @@ static SuperCapInstance *cap;                                       // 超级电
 static Motor_Wheel_s *motor_wheel[2];
 static Motor_Steer_s *motor_steer[2];
 static LightGateInstance *light_gate[2];
+static Power_Sampling_Instance *power_sampling;
 static float dt = 0;
 /* 用于自旋变速策略的时间变量 */
 static float t=0.3;
@@ -52,6 +53,13 @@ void ChassisInit()
 {
     light_gate[left] = LightGateInit(light_gate_l_Pin);
     light_gate[right] = LightGateInit(light_gate_r_Pin);
+    Power_Sampling_Init_Config_s power_sampling_config = {
+        .can_init_config.can_handle = &hcan1,
+        .can_init_config.tx_id = POWER_REPORT_ID,
+        .can_init_config.rx_id = POWER_REPORT_ID, 
+    };
+    power_sampling = PowerSamplingInit(&power_sampling_config);
+
     Motor_Init_Config_s motor_steer_config = {
         .can_init_config.can_handle = &hcan1,
         .controller_param_init_config = {
@@ -132,29 +140,29 @@ void ChassisInit()
             .rx_id = 0x301, // 超级电容默认发送id,注意tx和rx在其他人看来是反的
         }};
     cap = SuperCapInit(&cap_conf); // 超级电容初始化
-
+    
     //这里需要读取光电门
-    while(LightGateUpdate(light_gate[left])==0||LightGateUpdate(light_gate[right])==0)
-    {
-        int i=0;
-        if(LightGateUpdate(light_gate[i])==0)
-        {
-            DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->motor->measure.total_angle + 0.1f);
-        }
-        else
-        {
-            motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.total_angle=0;
-        }
-        i++;
-        if(LightGateUpdate(light_gate[i])!=true)
-        {
-            DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->motor->measure.total_angle + 0.1f);
-        }
-        else 
-        {
-            motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.total_angle=0;
-        }
-    }
+    // while(LightGateUpdate(light_gate[left])==0||LightGateUpdate(light_gate[right])==0)
+    // {
+    //     int i=0;
+    //     if(LightGateUpdate(light_gate[i])==0)
+    //     {
+    //         DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->motor->measure.total_angle + 0.1f);
+    //     }
+    //     else
+    //     {
+    //         motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.total_angle=0;
+    //     }
+    //     i++;
+    //     if(LightGateUpdate(light_gate[i])!=true)
+    //     {
+    //         DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->motor->measure.total_angle + 0.1f);
+    //     }
+    //     else 
+    //     {
+    //         motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.total_angle=0;
+    //     }
+    // }
     // 发布订阅初始化,如果为双板,则需要can comm来传递消息
 #ifdef CHASSIS_BOARD
     Chassis_IMU_data = INS_Init(); // 底盘IMU初始化
@@ -185,11 +193,12 @@ static void Steer_Motor_Kinematics_Nearest_Transposition()
 {
     for(int i =0; i<2; i++)
     {
+        
         float tmp_delta_angle = Math_Modulus_Normalization(motor_steer[i]->Target_Steer_Angle -motor_steer[i]->motor->measure.angle_single_round,2.0f*PI);
 
         if(-PI / 2.0f <= tmp_delta_angle && tmp_delta_angle <= PI / 2.0f)
         {
-            //不用反转
+            //不用反转,此时结果为最优
             motor_steer[i]->Target_Steer_Angle = tmp_delta_angle+motor_steer[i]->motor->measure.angle_single_round;
         }
         else
@@ -204,28 +213,31 @@ static void Steer_Motor_Kinematics_Nearest_Transposition()
 
 
 /**
- * @brief 计算每个轮毂电机的输出,底盘逆解,统一认为舵向电机逆时针旋转时角度增加
+ * @brief 计算每个电机的输出,底盘逆解,统一认为舵向电机逆时针旋转时角度增加
  *        用宏进行预替换减小开销,运动解算具体过程参考教程
  */
 static void Kinematics_Inverse_Calculate()
 {
-    for(int i=0;i<2;i++)
-    {
-        float tmp_velocity_x, tmp_velocity_y, tmp_velocity_modulus;
-        tmp_velocity_x=(chassis_velocity.Taget_chassis_vx - Wheel_To_Core_Distance[i] * chassis_velocity.Taget_chassis_wz*arm_sin_f32(Wheel_Azimuth[i]));
-        tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
-        arm_sqrt_f32( tmp_velocity_x*tmp_velocity_x+tmp_velocity_y*tmp_velocity_y, &tmp_velocity_modulus);    
-        motor_wheel[i]->Target_Wheel_Omega = tmp_velocity_modulus / RADIUS_WHEEL/1000.0f;
-        if (tmp_velocity_modulus == 0.0f)
-        {
-            motor_steer[i]->Target_Steer_Angle = motor_steer[i]->motor->measure.angle_single_round;
-        }
-        else
-        {
-            motor_steer[i]->Target_Steer_Angle = atan2f(-tmp_velocity_y, tmp_velocity_x);
-        }
-    }
-    Steer_Motor_Kinematics_Nearest_Transposition();
+    // for(int i=0;i<2;i++)
+    // {
+    //     float tmp_velocity_x, tmp_velocity_y, tmp_velocity_modulus;
+    //     tmp_velocity_x=(chassis_velocity.Taget_chassis_vx - Wheel_To_Core_Distance[i] * chassis_velocity.Taget_chassis_wz*arm_sin_f32(Wheel_Azimuth[i]));
+    //     tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
+    //     arm_sqrt_f32( tmp_velocity_x*tmp_velocity_x+tmp_velocity_y*tmp_velocity_y, &tmp_velocity_modulus);    
+    //     motor_wheel[i]->Target_Wheel_Omega = tmp_velocity_modulus / RADIUS_WHEEL/1000.0f;
+    //     if (tmp_velocity_modulus == 0.0f)
+    //     {
+    //         // 排除除零问题
+    //         motor_steer[i]->Target_Steer_Angle = motor_steer[i]->motor->measure.angle_single_round;
+    //     }
+    //     else
+    //     {
+    //         // 没有除零问题
+    //         motor_steer[i]->Target_Steer_Angle = atan2f(-tmp_velocity_y, tmp_velocity_x);
+    //     }
+    // }
+    // Steer_Motor_Kinematics_Nearest_Transposition();
+   
 }
 
 
@@ -261,8 +273,8 @@ static void EstimateSpeed()
 
     for(int i=0 ; i<2 ;i++)
     {
-        chassis_velocity.Now_chassis_vx +=motor_wheel[i]->motor->measure.speed_rads*RADIUS_WHEEL;//单位未统一
-
+        chassis_velocity.Now_chassis_vx +=motor_wheel[i]->motor->measure.speed_rads*RADIUS_WHEEL;
+        
     }
 
 
@@ -282,8 +294,9 @@ void ChassisTask()
 
     if (chassis_cmd_recv.chassis_mode == CHASSIS_ZERO_FORCE)
     { // 如果出现重要模块离线或遥控器设置为急停,让电机停止
-        LKMotorStop(motor_wheel[left] -> motor);
-        LKMotorStop(motor_wheel[right] ->motor);
+        // LKMotorStop(motor_wheel[left] -> motor);
+        // LKMotorStop(motor_wheel[right] ->motor);
+
         DJIMotorStop(motor_steer[left] ->motor);
         DJIMotorStop(motor_steer[right]->motor);
         ui_data.chassis_mode = CHASSIS_ZERO_FORCE;
@@ -295,6 +308,7 @@ void ChassisTask()
         DJIMotorEnable(motor_steer[left]-> motor);
         DJIMotorEnable(motor_steer[right]->motor);
     }
+
     // 根据控制模式设定旋转速度
     switch (chassis_cmd_recv.chassis_mode)
     {
@@ -330,7 +344,7 @@ void ChassisTask()
 
     // 根据裁判系统的反馈数据和电容数据对输出限幅并设定闭环参考值
     LimitChassisOutput();
-
+    // PowerSamplingTask(power_sampling);
     // 根据电机的反馈速度和IMU(如果有)计算真实速度
     EstimateSpeed();
 

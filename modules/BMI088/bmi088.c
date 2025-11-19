@@ -404,7 +404,6 @@ void BMI088CalibrateIMU(BMI088Instance *_bmi088)
     }
     _bmi088->acc_coef *= 9.805 / _bmi088->gNorm;
 }
-
 // 考虑阻塞模式和非阻塞模式的兼容性,通过条件编译(则需要在编译前修改宏定义)或runtime参数判断
 // runtime的开销不大(一次性判断),但是需要修改函数原型,增加参数,代码长度增加(但不多)
 // runtime如何修改callback?根据参数选择是否给spi传入callback,如果是阻塞模式,则不传入callback,如果是非阻塞模式,则传入callback(bsp会检查是否NULL)

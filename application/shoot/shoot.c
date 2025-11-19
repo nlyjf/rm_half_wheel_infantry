@@ -180,12 +180,12 @@ void ShootTask()
     if (shoot_cmd_recv.friction_mode == FRICTION_ON)
     {
         ui_data.friction_mode = FRICTION_ON;
-        // 根据收到的弹速设置设定摩擦轮电机参考值,需实测后填入
+        // 根据收到的弹速设置设定摩擦轮电机参考值
         switch (shoot_cmd_recv.bullet_speed)
         {
         case SMALL_AMU_15:
-            DJIMotorSetRef(friction_l, 38000); //15000
-            DJIMotorSetRef(friction_r, 38000); //15000
+            DJIMotorSetRef(friction_l, 38000); 
+            DJIMotorSetRef(friction_r, 38000); 
             // ui_data.bullet_speed = SMALL_AMU_15;
             break;
         case SMALL_AMU_18:
