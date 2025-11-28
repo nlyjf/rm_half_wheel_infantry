@@ -251,8 +251,8 @@ static void Steer_Motor_Kinematics_Nearest_Transposition()
 {
     for(int i =0; i<2; i++)
     {
-        
-        float tmp_delta_angle = Math_Modulus_Normalization(motor_steer[i]->Target_Steer_Angle -(motor_steer[i]->motor->measure.angle_single_round-motor_steer[i]->zero_angle) ,2.0f*PI);//目标变化角度=目标角度-当前舵轮角度，当前舵轮角度=编码器角度-零点角度
+        float tmp_angle =Math_Modulus_Normalization(motor_steer[i]->motor->measure.angle_single_round-motor_steer[i]->zero_angle,2.0f*PI);//当前舵轮角度=编码器角度-零点角度
+        float tmp_delta_angle = Math_Modulus_Normalization(motor_steer[i]->Target_Steer_Angle -tmp_angle ,2.0f*PI);//目标变化角度=目标角度-当前舵轮角度
 
         if(-PI / 2.0f <= tmp_delta_angle && tmp_delta_angle <= PI / 2.0f)
         {
@@ -267,7 +267,6 @@ static void Steer_Motor_Kinematics_Nearest_Transposition()
             else motor_wheel[i]->motor->motor_settings.motor_reverse_flag=MOTOR_DIRECTION_NORMAL;
         }
     }
-
 }
 /**
  * @brief 根据裁判系统和电容剩余容量对输出进行限制并设置电机参考值，待添加
@@ -279,9 +278,10 @@ static void LimitChassisOutput()
     // referee_data->PowerHeatData.chassis_power;
     // referee_data->PowerHeatData.chassis_power_buffer;
 
-    // 完成功率限制后进行电机参考输入设定
+    // 完成功率限制，单位转换后进行电机参考输入设定
     for(int i=0; i<2; i++)
     {
+        motor_steer[i]->Target_Steer_Angle=(motor_steer[i]->Target_Steer_Angle+motor_steer[i]->motor->measure.total_round*PI)*RAD_2_DEGREE;
         LKMotorSetRef(motor_wheel[i]->motor, motor_wheel[i]->Target_Wheel_Omega);
         DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->Target_Steer_Angle);
     }
