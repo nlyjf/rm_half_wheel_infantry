@@ -15,7 +15,7 @@
         {
             "label": "download dap",
             "type": "shell",
-            "command": "mingw32-make -j24 ; mingw32-make download_dap",
+            "command": "mingw32-make -j32 ; mingw32-make download_dap",
             "group": {
                 "kind": "build",
                 "isDefault": false
@@ -25,7 +25,7 @@
         {
             "label": "download jlink",
             "type": "shell",
-            "command": "mingw32-make -j24 ; mingw32-make download_jlink",
+            "command": "mingw32-make -j32 ; mingw32-make download_jlink",
             "group": {
                 "kind": "build",
                 "isDefault": false

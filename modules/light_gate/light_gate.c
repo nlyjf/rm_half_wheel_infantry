@@ -15,7 +15,7 @@ LightGateInstance *LightGateInit(uint16_t GPIO_Pin)//因为3pin可配置io口只
 uint8_t LightGateUpdate(LightGateInstance *instance)
 {
     instance->now_state = HAL_GPIO_ReadPin(GPIOC,instance->gpio_instance);
-    if(instance->now_state ==1 && instance->Init_state==0)
+    if(instance->now_state ==1 && instance->Init_state==0)//遮挡到未遮挡
     {
         return 1;
     }

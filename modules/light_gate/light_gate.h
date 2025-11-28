@@ -15,7 +15,7 @@
 #include <stdbool.h>
 #include "stdlib.h"
 #include "memory.h"
-
+#include "dji_motor.h"
 typedef struct {
     uint16_t gpio_instance;  // GPIO实例
     GPIO_PinState now_state;     // 上一次读取的状态
