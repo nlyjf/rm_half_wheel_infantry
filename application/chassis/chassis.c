@@ -2,7 +2,7 @@
  * @file chassis.c
  * @author NeoZeng neozng1@hnu.edu.cn
  * @brief 底盘应用,负责接收robot_cmd的控制命令并根据命令进行运动学解算,得到输出
- *        注意底盘采取右手系,对于平面视图,底盘纵向运动的正前方为x正方向;横向运动的左侧为y正方向
+ *        注意底盘采取右手系,对于平面视图,底盘纵向运动的正前方为y正方向;横向运动的左侧为x正方向
  *
  * @version 0.1
  * @date 2022-12-04
@@ -45,6 +45,7 @@ static Power_Sampling_Instance *power_sampling;
 static float dt = 0;
 /* 用于自旋变速策略的时间变量 */
 static float t=0.3;
+static const float find_zero_speed=10;
 static Chassis_Velocity_s chassis_velocity;
 /* 私有函数计算的中介变量,设为静态避免参数传递的开销 */
 
@@ -64,7 +65,16 @@ void ChassisInit()
 
     Motor_Init_Config_s motor_steer_config = {
         .can_init_config.can_handle = &hcan1,
+        
         .controller_param_init_config = {
+            .angle_PID = {
+                .Kp = 0.5, // 0.4
+                .Ki = 0.1, // 0
+                .Kd = 0,
+                .IntegralLimit = 0,
+                .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
+                .MaxOut = 16,384,
+            },
             .speed_PID = {
                 .Kp = 8, // 4.5
                 .Ki = 5,  // 0
@@ -77,7 +87,7 @@ void ChassisInit()
                 .Kp = 0.5, // 0.4
                 .Ki = 0.1,   // 0
                 .Kd = 0,
-                .IntegralLimit = 45000,
+                .IntegralLimit = 0,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .MaxOut = 16384,
             },
@@ -85,8 +95,8 @@ void ChassisInit()
         .controller_setting_init_config = {
             .angle_feedback_source = MOTOR_FEED,
             .speed_feedback_source = MOTOR_FEED,
-            .outer_loop_type = ANGLE_LOOP,
-            .close_loop_type = ANGLE_LOOP|SPEED_LOOP | CURRENT_LOOP,
+            .outer_loop_type = SPEED_LOOP,
+            .close_loop_type = ANGLE_LOOP | SPEED_LOOP | CURRENT_LOOP,
             
         },
         .motor_type = M3508,
@@ -115,7 +125,6 @@ void ChassisInit()
             .speed_feedback_source = MOTOR_FEED,
             .outer_loop_type = SPEED_LOOP,
             .close_loop_type = SPEED_LOOP | CURRENT_LOOP,
-            
         },
         .motor_type = LK7015,
     };
@@ -173,36 +182,40 @@ static void SteerFindZero()
         int i=0;
         if(LightGateUpdate(light_gate[i])==0)
         {
-            DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->motor->measure.total_angle + 0.1f);
+            DJIMotorSetRef(motor_steer[i]->motor, find_zero_speed);
         }
         else if(LightGateUpdate(light_gate[i])==1)//遮挡到未遮挡
         {
-            DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->motor->measure.total_angle);
-            motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.total_angle;
+            motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.angle_single_round;
+            motor_steer[i]->motor->motor_settings.outer_loop_type=ANGLE_LOOP;
+            DJIMotorSetRef(motor_steer[i]->motor,motor_steer[i]->zero_angle);
             motor_steer[i]->find_zero_flag=1;
         }
-        else //未遮挡到遮挡
+        else
         {
-            DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->motor->measure.total_angle);
-            motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.total_angle;
+            motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.angle_single_round;
+            motor_steer[i]->motor->motor_settings.outer_loop_type=ANGLE_LOOP;
+            DJIMotorSetRef(motor_steer[i]->motor,motor_steer[i]->zero_angle);
             motor_steer[i]->find_zero_flag=1;
             motor_wheel[i]->motor->motor_settings.motor_reverse_flag=MOTOR_DIRECTION_REVERSE;
         }
         i++;
         if(LightGateUpdate(light_gate[i])==0)
         {
-            DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->motor->measure.total_angle + 0.1f);
+            DJIMotorSetRef(motor_steer[i]->motor, find_zero_speed);
         }
         else if(LightGateUpdate(light_gate[i])==1)//遮挡到未遮挡
         {
-            DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->motor->measure.total_angle);
-            motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.total_angle;
+            motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.angle_single_round;
+            motor_steer[i]->motor->motor_settings.outer_loop_type=ANGLE_LOOP;
+            DJIMotorSetRef(motor_steer[i]->motor,motor_steer[i]->zero_angle);
             motor_steer[i]->find_zero_flag=1;
         }
         else
         {
-            DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->motor->measure.total_angle);
-            motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.total_angle;
+            motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.angle_single_round;
+            motor_steer[i]->motor->motor_settings.outer_loop_type=ANGLE_LOOP;
+            DJIMotorSetRef(motor_steer[i]->motor,motor_steer[i]->zero_angle);
             motor_steer[i]->find_zero_flag=1;
             motor_wheel[i]->motor->motor_settings.motor_reverse_flag=MOTOR_DIRECTION_REVERSE;
         }
