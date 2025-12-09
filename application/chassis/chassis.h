@@ -18,13 +18,21 @@
 #include "referee_UI.h"
 #include "arm_math.h"
 
-#define STEER_MOTOR_ZERO_SPEED 500
+//舵向电机校准速度
+#define STEER_MOTOR_CALIB_SPEED 500
 
 enum
 {
     left = 0,
-    right,
+    right = 1,
 };
+typedef enum
+{
+    STEER_CALIB_NONE = 0,
+    STEER_CALIB_LEFT_DONE = 1,
+    STEER_CALIB_RIGHT_DONE = 2,
+    STEER_CALIB_BOTH_DONE = 3
+}Steer_Calib_Flag_e;// 舵向电机零点校准状态标志位
 typedef enum {
     ZERO_REVERSE = 0,
     ZERO_FORWARD = 1
@@ -34,7 +42,6 @@ typedef struct
 {
     LKMotorInstance *motor;    //目前轮向电机我们只选了翎控
     float Target_Wheel_Omega;  //目标轮向电机的角速度
-
 } Motor_Wheel_s;        //轮向电机类
 typedef struct
 {

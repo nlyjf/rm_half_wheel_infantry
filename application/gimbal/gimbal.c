@@ -21,7 +21,7 @@ static BMI088Instance *bmi088; // 云台IMU
 void GimbalInit()
 {   
     gimba_IMU_data = INS_Init(); // IMU先初始化,获取姿态数据指针赋给yaw电机的其他数据来源
-    // YAW
+    // YAW,can1
     if((gimba_IMU_data->Pitch)>0 && (gimba_IMU_data->Pitch)<180)
     pitch_re =abs(gimba_IMU_data->Pitch)-180;
     else if((gimba_IMU_data->Pitch)<0 && (gimba_IMU_data->Pitch)>-180)
@@ -63,7 +63,7 @@ void GimbalInit()
             .motor_reverse_flag = MOTOR_DIRECTION_REVERSE,//MOTOR_DIRECTION_NORMAL 修改
         },
         .motor_type = GM6020};
-    // PITCH
+    // PITCH,can1
     Motor_Init_Config_s pitch_config = {
         .can_init_config = {
             .can_handle = &hcan1,

@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCLTDC8.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc7D6Kq7.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -54,20 +54,20 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCLTDC8.s 			page 1
   38              		.loc 1 14 5 view .LVU1
   39 0002 FFF7FEFF 		bl	DJIMotorControl
   40              	.LVL0:
-  15:modules/motor/motor_task.c ****     JZMotorControl();
+  15:modules/motor/motor_task.c ****     LKMotorControl();
   41              		.loc 1 15 5 view .LVU2
-  42 0006 FFF7FEFF 		bl	JZMotorControl
+  42 0006 FFF7FEFF 		bl	LKMotorControl
   43              	.LVL1:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCLTDC8.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc7D6Kq7.s 			page 2
 
 
   16:modules/motor/motor_task.c ****     /* 如果有对应的电机则取消注释,可以加入条件编译或者register对应的idx�
-  17:modules/motor/motor_task.c ****     //LKMotorControl();
+  17:modules/motor/motor_task.c ****     //JZMotorControl();
   18:modules/motor/motor_task.c **** 
   19:modules/motor/motor_task.c ****     // legacy support
   20:modules/motor/motor_task.c ****     // 由于ht04电机的反馈方式为接收到一帧消息后立刻回传,以此方式连续发
   21:modules/motor/motor_task.c ****     // 为了保证高频率控制,HTMotor中提供了以任务方式启动控制的接口,可通�
-  22:modules/motor/motor_task.c ****     //HTMotorControl();
+  22:modules/motor/motor_task.c ****     // HTMotorControl();
   23:modules/motor/motor_task.c ****     // 将所有的CAN设备集中在一处发送,最高反馈频率仅能达到500Hz,为了更好�
   24:modules/motor/motor_task.c **** 
   25:modules/motor/motor_task.c ****     //StepMotorControl();
@@ -78,16 +78,16 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCLTDC8.s 			page 1
   47              	.LFE275:
   49              		.text
   50              	.Letext0:
-  51              		.file 2 "modules/motor/JZmotor/jz_motor.h"
+  51              		.file 2 "modules/motor/LKmotor/LK_motor.h"
   52              		.file 3 "modules/motor/DJImotor/dji_motor.h"
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCLTDC8.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc7D6Kq7.s 			page 3
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 motor_task.c
-C:\Users\yjf\AppData\Local\Temp\ccCLTDC8.s:21     .text.MotorControlTask:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccCLTDC8.s:27     .text.MotorControlTask:00000000 MotorControlTask
+C:\Users\yjf\AppData\Local\Temp\cc7D6Kq7.s:21     .text.MotorControlTask:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cc7D6Kq7.s:27     .text.MotorControlTask:00000000 MotorControlTask
 
 UNDEFINED SYMBOLS
 DJIMotorControl
-JZMotorControl
+LKMotorControl

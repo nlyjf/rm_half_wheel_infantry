@@ -19,19 +19,16 @@
 #include "string.h"
 #include "cmsis_os.h"
 
-#define BLOCK_TO_UNBLOCK 0
-#define UNBLOCK_TO_BLOCK 1
+typedef enum { 
+    GATE_NONE = 0,         //光电门无电平变化
+    GATE_BLOCK_TO_UNBLOCK, //光电门从遮挡到未遮挡
+    GATE_UNBLOCK_TO_BLOCK, //光电门从未遮挡到遮挡
+} Gate_Change_State_e;
 
 typedef struct { 
     GPIO_TypeDef* gpio_port;
     uint16_t gpio_pin;
-} Light_Gate_Init_s;
-
-typedef enum { 
-    GATE_NONE = 0,
-    GATE_BLOCK_TO_UNBLOCK,
-    GATE_UNBLOCK_TO_BLOCK,
-} Gate_Change_State_e;
+} LightGate_Init_Config_s;
 
 typedef struct { 
     GPIO_TypeDef* gpio_port;
@@ -47,7 +44,7 @@ typedef struct {
  * @param light_gate 光电门配置结构体指针
  * @return LightGateInstance* 返回初始化后的光电门实例指针
  */
-LightGateInstance *LightGateInit(Light_Gate_Init_s *light_gate);
+LightGateInstance *LightGateInit(LightGate_Init_Config_s *light_gate);
 
 /**
  * @brief 光电门任务处理函数
@@ -58,3 +55,4 @@ LightGateInstance *LightGateInit(Light_Gate_Init_s *light_gate);
 uint8_t LightGateTask(LightGateInstance *light_gate);
 
 #endif // !LIGHT_GATE_H
+

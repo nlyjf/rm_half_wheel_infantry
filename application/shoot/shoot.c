@@ -14,7 +14,7 @@ static DJIMotorInstance *friction_l, *friction_r, *loader; // 拨盘电机
 static Publisher_t *shoot_pub;
 static Shoot_Ctrl_Cmd_s shoot_cmd_recv; // 来自cmd的发射控制信息
 static Subscriber_t *shoot_sub;
-static Shoot_Upload_Data_s shoot_feedback_data; // 来自cmd的发射控制信息
+static Shoot_Upload_Data_s shoot_feedback_data; // shoot发布的反馈数据
 
 static Referee_Interactive_info_t ui_data; // UI数据
 static referee_info_t* referee_data;
@@ -103,7 +103,7 @@ void ShootInit()
             .close_loop_type = CURRENT_LOOP | SPEED_LOOP,
             .motor_reverse_flag = MOTOR_DIRECTION_NORMAL, // 注意方向设置为拨盘的拨出的击发方向 MOTOR_DIRECTION_NORMAL MOTOR_DIRECTION_REVERSE
         },
-        .motor_type = M2006 // 英雄使用m3508
+        .motor_type = M3508 
     };
     loader = DJIMotorInit(&loader_config);
     //referee_data = UITaskInit(&huart6,&ui_data);
@@ -212,16 +212,6 @@ void ShootTask()
         ui_data.friction_mode = FRICTION_OFF;
     }
     
-    // // 开关弹舱盖
-    // if (shoot_cmd_recv.lid_mode == LID_CLOSE)
-    // {
-    //     //...
-    // }
-    // else if (shoot_cmd_recv.lid_mode == LID_OPEN)
-    // {
-    //     //...
-    // }
-
-    // 反馈数据,目前暂时没有要设定的反馈数据,后续可能增加应用离线监测以及卡弹反馈
+    // 反馈数据,后续可能增加应用离线监测以及卡弹反馈
     PubPushMessage(shoot_pub, (void *)&shoot_feedback_data);
 }

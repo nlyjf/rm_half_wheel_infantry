@@ -15,7 +15,9 @@
         "bsp_log.h": "c",
         "drv_math.h": "c",
         "light_gate.h": "c",
-        "compare": "c"
+        "compare": "c",
+        "shoot.h": "c",
+        "gimbal.h": "c"
     },
     "cortex-debug.armToolchainPath": "C:\\Users\\yjf\\.eide\\tools\\gcc_arm\\bin",
     "cortex-debug.openocdPath": "C:\\msys64\\mingw64\\bin\\openocd.EXE"

@@ -2716,8 +2716,6 @@ Discarded input sections
  .text          0x00000000        0x0 build/LK_motor.o
  .data          0x00000000        0x0 build/LK_motor.o
  .bss           0x00000000        0x0 build/LK_motor.o
- .text.LKMotorControl
-                0x00000000      0x140 build/LK_motor.o
  .text.LKMotorIsOnline
                 0x00000000        0xc build/LK_motor.o
  .text          0x00000000        0x0 build/dmmotor.o
@@ -4404,7 +4402,7 @@ LOAD C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/c
                 0x08000000                g_pfnVectors
                 0x08000188                        . = ALIGN (0x4)
 
-.text           0x080001c0    0x15ba0
+.text           0x080001c0    0x15cf4
                 0x080001c0                        . = ALIGN (0x4)
  *(.text)
  .text          0x080001c0       0x58 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-itoa.o)
@@ -6043,496 +6041,499 @@ LOAD C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/c
  *fill*         0x080119fe        0x2 
  .text.LKMotorDecode
                 0x08011a00      0x108 build/LK_motor.o
+ .text.LKMotorControl
+                0x08011b08      0x140 build/LK_motor.o
+                0x08011b08                LKMotorControl
  .text.LKMotorStop
-                0x08011b08        0x8 build/LK_motor.o
-                0x08011b08                LKMotorStop
+                0x08011c48        0x8 build/LK_motor.o
+                0x08011c48                LKMotorStop
  .text.LKMotorEnable
-                0x08011b10        0x8 build/LK_motor.o
-                0x08011b10                LKMotorEnable
+                0x08011c50        0x8 build/LK_motor.o
+                0x08011c50                LKMotorEnable
  .text.LKMotorInit
-                0x08011b18       0xf0 build/LK_motor.o
-                0x08011b18                LKMotorInit
+                0x08011c58       0xf0 build/LK_motor.o
+                0x08011c58                LKMotorInit
  .text.LKMotorSetRef
-                0x08011c08        0x6 build/LK_motor.o
-                0x08011c08                LKMotorSetRef
+                0x08011d48        0x6 build/LK_motor.o
+                0x08011d48                LKMotorSetRef
  .text.float_to_uint
-                0x08011c0e       0x2a build/jz_motor.o
+                0x08011d4e       0x2a build/jz_motor.o
  .text.JZMotorControl
-                0x08011c38      0x168 build/jz_motor.o
-                0x08011c38                JZMotorControl
+                0x08011d78      0x168 build/jz_motor.o
+                0x08011d78                JZMotorControl
  .text.MotorControlTask
-                0x08011da0        0xc build/motor_task.o
-                0x08011da0                MotorControlTask
+                0x08011ee0       0x10 build/motor_task.o
+                0x08011ee0                MotorControlTask
  .text.Math_Modulus_Normalization
-                0x08011dac       0x60 build/drv_math.o
-                0x08011dac                Math_Modulus_Normalization
+                0x08011ef0       0x60 build/drv_math.o
+                0x08011ef0                Math_Modulus_Normalization
  .text.LightGateInit
-                0x08011e0c       0x26 build/light_gate.o
-                0x08011e0c                LightGateInit
+                0x08011f50       0x26 build/light_gate.o
+                0x08011f50                LightGateInit
  .text.LightGateTask
-                0x08011e32       0x36 build/light_gate.o
-                0x08011e32                LightGateTask
+                0x08011f76       0x2e build/light_gate.o
+                0x08011f76                LightGateTask
  .text.Get_CRC8_Check_Sum
-                0x08011e68       0x24 build/crc_ref.o
-                0x08011e68                Get_CRC8_Check_Sum
+                0x08011fa4       0x24 build/crc_ref.o
+                0x08011fa4                Get_CRC8_Check_Sum
  .text.Verify_CRC8_Check_Sum
-                0x08011e8c       0x2e build/crc_ref.o
-                0x08011e8c                Verify_CRC8_Check_Sum
- *fill*         0x08011eba        0x2 
+                0x08011fc8       0x2e build/crc_ref.o
+                0x08011fc8                Verify_CRC8_Check_Sum
+ *fill*         0x08011ff6        0x2 
  .text.Get_CRC16_Check_Sum
-                0x08011ebc       0x38 build/crc_ref.o
-                0x08011ebc                Get_CRC16_Check_Sum
+                0x08011ff8       0x38 build/crc_ref.o
+                0x08011ff8                Get_CRC16_Check_Sum
  .text.Verify_CRC16_Check_Sum
-                0x08011ef4       0x48 build/crc_ref.o
-                0x08011ef4                Verify_CRC16_Check_Sum
+                0x08012030       0x48 build/crc_ref.o
+                0x08012030                Verify_CRC16_Check_Sum
  .text.Append_CRC16_Check_Sum
-                0x08011f3c       0x2c build/crc_ref.o
-                0x08011f3c                Append_CRC16_Check_Sum
+                0x08012078       0x2c build/crc_ref.o
+                0x08012078                Append_CRC16_Check_Sum
  .text.RectifyRCjoystick
-                0x08011f68       0x30 build/imageRoad.o
+                0x080120a4       0x30 build/imageRoad.o
  .text.remoteParse
-                0x08011f98       0x84 build/imageRoad.o
+                0x080120d4       0x84 build/imageRoad.o
  .text.ImageRoadLostCallback
-                0x0801201c       0x10 build/imageRoad.o
+                0x08012158       0x10 build/imageRoad.o
  .text.JudgeReadData_imageRoad
-                0x0801202c       0x44 build/imageRoad.o
+                0x08012168       0x44 build/imageRoad.o
  .text.KeyParse
-                0x08012070       0xec build/imageRoad.o
+                0x080121ac       0xec build/imageRoad.o
  .text.ImageRoadRxCallback
-                0x0801215c       0x24 build/imageRoad.o
+                0x08012298       0x24 build/imageRoad.o
  .text.ImageRoadTaskInit
-                0x08012180       0x54 build/imageRoad.o
-                0x08012180                ImageRoadTaskInit
+                0x080122bc       0x54 build/imageRoad.o
+                0x080122bc                ImageRoadTaskInit
  .text.RefereeLostCallback
-                0x080121d4       0x10 build/rm_referee.o
+                0x08012310       0x10 build/rm_referee.o
  .text.JudgeReadData
-                0x080121e4      0x1dc build/rm_referee.o
+                0x08012320      0x1dc build/rm_referee.o
  .text.RefereeRxCallback
-                0x080123c0       0x1c build/rm_referee.o
+                0x080124fc       0x1c build/rm_referee.o
  .text.RefereeInit
-                0x080123dc       0x54 build/rm_referee.o
-                0x080123dc                RefereeInit
+                0x08012518       0x54 build/rm_referee.o
+                0x08012518                RefereeInit
  .text.RefereeSend
-                0x08012430       0x1c build/rm_referee.o
-                0x08012430                RefereeSend
+                0x0801256c       0x1c build/rm_referee.o
+                0x0801256c                RefereeSend
  .text.UIDelete
-                0x0801244c       0x7c build/referee_UI.o
-                0x0801244c                UIDelete
+                0x08012588       0x7c build/referee_UI.o
+                0x08012588                UIDelete
  .text.UILineDraw
-                0x080124c8      0x110 build/referee_UI.o
-                0x080124c8                UILineDraw
+                0x08012604      0x110 build/referee_UI.o
+                0x08012604                UILineDraw
  .text.UIRectangleDraw
-                0x080125d8      0x114 build/referee_UI.o
-                0x080125d8                UIRectangleDraw
+                0x08012714      0x114 build/referee_UI.o
+                0x08012714                UIRectangleDraw
  .text.UIFloatDraw
-                0x080126ec      0x134 build/referee_UI.o
-                0x080126ec                UIFloatDraw
+                0x08012828      0x134 build/referee_UI.o
+                0x08012828                UIFloatDraw
  .text.UIIntDraw
-                0x08012820      0x122 build/referee_UI.o
-                0x08012820                UIIntDraw
+                0x0801295c      0x122 build/referee_UI.o
+                0x0801295c                UIIntDraw
  .text.UICharDraw
-                0x08012942      0x124 build/referee_UI.o
-                0x08012942                UICharDraw
- *fill*         0x08012a66        0x2 
+                0x08012a7e      0x124 build/referee_UI.o
+                0x08012a7e                UICharDraw
+ *fill*         0x08012ba2        0x2 
  .text.UIGraphRefresh
-                0x08012a68      0x120 build/referee_UI.o
-                0x08012a68                UIGraphRefresh
+                0x08012ba4      0x120 build/referee_UI.o
+                0x08012ba4                UIGraphRefresh
  .text.UICharRefresh
-                0x08012b88       0xa4 build/referee_UI.o
-                0x08012b88                UICharRefresh
+                0x08012cc4       0xa4 build/referee_UI.o
+                0x08012cc4                UICharRefresh
  .text.DeterminRobotID
-                0x08012c2c       0x2c build/referee_task.o
+                0x08012d68       0x2c build/referee_task.o
  .text.UIChangeCheck
-                0x08012c58       0xf8 build/referee_task.o
+                0x08012d94       0xf8 build/referee_task.o
  .text.MyUIRefresh
-                0x08012d50      0x680 build/referee_task.o
+                0x08012e8c      0x680 build/referee_task.o
  .text.UITaskInit
-                0x080133d0       0x20 build/referee_task.o
-                0x080133d0                UITaskInit
- .text.UITask   0x080133f0       0x18 build/referee_task.o
-                0x080133f0                UITask
+                0x0801350c       0x20 build/referee_task.o
+                0x0801350c                UITaskInit
+ .text.UITask   0x0801352c       0x18 build/referee_task.o
+                0x0801352c                UITask
  .text.MyUIInit
-                0x08013408      0x8c0 build/referee_task.o
-                0x08013408                MyUIInit
+                0x08013544      0x8c0 build/referee_task.o
+                0x08013544                MyUIInit
  .text.RectifyRCjoystick
-                0x08013cc8       0x30 build/remote_control.o
+                0x08013e04       0x30 build/remote_control.o
  .text.sbus_to_rc
-                0x08013cf8      0x160 build/remote_control.o
+                0x08013e34      0x160 build/remote_control.o
  .text.RCLostCallback
-                0x08013e58       0x20 build/remote_control.o
+                0x08013f94       0x20 build/remote_control.o
  .text.RemoteControlRxCallback
-                0x08013e78       0x1c build/remote_control.o
+                0x08013fb4       0x1c build/remote_control.o
  .text.RemoteControlInit
-                0x08013e94       0x5c build/remote_control.o
-                0x08013e94                RemoteControlInit
+                0x08013fd0       0x5c build/remote_control.o
+                0x08013fd0                RemoteControlInit
  .text.SuperCapRxCallback
-                0x08013ef0       0x34 build/super_cap.o
+                0x0801402c       0x34 build/super_cap.o
  .text.SuperCapInit
-                0x08013f24       0x30 build/super_cap.o
-                0x08013f24                SuperCapInit
+                0x08014060       0x30 build/super_cap.o
+                0x08014060                SuperCapInit
  .text.CheckLen
-                0x08013f54        0x8 build/message_center.o
+                0x08014090        0x8 build/message_center.o
  .text.CheckName
-                0x08013f5c       0x10 build/message_center.o
+                0x08014098       0x10 build/message_center.o
  .text.PubRegister
-                0x08013f6c       0x60 build/message_center.o
-                0x08013f6c                PubRegister
+                0x080140a8       0x60 build/message_center.o
+                0x080140a8                PubRegister
  .text.SubRegister
-                0x08013fcc       0x42 build/message_center.o
-                0x08013fcc                SubRegister
+                0x08014108       0x42 build/message_center.o
+                0x08014108                SubRegister
  .text.SubGetMessage
-                0x0801400e       0x2e build/message_center.o
-                0x0801400e                SubGetMessage
+                0x0801414a       0x2e build/message_center.o
+                0x0801414a                SubGetMessage
  .text.PubPushMessage
-                0x0801403c       0x4c build/message_center.o
-                0x0801403c                PubPushMessage
+                0x08014178       0x4c build/message_center.o
+                0x08014178                PubPushMessage
  .text.DaemonRegister
-                0x08014088       0x48 build/daemon.o
-                0x08014088                DaemonRegister
+                0x080141c4       0x48 build/daemon.o
+                0x080141c4                DaemonRegister
  .text.DaemonReload
-                0x080140d0        0x6 build/daemon.o
-                0x080140d0                DaemonReload
- *fill*         0x080140d6        0x2 
+                0x0801420c        0x6 build/daemon.o
+                0x0801420c                DaemonReload
+ *fill*         0x08014212        0x2 
  .text.DaemonTask
-                0x080140d8       0x34 build/daemon.o
-                0x080140d8                DaemonTask
+                0x08014214       0x34 build/daemon.o
+                0x08014214                DaemonTask
  .text.BuzzerInit
-                0x0801410c       0x3c build/buzzer.o
-                0x0801410c                BuzzerInit
+                0x08014248       0x3c build/buzzer.o
+                0x08014248                BuzzerInit
  .text.BuzzerTask
-                0x08014148       0xd4 build/buzzer.o
-                0x08014148                BuzzerTask
+                0x08014284       0xd4 build/buzzer.o
+                0x08014284                BuzzerTask
  .text.GimbalInit
-                0x0801421c      0x200 build/gimbal.o
-                0x0801421c                GimbalInit
+                0x08014358      0x200 build/gimbal.o
+                0x08014358                GimbalInit
  .text.GimbalTask
-                0x0801441c      0x1b4 build/gimbal.o
-                0x0801441c                GimbalTask
+                0x08014558      0x1b4 build/gimbal.o
+                0x08014558                GimbalTask
  .text.EstimateSpeed
-                0x080145d0       0x44 build/chassis.o
+                0x0801470c       0x44 build/chassis.o
  .text.SteerMotorSetZeroPoint
-                0x08014614       0x3c build/chassis.o
+                0x08014750       0x44 build/chassis.o
  .text.Steer_Motor_Kinematics_Nearest_Transposition
-                0x08014650       0x9c build/chassis.o
+                0x08014794       0x9c build/chassis.o
  .text.Kinematics_Inverse_Calculate
-                0x080146ec       0xd0 build/chassis.o
+                0x08014830       0xd0 build/chassis.o
  .text.LimitChassisOutput
-                0x080147bc       0x38 build/chassis.o
+                0x08014900       0x38 build/chassis.o
  .text.ChassisInit
-                0x080147f4      0x1ac build/chassis.o
-                0x080147f4                ChassisInit
+                0x08014938      0x1b0 build/chassis.o
+                0x08014938                ChassisInit
  .text.ChassisTask
-                0x080149a0      0x198 build/chassis.o
-                0x080149a0                ChassisTask
+                0x08014ae8      0x1ac build/chassis.o
+                0x08014ae8                ChassisTask
  .text.ShootInit
-                0x08014b38      0x150 build/shoot.o
-                0x08014b38                ShootInit
+                0x08014c94      0x14c build/shoot.o
+                0x08014c94                ShootInit
  .text.ShootTask
-                0x08014c88      0x264 build/shoot.o
-                0x08014c88                ShootTask
+                0x08014de0      0x260 build/shoot.o
+                0x08014de0                ShootTask
  .text.CalcOffsetAngle
-                0x08014eec       0x70 build/robot_cmd.o
+                0x08015040       0x70 build/robot_cmd.o
  .text.RemoteControlSet
-                0x08014f5c      0x154 build/robot_cmd.o
+                0x080150b0      0x154 build/robot_cmd.o
  .text.UpdateControlMode
-                0x080150b0       0x34 build/robot_cmd.o
+                0x08015204       0x34 build/robot_cmd.o
  .text.RobotCMDInit
-                0x080150e4       0xd0 build/robot_cmd.o
-                0x080150e4                RobotCMDInit
+                0x08015238       0xd0 build/robot_cmd.o
+                0x08015238                RobotCMDInit
  .text.RobotCMDTask
-                0x080151b4       0xc0 build/robot_cmd.o
-                0x080151b4                RobotCMDTask
+                0x08015308       0xc0 build/robot_cmd.o
+                0x08015308                RobotCMDTask
  .text.StartINSTASK
-                0x08015274       0x3c build/robot.o
-                0x08015274                StartINSTASK
+                0x080153c8       0x3c build/robot.o
+                0x080153c8                StartINSTASK
  .text.StartMOTORTASK
-                0x080152b0       0x34 build/robot.o
-                0x080152b0                StartMOTORTASK
+                0x08015404       0x34 build/robot.o
+                0x08015404                StartMOTORTASK
  .text.StartDAEMONTASK
-                0x080152e4       0x3c build/robot.o
-                0x080152e4                StartDAEMONTASK
+                0x08015438       0x3c build/robot.o
+                0x08015438                StartDAEMONTASK
  .text.StartUITASK
-                0x08015320       0x12 build/robot.o
-                0x08015320                StartUITASK
- .text.BSPInit  0x08015332        0xe build/robot.o
-                0x08015332                BSPInit
+                0x08015474       0x12 build/robot.o
+                0x08015474                StartUITASK
+ .text.BSPInit  0x08015486        0xe build/robot.o
+                0x08015486                BSPInit
  .text.OSTaskInit
-                0x08015340       0xd8 build/robot.o
-                0x08015340                OSTaskInit
+                0x08015494       0xd8 build/robot.o
+                0x08015494                OSTaskInit
  .text.RobotInit
-                0x08015418       0x20 build/robot.o
-                0x08015418                RobotInit
+                0x0801556c       0x20 build/robot.o
+                0x0801556c                RobotInit
  .text.RobotTask
-                0x08015438       0x14 build/robot.o
-                0x08015438                RobotTask
+                0x0801558c       0x14 build/robot.o
+                0x0801558c                RobotTask
  .text.StartROBOTTASK
-                0x0801544c       0x34 build/robot.o
-                0x0801544c                StartROBOTTASK
- .text._sbrk    0x08015480       0x48 build/sysmem.o
-                0x08015480                _sbrk
+                0x080155a0       0x34 build/robot.o
+                0x080155a0                StartROBOTTASK
+ .text._sbrk    0x080155d4       0x48 build/sysmem.o
+                0x080155d4                _sbrk
  .text.Reset_Handler
-                0x080154c8       0x50 build/startup_stm32f407xx.o
-                0x080154c8                Reset_Handler
+                0x0801561c       0x50 build/startup_stm32f407xx.o
+                0x0801561c                Reset_Handler
  .text.Default_Handler
-                0x08015518        0x2 build/startup_stm32f407xx.o
-                0x08015518                RTC_Alarm_IRQHandler
-                0x08015518                HASH_RNG_IRQHandler
-                0x08015518                EXTI2_IRQHandler
-                0x08015518                TIM8_CC_IRQHandler
-                0x08015518                TIM1_CC_IRQHandler
-                0x08015518                DMA1_Stream5_IRQHandler
-                0x08015518                PVD_IRQHandler
-                0x08015518                SDIO_IRQHandler
-                0x08015518                TAMP_STAMP_IRQHandler
-                0x08015518                EXTI3_IRQHandler
-                0x08015518                TIM1_UP_TIM10_IRQHandler
-                0x08015518                TIM8_UP_TIM13_IRQHandler
-                0x08015518                EXTI0_IRQHandler
-                0x08015518                FPU_IRQHandler
-                0x08015518                OTG_HS_WKUP_IRQHandler
-                0x08015518                CAN2_SCE_IRQHandler
-                0x08015518                TIM6_DAC_IRQHandler
-                0x08015518                TIM1_BRK_TIM9_IRQHandler
-                0x08015518                DCMI_IRQHandler
-                0x08015518                UART5_IRQHandler
-                0x08015518                TIM4_IRQHandler
-                0x08015518                I2C1_EV_IRQHandler
-                0x08015518                DMA1_Stream6_IRQHandler
-                0x08015518                UART4_IRQHandler
-                0x08015518                TIM3_IRQHandler
-                0x08015518                RCC_IRQHandler
-                0x08015518                TIM8_BRK_TIM12_IRQHandler
-                0x08015518                Default_Handler
-                0x08015518                EXTI15_10_IRQHandler
-                0x08015518                ADC_IRQHandler
-                0x08015518                TIM7_IRQHandler
-                0x08015518                CAN2_TX_IRQHandler
-                0x08015518                TIM5_IRQHandler
-                0x08015518                RTC_WKUP_IRQHandler
-                0x08015518                ETH_WKUP_IRQHandler
-                0x08015518                OTG_HS_EP1_IN_IRQHandler
-                0x08015518                DMA1_Stream0_IRQHandler
-                0x08015518                CAN1_TX_IRQHandler
-                0x08015518                FSMC_IRQHandler
-                0x08015518                ETH_IRQHandler
-                0x08015518                OTG_HS_EP1_OUT_IRQHandler
-                0x08015518                WWDG_IRQHandler
-                0x08015518                TIM2_IRQHandler
-                0x08015518                OTG_FS_WKUP_IRQHandler
-                0x08015518                TIM1_TRG_COM_TIM11_IRQHandler
-                0x08015518                OTG_HS_IRQHandler
-                0x08015518                EXTI1_IRQHandler
-                0x08015518                USART2_IRQHandler
-                0x08015518                DMA2_Stream1_IRQHandler
-                0x08015518                CAN1_SCE_IRQHandler
-                0x08015518                DMA2_Stream4_IRQHandler
-                0x08015518                SPI3_IRQHandler
-                0x08015518                DMA1_Stream4_IRQHandler
-                0x08015518                I2C1_ER_IRQHandler
-                0x08015518                DMA1_Stream3_IRQHandler
- *fill*         0x0801551a        0x2 
+                0x0801566c        0x2 build/startup_stm32f407xx.o
+                0x0801566c                RTC_Alarm_IRQHandler
+                0x0801566c                HASH_RNG_IRQHandler
+                0x0801566c                EXTI2_IRQHandler
+                0x0801566c                TIM8_CC_IRQHandler
+                0x0801566c                TIM1_CC_IRQHandler
+                0x0801566c                DMA1_Stream5_IRQHandler
+                0x0801566c                PVD_IRQHandler
+                0x0801566c                SDIO_IRQHandler
+                0x0801566c                TAMP_STAMP_IRQHandler
+                0x0801566c                EXTI3_IRQHandler
+                0x0801566c                TIM1_UP_TIM10_IRQHandler
+                0x0801566c                TIM8_UP_TIM13_IRQHandler
+                0x0801566c                EXTI0_IRQHandler
+                0x0801566c                FPU_IRQHandler
+                0x0801566c                OTG_HS_WKUP_IRQHandler
+                0x0801566c                CAN2_SCE_IRQHandler
+                0x0801566c                TIM6_DAC_IRQHandler
+                0x0801566c                TIM1_BRK_TIM9_IRQHandler
+                0x0801566c                DCMI_IRQHandler
+                0x0801566c                UART5_IRQHandler
+                0x0801566c                TIM4_IRQHandler
+                0x0801566c                I2C1_EV_IRQHandler
+                0x0801566c                DMA1_Stream6_IRQHandler
+                0x0801566c                UART4_IRQHandler
+                0x0801566c                TIM3_IRQHandler
+                0x0801566c                RCC_IRQHandler
+                0x0801566c                TIM8_BRK_TIM12_IRQHandler
+                0x0801566c                Default_Handler
+                0x0801566c                EXTI15_10_IRQHandler
+                0x0801566c                ADC_IRQHandler
+                0x0801566c                TIM7_IRQHandler
+                0x0801566c                CAN2_TX_IRQHandler
+                0x0801566c                TIM5_IRQHandler
+                0x0801566c                RTC_WKUP_IRQHandler
+                0x0801566c                ETH_WKUP_IRQHandler
+                0x0801566c                OTG_HS_EP1_IN_IRQHandler
+                0x0801566c                DMA1_Stream0_IRQHandler
+                0x0801566c                CAN1_TX_IRQHandler
+                0x0801566c                FSMC_IRQHandler
+                0x0801566c                ETH_IRQHandler
+                0x0801566c                OTG_HS_EP1_OUT_IRQHandler
+                0x0801566c                WWDG_IRQHandler
+                0x0801566c                TIM2_IRQHandler
+                0x0801566c                OTG_FS_WKUP_IRQHandler
+                0x0801566c                TIM1_TRG_COM_TIM11_IRQHandler
+                0x0801566c                OTG_HS_IRQHandler
+                0x0801566c                EXTI1_IRQHandler
+                0x0801566c                USART2_IRQHandler
+                0x0801566c                DMA2_Stream1_IRQHandler
+                0x0801566c                CAN1_SCE_IRQHandler
+                0x0801566c                DMA2_Stream4_IRQHandler
+                0x0801566c                SPI3_IRQHandler
+                0x0801566c                DMA1_Stream4_IRQHandler
+                0x0801566c                I2C1_ER_IRQHandler
+                0x0801566c                DMA1_Stream3_IRQHandler
+ *fill*         0x0801566e        0x2 
  .text.arm_mat_add_f32
-                0x0801551c       0x2c Middlewares/ST/ARM/DSP/Lib/libCMSISDSP.a(MatrixFunctions.c.o)
-                0x0801551c                arm_mat_add_f32
+                0x08015670       0x2c Middlewares/ST/ARM/DSP/Lib/libCMSISDSP.a(MatrixFunctions.c.o)
+                0x08015670                arm_mat_add_f32
  .text.arm_mat_init_f32
-                0x08015548        0x8 Middlewares/ST/ARM/DSP/Lib/libCMSISDSP.a(MatrixFunctions.c.o)
-                0x08015548                arm_mat_init_f32
+                0x0801569c        0x8 Middlewares/ST/ARM/DSP/Lib/libCMSISDSP.a(MatrixFunctions.c.o)
+                0x0801569c                arm_mat_init_f32
  .text.arm_mat_inverse_f32
-                0x08015550      0x2ec Middlewares/ST/ARM/DSP/Lib/libCMSISDSP.a(MatrixFunctions.c.o)
-                0x08015550                arm_mat_inverse_f32
+                0x080156a4      0x2ec Middlewares/ST/ARM/DSP/Lib/libCMSISDSP.a(MatrixFunctions.c.o)
+                0x080156a4                arm_mat_inverse_f32
  .text.arm_mat_mult_f32
-                0x0801583c       0xa8 Middlewares/ST/ARM/DSP/Lib/libCMSISDSP.a(MatrixFunctions.c.o)
-                0x0801583c                arm_mat_mult_f32
+                0x08015990       0xa8 Middlewares/ST/ARM/DSP/Lib/libCMSISDSP.a(MatrixFunctions.c.o)
+                0x08015990                arm_mat_mult_f32
  .text.arm_mat_sub_f32
-                0x080158e4       0x2c Middlewares/ST/ARM/DSP/Lib/libCMSISDSP.a(MatrixFunctions.c.o)
-                0x080158e4                arm_mat_sub_f32
+                0x08015a38       0x2c Middlewares/ST/ARM/DSP/Lib/libCMSISDSP.a(MatrixFunctions.c.o)
+                0x08015a38                arm_mat_sub_f32
  .text.arm_mat_trans_f32
-                0x08015910       0x5c Middlewares/ST/ARM/DSP/Lib/libCMSISDSP.a(MatrixFunctions.c.o)
-                0x08015910                arm_mat_trans_f32
+                0x08015a64       0x5c Middlewares/ST/ARM/DSP/Lib/libCMSISDSP.a(MatrixFunctions.c.o)
+                0x08015a64                arm_mat_trans_f32
  .text.arm_cos_f32
-                0x0801596c       0xa4 Middlewares/ST/ARM/DSP/Lib/libCMSISDSP.a(FastMathFunctions.c.o)
-                0x0801596c                arm_cos_f32
+                0x08015ac0       0xa4 Middlewares/ST/ARM/DSP/Lib/libCMSISDSP.a(FastMathFunctions.c.o)
+                0x08015ac0                arm_cos_f32
  .text.arm_sin_f32
-                0x08015a10       0x98 Middlewares/ST/ARM/DSP/Lib/libCMSISDSP.a(FastMathFunctions.c.o)
-                0x08015a10                arm_sin_f32
+                0x08015b64       0x98 Middlewares/ST/ARM/DSP/Lib/libCMSISDSP.a(FastMathFunctions.c.o)
+                0x08015b64                arm_sin_f32
  .text.__udivmoddi4
-                0x08015aa8      0x2a0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_udivmoddi4.o)
-                0x08015aa8                __udivmoddi4
+                0x08015bfc      0x2a0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_udivmoddi4.o)
+                0x08015bfc                __udivmoddi4
  *(.glue_7)
- .glue_7        0x08015d48        0x0 linker stubs
+ .glue_7        0x08015e9c        0x0 linker stubs
  *(.glue_7t)
- .glue_7t       0x08015d48        0x0 linker stubs
+ .glue_7t       0x08015e9c        0x0 linker stubs
  *(.eh_frame)
- .eh_frame      0x08015d48        0x0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/crtbegin.o
+ .eh_frame      0x08015e9c        0x0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/crtbegin.o
  *(.init)
- .init          0x08015d48        0x4 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/crti.o
-                0x08015d48                _init
- .init          0x08015d4c        0x8 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/crtn.o
+ .init          0x08015e9c        0x4 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/crti.o
+                0x08015e9c                _init
+ .init          0x08015ea0        0x8 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/crtn.o
  *(.fini)
- .fini          0x08015d54        0x4 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/crti.o
-                0x08015d54                _fini
- .fini          0x08015d58        0x8 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/crtn.o
-                0x08015d60                        . = ALIGN (0x4)
-                0x08015d60                        _etext = .
+ .fini          0x08015ea8        0x4 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/crti.o
+                0x08015ea8                _fini
+ .fini          0x08015eac        0x8 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/crtn.o
+                0x08015eb4                        . = ALIGN (0x4)
+                0x08015eb4                        _etext = .
 
-.vfp11_veneer   0x08015d60        0x0
- .vfp11_veneer  0x08015d60        0x0 linker stubs
+.vfp11_veneer   0x08015eb4        0x0
+ .vfp11_veneer  0x08015eb4        0x0 linker stubs
 
-.v4_bx          0x08015d60        0x0
- .v4_bx         0x08015d60        0x0 linker stubs
+.v4_bx          0x08015eb4        0x0
+ .v4_bx         0x08015eb4        0x0 linker stubs
 
-.iplt           0x08015d60        0x0
- .iplt          0x08015d60        0x0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/crtbegin.o
+.iplt           0x08015eb4        0x0
+ .iplt          0x08015eb4        0x0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/crtbegin.o
 
-.rodata         0x08015d60     0x1340
-                0x08015d60                        . = ALIGN (0x4)
+.rodata         0x08015eb8     0x1340
+                0x08015eb8                        . = ALIGN (0x4)
  *(.rodata)
- .rodata        0x08015d60       0x1c build/freertos.o
- .rodata        0x08015d7c       0x1c build/HT04.o
- .rodata        0x08015d98       0x10 build/chassis.o
- .rodata        0x08015da8       0x8c build/robot.o
- *fill*         0x08015e34        0x4 
- .rodata        0x08015e38       0x10 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libm.a(libm_a-e_fmod.o)
- .rodata        0x08015e48       0x18 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libm.a(libm_a-ef_atan2.o)
- .rodata        0x08015e60      0x398 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libm.a(libm_a-ef_rem_pio2.o)
- .rodata        0x080161f8       0x20 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libm.a(libm_a-sf_atan.o)
- .rodata        0x08016218       0x38 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libm.a(libm_a-kf_rem_pio2.o)
+ .rodata        0x08015eb8       0x1c build/freertos.o
+ .rodata        0x08015ed4       0x1c build/HT04.o
+ .rodata        0x08015ef0       0x10 build/chassis.o
+ .rodata        0x08015f00       0x8c build/robot.o
+ *fill*         0x08015f8c        0x4 
+ .rodata        0x08015f90       0x10 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libm.a(libm_a-e_fmod.o)
+ .rodata        0x08015fa0       0x18 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libm.a(libm_a-ef_atan2.o)
+ .rodata        0x08015fb8      0x398 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libm.a(libm_a-ef_rem_pio2.o)
+ .rodata        0x08016350       0x20 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libm.a(libm_a-sf_atan.o)
+ .rodata        0x08016370       0x38 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libm.a(libm_a-kf_rem_pio2.o)
  *(.rodata*)
  .rodata.str1.4
-                0x08016250      0x229 build/freertos.o
+                0x080163a8      0x229 build/freertos.o
                                   0xc (size before relaxing)
  .rodata.USBD_FS_ProductStrDescriptor.str1.4
-                0x08016479       0x11 build/usbd_desc.o
+                0x080165d1       0x11 build/usbd_desc.o
  .rodata.USBD_FS_ManufacturerStrDescriptor.str1.4
-                0x08016479        0xe build/usbd_desc.o
+                0x080165d1        0xe build/usbd_desc.o
  .rodata.USBD_FS_ConfigStrDescriptor.str1.4
-                0x08016479        0xb build/usbd_desc.o
+                0x080165d1        0xb build/usbd_desc.o
  .rodata.USBD_FS_InterfaceStrDescriptor.str1.4
-                0x08016479        0xe build/usbd_desc.o
- *fill*         0x08016479        0x3 
+                0x080165d1        0xe build/usbd_desc.o
+ *fill*         0x080165d1        0x3 
  .rodata.flagBitshiftOffset.0
-                0x0801647c        0x8 build/stm32f4xx_hal_dma.o
+                0x080165d4        0x8 build/stm32f4xx_hal_dma.o
  .rodata.APBPrescTable
-                0x08016484        0x8 build/system_stm32f4xx.o
-                0x08016484                APBPrescTable
+                0x080165dc        0x8 build/system_stm32f4xx.o
+                0x080165dc                APBPrescTable
  .rodata.AHBPrescTable
-                0x0801648c       0x10 build/system_stm32f4xx.o
-                0x0801648c                AHBPrescTable
+                0x080165e4       0x10 build/system_stm32f4xx.o
+                0x080165e4                AHBPrescTable
  .rodata.vTaskStartScheduler.str1.4
-                0x0801649c        0x5 build/tasks.o
+                0x080165f4        0x5 build/tasks.o
  .rodata._DoInit.str1.4
-                0x0801649c        0x9 build/SEGGER_RTT.o
+                0x080165f4        0x9 build/SEGGER_RTT.o
  .rodata._aInitStr.0
-                0x0801649c       0x11 build/SEGGER_RTT.o
- *fill*         0x080164ad        0x3 
+                0x080165f4       0x11 build/SEGGER_RTT.o
+ *fill*         0x08016605        0x3 
  .rodata.IMU_QuaternionEKF_F
-                0x080164b0       0x90 build/QuaternionEKF.o
-                0x080164b0                IMU_QuaternionEKF_F
+                0x08016608       0x90 build/QuaternionEKF.o
+                0x08016608                IMU_QuaternionEKF_F
  .rodata.BMI088_Gyro_Init_Table
-                0x08016540       0x12 build/BMI088driver.o
- *fill*         0x08016552        0x2 
+                0x08016698       0x12 build/BMI088driver.o
+ *fill*         0x080166aa        0x2 
  .rodata.BMI088_Accel_Init_Table
-                0x08016554       0x12 build/BMI088driver.o
- *fill*         0x08016566        0x2 
- .rodata.zb     0x08016568        0xc build/ins_task.o
-                0x08016568                zb
- .rodata.yb     0x08016574        0xc build/ins_task.o
-                0x08016574                yb
- .rodata.xb     0x08016580        0xc build/ins_task.o
-                0x08016580                xb
+                0x080166ac       0x12 build/BMI088driver.o
+ *fill*         0x080166be        0x2 
+ .rodata.zb     0x080166c0        0xc build/ins_task.o
+                0x080166c0                zb
+ .rodata.yb     0x080166cc        0xc build/ins_task.o
+                0x080166cc                yb
+ .rodata.xb     0x080166d8        0xc build/ins_task.o
+                0x080166d8                xb
  .rodata.str1.4
-                0x0801658c        0xd build/HT04.o
+                0x080166e4        0xd build/HT04.o
  .rodata.wCRC_Table
-                0x0801658c      0x200 build/crc_ref.o
-                0x0801658c                wCRC_Table
+                0x080166e4      0x200 build/crc_ref.o
+                0x080166e4                wCRC_Table
  .rodata.CRC8_TAB
-                0x0801678c      0x100 build/crc_ref.o
-                0x0801678c                CRC8_TAB
+                0x080168e4      0x100 build/crc_ref.o
+                0x080168e4                CRC8_TAB
  .rodata.MyUIRefresh.str1.4
-                0x0801688c       0x54 build/referee_task.o
+                0x080169e4       0x54 build/referee_task.o
  .rodata.MyUIInit.str1.4
-                0x0801688c       0x83 build/referee_task.o
+                0x080169e4       0x83 build/referee_task.o
  .rodata.GimbalInit.str1.4
-                0x0801688c       0x17 build/gimbal.o
+                0x080169e4       0x17 build/gimbal.o
  .rodata.ChassisInit.str1.4
-                0x0801688c       0x19 build/chassis.o
+                0x080169e4       0x19 build/chassis.o
  .rodata.Wheel_Azimuth
-                0x0801688c        0x8 build/chassis.o
+                0x080169e4        0x8 build/chassis.o
  .rodata.Wheel_To_Core_Distance
-                0x08016894        0x8 build/chassis.o
+                0x080169ec        0x8 build/chassis.o
  .rodata.ShootInit.str1.4
-                0x0801689c       0x16 build/shoot.o
+                0x080169f4       0x16 build/shoot.o
  .rodata.RobotCMDInit.str1.4
-                0x0801689c       0x49 build/robot_cmd.o
+                0x080169f4       0x49 build/robot_cmd.o
  .rodata.str1.4
-                0x0801689c       0x34 build/robot.o
+                0x080169f4       0x34 build/robot.o
  .rodata.str1.4
-                0x0801689c       0x25 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-utoa.o)
+                0x080169f4       0x25 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-utoa.o)
  .rodata.str1.4
-                0x0801689c       0x13 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-svfprintf.o)
+                0x080169f4       0x13 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-svfprintf.o)
  .rodata.str1.4
-                0x0801689c       0x25 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_i.o)
+                0x080169f4       0x25 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_i.o)
  .rodata.str1.4
-                0x0801689c        0x1 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libm.a(libm_a-wf_acos.o)
+                0x080169f4        0x1 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libm.a(libm_a-wf_acos.o)
  .rodata.str1.4
-                0x0801689c        0x1 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libm.a(libm_a-wf_asin.o)
+                0x080169f4        0x1 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libm.a(libm_a-wf_asin.o)
  .rodata.sinTable_f32
-                0x0801689c      0x804 Middlewares/ST/ARM/DSP/Lib/libCMSISDSP.a(CommonTables.c.o)
-                0x0801689c                sinTable_f32
-                0x080170a0                        . = ALIGN (0x4)
+                0x080169f4      0x804 Middlewares/ST/ARM/DSP/Lib/libCMSISDSP.a(CommonTables.c.o)
+                0x080169f4                sinTable_f32
+                0x080171f8                        . = ALIGN (0x4)
 
-.ARM.extab      0x080170a0        0x0
-                0x080170a0                        . = ALIGN (0x4)
+.ARM.extab      0x080171f8        0x0
+                0x080171f8                        . = ALIGN (0x4)
  *(.ARM.extab* .gnu.linkonce.armextab.*)
-                0x080170a0                        . = ALIGN (0x4)
+                0x080171f8                        . = ALIGN (0x4)
 
-.ARM            0x080170a0        0x8
-                0x080170a0                        . = ALIGN (0x4)
-                0x080170a0                        __exidx_start = .
+.ARM            0x080171f8        0x8
+                0x080171f8                        . = ALIGN (0x4)
+                0x080171f8                        __exidx_start = .
  *(.ARM.exidx*)
- .ARM.exidx     0x080170a0        0x8 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcmp.o)
- .ARM.exidx     0x080170a8        0x0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memcpy.o)
+ .ARM.exidx     0x080171f8        0x8 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcmp.o)
+ .ARM.exidx     0x08017200        0x0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memcpy.o)
                                   0x8 (size before relaxing)
- .ARM.exidx     0x080170a8        0x0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strlen.o)
+ .ARM.exidx     0x08017200        0x0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strlen.o)
                                   0x8 (size before relaxing)
- .ARM.exidx     0x080170a8        0x0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memchr.o)
+ .ARM.exidx     0x08017200        0x0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memchr.o)
                                   0x8 (size before relaxing)
  .ARM.exidx.text.__udivmoddi4
-                0x080170a8        0x0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_udivmoddi4.o)
+                0x08017200        0x0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_udivmoddi4.o)
                                   0x8 (size before relaxing)
-                0x080170a8                        __exidx_end = .
-                0x080170a8                        . = ALIGN (0x4)
+                0x08017200                        __exidx_end = .
+                0x08017200                        . = ALIGN (0x4)
 
-.preinit_array  0x080170a8        0x0
-                0x080170a8                        . = ALIGN (0x4)
-                0x080170a8                        PROVIDE (__preinit_array_start = .)
+.preinit_array  0x08017200        0x0
+                0x08017200                        . = ALIGN (0x4)
+                0x08017200                        PROVIDE (__preinit_array_start = .)
  *(.preinit_array*)
-                0x080170a8                        PROVIDE (__preinit_array_end = .)
-                0x080170a8                        . = ALIGN (0x4)
+                0x08017200                        PROVIDE (__preinit_array_end = .)
+                0x08017200                        . = ALIGN (0x4)
 
-.init_array     0x080170a8        0x4
-                0x080170a8                        . = ALIGN (0x4)
-                0x080170a8                        PROVIDE (__init_array_start = .)
+.init_array     0x08017200        0x4
+                0x08017200                        . = ALIGN (0x4)
+                0x08017200                        PROVIDE (__init_array_start = .)
  *(SORT_BY_NAME(.init_array.*))
  *(.init_array*)
- .init_array    0x080170a8        0x4 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/crtbegin.o
-                0x080170ac                        PROVIDE (__init_array_end = .)
-                0x080170ac                        . = ALIGN (0x4)
+ .init_array    0x08017200        0x4 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/crtbegin.o
+                0x08017204                        PROVIDE (__init_array_end = .)
+                0x08017204                        . = ALIGN (0x4)
 
-.fini_array     0x080170ac        0x4
-                0x080170ac                        . = ALIGN (0x4)
-                0x080170ac                        PROVIDE (__fini_array_start = .)
+.fini_array     0x08017204        0x4
+                0x08017204                        . = ALIGN (0x4)
+                0x08017204                        PROVIDE (__fini_array_start = .)
  *(SORT_BY_NAME(.fini_array.*))
  *(.fini_array*)
- .fini_array    0x080170ac        0x4 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/crtbegin.o
-                0x080170b0                        PROVIDE (__fini_array_end = .)
-                0x080170b0                        . = ALIGN (0x4)
-                0x080170b0                        _sidata = LOADADDR (.data)
+ .fini_array    0x08017204        0x4 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/crtbegin.o
+                0x08017208                        PROVIDE (__fini_array_end = .)
+                0x08017208                        . = ALIGN (0x4)
+                0x08017208                        _sidata = LOADADDR (.data)
 
-.rel.dyn        0x080170b0        0x0
- .rel.iplt      0x080170b0        0x0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/crtbegin.o
+.rel.dyn        0x08017208        0x0
+ .rel.iplt      0x08017208        0x0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/crtbegin.o
 
-.data           0x20000000      0x3c0 load address 0x080170b0
+.data           0x20000000      0x3c0 load address 0x08017208
                 0x20000000                        . = ALIGN (0x4)
                 0x20000000                        _sdata = .
  *(.data)
@@ -6605,12 +6606,12 @@ LOAD C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/c
  *(.RamFunc*)
                 0x200003c0                        . = ALIGN (0x4)
                 0x200003c0                        _edata = .
-                0x08017470                        _siccmram = LOADADDR (.ccmram)
+                0x080175c8                        _siccmram = LOADADDR (.ccmram)
 
-.igot.plt       0x200003c0        0x0 load address 0x08017470
+.igot.plt       0x200003c0        0x0 load address 0x080175c8
  .igot.plt      0x200003c0        0x0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/crtbegin.o
 
-.ccmram         0x10000000        0x0 load address 0x08017470
+.ccmram         0x10000000        0x0 load address 0x080175c8
                 0x10000000                        . = ALIGN (0x4)
                 0x10000000                        _sccmram = .
  *(.ccmram)
@@ -6619,7 +6620,7 @@ LOAD C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/c
                 0x10000000                        _eccmram = .
                 0x10000000                        . = ALIGN (0x4)
 
-.bss            0x200003c0     0x8ff4
+.bss            0x200003c0     0x8ffc
                 0x200003c0                        _sbss = .
                 0x200003c0                        __bss_start__ = _sbss
  *(.bss)
@@ -7094,8 +7095,8 @@ LOAD C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/c
  .bss.cap       0x20009224        0x4 build/chassis.o
  .bss.ui_data   0x20009228       0x28 build/chassis.o
  .bss.chassis_feedback_data
-                0x20009250        0x3 build/chassis.o
- *fill*         0x20009253        0x1 
+                0x20009250        0x1 build/chassis.o
+ *fill*         0x20009251        0x3 
  .bss.chassis_cmd_recv
                 0x20009254       0x15 build/chassis.o
  *fill*         0x20009269        0x3 
@@ -7109,109 +7110,111 @@ LOAD C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard/c
                 0x20009278        0x4 build/shoot.o
  .bss.ui_data   0x2000927c       0x28 build/shoot.o
  .bss.shoot_feedback_data
-                0x200092a4        0x0 build/shoot.o
+                0x200092a4        0x2 build/shoot.o
+ *fill*         0x200092a6        0x2 
  .bss.shoot_sub
-                0x200092a4        0x4 build/shoot.o
+                0x200092a8        0x4 build/shoot.o
  .bss.shoot_cmd_recv
-                0x200092a8        0xa build/shoot.o
- *fill*         0x200092b2        0x2 
+                0x200092ac        0xa build/shoot.o
+ *fill*         0x200092b6        0x2 
  .bss.shoot_pub
-                0x200092b4        0x4 build/shoot.o
- .bss.loader    0x200092b8        0x4 build/shoot.o
+                0x200092b8        0x4 build/shoot.o
+ .bss.loader    0x200092bc        0x4 build/shoot.o
  .bss.friction_r
-                0x200092bc        0x4 build/shoot.o
- .bss.friction_l
                 0x200092c0        0x4 build/shoot.o
- .bss.angle.0   0x200092c4        0x4 build/robot_cmd.o
+ .bss.friction_l
+                0x200092c4        0x4 build/shoot.o
+ .bss.angle.0   0x200092c8        0x4 build/robot_cmd.o
  .bss.gimbal_control_mode
-                0x200092c8        0x1 build/robot_cmd.o
+                0x200092cc        0x1 build/robot_cmd.o
  .bss.robot_state
-                0x200092c9        0x1 build/robot_cmd.o
- *fill*         0x200092ca        0x2 
+                0x200092cd        0x1 build/robot_cmd.o
+ *fill*         0x200092ce        0x2 
  .bss.shoot_fetch_data
-                0x200092cc        0x0 build/robot_cmd.o
+                0x200092d0        0x2 build/robot_cmd.o
+ *fill*         0x200092d2        0x2 
  .bss.shoot_cmd_send
-                0x200092cc        0xa build/robot_cmd.o
- *fill*         0x200092d6        0x2 
+                0x200092d4        0xa build/robot_cmd.o
+ *fill*         0x200092de        0x2 
  .bss.shoot_feed_sub
-                0x200092d8        0x4 build/robot_cmd.o
+                0x200092e0        0x4 build/robot_cmd.o
  .bss.shoot_cmd_pub
-                0x200092dc        0x4 build/robot_cmd.o
+                0x200092e4        0x4 build/robot_cmd.o
  .bss.gimbal_fetch_data
-                0x200092e0       0x2a build/robot_cmd.o
- *fill*         0x2000930a        0x2 
+                0x200092e8       0x2a build/robot_cmd.o
+ *fill*         0x20009312        0x2 
  .bss.gimbal_cmd_send
-                0x2000930c        0xd build/robot_cmd.o
- *fill*         0x20009319        0x3 
+                0x20009314        0xd build/robot_cmd.o
+ *fill*         0x20009321        0x3 
  .bss.gimbal_feed_sub
-                0x2000931c        0x4 build/robot_cmd.o
+                0x20009324        0x4 build/robot_cmd.o
  .bss.gimbal_cmd_pub
-                0x20009320        0x4 build/robot_cmd.o
- .bss.ui_data   0x20009324       0x28 build/robot_cmd.o
+                0x20009328        0x4 build/robot_cmd.o
+ .bss.ui_data   0x2000932c       0x28 build/robot_cmd.o
  .bss.referee_data
-                0x2000934c        0x4 build/robot_cmd.o
+                0x20009354        0x4 build/robot_cmd.o
  .bss.imageRoad_rc
-                0x20009350        0x4 build/robot_cmd.o
- .bss.rc_data   0x20009354        0x4 build/robot_cmd.o
-                0x20009354                rc_data
+                0x20009358        0x4 build/robot_cmd.o
+ .bss.rc_data   0x2000935c        0x4 build/robot_cmd.o
+                0x2000935c                rc_data
  .bss.chassis_fetch_data
-                0x20009358        0x3 build/robot_cmd.o
- *fill*         0x2000935b        0x1 
+                0x20009360        0x1 build/robot_cmd.o
+ *fill*         0x20009361        0x3 
  .bss.chassis_cmd_send
-                0x2000935c       0x15 build/robot_cmd.o
- *fill*         0x20009371        0x3 
+                0x20009364       0x15 build/robot_cmd.o
+ *fill*         0x20009379        0x3 
  .bss.chassis_feed_sub
-                0x20009374        0x4 build/robot_cmd.o
+                0x2000937c        0x4 build/robot_cmd.o
  .bss.chassis_cmd_pub
-                0x20009378        0x4 build/robot_cmd.o
+                0x20009380        0x4 build/robot_cmd.o
  .bss.robot_dt.0
-                0x2000937c        0x4 build/robot.o
- .bss.robot_start.1
-                0x20009380        0x4 build/robot.o
- .bss.daemon_dt.2
                 0x20009384        0x4 build/robot.o
- .bss.daemon_start.3
+ .bss.robot_start.1
                 0x20009388        0x4 build/robot.o
- .bss.motor_dt.4
+ .bss.daemon_dt.2
                 0x2000938c        0x4 build/robot.o
- .bss.motor_start.5
+ .bss.daemon_start.3
                 0x20009390        0x4 build/robot.o
- .bss.ins_dt.6  0x20009394        0x4 build/robot.o
- .bss.ins_start.7
+ .bss.motor_dt.4
+                0x20009394        0x4 build/robot.o
+ .bss.motor_start.5
                 0x20009398        0x4 build/robot.o
- .bss.uiTaskHandle
-                0x2000939c        0x4 build/robot.o
-                0x2000939c                uiTaskHandle
- .bss.daemonTaskHandle
+ .bss.ins_dt.6  0x2000939c        0x4 build/robot.o
+ .bss.ins_start.7
                 0x200093a0        0x4 build/robot.o
-                0x200093a0                daemonTaskHandle
- .bss.motorTaskHandle
+ .bss.uiTaskHandle
                 0x200093a4        0x4 build/robot.o
-                0x200093a4                motorTaskHandle
- .bss.robotTaskHandle
+                0x200093a4                uiTaskHandle
+ .bss.daemonTaskHandle
                 0x200093a8        0x4 build/robot.o
-                0x200093a8                robotTaskHandle
- .bss.insTaskHandle
+                0x200093a8                daemonTaskHandle
+ .bss.motorTaskHandle
                 0x200093ac        0x4 build/robot.o
-                0x200093ac                insTaskHandle
+                0x200093ac                motorTaskHandle
+ .bss.robotTaskHandle
+                0x200093b0        0x4 build/robot.o
+                0x200093b0                robotTaskHandle
+ .bss.insTaskHandle
+                0x200093b4        0x4 build/robot.o
+                0x200093b4                insTaskHandle
  .bss.__sbrk_heap_end
-                0x200093b0        0x4 build/sysmem.o
+                0x200093b8        0x4 build/sysmem.o
  *(COMMON)
-                0x200093b4                        . = ALIGN (0x4)
-                0x200093b4                        _ebss = .
-                0x200093b4                        __bss_end__ = _ebss
+                0x200093bc                        . = ALIGN (0x4)
+                0x200093bc                        _ebss = .
+                0x200093bc                        __bss_end__ = _ebss
 
 ._user_heap_stack
-                0x200093b4     0xa004
-                0x200093b8                        . = ALIGN (0x8)
- *fill*         0x200093b4        0x4 
+                0x200093bc     0xa004
+                0x200093c0                        . = ALIGN (0x8)
+ *fill*         0x200093bc        0x4 
                 [!provide]                        PROVIDE (end = .)
-                0x200093b8                        PROVIDE (_end = .)
-                0x2000e3b8                        . = (. + _Min_Heap_Size)
- *fill*         0x200093b8     0x5000 
-                0x200133b8                        . = (. + _Min_Stack_Size)
- *fill*         0x2000e3b8     0x5000 
-                0x200133b8                        . = ALIGN (0x8)
+                0x200093c0                        PROVIDE (_end = .)
+                0x2000e3c0                        . = (. + _Min_Heap_Size)
+ *fill*         0x200093c0     0x5000 
+                0x200133c0                        . = (. + _Min_Stack_Size)
+ *fill*         0x2000e3c0     0x5000 
+                0x200133c0                        . = ALIGN (0x8)
 
 /DISCARD/
  libc.a(*)
@@ -7667,7 +7670,7 @@ LOAD C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\l
  .comment       0x00000024       0x13 Middlewares/ST/ARM/DSP/Lib/libCMSISDSP.a(CommonTables.c.o)
  .comment       0x00000024       0x13 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_udivmoddi4.o)
 
-.debug_info     0x00000000    0x6f75d
+.debug_info     0x00000000    0x6f725
  .debug_info    0x00000000      0xf1a build/main.o
  .debug_info    0x00000f1a      0x92e build/gpio.o
  .debug_info    0x00001848      0x546 build/freertos.o
@@ -7744,63 +7747,63 @@ LOAD C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\l
  .debug_info    0x0004c8c7     0x1e76 build/HT04.o
  .debug_info    0x0004e73d     0x14c7 build/LK_motor.o
  .debug_info    0x0004fc04     0x17cc build/jz_motor.o
- .debug_info    0x000513d0       0xd5 build/motor_task.o
- .debug_info    0x000514a5      0x629 build/drv_math.o
- .debug_info    0x00051ace      0x431 build/light_gate.o
- .debug_info    0x00051eff      0x3f3 build/crc_ref.o
- .debug_info    0x000522f2      0xfcc build/imageRoad.o
- .debug_info    0x000532be     0x1433 build/rm_referee.o
- .debug_info    0x000546f1     0x118d build/referee_UI.o
- .debug_info    0x0005587e     0x2747 build/referee_task.o
- .debug_info    0x00057fc5      0xdb9 build/remote_control.o
- .debug_info    0x00058d7e      0x970 build/super_cap.o
- .debug_info    0x000596ee      0x5b8 build/message_center.o
- .debug_info    0x00059ca6      0x303 build/daemon.o
- .debug_info    0x00059fa9      0xc1c build/buzzer.o
- .debug_info    0x0005abc5     0x260d build/gimbal.o
- .debug_info    0x0005d1d2     0x2a20 build/chassis.o
- .debug_info    0x0005fbf2     0x20e1 build/shoot.o
- .debug_info    0x00061cd3     0x2f46 build/robot_cmd.o
- .debug_info    0x00064c19      0xa98 build/robot.o
- .debug_info    0x000656b1      0x18c build/sysmem.o
- .debug_info    0x0006583d       0x30 build/startup_stm32f407xx.o
- .debug_info    0x0006586d      0x1fa C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-itoa.o)
- .debug_info    0x00065a67      0x7a0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-malloc.o)
- .debug_info    0x00066207      0x9c0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mallocr.o)
- .debug_info    0x00066bc7      0x76b C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mlock.o)
- .debug_info    0x00067332      0x1bb C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-utoa.o)
- .debug_info    0x000674ed     0x10c4 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
- .debug_info    0x000685b1      0x8e7 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-vsprintf.o)
- .debug_info    0x00068e98      0x135 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memset.o)
- .debug_info    0x00068fcd      0x130 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcat.o)
- .debug_info    0x000690fd       0xe1 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strnlen.o)
- .debug_info    0x000691de      0x8a9 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reent.o)
- .debug_info    0x00069a87      0x715 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-impure.o)
- .debug_info    0x0006a19c      0x782 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-sbrkr.o)
- .debug_info    0x0006a91e      0x6fb C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-errno.o)
- .debug_info    0x0006b019      0x10b C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-init.o)
- .debug_info    0x0006b124      0x218 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
- .debug_info    0x0006b33c       0x33 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcmp.o)
- .debug_info    0x0006b36f       0xc3 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcpy.o)
- .debug_info    0x0006b432       0x33 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memcpy.o)
- .debug_info    0x0006b465       0x33 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strlen.o)
- .debug_info    0x0006b498      0x889 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-freer.o)
- .debug_info    0x0006bd21     0x109c C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-svfprintf.o)
- .debug_info    0x0006cdbd      0xde1 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_i.o)
- .debug_info    0x0006db9e      0x148 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memmove.o)
- .debug_info    0x0006dce6       0x25 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memchr.o)
- .debug_info    0x0006dd0b      0x8d7 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reallocr.o)
- .debug_info    0x0006e5e2      0x794 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-msizer.o)
- .debug_info    0x0006ed76       0xd3 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_addsubdf3.o)
- .debug_info    0x0006ee49       0x57 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_muldivdf3.o)
- .debug_info    0x0006eea0       0xdf C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_cmpdf2.o)
- .debug_info    0x0006ef7f       0x3c C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_unorddf2.o)
- .debug_info    0x0006efbb       0x3f C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_truncdfsf2.o)
- .debug_info    0x0006effa       0x24 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_aeabi_uldivmod.o)
- .debug_info    0x0006f01e      0x703 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_udivmoddi4.o)
- .debug_info    0x0006f721       0x3c C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_dvmd_tls.o)
+ .debug_info    0x000513d0       0xee build/motor_task.o
+ .debug_info    0x000514be      0x629 build/drv_math.o
+ .debug_info    0x00051ae7      0x38c build/light_gate.o
+ .debug_info    0x00051e73      0x3f3 build/crc_ref.o
+ .debug_info    0x00052266      0xfcc build/imageRoad.o
+ .debug_info    0x00053232     0x1433 build/rm_referee.o
+ .debug_info    0x00054665     0x118d build/referee_UI.o
+ .debug_info    0x000557f2     0x2747 build/referee_task.o
+ .debug_info    0x00057f39      0xdb9 build/remote_control.o
+ .debug_info    0x00058cf2      0x970 build/super_cap.o
+ .debug_info    0x00059662      0x5b8 build/message_center.o
+ .debug_info    0x00059c1a      0x303 build/daemon.o
+ .debug_info    0x00059f1d      0xc1c build/buzzer.o
+ .debug_info    0x0005ab39     0x260d build/gimbal.o
+ .debug_info    0x0005d146     0x2a4c build/chassis.o
+ .debug_info    0x0005fb92     0x2104 build/shoot.o
+ .debug_info    0x00061c96     0x2f4b build/robot_cmd.o
+ .debug_info    0x00064be1      0xa98 build/robot.o
+ .debug_info    0x00065679      0x18c build/sysmem.o
+ .debug_info    0x00065805       0x30 build/startup_stm32f407xx.o
+ .debug_info    0x00065835      0x1fa C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-itoa.o)
+ .debug_info    0x00065a2f      0x7a0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-malloc.o)
+ .debug_info    0x000661cf      0x9c0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mallocr.o)
+ .debug_info    0x00066b8f      0x76b C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mlock.o)
+ .debug_info    0x000672fa      0x1bb C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-utoa.o)
+ .debug_info    0x000674b5     0x10c4 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
+ .debug_info    0x00068579      0x8e7 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-vsprintf.o)
+ .debug_info    0x00068e60      0x135 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memset.o)
+ .debug_info    0x00068f95      0x130 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcat.o)
+ .debug_info    0x000690c5       0xe1 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strnlen.o)
+ .debug_info    0x000691a6      0x8a9 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reent.o)
+ .debug_info    0x00069a4f      0x715 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-impure.o)
+ .debug_info    0x0006a164      0x782 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-sbrkr.o)
+ .debug_info    0x0006a8e6      0x6fb C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-errno.o)
+ .debug_info    0x0006afe1      0x10b C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-init.o)
+ .debug_info    0x0006b0ec      0x218 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
+ .debug_info    0x0006b304       0x33 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcmp.o)
+ .debug_info    0x0006b337       0xc3 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcpy.o)
+ .debug_info    0x0006b3fa       0x33 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memcpy.o)
+ .debug_info    0x0006b42d       0x33 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strlen.o)
+ .debug_info    0x0006b460      0x889 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-freer.o)
+ .debug_info    0x0006bce9     0x109c C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-svfprintf.o)
+ .debug_info    0x0006cd85      0xde1 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_i.o)
+ .debug_info    0x0006db66      0x148 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memmove.o)
+ .debug_info    0x0006dcae       0x25 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memchr.o)
+ .debug_info    0x0006dcd3      0x8d7 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reallocr.o)
+ .debug_info    0x0006e5aa      0x794 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-msizer.o)
+ .debug_info    0x0006ed3e       0xd3 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_addsubdf3.o)
+ .debug_info    0x0006ee11       0x57 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_muldivdf3.o)
+ .debug_info    0x0006ee68       0xdf C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_cmpdf2.o)
+ .debug_info    0x0006ef47       0x3c C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_unorddf2.o)
+ .debug_info    0x0006ef83       0x3f C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_truncdfsf2.o)
+ .debug_info    0x0006efc2       0x24 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_aeabi_uldivmod.o)
+ .debug_info    0x0006efe6      0x703 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_udivmoddi4.o)
+ .debug_info    0x0006f6e9       0x3c C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_dvmd_tls.o)
 
-.debug_abbrev   0x00000000    0x10af4
+.debug_abbrev   0x00000000    0x10ace
  .debug_abbrev  0x00000000      0x284 build/main.o
  .debug_abbrev  0x00000284      0x17e build/gpio.o
  .debug_abbrev  0x00000402      0x1ae build/freertos.o
@@ -7879,61 +7882,61 @@ LOAD C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\l
  .debug_abbrev  0x0000b575      0x32d build/jz_motor.o
  .debug_abbrev  0x0000b8a2       0x67 build/motor_task.o
  .debug_abbrev  0x0000b909      0x17e build/drv_math.o
- .debug_abbrev  0x0000ba87      0x188 build/light_gate.o
- .debug_abbrev  0x0000bc0f      0x105 build/crc_ref.o
- .debug_abbrev  0x0000bd14      0x2ff build/imageRoad.o
- .debug_abbrev  0x0000c013      0x2c2 build/rm_referee.o
- .debug_abbrev  0x0000c2d5      0x332 build/referee_UI.o
- .debug_abbrev  0x0000c607      0x2eb build/referee_task.o
- .debug_abbrev  0x0000c8f2      0x2eb build/remote_control.o
- .debug_abbrev  0x0000cbdd      0x222 build/super_cap.o
- .debug_abbrev  0x0000cdff      0x1ac build/message_center.o
- .debug_abbrev  0x0000cfab      0x1b6 build/daemon.o
- .debug_abbrev  0x0000d161      0x264 build/buzzer.o
- .debug_abbrev  0x0000d3c5      0x271 build/gimbal.o
- .debug_abbrev  0x0000d636      0x3a9 build/chassis.o
- .debug_abbrev  0x0000d9df      0x24d build/shoot.o
- .debug_abbrev  0x0000dc2c      0x2b4 build/robot_cmd.o
- .debug_abbrev  0x0000dee0      0x245 build/robot.o
- .debug_abbrev  0x0000e125       0xeb build/sysmem.o
- .debug_abbrev  0x0000e210       0x1d build/startup_stm32f407xx.o
- .debug_abbrev  0x0000e22d      0x137 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-itoa.o)
- .debug_abbrev  0x0000e364      0x1cf C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-malloc.o)
- .debug_abbrev  0x0000e533      0x24a C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mallocr.o)
- .debug_abbrev  0x0000e77d      0x1bf C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mlock.o)
- .debug_abbrev  0x0000e93c       0xe3 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-utoa.o)
- .debug_abbrev  0x0000ea1f      0x446 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
- .debug_abbrev  0x0000ee65      0x24a C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-vsprintf.o)
- .debug_abbrev  0x0000f0af       0xb7 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memset.o)
- .debug_abbrev  0x0000f166       0xce C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcat.o)
- .debug_abbrev  0x0000f234       0x8d C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strnlen.o)
- .debug_abbrev  0x0000f2c1      0x1ee C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reent.o)
- .debug_abbrev  0x0000f4af      0x149 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-impure.o)
- .debug_abbrev  0x0000f5f8      0x1da C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-sbrkr.o)
- .debug_abbrev  0x0000f7d2      0x15e C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-errno.o)
- .debug_abbrev  0x0000f930       0xc9 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-init.o)
- .debug_abbrev  0x0000f9f9      0x115 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
- .debug_abbrev  0x0000fb0e       0x28 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcmp.o)
- .debug_abbrev  0x0000fb36       0x7b C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcpy.o)
- .debug_abbrev  0x0000fbb1       0x28 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memcpy.o)
- .debug_abbrev  0x0000fbd9       0x28 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strlen.o)
- .debug_abbrev  0x0000fc01      0x249 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-freer.o)
- .debug_abbrev  0x0000fe4a      0x338 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-svfprintf.o)
- .debug_abbrev  0x00010182      0x28d C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_i.o)
- .debug_abbrev  0x0001040f       0xc3 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memmove.o)
- .debug_abbrev  0x000104d2       0x14 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memchr.o)
- .debug_abbrev  0x000104e6      0x20c C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reallocr.o)
- .debug_abbrev  0x000106f2      0x196 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-msizer.o)
- .debug_abbrev  0x00010888       0x28 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_addsubdf3.o)
- .debug_abbrev  0x000108b0       0x28 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_muldivdf3.o)
- .debug_abbrev  0x000108d8       0x28 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_cmpdf2.o)
- .debug_abbrev  0x00010900       0x28 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_unorddf2.o)
- .debug_abbrev  0x00010928       0x28 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_truncdfsf2.o)
- .debug_abbrev  0x00010950       0x14 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_aeabi_uldivmod.o)
- .debug_abbrev  0x00010964      0x16a C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_udivmoddi4.o)
- .debug_abbrev  0x00010ace       0x26 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_dvmd_tls.o)
+ .debug_abbrev  0x0000ba87      0x168 build/light_gate.o
+ .debug_abbrev  0x0000bbef      0x105 build/crc_ref.o
+ .debug_abbrev  0x0000bcf4      0x2ff build/imageRoad.o
+ .debug_abbrev  0x0000bff3      0x2c2 build/rm_referee.o
+ .debug_abbrev  0x0000c2b5      0x332 build/referee_UI.o
+ .debug_abbrev  0x0000c5e7      0x2eb build/referee_task.o
+ .debug_abbrev  0x0000c8d2      0x2eb build/remote_control.o
+ .debug_abbrev  0x0000cbbd      0x222 build/super_cap.o
+ .debug_abbrev  0x0000cddf      0x1ac build/message_center.o
+ .debug_abbrev  0x0000cf8b      0x1b6 build/daemon.o
+ .debug_abbrev  0x0000d141      0x264 build/buzzer.o
+ .debug_abbrev  0x0000d3a5      0x271 build/gimbal.o
+ .debug_abbrev  0x0000d616      0x3bd build/chassis.o
+ .debug_abbrev  0x0000d9d3      0x240 build/shoot.o
+ .debug_abbrev  0x0000dc13      0x2a7 build/robot_cmd.o
+ .debug_abbrev  0x0000deba      0x245 build/robot.o
+ .debug_abbrev  0x0000e0ff       0xeb build/sysmem.o
+ .debug_abbrev  0x0000e1ea       0x1d build/startup_stm32f407xx.o
+ .debug_abbrev  0x0000e207      0x137 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-itoa.o)
+ .debug_abbrev  0x0000e33e      0x1cf C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-malloc.o)
+ .debug_abbrev  0x0000e50d      0x24a C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mallocr.o)
+ .debug_abbrev  0x0000e757      0x1bf C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mlock.o)
+ .debug_abbrev  0x0000e916       0xe3 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-utoa.o)
+ .debug_abbrev  0x0000e9f9      0x446 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
+ .debug_abbrev  0x0000ee3f      0x24a C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-vsprintf.o)
+ .debug_abbrev  0x0000f089       0xb7 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memset.o)
+ .debug_abbrev  0x0000f140       0xce C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcat.o)
+ .debug_abbrev  0x0000f20e       0x8d C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strnlen.o)
+ .debug_abbrev  0x0000f29b      0x1ee C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reent.o)
+ .debug_abbrev  0x0000f489      0x149 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-impure.o)
+ .debug_abbrev  0x0000f5d2      0x1da C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-sbrkr.o)
+ .debug_abbrev  0x0000f7ac      0x15e C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-errno.o)
+ .debug_abbrev  0x0000f90a       0xc9 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-init.o)
+ .debug_abbrev  0x0000f9d3      0x115 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
+ .debug_abbrev  0x0000fae8       0x28 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcmp.o)
+ .debug_abbrev  0x0000fb10       0x7b C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcpy.o)
+ .debug_abbrev  0x0000fb8b       0x28 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memcpy.o)
+ .debug_abbrev  0x0000fbb3       0x28 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strlen.o)
+ .debug_abbrev  0x0000fbdb      0x249 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-freer.o)
+ .debug_abbrev  0x0000fe24      0x338 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-svfprintf.o)
+ .debug_abbrev  0x0001015c      0x28d C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_i.o)
+ .debug_abbrev  0x000103e9       0xc3 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memmove.o)
+ .debug_abbrev  0x000104ac       0x14 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memchr.o)
+ .debug_abbrev  0x000104c0      0x20c C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reallocr.o)
+ .debug_abbrev  0x000106cc      0x196 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-msizer.o)
+ .debug_abbrev  0x00010862       0x28 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_addsubdf3.o)
+ .debug_abbrev  0x0001088a       0x28 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_muldivdf3.o)
+ .debug_abbrev  0x000108b2       0x28 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_cmpdf2.o)
+ .debug_abbrev  0x000108da       0x28 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_unorddf2.o)
+ .debug_abbrev  0x00010902       0x28 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_truncdfsf2.o)
+ .debug_abbrev  0x0001092a       0x14 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_aeabi_uldivmod.o)
+ .debug_abbrev  0x0001093e      0x16a C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_udivmoddi4.o)
+ .debug_abbrev  0x00010aa8       0x26 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_dvmd_tls.o)
 
-.debug_loc      0x00000000    0x38455
+.debug_loc      0x00000000    0x38474
  .debug_loc     0x00000000       0xd4 build/main.o
  .debug_loc     0x000000d4       0x39 build/gpio.o
  .debug_loc     0x0000010d       0x83 build/freertos.o
@@ -8024,11 +8027,11 @@ LOAD C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\l
  .debug_loc     0x00037abf       0xfd build/daemon.o
  .debug_loc     0x00037bbc      0x117 build/buzzer.o
  .debug_loc     0x00037cd3       0x7e build/gimbal.o
- .debug_loc     0x00037d51      0x39b build/chassis.o
- .debug_loc     0x000380ec       0x89 build/shoot.o
- .debug_loc     0x00038175       0x40 build/robot_cmd.o
- .debug_loc     0x000381b5      0x210 build/robot.o
- .debug_loc     0x000383c5       0x90 build/sysmem.o
+ .debug_loc     0x00037d51      0x3ba build/chassis.o
+ .debug_loc     0x0003810b       0x89 build/shoot.o
+ .debug_loc     0x00038194       0x40 build/robot_cmd.o
+ .debug_loc     0x000381d4      0x210 build/robot.o
+ .debug_loc     0x000383e4       0x90 build/sysmem.o
 
 .debug_aranges  0x00000000     0x3828
  .debug_aranges
@@ -8392,7 +8395,7 @@ LOAD C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\l
  .debug_ranges  0x00003308       0x10 build/sysmem.o
  .debug_ranges  0x00003318       0x20 build/startup_stm32f407xx.o
 
-.debug_line     0x00000000    0x3a830
+.debug_line     0x00000000    0x3a824
  .debug_line    0x00000000      0x3da build/main.o
  .debug_line    0x000003da      0x240 build/gpio.o
  .debug_line    0x0000061a      0x1f1 build/freertos.o
@@ -8469,195 +8472,195 @@ LOAD C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\l
  .debug_line    0x0002fa1f      0x825 build/HT04.o
  .debug_line    0x00030244      0x60b build/LK_motor.o
  .debug_line    0x0003084f      0x6bd build/jz_motor.o
- .debug_line    0x00030f0c       0xa0 build/motor_task.o
- .debug_line    0x00030fac      0x401 build/drv_math.o
- .debug_line    0x000313ad      0x2b5 build/light_gate.o
- .debug_line    0x00031662      0x295 build/crc_ref.o
- .debug_line    0x000318f7      0x56c build/imageRoad.o
- .debug_line    0x00031e63      0x416 build/rm_referee.o
- .debug_line    0x00032279      0x933 build/referee_UI.o
- .debug_line    0x00032bac      0x6b6 build/referee_task.o
- .debug_line    0x00033262      0x514 build/remote_control.o
- .debug_line    0x00033776      0x2bd build/super_cap.o
- .debug_line    0x00033a33      0x397 build/message_center.o
- .debug_line    0x00033dca      0x256 build/daemon.o
- .debug_line    0x00034020      0x329 build/buzzer.o
- .debug_line    0x00034349      0x50c build/gimbal.o
- .debug_line    0x00034855      0x90c build/chassis.o
- .debug_line    0x00035161      0x430 build/shoot.o
- .debug_line    0x00035591      0x6a0 build/robot_cmd.o
- .debug_line    0x00035c31      0x5a0 build/robot.o
- .debug_line    0x000361d1      0x15e build/sysmem.o
- .debug_line    0x0003632f       0x73 build/startup_stm32f407xx.o
- .debug_line    0x000363a2      0x17d C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-itoa.o)
- .debug_line    0x0003651f      0x175 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-malloc.o)
- .debug_line    0x00036694      0x446 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mallocr.o)
- .debug_line    0x00036ada      0x162 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mlock.o)
- .debug_line    0x00036c3c      0x185 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-utoa.o)
- .debug_line    0x00036dc1      0x66d C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
- .debug_line    0x0003742e      0x22b C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-vsprintf.o)
- .debug_line    0x00037659      0x1ca C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memset.o)
- .debug_line    0x00037823       0xf9 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcat.o)
- .debug_line    0x0003791c      0x123 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strnlen.o)
- .debug_line    0x00037a3f      0x285 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reent.o)
- .debug_line    0x00037cc4       0xfb C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-impure.o)
- .debug_line    0x00037dbf      0x19d C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-sbrkr.o)
- .debug_line    0x00037f5c      0x120 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-errno.o)
- .debug_line    0x0003807c      0x13c C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-init.o)
- .debug_line    0x000381b8       0xd7 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
- .debug_line    0x0003828f      0x10e C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcmp.o)
- .debug_line    0x0003839d       0xbe C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcpy.o)
- .debug_line    0x0003845b       0xb9 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memcpy.o)
- .debug_line    0x00038514       0x86 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strlen.o)
- .debug_line    0x0003859a      0x2cd C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-freer.o)
- .debug_line    0x00038867      0x85a C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-svfprintf.o)
- .debug_line    0x000390c1      0x763 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_i.o)
- .debug_line    0x00039824      0x205 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memmove.o)
- .debug_line    0x00039a29       0x84 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memchr.o)
- .debug_line    0x00039aad      0x202 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reallocr.o)
- .debug_line    0x00039caf      0x180 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-msizer.o)
- .debug_line    0x00039e2f      0x16f C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_addsubdf3.o)
- .debug_line    0x00039f9e      0x184 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_muldivdf3.o)
- .debug_line    0x0003a122       0xa6 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_cmpdf2.o)
- .debug_line    0x0003a1c8       0x57 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_unorddf2.o)
- .debug_line    0x0003a21f       0x76 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_truncdfsf2.o)
- .debug_line    0x0003a295       0x4e C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_aeabi_uldivmod.o)
- .debug_line    0x0003a2e3      0x503 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_udivmoddi4.o)
- .debug_line    0x0003a7e6       0x4a C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_dvmd_tls.o)
+ .debug_line    0x00030f0c       0xc5 build/motor_task.o
+ .debug_line    0x00030fd1      0x401 build/drv_math.o
+ .debug_line    0x000313d2      0x26e build/light_gate.o
+ .debug_line    0x00031640      0x295 build/crc_ref.o
+ .debug_line    0x000318d5      0x56c build/imageRoad.o
+ .debug_line    0x00031e41      0x416 build/rm_referee.o
+ .debug_line    0x00032257      0x933 build/referee_UI.o
+ .debug_line    0x00032b8a      0x6b6 build/referee_task.o
+ .debug_line    0x00033240      0x514 build/remote_control.o
+ .debug_line    0x00033754      0x2bd build/super_cap.o
+ .debug_line    0x00033a11      0x397 build/message_center.o
+ .debug_line    0x00033da8      0x256 build/daemon.o
+ .debug_line    0x00033ffe      0x329 build/buzzer.o
+ .debug_line    0x00034327      0x50c build/gimbal.o
+ .debug_line    0x00034833      0x924 build/chassis.o
+ .debug_line    0x00035157      0x42e build/shoot.o
+ .debug_line    0x00035585      0x6a0 build/robot_cmd.o
+ .debug_line    0x00035c25      0x5a0 build/robot.o
+ .debug_line    0x000361c5      0x15e build/sysmem.o
+ .debug_line    0x00036323       0x73 build/startup_stm32f407xx.o
+ .debug_line    0x00036396      0x17d C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-itoa.o)
+ .debug_line    0x00036513      0x175 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-malloc.o)
+ .debug_line    0x00036688      0x446 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mallocr.o)
+ .debug_line    0x00036ace      0x162 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mlock.o)
+ .debug_line    0x00036c30      0x185 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-utoa.o)
+ .debug_line    0x00036db5      0x66d C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
+ .debug_line    0x00037422      0x22b C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-vsprintf.o)
+ .debug_line    0x0003764d      0x1ca C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memset.o)
+ .debug_line    0x00037817       0xf9 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcat.o)
+ .debug_line    0x00037910      0x123 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strnlen.o)
+ .debug_line    0x00037a33      0x285 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reent.o)
+ .debug_line    0x00037cb8       0xfb C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-impure.o)
+ .debug_line    0x00037db3      0x19d C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-sbrkr.o)
+ .debug_line    0x00037f50      0x120 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-errno.o)
+ .debug_line    0x00038070      0x13c C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-init.o)
+ .debug_line    0x000381ac       0xd7 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
+ .debug_line    0x00038283      0x10e C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcmp.o)
+ .debug_line    0x00038391       0xbe C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcpy.o)
+ .debug_line    0x0003844f       0xb9 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memcpy.o)
+ .debug_line    0x00038508       0x86 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strlen.o)
+ .debug_line    0x0003858e      0x2cd C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-freer.o)
+ .debug_line    0x0003885b      0x85a C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-svfprintf.o)
+ .debug_line    0x000390b5      0x763 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_i.o)
+ .debug_line    0x00039818      0x205 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memmove.o)
+ .debug_line    0x00039a1d       0x84 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memchr.o)
+ .debug_line    0x00039aa1      0x202 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reallocr.o)
+ .debug_line    0x00039ca3      0x180 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-msizer.o)
+ .debug_line    0x00039e23      0x16f C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_addsubdf3.o)
+ .debug_line    0x00039f92      0x184 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_muldivdf3.o)
+ .debug_line    0x0003a116       0xa6 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_cmpdf2.o)
+ .debug_line    0x0003a1bc       0x57 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_unorddf2.o)
+ .debug_line    0x0003a213       0x76 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_truncdfsf2.o)
+ .debug_line    0x0003a289       0x4e C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_aeabi_uldivmod.o)
+ .debug_line    0x0003a2d7      0x503 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_udivmoddi4.o)
+ .debug_line    0x0003a7da       0x4a C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_dvmd_tls.o)
 
-.debug_str      0x00000000    0x1223a
- .debug_str     0x00000000    0x1223a build/main.o
+.debug_str      0x00000000    0x12244
+ .debug_str     0x00000000    0x12244 build/main.o
                                 0xbff (size before relaxing)
- .debug_str     0x0001223a      0x891 build/gpio.o
- .debug_str     0x0001223a      0x5b5 build/freertos.o
- .debug_str     0x0001223a      0x74a build/adc.o
- .debug_str     0x0001223a      0xb80 build/can.o
- .debug_str     0x0001223a      0x422 build/crc.o
- .debug_str     0x0001223a      0x767 build/dac.o
- .debug_str     0x0001223a      0x7c4 build/dma.o
- .debug_str     0x0001223a      0xe1e build/i2c.o
- .debug_str     0x0001223a      0x413 build/rng.o
- .debug_str     0x0001223a      0x4db build/rtc.o
- .debug_str     0x0001223a      0xd7b build/spi.o
- .debug_str     0x0001223a     0x1110 build/tim.o
- .debug_str     0x0001223a      0xdfe build/usart.o
- .debug_str     0x0001223a      0x6be build/usb_device.o
- .debug_str     0x0001223a     0x1616 build/usbd_conf.o
- .debug_str     0x0001223a      0x44f build/usbd_desc.o
- .debug_str     0x0001223a      0x7d5 build/usbd_cdc_if.o
- .debug_str     0x0001223a     0x16e5 build/stm32f4xx_it.o
- .debug_str     0x0001223a      0x7d2 build/stm32f4xx_hal_msp.o
- .debug_str     0x0001223a      0xe64 build/stm32f4xx_hal_timebase_tim.o
- .debug_str     0x0001223a      0xe01 build/stm32f4xx_hal_pcd.o
- .debug_str     0x0001223a      0x73f build/stm32f4xx_hal_pcd_ex.o
- .debug_str     0x0001223a      0xd2a build/stm32f4xx_ll_usb.o
- .debug_str     0x0001223a      0x702 build/stm32f4xx_hal_rcc.o
- .debug_str     0x0001223a      0x4c3 build/stm32f4xx_hal_rcc_ex.o
- .debug_str     0x0001223a      0x546 build/stm32f4xx_hal_flash.o
- .debug_str     0x0001223a      0x596 build/stm32f4xx_hal_flash_ex.o
- .debug_str     0x0001223a      0x4dc build/stm32f4xx_hal_gpio.o
- .debug_str     0x0001223a      0x772 build/stm32f4xx_hal_dma.o
- .debug_str     0x0001223a      0xc71 build/stm32f4xx_hal_cortex.o
- .debug_str     0x0001223a      0xb60 build/stm32f4xx_hal.o
- .debug_str     0x0001223a      0x95e build/stm32f4xx_hal_adc.o
- .debug_str     0x0001223a      0xa31 build/stm32f4xx_hal_can.o
- .debug_str     0x0001223a      0x39f build/stm32f4xx_hal_crc.o
- .debug_str     0x0001223a      0x7f3 build/stm32f4xx_hal_dac.o
- .debug_str     0x0001223a     0x1039 build/stm32f4xx_hal_i2c.o
- .debug_str     0x0001223a      0x45c build/stm32f4xx_hal_rng.o
- .debug_str     0x0001223a      0x7e0 build/stm32f4xx_hal_rtc.o
- .debug_str     0x0001223a      0xbf0 build/stm32f4xx_hal_spi.o
- .debug_str     0x0001223a     0x16fb build/stm32f4xx_hal_tim.o
- .debug_str     0x0001223a      0xf07 build/stm32f4xx_hal_tim_ex.o
- .debug_str     0x0001223a      0xd97 build/stm32f4xx_hal_uart.o
- .debug_str     0x0001223a      0x36c build/system_stm32f4xx.o
- .debug_str     0x0001223a      0x2fe build/list.o
- .debug_str     0x0001223a     0x1056 build/tasks.o
- .debug_str     0x0001223a     0x10d3 build/cmsis_os.o
- .debug_str     0x0001223a      0x517 build/heap_4.o
- .debug_str     0x0001223a      0x47a build/port.o
- .debug_str     0x0001223a      0x9db build/usbd_core.o
- .debug_str     0x0001223a      0x806 build/usbd_ctlreq.o
- .debug_str     0x0001223a      0x6db build/usbd_ioreq.o
- .debug_str     0x0001223a      0xd9b build/usbd_cdc.o
- .debug_str     0x0001223a      0x6da build/SEGGER_RTT.o
- .debug_str     0x0001223a      0x44b build/bsp_dwt.o
- .debug_str     0x0001223a      0x9b5 build/bsp_pwm.o
- .debug_str     0x0001223a      0x3b3 build/bsp_gpio.o
- .debug_str     0x0001223a      0x970 build/bsp_iic.o
- .debug_str     0x0001223a      0x833 build/bsp_can.o
- .debug_str     0x0001223a      0x859 build/bsp_usart.o
- .debug_str     0x0001223a      0x23f build/bsp_usb.o
- .debug_str     0x0001223a      0x218 build/bsp_log.o
- .debug_str     0x0001223a      0x55c build/controller.o
- .debug_str     0x0001223a      0x6ba build/kalman_filter.o
- .debug_str     0x0001223a      0x8f6 build/QuaternionEKF.o
- .debug_str     0x0001223a      0x213 build/crc16.o
- .debug_str     0x0001223a      0x343 build/user_lib.o
- .debug_str     0x0001223a      0xa43 build/BMI088driver.o
- .debug_str     0x0001223a      0x72d build/BMI088Middleware.o
- .debug_str     0x0001223a     0x149b build/ins_task.o
- .debug_str     0x0001223a      0x9b9 build/master_process.o
- .debug_str     0x0001223a      0x5e7 build/seasky_protocol.o
- .debug_str     0x0001223a      0xebc build/dji_motor.o
- .debug_str     0x0001223a     0x11ac build/HT04.o
- .debug_str     0x0001223a      0xdde build/LK_motor.o
- .debug_str     0x0001223a      0xf3b build/jz_motor.o
- .debug_str     0x0001223a      0x1d4 build/motor_task.o
- .debug_str     0x0001223a      0x371 build/drv_math.o
- .debug_str     0x0001223a      0x425 build/light_gate.o
- .debug_str     0x0001223a      0x2c2 build/crc_ref.o
- .debug_str     0x0001223a      0xa21 build/imageRoad.o
- .debug_str     0x0001223a     0x1294 build/rm_referee.o
- .debug_str     0x0001223a      0x882 build/referee_UI.o
- .debug_str     0x0001223a     0x1437 build/referee_task.o
- .debug_str     0x0001223a      0x940 build/remote_control.o
- .debug_str     0x0001223a      0x614 build/super_cap.o
- .debug_str     0x0001223a      0x312 build/message_center.o
- .debug_str     0x0001223a      0x2a6 build/daemon.o
- .debug_str     0x0001223a      0x908 build/buzzer.o
- .debug_str     0x0001223a     0x19eb build/gimbal.o
- .debug_str     0x0001223a     0x1e52 build/chassis.o
- .debug_str     0x0001223a     0x18fd build/shoot.o
- .debug_str     0x0001223a     0x21f9 build/robot_cmd.o
- .debug_str     0x0001223a      0x77e build/robot.o
- .debug_str     0x0001223a      0x21c build/sysmem.o
- .debug_str     0x0001223a       0x60 build/startup_stm32f407xx.o
- .debug_str     0x0001223a      0x19c C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-itoa.o)
- .debug_str     0x0001223a      0x4cc C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-malloc.o)
- .debug_str     0x0001223a      0x588 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mallocr.o)
- .debug_str     0x0001223a      0x529 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mlock.o)
- .debug_str     0x0001223a      0x19f C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-utoa.o)
- .debug_str     0x0001223a      0x72a C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
- .debug_str     0x0001223a      0x4e9 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-vsprintf.o)
- .debug_str     0x0001223a      0x19b C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memset.o)
- .debug_str     0x0001223a      0x192 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcat.o)
- .debug_str     0x0001223a      0x18f C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strnlen.o)
- .debug_str     0x0001223a      0x4c6 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reent.o)
- .debug_str     0x0001223a      0x4a7 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-impure.o)
- .debug_str     0x0001223a      0x4b0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-sbrkr.o)
- .debug_str     0x0001223a      0x4a1 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-errno.o)
- .debug_str     0x0001223a      0x1e8 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-init.o)
- .debug_str     0x0001223a      0x31e C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
- .debug_str     0x0001223a       0xa2 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcmp.o)
- .debug_str     0x0001223a      0x185 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcpy.o)
- .debug_str     0x0001223a       0xa3 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memcpy.o)
- .debug_str     0x0001223a       0xa2 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strlen.o)
- .debug_str     0x0001223a      0x527 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-freer.o)
- .debug_str     0x0001223a      0x7f0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-svfprintf.o)
- .debug_str     0x0001223a      0x786 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_i.o)
- .debug_str     0x0001223a      0x1ba C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memmove.o)
- .debug_str     0x0001223a       0x95 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memchr.o)
- .debug_str     0x0001223a      0x51d C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reallocr.o)
- .debug_str     0x0001223a      0x4f0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-msizer.o)
- .debug_str     0x0001223a      0x12f C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_addsubdf3.o)
- .debug_str     0x0001223a       0xaf C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_muldivdf3.o)
- .debug_str     0x0001223a      0x138 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_cmpdf2.o)
- .debug_str     0x0001223a       0x9d C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_unorddf2.o)
- .debug_str     0x0001223a       0x9c C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_truncdfsf2.o)
- .debug_str     0x0001223a       0x7e C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_aeabi_uldivmod.o)
- .debug_str     0x0001223a      0x696 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_udivmoddi4.o)
- .debug_str     0x0001223a       0x9e C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_dvmd_tls.o)
+ .debug_str     0x00012244      0x891 build/gpio.o
+ .debug_str     0x00012244      0x5b5 build/freertos.o
+ .debug_str     0x00012244      0x74a build/adc.o
+ .debug_str     0x00012244      0xb80 build/can.o
+ .debug_str     0x00012244      0x422 build/crc.o
+ .debug_str     0x00012244      0x767 build/dac.o
+ .debug_str     0x00012244      0x7c4 build/dma.o
+ .debug_str     0x00012244      0xe1e build/i2c.o
+ .debug_str     0x00012244      0x413 build/rng.o
+ .debug_str     0x00012244      0x4db build/rtc.o
+ .debug_str     0x00012244      0xd7b build/spi.o
+ .debug_str     0x00012244     0x1110 build/tim.o
+ .debug_str     0x00012244      0xdfe build/usart.o
+ .debug_str     0x00012244      0x6be build/usb_device.o
+ .debug_str     0x00012244     0x1616 build/usbd_conf.o
+ .debug_str     0x00012244      0x44f build/usbd_desc.o
+ .debug_str     0x00012244      0x7d5 build/usbd_cdc_if.o
+ .debug_str     0x00012244     0x16e5 build/stm32f4xx_it.o
+ .debug_str     0x00012244      0x7d2 build/stm32f4xx_hal_msp.o
+ .debug_str     0x00012244      0xe64 build/stm32f4xx_hal_timebase_tim.o
+ .debug_str     0x00012244      0xe01 build/stm32f4xx_hal_pcd.o
+ .debug_str     0x00012244      0x73f build/stm32f4xx_hal_pcd_ex.o
+ .debug_str     0x00012244      0xd2a build/stm32f4xx_ll_usb.o
+ .debug_str     0x00012244      0x702 build/stm32f4xx_hal_rcc.o
+ .debug_str     0x00012244      0x4c3 build/stm32f4xx_hal_rcc_ex.o
+ .debug_str     0x00012244      0x546 build/stm32f4xx_hal_flash.o
+ .debug_str     0x00012244      0x596 build/stm32f4xx_hal_flash_ex.o
+ .debug_str     0x00012244      0x4dc build/stm32f4xx_hal_gpio.o
+ .debug_str     0x00012244      0x772 build/stm32f4xx_hal_dma.o
+ .debug_str     0x00012244      0xc71 build/stm32f4xx_hal_cortex.o
+ .debug_str     0x00012244      0xb60 build/stm32f4xx_hal.o
+ .debug_str     0x00012244      0x95e build/stm32f4xx_hal_adc.o
+ .debug_str     0x00012244      0xa31 build/stm32f4xx_hal_can.o
+ .debug_str     0x00012244      0x39f build/stm32f4xx_hal_crc.o
+ .debug_str     0x00012244      0x7f3 build/stm32f4xx_hal_dac.o
+ .debug_str     0x00012244     0x1039 build/stm32f4xx_hal_i2c.o
+ .debug_str     0x00012244      0x45c build/stm32f4xx_hal_rng.o
+ .debug_str     0x00012244      0x7e0 build/stm32f4xx_hal_rtc.o
+ .debug_str     0x00012244      0xbf0 build/stm32f4xx_hal_spi.o
+ .debug_str     0x00012244     0x16fb build/stm32f4xx_hal_tim.o
+ .debug_str     0x00012244      0xf07 build/stm32f4xx_hal_tim_ex.o
+ .debug_str     0x00012244      0xd97 build/stm32f4xx_hal_uart.o
+ .debug_str     0x00012244      0x36c build/system_stm32f4xx.o
+ .debug_str     0x00012244      0x2fe build/list.o
+ .debug_str     0x00012244     0x1056 build/tasks.o
+ .debug_str     0x00012244     0x10d3 build/cmsis_os.o
+ .debug_str     0x00012244      0x517 build/heap_4.o
+ .debug_str     0x00012244      0x47a build/port.o
+ .debug_str     0x00012244      0x9db build/usbd_core.o
+ .debug_str     0x00012244      0x806 build/usbd_ctlreq.o
+ .debug_str     0x00012244      0x6db build/usbd_ioreq.o
+ .debug_str     0x00012244      0xd9b build/usbd_cdc.o
+ .debug_str     0x00012244      0x6da build/SEGGER_RTT.o
+ .debug_str     0x00012244      0x44b build/bsp_dwt.o
+ .debug_str     0x00012244      0x9b5 build/bsp_pwm.o
+ .debug_str     0x00012244      0x3b3 build/bsp_gpio.o
+ .debug_str     0x00012244      0x970 build/bsp_iic.o
+ .debug_str     0x00012244      0x833 build/bsp_can.o
+ .debug_str     0x00012244      0x859 build/bsp_usart.o
+ .debug_str     0x00012244      0x23f build/bsp_usb.o
+ .debug_str     0x00012244      0x218 build/bsp_log.o
+ .debug_str     0x00012244      0x55c build/controller.o
+ .debug_str     0x00012244      0x6ba build/kalman_filter.o
+ .debug_str     0x00012244      0x8f6 build/QuaternionEKF.o
+ .debug_str     0x00012244      0x213 build/crc16.o
+ .debug_str     0x00012244      0x343 build/user_lib.o
+ .debug_str     0x00012244      0xa43 build/BMI088driver.o
+ .debug_str     0x00012244      0x72d build/BMI088Middleware.o
+ .debug_str     0x00012244     0x149b build/ins_task.o
+ .debug_str     0x00012244      0x9b9 build/master_process.o
+ .debug_str     0x00012244      0x5e7 build/seasky_protocol.o
+ .debug_str     0x00012244      0xebc build/dji_motor.o
+ .debug_str     0x00012244     0x11ac build/HT04.o
+ .debug_str     0x00012244      0xdde build/LK_motor.o
+ .debug_str     0x00012244      0xf3b build/jz_motor.o
+ .debug_str     0x00012244      0x1e3 build/motor_task.o
+ .debug_str     0x00012244      0x371 build/drv_math.o
+ .debug_str     0x00012244      0x33c build/light_gate.o
+ .debug_str     0x00012244      0x2c2 build/crc_ref.o
+ .debug_str     0x00012244      0xa21 build/imageRoad.o
+ .debug_str     0x00012244     0x1294 build/rm_referee.o
+ .debug_str     0x00012244      0x882 build/referee_UI.o
+ .debug_str     0x00012244     0x1437 build/referee_task.o
+ .debug_str     0x00012244      0x940 build/remote_control.o
+ .debug_str     0x00012244      0x614 build/super_cap.o
+ .debug_str     0x00012244      0x312 build/message_center.o
+ .debug_str     0x00012244      0x2a6 build/daemon.o
+ .debug_str     0x00012244      0x908 build/buzzer.o
+ .debug_str     0x00012244     0x19eb build/gimbal.o
+ .debug_str     0x00012244     0x1e64 build/chassis.o
+ .debug_str     0x00012244     0x18fd build/shoot.o
+ .debug_str     0x00012244     0x21f9 build/robot_cmd.o
+ .debug_str     0x00012244      0x77e build/robot.o
+ .debug_str     0x00012244      0x21c build/sysmem.o
+ .debug_str     0x00012244       0x60 build/startup_stm32f407xx.o
+ .debug_str     0x00012244      0x19c C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-itoa.o)
+ .debug_str     0x00012244      0x4cc C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-malloc.o)
+ .debug_str     0x00012244      0x588 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mallocr.o)
+ .debug_str     0x00012244      0x529 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-mlock.o)
+ .debug_str     0x00012244      0x19f C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-utoa.o)
+ .debug_str     0x00012244      0x72a C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-findfp.o)
+ .debug_str     0x00012244      0x4e9 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-vsprintf.o)
+ .debug_str     0x00012244      0x19b C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memset.o)
+ .debug_str     0x00012244      0x192 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcat.o)
+ .debug_str     0x00012244      0x18f C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strnlen.o)
+ .debug_str     0x00012244      0x4c6 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reent.o)
+ .debug_str     0x00012244      0x4a7 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-impure.o)
+ .debug_str     0x00012244      0x4b0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-sbrkr.o)
+ .debug_str     0x00012244      0x4a1 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-errno.o)
+ .debug_str     0x00012244      0x1e8 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-init.o)
+ .debug_str     0x00012244      0x31e C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-lock.o)
+ .debug_str     0x00012244       0xa2 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcmp.o)
+ .debug_str     0x00012244      0x185 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strcpy.o)
+ .debug_str     0x00012244       0xa3 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memcpy.o)
+ .debug_str     0x00012244       0xa2 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-strlen.o)
+ .debug_str     0x00012244      0x527 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-freer.o)
+ .debug_str     0x00012244      0x7f0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-svfprintf.o)
+ .debug_str     0x00012244      0x786 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-nano-vfprintf_i.o)
+ .debug_str     0x00012244      0x1ba C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memmove.o)
+ .debug_str     0x00012244       0x95 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-memchr.o)
+ .debug_str     0x00012244      0x51d C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-reallocr.o)
+ .debug_str     0x00012244      0x4f0 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard\libc_nano.a(libc_a-msizer.o)
+ .debug_str     0x00012244      0x12f C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_addsubdf3.o)
+ .debug_str     0x00012244       0xaf C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_muldivdf3.o)
+ .debug_str     0x00012244      0x138 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_cmpdf2.o)
+ .debug_str     0x00012244       0x9d C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_unorddf2.o)
+ .debug_str     0x00012244       0x9c C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_arm_truncdfsf2.o)
+ .debug_str     0x00012244       0x7e C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_aeabi_uldivmod.o)
+ .debug_str     0x00012244      0x696 C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_udivmoddi4.o)
+ .debug_str     0x00012244       0x9e C:/msys64/mingw64/bin/../lib/gcc/arm-none-eabi/13.3.0/thumb/v7e-m+fp/hard\libgcc.a(_dvmd_tls.o)
 
 .debug_frame    0x00000000     0x99c8
  .debug_frame   0x00000000       0x70 build/main.o
@@ -9090,6 +9093,7 @@ DJIMotorInit                                      build/dji_motor.o
                                                   build/gimbal.o
 DJIMotorOuterLoop                                 build/dji_motor.o
                                                   build/shoot.o
+                                                  build/chassis.o
 DJIMotorSetRef                                    build/dji_motor.o
                                                   build/shoot.o
                                                   build/chassis.o
@@ -10134,6 +10138,7 @@ Kalman_Filter_Update                              build/kalman_filter.o
 Kalman_Filter_xhatMinusUpdate                     build/kalman_filter.o
 Kalman_Filter_xhatUpdate                          build/kalman_filter.o
 LKMotorControl                                    build/LK_motor.o
+                                                  build/motor_task.o
 LKMotorEnable                                     build/LK_motor.o
                                                   build/chassis.o
 LKMotorInit                                       build/LK_motor.o
@@ -11646,7 +11651,6 @@ osDelay                                           build/cmsis_os.o
                                                   build/robot.o
                                                   build/referee_task.o
                                                   build/rm_referee.o
-                                                  build/light_gate.o
                                                   build/dmmotor.o
                                                   build/HT04.o
 osDelayUntil                                      build/cmsis_os.o

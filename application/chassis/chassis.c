@@ -49,7 +49,6 @@ static Chassis_Velocity_s chassis_velocity;
 /* 私有函数计算的中介变量,设为静态避免参数传递的开销 */
 static float theta_l, theta_r;           // 舵轮与x轴正方向夹角
 //对于舵轮，我们希望在初始化阶段让舵向电机与从动全向轮同向，并将此时设为0度
-
 static void SteerMotorSetZeroPoint(Motor_Steer_s *steer_motor, LightGateInstance *light_gate);
 
 void ChassisInit()
@@ -77,8 +76,8 @@ void ChassisInit()
         .controller_setting_init_config = {
             .angle_feedback_source = MOTOR_FEED,
             .speed_feedback_source = MOTOR_FEED,
-            .outer_loop_type = ANGLE_LOOP,
-            .close_loop_type = ANGLE_LOOP|SPEED_LOOP | CURRENT_LOOP,
+            .outer_loop_type = SPEED_LOOP,    //初始化为速度环防止上电时乱转,且校准时正好用速度环,chassis_task里再改成角度环
+            .close_loop_type = SPEED_LOOP | CURRENT_LOOP,
             
         },
         .motor_type = M3508,
@@ -118,6 +117,7 @@ void ChassisInit()
         motor_steer_config.can_init_config.tx_id = i + 1;
         motor_steer_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_NORMAL;
         motor_steer[i]->motor = DJIMotorInit(&motor_steer_config);
+
         motor_wheel[i] = (Motor_Wheel_s *)malloc(sizeof(Motor_Wheel_s));
         motor_wheel_config.can_init_config.tx_id = i + 1;
         motor_wheel_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_NORMAL;
@@ -135,18 +135,16 @@ void ChassisInit()
         }};
     cap = SuperCapInit(&cap_conf); // 超级电容初始化
 
-    Light_Gate_Init_s gate_l_conf = {
+    LightGate_Init_Config_s gate_l_config = {
         .gpio_pin = light_gate_l_Pin,
         .gpio_port = light_gate_l_GPIO_Port,
     };
-    Light_Gate_Init_s gate_r_conf = {
+    LightGate_Init_Config_s gate_r_config = {
         .gpio_pin = light_gate_r_Pin,
         .gpio_port = light_gate_r_GPIO_Port,
     };
-    light_gate_l = LightGateInit(&gate_l_conf); // 左光电门初始化
-    light_gate_r = LightGateInit(&gate_r_conf); // 右光电门初始化
-    SteerMotorSetZeroPoint(motor_steer[left],light_gate_l); // 左舵向电机零点校准
-    SteerMotorSetZeroPoint(motor_steer[right],light_gate_r); // 右舵向电机零点校准
+    light_gate_l = LightGateInit(&gate_l_config); // 左光电门初始化
+    light_gate_r = LightGateInit(&gate_r_config); // 右光电门初始化
 
     // 发布订阅初始化,如果为双板,则需要can comm来传递消息
 #ifdef CHASSIS_BOARD
@@ -177,10 +175,10 @@ void ChassisInit()
 static void SteerMotorSetZeroPoint(Motor_Steer_s *steer_motor, LightGateInstance *light_gate)
 {
     uint8_t gate_change_state = GATE_NONE;
-    DJIMotorEnable(steer_motor->motor);
-    while (gate_change_state = LightGateTask(light_gate) == GATE_NONE)
+    gate_change_state = LightGateTask(light_gate);
+    while (gate_change_state == GATE_NONE)
     {
-        DJIMotorSetRef(steer_motor->motor, STEER_MOTOR_ZERO_SPEED);
+        DJIMotorSetRef(steer_motor->motor, STEER_MOTOR_CALIB_SPEED);
     }
     DJIMotorStop(steer_motor->motor);
     switch (gate_change_state)
@@ -193,6 +191,91 @@ static void SteerMotorSetZeroPoint(Motor_Steer_s *steer_motor, LightGateInstance
         break;
     default:
         break;
+    }
+}
+static void SteerMotorSetZeroPoint_both()
+{
+    uint8_t flag = STEER_CALIB_NONE;
+    uint8_t gate_l_change_state = GATE_NONE;
+    uint8_t gate_r_change_state = GATE_NONE;
+    DJIMotorEnable(motor_steer[left]->motor);
+    DJIMotorEnable(motor_steer[right]->motor);
+    DJIMotorSetRef(motor_steer[left]->motor, STEER_MOTOR_CALIB_SPEED);
+    DJIMotorSetRef(motor_steer[right]->motor, STEER_MOTOR_CALIB_SPEED);
+    while (flag != STEER_CALIB_BOTH_DONE)
+    {
+        if(flag != STEER_CALIB_LEFT_DONE)
+        {
+            gate_l_change_state = LightGateTask(light_gate_l);         
+        }
+        if(flag != STEER_CALIB_RIGHT_DONE)
+        {
+            gate_r_change_state = LightGateTask(light_gate_r);         
+        }
+        if((gate_l_change_state != GATE_NONE) && (flag != STEER_CALIB_LEFT_DONE)) //左光电门已变化且未被处理过
+        {
+            DJIMotorStop(motor_steer[left]->motor);
+            if(flag == STEER_CALIB_RIGHT_DONE)
+            {
+                DJIMotorStop(motor_steer[right]->motor);
+                flag = STEER_CALIB_BOTH_DONE;
+                return flag;
+            }
+            switch (gate_l_change_state)
+            {
+            case GATE_BLOCK_TO_UNBLOCK:
+                motor_steer[left]->zero_direction = ZERO_FORWARD;
+                flag = STEER_CALIB_LEFT_DONE;
+                break;
+            case GATE_UNBLOCK_TO_BLOCK:
+                motor_steer[left]->zero_direction = ZERO_REVERSE;
+                flag = STEER_CALIB_LEFT_DONE;
+                break;
+            default:
+                break;
+            }
+
+            if(gate_r_change_state != GATE_NONE)
+            {
+                DJIMotorStop(motor_steer[right]->motor);
+                switch (gate_l_change_state)
+                {
+                case GATE_BLOCK_TO_UNBLOCK:
+                    motor_steer[right]->zero_direction = ZERO_FORWARD;
+                    break;
+                case GATE_UNBLOCK_TO_BLOCK:
+                    motor_steer[right]->zero_direction = ZERO_REVERSE;
+                    break;
+                default:
+                }
+                flag = STEER_CALIB_BOTH_DONE;
+            }
+            
+            return flag;
+        }
+        else
+        {
+            if(gate_r_change_state != GATE_NONE)
+            {
+                DJIMotorStop(motor_steer[right]->motor);
+                flag = (flag == 1) ? 3 : 2;
+                switch (gate_r_change_state)
+                {
+                case GATE_BLOCK_TO_UNBLOCK:
+                    motor_steer[right]->zero_direction = ZERO_FORWARD;
+                    break;
+                case GATE_UNBLOCK_TO_BLOCK:
+                    motor_steer[right]->zero_direction = ZERO_REVERSE;
+                    break;
+                default:
+                    break;
+                }
+            }
+            else
+            {
+                flag = 0;
+            }
+        }
     }
 }
 
@@ -313,7 +396,14 @@ void ChassisTask()
         LKMotorEnable(motor_wheel[right]-> motor);
         DJIMotorEnable(motor_steer[left]-> motor);
         DJIMotorEnable(motor_steer[right]->motor);
+        //舵向电机零点校准
+        SteerMotorSetZeroPoint(motor_steer[left],light_gate_l); 
+        SteerMotorSetZeroPoint(motor_steer[right],light_gate_r); 
+        //将舵向电机更改成角度环
+        DJIMotorOuterLoop(motor_steer[left]-> motor, ANGLE_LOOP);
+        DJIMotorOuterLoop(motor_steer[right]-> motor, ANGLE_LOOP);
     }
+
     // 根据控制模式设定旋转速度
     switch (chassis_cmd_recv.chassis_mode)
     {
