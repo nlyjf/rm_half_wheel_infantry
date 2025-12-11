@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
   28:modules/motor/HTmotor/HT04.c **** }
   29:modules/motor/HTmotor/HT04.c **** /* 两个用于将uint值和float值进行映射的函数,在设定发送值和解析反馈值时�
   30:modules/motor/HTmotor/HT04.c **** static uint16_t float_to_uint(float x, float x_min, float x_max, uint8_t bits)
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 2
 
 
   31:modules/motor/HTmotor/HT04.c **** {
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
   78              		@ frame_needed = 0, uses_anonymous_args = 0
   79              		@ link register save eliminated.
   80              		.loc 1 37 1 is_stmt 0 view .LVU15
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 3
 
 
   81 0000 07EE900A 		vmov	s15, r0	@ int
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  130              		.loc 1 24 5 is_stmt 1 view .LVU30
   24:modules/motor/HTmotor/HT04.c ****     motor->motor_can_instace->tx_buff[7] = (uint8_t)cmd; // 最后一位是命令id
  131              		.loc 1 24 17 is_stmt 0 view .LVU31
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 4
 
 
  132 0004 D1F8E831 		ldr	r3, [r1, #488]
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  177              	.LFB284:
   42:modules/motor/HTmotor/HT04.c **** 
   43:modules/motor/HTmotor/HT04.c **** /**
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 5
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 5
 
 
   44:modules/motor/HTmotor/HT04.c ****  * @brief 解析电机反馈值
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  201 0010 A3FB0203 		umull	r0, r3, r3, r2
  202              	.LVL13:
  203              		.loc 1 74 27 view .LVU52
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 6
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 6
 
 
  204 0014 DB08     		lsrs	r3, r3, #3
@@ -358,7 +358,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
   52:modules/motor/HTmotor/HT04.c ****     HTMotor_Measure_t *measure = &(motor->measure); // 将can实例中保存的id转换成电机实
  253              		.loc 1 52 5 view .LVU61
   52:modules/motor/HTmotor/HT04.c ****     HTMotor_Measure_t *measure = &(motor->measure); // 将can实例中保存的id转换成电机实
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 7
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 7
 
 
  254              		.loc 1 52 22 is_stmt 0 view .LVU62
@@ -418,7 +418,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  292              		.loc 1 60 26 discriminator 1 view .LVU78
  293 003a 2646     		mov	r6, r4
  294 003c 0C36     		adds	r6, r6, #12
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 8
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 8
 
 
  295 003e 84ED000A 		vstr.32	s0, [r4]
@@ -478,7 +478,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  334 0080 0C21     		movs	r1, #12
  335 0082 F3EE020A 		vmov.f32	s1, #1.8e+1
  336 0086 BBEE020A 		vmov.f32	s0, #-1.8e+1
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 9
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 9
 
 
  337 008a 1843     		orrs	r0, r0, r3
@@ -538,7 +538,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
   81:modules/motor/HTmotor/HT04.c ****     uint16_t p, v, kp, kd, t;
   82:modules/motor/HTmotor/HT04.c ****     p = float_to_uint(0, P_MIN, P_MAX, 16);
   83:modules/motor/HTmotor/HT04.c ****     v = float_to_uint(0, V_MIN, V_MAX, 12);
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 10
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 10
 
 
   84:modules/motor/HTmotor/HT04.c ****     kp = float_to_uint(0, KP_MIN, KP_MAX, 12);
@@ -598,7 +598,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  138:modules/motor/HTmotor/HT04.c **** {
  139:modules/motor/HTmotor/HT04.c ****     motor->pid_ref = ref;
  140:modules/motor/HTmotor/HT04.c **** }
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 11
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 11
 
 
  141:modules/motor/HTmotor/HT04.c **** 
@@ -658,7 +658,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  163:modules/motor/HTmotor/HT04.c ****             if (setting->angle_feedback_source == OTHER_FEED)
  413              		.loc 1 163 13 is_stmt 1 view .LVU114
  414              		.loc 1 163 24 is_stmt 0 view .LVU115
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 12
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 12
 
 
  415 0010 94F83030 		ldrb	r3, [r4, #48]	@ zero_extendqisi2
@@ -718,7 +718,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  451              		.loc 1 177 29 view .LVU129
  452 0040 93ED007A 		vldr.32	s14, [r3]
  453              	.LVL45:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 13
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 13
 
 
  454              		.loc 1 177 29 view .LVU130
@@ -778,7 +778,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  489 0070 0C20     		movs	r0, #12
  490              	.LVL52:
  491              		.loc 1 196 19 view .LVU143
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 14
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 14
 
 
  492 0072 B3EE021A 		vmov.f32	s2, #1.8e+1
@@ -838,7 +838,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  531              		.loc 1 161 9 is_stmt 1 view .LVU159
  161:modules/motor/HTmotor/HT04.c ****         {
  532              		.loc 1 161 21 is_stmt 0 view .LVU160
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 15
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 15
 
 
  533 00a8 94F82D30 		ldrb	r3, [r4, #45]	@ zero_extendqisi2
@@ -898,7 +898,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  570              		.loc 1 176 24 is_stmt 0 view .LVU177
  571 00e4 94F83030 		ldrb	r3, [r4, #48]	@ zero_extendqisi2
  176:modules/motor/HTmotor/HT04.c ****                 pid_measure = *motor->other_speed_feedback_ptr;
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 16
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 16
 
 
  572              		.loc 1 176 16 view .LVU178
@@ -958,7 +958,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  611 0122 90D1     		bne	.L39
  612              	.L27:
  191:modules/motor/HTmotor/HT04.c **** 
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 17
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 17
 
 
  613              		.loc 1 191 9 is_stmt 1 view .LVU194
@@ -1018,7 +1018,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  663              	.LCFI5:
  664              		.cfi_def_cfa_offset 32
  665              		.cfi_offset 80, -32
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 18
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 18
 
 
  666              		.cfi_offset 81, -28
@@ -1078,7 +1078,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  710 005c 0546     		mov	r5, r0
  711              	.LVL74:
   86:modules/motor/HTmotor/HT04.c **** 
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 19
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 19
 
 
  712              		.loc 1 86 5 is_stmt 1 view .LVU211
@@ -1138,7 +1138,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
   95:modules/motor/HTmotor/HT04.c ****     buf[7] = t & 0xff;
  749              		.loc 1 95 32 is_stmt 0 view .LVU229
  750 009a 010A     		lsrs	r1, r0, #8
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 20
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 20
 
 
  751 009c 41EA0511 		orr	r1, r1, r5, lsl #4
@@ -1198,7 +1198,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  794              	.L45:
  103:modules/motor/HTmotor/HT04.c **** 
  795              		.loc 1 103 1 view .LVU241
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 21
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 21
 
 
  796 00e2 00BF     		.align	2
@@ -1258,7 +1258,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  845 0000 30B5     		push	{r4, r5, lr}
  846              	.LCFI7:
  847              		.cfi_def_cfa_offset 12
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 22
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 22
 
 
  848              		.cfi_offset 4, -12
@@ -1318,7 +1318,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  891 0038 0FCC     		ldmia	r4!, {r0, r1, r2, r3}
  892 003a ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
  893 003e 94E80700 		ldm	r4, {r0, r1, r2}
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 23
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 23
 
 
  894 0042 8CE80700 		stm	ip, {r0, r1, r2}
@@ -1378,7 +1378,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  944              	.LFB290:
  222:modules/motor/HTmotor/HT04.c **** 
  223:modules/motor/HTmotor/HT04.c **** void HTMotorStop(HTMotorInstance *motor)
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 24
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 24
 
 
  224:modules/motor/HTmotor/HT04.c **** {
@@ -1438,7 +1438,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  994              		.cfi_startproc
  995              		@ args = 0, pretend = 0, frame = 16
  996              		@ frame_needed = 0, uses_anonymous_args = 0
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 25
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 25
 
 
  106:modules/motor/HTmotor/HT04.c ****     HTMotorInstance *motor = (HTMotorInstance *)malloc(sizeof(HTMotorInstance));
@@ -1498,7 +1498,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  1042 0040 04F1C000 		add	r0, r4, #192
  1043 0044 FFF7FEFF 		bl	PIDInit
  1044              	.LVL99:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 26
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 26
 
 
  113:modules/motor/HTmotor/HT04.c ****     motor->other_angle_feedback_ptr = config->controller_param_init_config.other_angle_feedback_ptr
@@ -1558,7 +1558,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  1083 0086 0293     		str	r3, [sp, #8]
  1084 0088 0394     		str	r4, [sp, #12]
  126:modules/motor/HTmotor/HT04.c **** 
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 27
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 27
 
 
  1085              		.loc 1 126 5 is_stmt 1 view .LVU299
@@ -1618,7 +1618,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  1127              	.LCFI13:
  1128              		.cfi_def_cfa_offset 20
  1129              		@ sp needed
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 28
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 28
 
 
  1130 00ce BDEC028B 		vldm	sp!, {d8}
@@ -1678,7 +1678,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  1180              	zero_buff:
  1181 0000 00000000 		.space	6
  1181      0000
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 29
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 29
 
 
  1182              		.section	.bss.ht_task_handle,"aw",%nobits
@@ -1732,54 +1732,54 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 1
  1230              		.file 19 "modules/algorithm/user_lib.h"
  1231              		.file 20 "bsp/dwt/bsp_dwt.h"
  1232              		.file 21 "<built-in>"
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 30
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 30
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 HT04.c
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:21     .text.float_to_uint:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:26     .text.float_to_uint:00000000 float_to_uint
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:67     .text.uint_to_float:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:72     .text.uint_to_float:00000000 uint_to_float
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:111    .text.HTMotorSetMode:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:116    .text.HTMotorSetMode:00000000 HTMotorSetMode
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:165    .text.HTMotorSetMode:00000038 $d
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:1180   .bss.zero_buff:00000000 zero_buff
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:170    .text.HTMotorLostCallback:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:175    .text.HTMotorLostCallback:00000000 HTMotorLostCallback
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:224    .text.HTMotorLostCallback:0000002c $d
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:229    .text.HTMotorDecode:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:234    .text.HTMotorDecode:00000000 HTMotorDecode
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:361    .text.HTMotorDecode:000000b0 $d
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:372    .text.HTMotorTask:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:378    .text.HTMotorTask:00000000 HTMotorTask
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:633    .text.HTMotorTask:00000148 $d
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:639    .text.HTMotorCalibEncoder:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:645    .text.HTMotorCalibEncoder:00000000 HTMotorCalibEncoder
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:798    .text.HTMotorCalibEncoder:000000e4 $d
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:810    .text.HTMotorSetRef:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:816    .text.HTMotorSetRef:00000000 HTMotorSetRef
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:833    .text.HTMotorControlInit:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:839    .text.HTMotorControlInit:00000000 HTMotorControlInit
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:928    .text.HTMotorControlInit:00000068 $d
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:1197   .bss.idx:00000000 idx
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:1192   .bss.ht_motor_instance:00000000 ht_motor_instance
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:1186   .bss.ht_task_handle:00000000 ht_task_handle
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:936    .text.HTMotorStop:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:942    .text.HTMotorStop:00000000 HTMotorStop
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:960    .text.HTMotorEnable:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:966    .text.HTMotorEnable:00000000 HTMotorEnable
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:984    .text.HTMotorInit:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:990    .text.HTMotorInit:00000000 HTMotorInit
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:1141   .text.HTMotorInit:000000d4 $d
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:1150   .text.HTMotorOuterLoop:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:1156   .text.HTMotorOuterLoop:00000000 HTMotorOuterLoop
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:1173   .rodata.str1.4:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:1177   .bss.zero_buff:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:1183   .bss.ht_task_handle:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:1189   .bss.ht_motor_instance:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:1198   .bss.idx:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s:1200   .rodata:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:21     .text.float_to_uint:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:26     .text.float_to_uint:00000000 float_to_uint
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:67     .text.uint_to_float:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:72     .text.uint_to_float:00000000 uint_to_float
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:111    .text.HTMotorSetMode:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:116    .text.HTMotorSetMode:00000000 HTMotorSetMode
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:165    .text.HTMotorSetMode:00000038 $d
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:1180   .bss.zero_buff:00000000 zero_buff
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:170    .text.HTMotorLostCallback:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:175    .text.HTMotorLostCallback:00000000 HTMotorLostCallback
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:224    .text.HTMotorLostCallback:0000002c $d
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:229    .text.HTMotorDecode:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:234    .text.HTMotorDecode:00000000 HTMotorDecode
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:361    .text.HTMotorDecode:000000b0 $d
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:372    .text.HTMotorTask:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:378    .text.HTMotorTask:00000000 HTMotorTask
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:633    .text.HTMotorTask:00000148 $d
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:639    .text.HTMotorCalibEncoder:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:645    .text.HTMotorCalibEncoder:00000000 HTMotorCalibEncoder
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:798    .text.HTMotorCalibEncoder:000000e4 $d
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:810    .text.HTMotorSetRef:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:816    .text.HTMotorSetRef:00000000 HTMotorSetRef
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:833    .text.HTMotorControlInit:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:839    .text.HTMotorControlInit:00000000 HTMotorControlInit
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:928    .text.HTMotorControlInit:00000068 $d
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:1197   .bss.idx:00000000 idx
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:1192   .bss.ht_motor_instance:00000000 ht_motor_instance
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:1186   .bss.ht_task_handle:00000000 ht_task_handle
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:936    .text.HTMotorStop:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:942    .text.HTMotorStop:00000000 HTMotorStop
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:960    .text.HTMotorEnable:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:966    .text.HTMotorEnable:00000000 HTMotorEnable
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:984    .text.HTMotorInit:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:990    .text.HTMotorInit:00000000 HTMotorInit
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:1141   .text.HTMotorInit:000000d4 $d
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:1150   .text.HTMotorOuterLoop:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:1156   .text.HTMotorOuterLoop:00000000 HTMotorOuterLoop
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:1173   .rodata.str1.4:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:1177   .bss.zero_buff:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:1183   .bss.ht_task_handle:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:1189   .bss.ht_motor_instance:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:1198   .bss.idx:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s:1200   .rodata:00000000 $d
 
 UNDEFINED SYMBOLS
 CANTransmit
@@ -1792,7 +1792,7 @@ DWT_Delay
 __itoa
 strcat
 osThreadCreate
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccx3YqcY.s 			page 31
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCjJF2d.s 			page 31
 
 
 malloc

@@ -107,6 +107,7 @@ typedef enum
     LK7015,
     LK9025,
     HT04,
+    RS05,
     HO10010,
 } Motor_Type_e;
 

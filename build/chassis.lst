@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 1
   29:application/chassis/chassis.c **** #ifdef ONE_BOARD
   30:application/chassis/chassis.c **** static Publisher_t *chassis_pub;                    // 用于发布底盘的数据
   31:application/chassis/chassis.c **** static Subscriber_t *chassis_sub;                   // 用于订阅底盘的控制命令
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 2
 
 
   32:application/chassis/chassis.c **** #endif                                              // !ONE_BOARD
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 1
   86:application/chassis/chassis.c ****         .can_init_config.can_handle = &hcan1,
   87:application/chassis/chassis.c ****         .controller_param_init_config = {
   88:application/chassis/chassis.c ****             .speed_PID = {
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 3
 
 
   89:application/chassis/chassis.c ****                 .Kp = 8, // 4.5
@@ -178,322 +178,328 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 1
  143:application/chassis/chassis.c ****         .gpio_pin = light_gate_r_Pin,
  144:application/chassis/chassis.c ****         .gpio_port = light_gate_r_GPIO_Port,
  145:application/chassis/chassis.c ****     };
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 4
 
 
  146:application/chassis/chassis.c ****     light_gate_l = LightGateInit(&gate_l_config); // 左光电门初始化
  147:application/chassis/chassis.c ****     light_gate_r = LightGateInit(&gate_r_config); // 右光电门初始化
- 148:application/chassis/chassis.c ****     //舵向电机零点校准
- 149:application/chassis/chassis.c ****     SteerMotorSetZeroPoint(motor_steer[left],light_gate_l); 
- 150:application/chassis/chassis.c ****     SteerMotorSetZeroPoint(motor_steer[right],light_gate_r); 
- 151:application/chassis/chassis.c **** 
- 152:application/chassis/chassis.c ****     // 发布订阅初始化,如果为双板,则需要can comm来传递消息
- 153:application/chassis/chassis.c **** #ifdef CHASSIS_BOARD
- 154:application/chassis/chassis.c ****     Chassis_IMU_data = INS_Init(); // 底盘IMU初始化
- 155:application/chassis/chassis.c **** 
- 156:application/chassis/chassis.c ****     CANComm_Init_Config_s comm_conf = {
- 157:application/chassis/chassis.c ****         .can_config = {
- 158:application/chassis/chassis.c ****             .can_handle = &hcan2,
- 159:application/chassis/chassis.c ****             .tx_id = 0x311,
- 160:application/chassis/chassis.c ****             .rx_id = 0x312,
- 161:application/chassis/chassis.c ****         },
- 162:application/chassis/chassis.c ****         .recv_data_len = sizeof(Chassis_Ctrl_Cmd_s),
- 163:application/chassis/chassis.c ****         .send_data_len = sizeof(Chassis_Upload_Data_s),
- 164:application/chassis/chassis.c ****     };
- 165:application/chassis/chassis.c ****     chasiss_can_comm = CANCommInit(&comm_conf); // can comm初始化
- 166:application/chassis/chassis.c **** #endif                                          // CHASSIS_BOARD
- 167:application/chassis/chassis.c **** #ifdef ONE_BOARD // 单板控制整车,则通过pubsub来传递消息
- 168:application/chassis/chassis.c ****     chassis_sub = SubRegister("chassis_cmd", sizeof(Chassis_Ctrl_Cmd_s));
- 169:application/chassis/chassis.c ****     chassis_pub = PubRegister("chassis_feed", sizeof(Chassis_Upload_Data_s));
- 170:application/chassis/chassis.c **** #endif // ONE_BOARD
- 171:application/chassis/chassis.c **** }
- 172:application/chassis/chassis.c **** /**
- 173:application/chassis/chassis.c ****  * @brief 舵向电机零点校准
- 174:application/chassis/chassis.c ****  * 
- 175:application/chassis/chassis.c ****  * @param steer_motor 
- 176:application/chassis/chassis.c ****  * @param light_gate 
- 177:application/chassis/chassis.c ****  */
- 178:application/chassis/chassis.c **** static void SteerMotorSetZeroPoint(Motor_Steer_s *steer_motor, LightGateInstance *light_gate)
- 179:application/chassis/chassis.c **** {
- 180:application/chassis/chassis.c ****     uint8_t gate_change_state = GATE_NONE;
- 181:application/chassis/chassis.c ****     DJIMotorEnable(steer_motor->motor);
- 182:application/chassis/chassis.c ****     gate_change_state = LightGateTask(light_gate);
- 183:application/chassis/chassis.c ****     while (gate_change_state == GATE_NONE)
- 184:application/chassis/chassis.c ****     {
- 185:application/chassis/chassis.c ****         DJIMotorSetRef(steer_motor->motor, STEER_MOTOR_CALIB_SPEED);
- 186:application/chassis/chassis.c ****     }
- 187:application/chassis/chassis.c ****     DJIMotorStop(steer_motor->motor);
- 188:application/chassis/chassis.c ****     switch (gate_change_state)
- 189:application/chassis/chassis.c ****     {
- 190:application/chassis/chassis.c ****     case GATE_BLOCK_TO_UNBLOCK:
- 191:application/chassis/chassis.c ****         steer_motor->zero_direction = ZERO_FORWARD;
- 192:application/chassis/chassis.c ****         break;
- 193:application/chassis/chassis.c ****     case GATE_UNBLOCK_TO_BLOCK:
- 194:application/chassis/chassis.c ****         steer_motor->zero_direction = ZERO_REVERSE;
- 195:application/chassis/chassis.c ****         break;
- 196:application/chassis/chassis.c ****     default:
- 197:application/chassis/chassis.c ****         break;
- 198:application/chassis/chassis.c ****     }
- 199:application/chassis/chassis.c **** }
- 200:application/chassis/chassis.c **** static void SteerMotorSetZeroPoint_both()
- 201:application/chassis/chassis.c **** {
- 202:application/chassis/chassis.c ****     uint8_t flag = 0;
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 5
+ 148:application/chassis/chassis.c **** 
+ 149:application/chassis/chassis.c ****     // 发布订阅初始化,如果为双板,则需要can comm来传递消息
+ 150:application/chassis/chassis.c **** #ifdef CHASSIS_BOARD
+ 151:application/chassis/chassis.c ****     Chassis_IMU_data = INS_Init(); // 底盘IMU初始化
+ 152:application/chassis/chassis.c **** 
+ 153:application/chassis/chassis.c ****     CANComm_Init_Config_s comm_conf = {
+ 154:application/chassis/chassis.c ****         .can_config = {
+ 155:application/chassis/chassis.c ****             .can_handle = &hcan2,
+ 156:application/chassis/chassis.c ****             .tx_id = 0x311,
+ 157:application/chassis/chassis.c ****             .rx_id = 0x312,
+ 158:application/chassis/chassis.c ****         },
+ 159:application/chassis/chassis.c ****         .recv_data_len = sizeof(Chassis_Ctrl_Cmd_s),
+ 160:application/chassis/chassis.c ****         .send_data_len = sizeof(Chassis_Upload_Data_s),
+ 161:application/chassis/chassis.c ****     };
+ 162:application/chassis/chassis.c ****     chasiss_can_comm = CANCommInit(&comm_conf); // can comm初始化
+ 163:application/chassis/chassis.c **** #endif                                          // CHASSIS_BOARD
+ 164:application/chassis/chassis.c **** #ifdef ONE_BOARD // 单板控制整车,则通过pubsub来传递消息
+ 165:application/chassis/chassis.c ****     chassis_sub = SubRegister("chassis_cmd", sizeof(Chassis_Ctrl_Cmd_s));
+ 166:application/chassis/chassis.c ****     chassis_pub = PubRegister("chassis_feed", sizeof(Chassis_Upload_Data_s));
+ 167:application/chassis/chassis.c **** #endif // ONE_BOARD
+ 168:application/chassis/chassis.c **** }
+ 169:application/chassis/chassis.c **** /**
+ 170:application/chassis/chassis.c ****  * @brief 舵向电机零点校准
+ 171:application/chassis/chassis.c ****  * 
+ 172:application/chassis/chassis.c ****  * @param steer_motor 
+ 173:application/chassis/chassis.c ****  * @param light_gate 
+ 174:application/chassis/chassis.c ****  */
+ 175:application/chassis/chassis.c **** static void SteerMotorSetZeroPoint(Motor_Steer_s *steer_motor, LightGateInstance *light_gate)
+ 176:application/chassis/chassis.c **** {
+ 177:application/chassis/chassis.c ****     uint8_t gate_change_state = GATE_NONE;
+ 178:application/chassis/chassis.c ****     gate_change_state = LightGateTask(light_gate);
+ 179:application/chassis/chassis.c ****     while (gate_change_state == GATE_NONE)
+ 180:application/chassis/chassis.c ****     {
+ 181:application/chassis/chassis.c ****         DJIMotorSetRef(steer_motor->motor, STEER_MOTOR_CALIB_SPEED);
+ 182:application/chassis/chassis.c ****     }
+ 183:application/chassis/chassis.c ****     DJIMotorStop(steer_motor->motor);
+ 184:application/chassis/chassis.c ****     switch (gate_change_state)
+ 185:application/chassis/chassis.c ****     {
+ 186:application/chassis/chassis.c ****     case GATE_BLOCK_TO_UNBLOCK:
+ 187:application/chassis/chassis.c ****         steer_motor->zero_direction = ZERO_FORWARD;
+ 188:application/chassis/chassis.c ****         break;
+ 189:application/chassis/chassis.c ****     case GATE_UNBLOCK_TO_BLOCK:
+ 190:application/chassis/chassis.c ****         steer_motor->zero_direction = ZERO_REVERSE;
+ 191:application/chassis/chassis.c ****         break;
+ 192:application/chassis/chassis.c ****     default:
+ 193:application/chassis/chassis.c ****         break;
+ 194:application/chassis/chassis.c ****     }
+ 195:application/chassis/chassis.c **** }
+ 196:application/chassis/chassis.c **** static uint8_t SteerMotorSetZeroPoint_both()
+ 197:application/chassis/chassis.c **** {
+ 198:application/chassis/chassis.c ****     uint8_t flag = STEER_CALIB_NONE;
+ 199:application/chassis/chassis.c ****     uint8_t gate_l_change_state = GATE_NONE;
+ 200:application/chassis/chassis.c ****     uint8_t gate_r_change_state = GATE_NONE;
+ 201:application/chassis/chassis.c ****     DJIMotorEnable(motor_steer[left]->motor);
+ 202:application/chassis/chassis.c ****     DJIMotorEnable(motor_steer[right]->motor);
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 5
 
 
- 203:application/chassis/chassis.c ****     uint8_t gate_l_change_state = GATE_NONE;
- 204:application/chassis/chassis.c ****     uint8_t gate_r_change_state = GATE_NONE;
- 205:application/chassis/chassis.c ****     DJIMotorEnable(motor_steer[left]->motor);
- 206:application/chassis/chassis.c ****     DJIMotorEnable(motor_steer[right]->motor);
- 207:application/chassis/chassis.c ****     DJIMotorSetRef(motor_steer[left]->motor, STEER_MOTOR_CALIB_SPEED);
- 208:application/chassis/chassis.c ****     DJIMotorSetRef(motor_steer[right]->motor, STEER_MOTOR_CALIB_SPEED);
- 209:application/chassis/chassis.c ****     while (flag != 3)
- 210:application/chassis/chassis.c ****     {
- 211:application/chassis/chassis.c ****         if(flag != 1)
+ 203:application/chassis/chassis.c ****     DJIMotorSetRef(motor_steer[left]->motor, STEER_MOTOR_CALIB_SPEED);
+ 204:application/chassis/chassis.c ****     DJIMotorSetRef(motor_steer[right]->motor, STEER_MOTOR_CALIB_SPEED);
+ 205:application/chassis/chassis.c ****     while (flag != STEER_CALIB_BOTH_DONE)
+ 206:application/chassis/chassis.c ****     {
+ 207:application/chassis/chassis.c ****         if(flag != STEER_CALIB_LEFT_DONE)
+ 208:application/chassis/chassis.c ****         {
+ 209:application/chassis/chassis.c ****             gate_l_change_state = LightGateTask(light_gate_l);         
+ 210:application/chassis/chassis.c ****         }
+ 211:application/chassis/chassis.c ****         if(flag != STEER_CALIB_RIGHT_DONE)
  212:application/chassis/chassis.c ****         {
- 213:application/chassis/chassis.c ****             gate_l_change_state = LightGateTask(light_gate_l);         
+ 213:application/chassis/chassis.c ****             gate_r_change_state = LightGateTask(light_gate_r);         
  214:application/chassis/chassis.c ****         }
- 215:application/chassis/chassis.c ****         if(flag != 2)
+ 215:application/chassis/chassis.c ****         if((gate_l_change_state != GATE_NONE) && (flag != STEER_CALIB_LEFT_DONE)) //左光电门已
  216:application/chassis/chassis.c ****         {
- 217:application/chassis/chassis.c ****             gate_r_change_state = LightGateTask(light_gate_r);         
- 218:application/chassis/chassis.c ****         }
- 219:application/chassis/chassis.c ****         if((gate_l_change_state != GATE_NONE) && (flag != 1)) //左光电门已变化且未被处�
- 220:application/chassis/chassis.c ****         {
- 221:application/chassis/chassis.c ****             DJIMotorStop(motor_steer[left]->motor);
- 222:application/chassis/chassis.c ****             flag = (flag == 2) ? 3 : 1;
- 223:application/chassis/chassis.c ****             if(gate_r_change_state != GATE_NONE)
- 224:application/chassis/chassis.c ****             {
- 225:application/chassis/chassis.c ****                 DJIMotorStop(motor_steer[right]->motor);
- 226:application/chassis/chassis.c ****                 switch (gate_l_change_state)
- 227:application/chassis/chassis.c ****                 {
- 228:application/chassis/chassis.c ****                 case GATE_BLOCK_TO_UNBLOCK:
- 229:application/chassis/chassis.c ****                     motor_steer[right]->zero_direction = ZERO_FORWARD;
- 230:application/chassis/chassis.c ****                     break;
- 231:application/chassis/chassis.c ****                 case GATE_UNBLOCK_TO_BLOCK:
- 232:application/chassis/chassis.c ****                     motor_steer[right]->zero_direction = ZERO_REVERSE;
- 233:application/chassis/chassis.c ****                     break;
- 234:application/chassis/chassis.c ****                 default:
- 235:application/chassis/chassis.c ****                 }
- 236:application/chassis/chassis.c ****                 flag = 3;
- 237:application/chassis/chassis.c ****             }
- 238:application/chassis/chassis.c ****             switch (gate_l_change_state)
+ 217:application/chassis/chassis.c ****             DJIMotorStop(motor_steer[left]->motor);
+ 218:application/chassis/chassis.c ****             if(flag == STEER_CALIB_RIGHT_DONE)
+ 219:application/chassis/chassis.c ****             {
+ 220:application/chassis/chassis.c ****                 DJIMotorStop(motor_steer[right]->motor);
+ 221:application/chassis/chassis.c ****                 flag = STEER_CALIB_BOTH_DONE;
+ 222:application/chassis/chassis.c ****                 return flag;
+ 223:application/chassis/chassis.c ****             }
+ 224:application/chassis/chassis.c ****             switch (gate_l_change_state)
+ 225:application/chassis/chassis.c ****             {
+ 226:application/chassis/chassis.c ****             case GATE_BLOCK_TO_UNBLOCK:
+ 227:application/chassis/chassis.c ****                 motor_steer[left]->zero_direction = ZERO_FORWARD;
+ 228:application/chassis/chassis.c ****                 flag = STEER_CALIB_LEFT_DONE;
+ 229:application/chassis/chassis.c ****                 break;
+ 230:application/chassis/chassis.c ****             case GATE_UNBLOCK_TO_BLOCK:
+ 231:application/chassis/chassis.c ****                 motor_steer[left]->zero_direction = ZERO_REVERSE;
+ 232:application/chassis/chassis.c ****                 flag = STEER_CALIB_LEFT_DONE;
+ 233:application/chassis/chassis.c ****                 break;
+ 234:application/chassis/chassis.c ****             default:
+ 235:application/chassis/chassis.c ****                 break;
+ 236:application/chassis/chassis.c ****             }
+ 237:application/chassis/chassis.c **** 
+ 238:application/chassis/chassis.c ****             if(gate_r_change_state != GATE_NONE)
  239:application/chassis/chassis.c ****             {
- 240:application/chassis/chassis.c ****             case GATE_BLOCK_TO_UNBLOCK:
- 241:application/chassis/chassis.c ****                 motor_steer[left]->zero_direction = ZERO_FORWARD;
- 242:application/chassis/chassis.c ****                 break;
- 243:application/chassis/chassis.c ****             case GATE_UNBLOCK_TO_BLOCK:
- 244:application/chassis/chassis.c ****                 motor_steer[left]->zero_direction = ZERO_REVERSE;
- 245:application/chassis/chassis.c ****                 break;
- 246:application/chassis/chassis.c ****             default:
- 247:application/chassis/chassis.c ****                 break;
- 248:application/chassis/chassis.c ****             }
- 249:application/chassis/chassis.c ****         }
- 250:application/chassis/chassis.c ****         else
- 251:application/chassis/chassis.c ****         {
- 252:application/chassis/chassis.c ****             if(gate_r_change_state != GATE_NONE)
- 253:application/chassis/chassis.c ****             {
- 254:application/chassis/chassis.c ****                 DJIMotorStop(motor_steer[right]->motor);
- 255:application/chassis/chassis.c ****                 flag = (flag == 1) ? 3 : 2;
- 256:application/chassis/chassis.c ****                 switch (gate_r_change_state)
- 257:application/chassis/chassis.c ****                 {
- 258:application/chassis/chassis.c ****                 case GATE_BLOCK_TO_UNBLOCK:
- 259:application/chassis/chassis.c ****                     motor_steer[right]->zero_direction = ZERO_FORWARD;
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 6
+ 240:application/chassis/chassis.c ****                 DJIMotorStop(motor_steer[right]->motor);
+ 241:application/chassis/chassis.c ****                 switch (gate_l_change_state)
+ 242:application/chassis/chassis.c ****                 {
+ 243:application/chassis/chassis.c ****                 case GATE_BLOCK_TO_UNBLOCK:
+ 244:application/chassis/chassis.c ****                     motor_steer[right]->zero_direction = ZERO_FORWARD;
+ 245:application/chassis/chassis.c ****                     break;
+ 246:application/chassis/chassis.c ****                 case GATE_UNBLOCK_TO_BLOCK:
+ 247:application/chassis/chassis.c ****                     motor_steer[right]->zero_direction = ZERO_REVERSE;
+ 248:application/chassis/chassis.c ****                     break;
+ 249:application/chassis/chassis.c ****                 default:
+ 250:application/chassis/chassis.c ****                 }
+ 251:application/chassis/chassis.c ****                 flag = STEER_CALIB_BOTH_DONE;
+ 252:application/chassis/chassis.c ****             }
+ 253:application/chassis/chassis.c ****             
+ 254:application/chassis/chassis.c ****             return flag;
+ 255:application/chassis/chassis.c ****         }
+ 256:application/chassis/chassis.c ****         else
+ 257:application/chassis/chassis.c ****         {
+ 258:application/chassis/chassis.c ****             if(gate_r_change_state != GATE_NONE)
+ 259:application/chassis/chassis.c ****             {
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 6
 
 
- 260:application/chassis/chassis.c ****                     break;
- 261:application/chassis/chassis.c ****                 case GATE_UNBLOCK_TO_BLOCK:
- 262:application/chassis/chassis.c ****                     motor_steer[right]->zero_direction = ZERO_REVERSE;
- 263:application/chassis/chassis.c ****                     break;
- 264:application/chassis/chassis.c ****                 default:
- 265:application/chassis/chassis.c ****                     break;
- 266:application/chassis/chassis.c ****                 }
- 267:application/chassis/chassis.c ****             }
- 268:application/chassis/chassis.c ****             else
- 269:application/chassis/chassis.c ****             {
- 270:application/chassis/chassis.c ****                 flag = 0;
- 271:application/chassis/chassis.c ****             }
- 272:application/chassis/chassis.c ****         }
- 273:application/chassis/chassis.c ****     }
- 274:application/chassis/chassis.c **** }
- 275:application/chassis/chassis.c **** 
- 276:application/chassis/chassis.c **** /**
- 277:application/chassis/chassis.c ****  * @brief 舵向电机依照轮向电机目标角速度就近转位
- 278:application/chassis/chassis.c ****  *
- 279:application/chassis/chassis.c ****  */
- 280:application/chassis/chassis.c **** static void Steer_Motor_Kinematics_Nearest_Transposition()
- 281:application/chassis/chassis.c **** {
- 282:application/chassis/chassis.c ****     for(int i =0; i<2; i++)
- 283:application/chassis/chassis.c ****     {
- 284:application/chassis/chassis.c ****         float tmp_delta_angle = Math_Modulus_Normalization(motor_steer[i]->Target_Steer_Angle -moto
- 285:application/chassis/chassis.c **** 
- 286:application/chassis/chassis.c ****         if(-PI / 2.0f <= tmp_delta_angle && tmp_delta_angle <= PI / 2.0f)
- 287:application/chassis/chassis.c ****         {
- 288:application/chassis/chassis.c ****             //不用反转
- 289:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle = tmp_delta_angle+motor_steer[i]->motor->measure.ang
- 290:application/chassis/chassis.c ****         }
- 291:application/chassis/chassis.c ****         else
- 292:application/chassis/chassis.c ****         {
- 293:application/chassis/chassis.c ****             //要反转
- 294:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle = Math_Modulus_Normalization(tmp_delta_angle + PI, 2
- 295:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle*=-1.0f;
+ 260:application/chassis/chassis.c ****                 DJIMotorStop(motor_steer[right]->motor);
+ 261:application/chassis/chassis.c ****                 flag = (flag == 1) ? 3 : 2;
+ 262:application/chassis/chassis.c ****                 switch (gate_r_change_state)
+ 263:application/chassis/chassis.c ****                 {
+ 264:application/chassis/chassis.c ****                 case GATE_BLOCK_TO_UNBLOCK:
+ 265:application/chassis/chassis.c ****                     motor_steer[right]->zero_direction = ZERO_FORWARD;
+ 266:application/chassis/chassis.c ****                     break;
+ 267:application/chassis/chassis.c ****                 case GATE_UNBLOCK_TO_BLOCK:
+ 268:application/chassis/chassis.c ****                     motor_steer[right]->zero_direction = ZERO_REVERSE;
+ 269:application/chassis/chassis.c ****                     break;
+ 270:application/chassis/chassis.c ****                 default:
+ 271:application/chassis/chassis.c ****                     break;
+ 272:application/chassis/chassis.c ****                 }
+ 273:application/chassis/chassis.c ****             }
+ 274:application/chassis/chassis.c ****             else
+ 275:application/chassis/chassis.c ****             {
+ 276:application/chassis/chassis.c ****                 flag = 0;
+ 277:application/chassis/chassis.c ****             }
+ 278:application/chassis/chassis.c ****         }
+ 279:application/chassis/chassis.c ****     }
+ 280:application/chassis/chassis.c **** }
+ 281:application/chassis/chassis.c **** 
+ 282:application/chassis/chassis.c **** /**
+ 283:application/chassis/chassis.c ****  * @brief 舵向电机依照轮向电机目标角速度就近转位
+ 284:application/chassis/chassis.c ****  *
+ 285:application/chassis/chassis.c ****  */
+ 286:application/chassis/chassis.c **** static void Steer_Motor_Kinematics_Nearest_Transposition()
+ 287:application/chassis/chassis.c **** {
+ 288:application/chassis/chassis.c ****     for(int i =0; i<2; i++)
+ 289:application/chassis/chassis.c ****     {
+ 290:application/chassis/chassis.c ****         float tmp_delta_angle = Math_Modulus_Normalization(motor_steer[i]->Target_Steer_Angle -moto
+ 291:application/chassis/chassis.c **** 
+ 292:application/chassis/chassis.c ****         if(-PI / 2.0f <= tmp_delta_angle && tmp_delta_angle <= PI / 2.0f)
+ 293:application/chassis/chassis.c ****         {
+ 294:application/chassis/chassis.c ****             //不用反转
+ 295:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle = tmp_delta_angle+motor_steer[i]->motor->measure.ang
  296:application/chassis/chassis.c ****         }
- 297:application/chassis/chassis.c ****     }
- 298:application/chassis/chassis.c **** 
- 299:application/chassis/chassis.c **** }
- 300:application/chassis/chassis.c **** 
- 301:application/chassis/chassis.c **** 
- 302:application/chassis/chassis.c **** /**
- 303:application/chassis/chassis.c ****  * @brief 计算每个轮毂电机的输出,底盘逆解,统一认为舵向电机逆时针旋转时
- 304:application/chassis/chassis.c ****  *        用宏进行预替换减小开销,运动解算具体过程参考教程
- 305:application/chassis/chassis.c ****  */
- 306:application/chassis/chassis.c **** static void Kinematics_Inverse_Calculate()
- 307:application/chassis/chassis.c **** {
- 308:application/chassis/chassis.c ****     for(int i=0;i<2;i++)
- 309:application/chassis/chassis.c ****     {
- 310:application/chassis/chassis.c ****         float tmp_velocity_x, tmp_velocity_y, tmp_velocity_modulus;
- 311:application/chassis/chassis.c ****         tmp_velocity_x=(chassis_velocity.Taget_chassis_vx - Wheel_To_Core_Distance[i] * chassis_vel
- 312:application/chassis/chassis.c ****         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
- 313:application/chassis/chassis.c ****         arm_sqrt_f32( tmp_velocity_x*tmp_velocity_x+tmp_velocity_y*tmp_velocity_y, &tmp_velocity_mo
- 314:application/chassis/chassis.c ****         motor_wheel[i]->Target_Wheel_Omega = tmp_velocity_modulus / RADIUS_WHEEL/1000.0f;
- 315:application/chassis/chassis.c ****         if (tmp_velocity_modulus == 0.0f)
- 316:application/chassis/chassis.c ****         {
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 7
+ 297:application/chassis/chassis.c ****         else
+ 298:application/chassis/chassis.c ****         {
+ 299:application/chassis/chassis.c ****             //要反转
+ 300:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle = Math_Modulus_Normalization(tmp_delta_angle + PI, 2
+ 301:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle*=-1.0f;
+ 302:application/chassis/chassis.c ****         }
+ 303:application/chassis/chassis.c ****     }
+ 304:application/chassis/chassis.c **** 
+ 305:application/chassis/chassis.c **** }
+ 306:application/chassis/chassis.c **** 
+ 307:application/chassis/chassis.c **** 
+ 308:application/chassis/chassis.c **** /**
+ 309:application/chassis/chassis.c ****  * @brief 计算每个轮毂电机的输出,底盘逆解,统一认为舵向电机逆时针旋转时
+ 310:application/chassis/chassis.c ****  *        用宏进行预替换减小开销,运动解算具体过程参考教程
+ 311:application/chassis/chassis.c ****  */
+ 312:application/chassis/chassis.c **** static void Kinematics_Inverse_Calculate()
+ 313:application/chassis/chassis.c **** {
+ 314:application/chassis/chassis.c ****     for(int i=0;i<2;i++)
+ 315:application/chassis/chassis.c ****     {
+ 316:application/chassis/chassis.c ****         float tmp_velocity_x, tmp_velocity_y, tmp_velocity_modulus;
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 7
 
 
- 317:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle = motor_steer[i]->motor->measure.angle_single_round;
- 318:application/chassis/chassis.c ****         }
- 319:application/chassis/chassis.c ****         else
- 320:application/chassis/chassis.c ****         {
- 321:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle = atan2f(-tmp_velocity_y, tmp_velocity_x);
- 322:application/chassis/chassis.c ****         }
- 323:application/chassis/chassis.c ****     }
- 324:application/chassis/chassis.c ****     Steer_Motor_Kinematics_Nearest_Transposition();
- 325:application/chassis/chassis.c **** }
- 326:application/chassis/chassis.c **** 
- 327:application/chassis/chassis.c **** 
- 328:application/chassis/chassis.c **** /**
- 329:application/chassis/chassis.c ****  * @brief 根据裁判系统和电容剩余容量对输出进行限制并设置电机参考值，�
- 330:application/chassis/chassis.c ****  *
- 331:application/chassis/chassis.c ****  */
- 332:application/chassis/chassis.c **** static void LimitChassisOutput()
- 333:application/chassis/chassis.c **** {
- 334:application/chassis/chassis.c ****     // 功率限制待添加
- 335:application/chassis/chassis.c ****     // referee_data->PowerHeatData.chassis_power;
- 336:application/chassis/chassis.c ****     // referee_data->PowerHeatData.chassis_power_buffer;
- 337:application/chassis/chassis.c **** 
- 338:application/chassis/chassis.c ****     // 完成功率限制后进行电机参考输入设定
- 339:application/chassis/chassis.c ****     for(int i=0; i<2; i++)
- 340:application/chassis/chassis.c ****     {
- 341:application/chassis/chassis.c ****         LKMotorSetRef(motor_wheel[i]->motor, motor_wheel[i]->Target_Wheel_Omega);
- 342:application/chassis/chassis.c ****         DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->Target_Steer_Angle);
- 343:application/chassis/chassis.c ****     }
- 344:application/chassis/chassis.c **** }
- 345:application/chassis/chassis.c **** 
- 346:application/chassis/chassis.c **** /**
- 347:application/chassis/chassis.c ****  * @brief 根据每个轮子的速度反馈,计算底盘的实际运动速度,逆运动解算
- 348:application/chassis/chassis.c ****  *        对于双板的情况,考虑增加来自底盘板IMU的数据
- 349:application/chassis/chassis.c ****  *
- 350:application/chassis/chassis.c ****  */
- 351:application/chassis/chassis.c **** static void EstimateSpeed()
- 352:application/chassis/chassis.c **** {
-  28              		.loc 1 352 1 view -0
+ 317:application/chassis/chassis.c ****         tmp_velocity_x=(chassis_velocity.Taget_chassis_vx - Wheel_To_Core_Distance[i] * chassis_vel
+ 318:application/chassis/chassis.c ****         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
+ 319:application/chassis/chassis.c ****         arm_sqrt_f32( tmp_velocity_x*tmp_velocity_x+tmp_velocity_y*tmp_velocity_y, &tmp_velocity_mo
+ 320:application/chassis/chassis.c ****         motor_wheel[i]->Target_Wheel_Omega = tmp_velocity_modulus / RADIUS_WHEEL/1000.0f;
+ 321:application/chassis/chassis.c ****         if (tmp_velocity_modulus == 0.0f)
+ 322:application/chassis/chassis.c ****         {
+ 323:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle = motor_steer[i]->motor->measure.angle_single_round;
+ 324:application/chassis/chassis.c ****         }
+ 325:application/chassis/chassis.c ****         else
+ 326:application/chassis/chassis.c ****         {
+ 327:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle = atan2f(-tmp_velocity_y, tmp_velocity_x);
+ 328:application/chassis/chassis.c ****         }
+ 329:application/chassis/chassis.c ****     }
+ 330:application/chassis/chassis.c ****     Steer_Motor_Kinematics_Nearest_Transposition();
+ 331:application/chassis/chassis.c **** }
+ 332:application/chassis/chassis.c **** 
+ 333:application/chassis/chassis.c **** 
+ 334:application/chassis/chassis.c **** /**
+ 335:application/chassis/chassis.c ****  * @brief 根据裁判系统和电容剩余容量对输出进行限制并设置电机参考值，�
+ 336:application/chassis/chassis.c ****  *
+ 337:application/chassis/chassis.c ****  */
+ 338:application/chassis/chassis.c **** static void LimitChassisOutput()
+ 339:application/chassis/chassis.c **** {
+ 340:application/chassis/chassis.c ****     // 功率限制待添加
+ 341:application/chassis/chassis.c ****     // referee_data->PowerHeatData.chassis_power;
+ 342:application/chassis/chassis.c ****     // referee_data->PowerHeatData.chassis_power_buffer;
+ 343:application/chassis/chassis.c **** 
+ 344:application/chassis/chassis.c ****     // 完成功率限制后进行电机参考输入设定
+ 345:application/chassis/chassis.c ****     for(int i=0; i<2; i++)
+ 346:application/chassis/chassis.c ****     {
+ 347:application/chassis/chassis.c ****         LKMotorSetRef(motor_wheel[i]->motor, motor_wheel[i]->Target_Wheel_Omega);
+ 348:application/chassis/chassis.c ****         DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->Target_Steer_Angle);
+ 349:application/chassis/chassis.c ****     }
+ 350:application/chassis/chassis.c **** }
+ 351:application/chassis/chassis.c **** 
+ 352:application/chassis/chassis.c **** /**
+ 353:application/chassis/chassis.c ****  * @brief 根据每个轮子的速度反馈,计算底盘的实际运动速度,逆运动解算
+ 354:application/chassis/chassis.c ****  *        对于双板的情况,考虑增加来自底盘板IMU的数据
+ 355:application/chassis/chassis.c ****  *
+ 356:application/chassis/chassis.c ****  */
+ 357:application/chassis/chassis.c **** static void EstimateSpeed()
+ 358:application/chassis/chassis.c **** {
+  28              		.loc 1 358 1 view -0
   29              		.cfi_startproc
   30              		@ args = 0, pretend = 0, frame = 0
   31              		@ frame_needed = 0, uses_anonymous_args = 0
   32              		@ link register save eliminated.
- 353:application/chassis/chassis.c ****     //清零速度变量，开始正解
- 354:application/chassis/chassis.c ****     chassis_velocity.Now_chassis_vx = 0;
-  33              		.loc 1 354 5 view .LVU1
-  34              		.loc 1 354 37 is_stmt 0 view .LVU2
+ 359:application/chassis/chassis.c ****     //清零速度变量，开始正解
+ 360:application/chassis/chassis.c ****     chassis_velocity.Now_chassis_vx = 0;
+  33              		.loc 1 360 5 view .LVU1
+  34              		.loc 1 360 37 is_stmt 0 view .LVU2
   35 0000 0D4B     		ldr	r3, .L4
   36 0002 0022     		movs	r2, #0
   37 0004 DA60     		str	r2, [r3, #12]	@ float
- 355:application/chassis/chassis.c ****     chassis_velocity.Now_chassis_vy = 0;
-  38              		.loc 1 355 5 is_stmt 1 view .LVU3
-  39              		.loc 1 355 37 is_stmt 0 view .LVU4
+ 361:application/chassis/chassis.c ****     chassis_velocity.Now_chassis_vy = 0;
+  38              		.loc 1 361 5 is_stmt 1 view .LVU3
+  39              		.loc 1 361 37 is_stmt 0 view .LVU4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 8
+
+
   40 0006 1A61     		str	r2, [r3, #16]	@ float
- 356:application/chassis/chassis.c ****     chassis_velocity.Now_chassis_wz = 0;
-  41              		.loc 1 356 5 is_stmt 1 view .LVU5
-  42              		.loc 1 356 37 is_stmt 0 view .LVU6
+ 362:application/chassis/chassis.c ****     chassis_velocity.Now_chassis_wz = 0;
+  41              		.loc 1 362 5 is_stmt 1 view .LVU5
+  42              		.loc 1 362 37 is_stmt 0 view .LVU6
   43 0008 5A61     		str	r2, [r3, #20]	@ float
- 357:application/chassis/chassis.c **** 
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 8
-
-
- 358:application/chassis/chassis.c ****     for(int i=0 ; i<2 ;i++)
-  44              		.loc 1 358 5 is_stmt 1 view .LVU7
+ 363:application/chassis/chassis.c **** 
+ 364:application/chassis/chassis.c ****     for(int i=0 ; i<2 ;i++)
+  44              		.loc 1 364 5 is_stmt 1 view .LVU7
   45              	.LBB6:
-  46              		.loc 1 358 9 view .LVU8
+  46              		.loc 1 364 9 view .LVU8
   47              	.LVL0:
-  48              		.loc 1 358 13 is_stmt 0 view .LVU9
+  48              		.loc 1 364 13 is_stmt 0 view .LVU9
   49 000a 0023     		movs	r3, #0
-  50              		.loc 1 358 5 view .LVU10
+  50              		.loc 1 364 5 view .LVU10
   51 000c 11E0     		b	.L2
   52              	.LVL1:
   53              	.L3:
- 359:application/chassis/chassis.c ****     {
- 360:application/chassis/chassis.c ****         chassis_velocity.Now_chassis_vx +=motor_wheel[i]->motor->measure.speed_rads*RADIUS_WHEEL;//
-  54              		.loc 1 360 9 is_stmt 1 view .LVU11
-  55              		.loc 1 360 25 is_stmt 0 view .LVU12
+ 365:application/chassis/chassis.c ****     {
+ 366:application/chassis/chassis.c ****         chassis_velocity.Now_chassis_vx +=motor_wheel[i]->motor->measure.speed_rads*RADIUS_WHEEL;//
+  54              		.loc 1 366 9 is_stmt 1 view .LVU11
+  55              		.loc 1 366 25 is_stmt 0 view .LVU12
   56 000e 0A4A     		ldr	r2, .L4
   57 0010 D2ED037A 		vldr.32	s15, [r2, #12]
-  58              		.loc 1 360 54 view .LVU13
+  58              		.loc 1 366 54 view .LVU13
   59 0014 0949     		ldr	r1, .L4+4
   60 0016 51F82310 		ldr	r1, [r1, r3, lsl #2]
-  61              		.loc 1 360 57 view .LVU14
+  61              		.loc 1 366 57 view .LVU14
   62 001a 0968     		ldr	r1, [r1]
-  63              		.loc 1 360 73 view .LVU15
+  63              		.loc 1 366 73 view .LVU15
   64 001c 91ED027A 		vldr.32	s14, [r1, #8]
-  65              		.loc 1 360 84 view .LVU16
+  65              		.loc 1 366 84 view .LVU16
   66 0020 DFED076A 		vldr.32	s13, .L4+8
   67 0024 27EE267A 		vmul.f32	s14, s14, s13
-  68              		.loc 1 360 41 view .LVU17
+  68              		.loc 1 366 41 view .LVU17
   69 0028 77EE877A 		vadd.f32	s15, s15, s14
   70 002c C2ED037A 		vstr.32	s15, [r2, #12]
- 358:application/chassis/chassis.c ****     {
-  71              		.loc 1 358 25 is_stmt 1 discriminator 3 view .LVU18
+ 364:application/chassis/chassis.c ****     {
+  71              		.loc 1 364 25 is_stmt 1 discriminator 3 view .LVU18
   72 0030 0133     		adds	r3, r3, #1
   73              	.LVL2:
   74              	.L2:
- 358:application/chassis/chassis.c ****     {
-  75              		.loc 1 358 20 discriminator 1 view .LVU19
+ 364:application/chassis/chassis.c ****     {
+  75              		.loc 1 364 20 discriminator 1 view .LVU19
   76 0032 012B     		cmp	r3, #1
   77 0034 EBDD     		ble	.L3
   78              	.LBE6:
- 361:application/chassis/chassis.c **** 
- 362:application/chassis/chassis.c ****     }
- 363:application/chassis/chassis.c **** 
- 364:application/chassis/chassis.c **** 
- 365:application/chassis/chassis.c **** }
-  79              		.loc 1 365 1 is_stmt 0 view .LVU20
+ 367:application/chassis/chassis.c **** 
+ 368:application/chassis/chassis.c ****     }
+ 369:application/chassis/chassis.c **** 
+ 370:application/chassis/chassis.c **** 
+ 371:application/chassis/chassis.c **** }
+  79              		.loc 1 371 1 is_stmt 0 view .LVU20
   80 0036 7047     		bx	lr
   81              	.L5:
   82              		.align	2
   83              	.L4:
   84 0038 00000000 		.word	chassis_velocity
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 9
+
+
   85 003c 00000000 		.word	motor_wheel
   86 0040 0000D242 		.word	1121058816
   87              		.cfi_endproc
   88              	.LFE286:
   90              		.section	.text.SteerMotorSetZeroPoint,"ax",%progbits
   91              		.align	1
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 9
-
-
   92              		.syntax unified
   93              		.thumb
   94              		.thumb_func
   96              	SteerMotorSetZeroPoint:
   97              	.LVL3:
   98              	.LFB281:
- 179:application/chassis/chassis.c ****     uint8_t gate_change_state = GATE_NONE;
-  99              		.loc 1 179 1 is_stmt 1 view -0
+ 176:application/chassis/chassis.c ****     uint8_t gate_change_state = GATE_NONE;
+  99              		.loc 1 176 1 is_stmt 1 view -0
  100              		.cfi_startproc
  101              		@ args = 0, pretend = 0, frame = 0
  102              		@ frame_needed = 0, uses_anonymous_args = 0
- 179:application/chassis/chassis.c ****     uint8_t gate_change_state = GATE_NONE;
- 103              		.loc 1 179 1 is_stmt 0 view .LVU22
+ 176:application/chassis/chassis.c ****     uint8_t gate_change_state = GATE_NONE;
+ 103              		.loc 1 176 1 is_stmt 0 view .LVU22
  104 0000 38B5     		push	{r3, r4, r5, lr}
  105              	.LCFI0:
  106              		.cfi_def_cfa_offset 16
@@ -502,301 +508,297 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 1
  109              		.cfi_offset 5, -8
  110              		.cfi_offset 14, -4
  111 0002 0546     		mov	r5, r0
- 112 0004 0C46     		mov	r4, r1
- 180:application/chassis/chassis.c ****     DJIMotorEnable(steer_motor->motor);
- 113              		.loc 1 180 5 is_stmt 1 view .LVU23
- 114              	.LVL4:
- 181:application/chassis/chassis.c ****     gate_change_state = LightGateTask(light_gate);
- 115              		.loc 1 181 5 view .LVU24
- 116 0006 0068     		ldr	r0, [r0]
+ 177:application/chassis/chassis.c ****     gate_change_state = LightGateTask(light_gate);
+ 112              		.loc 1 177 5 is_stmt 1 view .LVU23
+ 113              	.LVL4:
+ 178:application/chassis/chassis.c ****     while (gate_change_state == GATE_NONE)
+ 114              		.loc 1 178 5 view .LVU24
+ 178:application/chassis/chassis.c ****     while (gate_change_state == GATE_NONE)
+ 115              		.loc 1 178 25 is_stmt 0 view .LVU25
+ 116 0004 0846     		mov	r0, r1
  117              	.LVL5:
- 181:application/chassis/chassis.c ****     gate_change_state = LightGateTask(light_gate);
- 118              		.loc 1 181 5 is_stmt 0 view .LVU25
- 119 0008 FFF7FEFF 		bl	DJIMotorEnable
+ 178:application/chassis/chassis.c ****     while (gate_change_state == GATE_NONE)
+ 118              		.loc 1 178 25 view .LVU26
+ 119 0006 FFF7FEFF 		bl	LightGateTask
  120              	.LVL6:
- 182:application/chassis/chassis.c ****     while (gate_change_state == GATE_NONE)
- 121              		.loc 1 182 5 is_stmt 1 view .LVU26
- 182:application/chassis/chassis.c ****     while (gate_change_state == GATE_NONE)
- 122              		.loc 1 182 25 is_stmt 0 view .LVU27
- 123 000c 2046     		mov	r0, r4
- 124 000e FFF7FEFF 		bl	LightGateTask
- 125              	.LVL7:
- 126 0012 0446     		mov	r4, r0
- 127              	.LVL8:
- 183:application/chassis/chassis.c ****     {
- 128              		.loc 1 183 5 is_stmt 1 view .LVU28
- 183:application/chassis/chassis.c ****     {
- 129              		.loc 1 183 11 is_stmt 0 view .LVU29
- 130 0014 04E0     		b	.L7
- 131              	.L8:
- 185:application/chassis/chassis.c ****     }
- 132              		.loc 1 185 9 is_stmt 1 view .LVU30
- 133 0016 9FED0A0A 		vldr.32	s0, .L13
- 134 001a 2868     		ldr	r0, [r5]
- 135 001c FFF7FEFF 		bl	DJIMotorSetRef
- 136              	.LVL9:
- 137              	.L7:
- 183:application/chassis/chassis.c ****     {
- 138              		.loc 1 183 30 view .LVU31
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 10
+ 178:application/chassis/chassis.c ****     while (gate_change_state == GATE_NONE)
+ 121              		.loc 1 178 25 view .LVU27
+ 122 000a 0446     		mov	r4, r0
+ 123              	.LVL7:
+ 179:application/chassis/chassis.c ****     {
+ 124              		.loc 1 179 5 is_stmt 1 view .LVU28
+ 179:application/chassis/chassis.c ****     {
+ 125              		.loc 1 179 11 is_stmt 0 view .LVU29
+ 126 000c 04E0     		b	.L7
+ 127              	.L8:
+ 181:application/chassis/chassis.c ****     }
+ 128              		.loc 1 181 9 is_stmt 1 view .LVU30
+ 129 000e 9FED0A0A 		vldr.32	s0, .L13
+ 130 0012 2868     		ldr	r0, [r5]
+ 131 0014 FFF7FEFF 		bl	DJIMotorSetRef
+ 132              	.LVL8:
+ 133              	.L7:
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 10
 
 
- 139 0020 002C     		cmp	r4, #0
- 140 0022 F8D0     		beq	.L8
- 187:application/chassis/chassis.c ****     switch (gate_change_state)
- 141              		.loc 1 187 5 view .LVU32
- 142 0024 2868     		ldr	r0, [r5]
- 143 0026 FFF7FEFF 		bl	DJIMotorStop
- 144              	.LVL10:
- 188:application/chassis/chassis.c ****     {
- 145              		.loc 1 188 5 view .LVU33
- 146 002a 012C     		cmp	r4, #1
- 147 002c 04D0     		beq	.L9
- 148 002e 022C     		cmp	r4, #2
- 149 0030 04D1     		bne	.L6
- 194:application/chassis/chassis.c ****         break;
- 150              		.loc 1 194 9 view .LVU34
- 194:application/chassis/chassis.c ****         break;
- 151              		.loc 1 194 37 is_stmt 0 view .LVU35
- 152 0032 0023     		movs	r3, #0
- 153 0034 2B71     		strb	r3, [r5, #4]
- 195:application/chassis/chassis.c ****     default:
- 154              		.loc 1 195 9 is_stmt 1 view .LVU36
- 199:application/chassis/chassis.c **** static void SteerMotorSetZeroPoint_both()
- 155              		.loc 1 199 1 is_stmt 0 view .LVU37
- 156 0036 01E0     		b	.L6
- 157              	.L9:
- 191:application/chassis/chassis.c ****         break;
- 158              		.loc 1 191 9 is_stmt 1 view .LVU38
- 191:application/chassis/chassis.c ****         break;
- 159              		.loc 1 191 37 is_stmt 0 view .LVU39
- 160 0038 0123     		movs	r3, #1
- 161 003a 2B71     		strb	r3, [r5, #4]
- 192:application/chassis/chassis.c ****     case GATE_UNBLOCK_TO_BLOCK:
- 162              		.loc 1 192 9 is_stmt 1 view .LVU40
- 163              	.L6:
- 199:application/chassis/chassis.c **** static void SteerMotorSetZeroPoint_both()
- 164              		.loc 1 199 1 is_stmt 0 view .LVU41
- 165 003c 38BD     		pop	{r3, r4, r5, pc}
- 166              	.LVL11:
- 167              	.L14:
- 199:application/chassis/chassis.c **** static void SteerMotorSetZeroPoint_both()
- 168              		.loc 1 199 1 view .LVU42
- 169 003e 00BF     		.align	2
- 170              	.L13:
- 171 0040 0000FA43 		.word	1140457472
- 172              		.cfi_endproc
- 173              	.LFE281:
- 175              		.section	.text.Steer_Motor_Kinematics_Nearest_Transposition,"ax",%progbits
- 176              		.align	1
- 177              		.syntax unified
- 178              		.thumb
- 179              		.thumb_func
- 181              	Steer_Motor_Kinematics_Nearest_Transposition:
- 182              	.LFB283:
- 281:application/chassis/chassis.c ****     for(int i =0; i<2; i++)
- 183              		.loc 1 281 1 is_stmt 1 view -0
- 184              		.cfi_startproc
- 185              		@ args = 0, pretend = 0, frame = 0
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 11
+ 179:application/chassis/chassis.c ****     {
+ 134              		.loc 1 179 30 view .LVU31
+ 135 0018 002C     		cmp	r4, #0
+ 136 001a F8D0     		beq	.L8
+ 183:application/chassis/chassis.c ****     switch (gate_change_state)
+ 137              		.loc 1 183 5 view .LVU32
+ 138 001c 2868     		ldr	r0, [r5]
+ 139 001e FFF7FEFF 		bl	DJIMotorStop
+ 140              	.LVL9:
+ 184:application/chassis/chassis.c ****     {
+ 141              		.loc 1 184 5 view .LVU33
+ 142 0022 012C     		cmp	r4, #1
+ 143 0024 04D0     		beq	.L9
+ 144 0026 022C     		cmp	r4, #2
+ 145 0028 04D1     		bne	.L6
+ 190:application/chassis/chassis.c ****         break;
+ 146              		.loc 1 190 9 view .LVU34
+ 190:application/chassis/chassis.c ****         break;
+ 147              		.loc 1 190 37 is_stmt 0 view .LVU35
+ 148 002a 0023     		movs	r3, #0
+ 149 002c 2B71     		strb	r3, [r5, #4]
+ 191:application/chassis/chassis.c ****     default:
+ 150              		.loc 1 191 9 is_stmt 1 view .LVU36
+ 195:application/chassis/chassis.c **** static uint8_t SteerMotorSetZeroPoint_both()
+ 151              		.loc 1 195 1 is_stmt 0 view .LVU37
+ 152 002e 01E0     		b	.L6
+ 153              	.L9:
+ 187:application/chassis/chassis.c ****         break;
+ 154              		.loc 1 187 9 is_stmt 1 view .LVU38
+ 187:application/chassis/chassis.c ****         break;
+ 155              		.loc 1 187 37 is_stmt 0 view .LVU39
+ 156 0030 0123     		movs	r3, #1
+ 157 0032 2B71     		strb	r3, [r5, #4]
+ 188:application/chassis/chassis.c ****     case GATE_UNBLOCK_TO_BLOCK:
+ 158              		.loc 1 188 9 is_stmt 1 view .LVU40
+ 159              	.L6:
+ 195:application/chassis/chassis.c **** static uint8_t SteerMotorSetZeroPoint_both()
+ 160              		.loc 1 195 1 is_stmt 0 view .LVU41
+ 161 0034 38BD     		pop	{r3, r4, r5, pc}
+ 162              	.LVL10:
+ 163              	.L14:
+ 195:application/chassis/chassis.c **** static uint8_t SteerMotorSetZeroPoint_both()
+ 164              		.loc 1 195 1 view .LVU42
+ 165 0036 00BF     		.align	2
+ 166              	.L13:
+ 167 0038 0000FA43 		.word	1140457472
+ 168              		.cfi_endproc
+ 169              	.LFE281:
+ 171              		.section	.text.Steer_Motor_Kinematics_Nearest_Transposition,"ax",%progbits
+ 172              		.align	1
+ 173              		.syntax unified
+ 174              		.thumb
+ 175              		.thumb_func
+ 177              	Steer_Motor_Kinematics_Nearest_Transposition:
+ 178              	.LFB283:
+ 287:application/chassis/chassis.c ****     for(int i =0; i<2; i++)
+ 179              		.loc 1 287 1 is_stmt 1 view -0
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 11
 
 
- 186              		@ frame_needed = 0, uses_anonymous_args = 0
- 187 0000 10B5     		push	{r4, lr}
- 188              	.LCFI1:
- 189              		.cfi_def_cfa_offset 8
- 190              		.cfi_offset 4, -8
- 191              		.cfi_offset 14, -4
- 282:application/chassis/chassis.c ****     {
- 192              		.loc 1 282 5 view .LVU44
- 193              	.LBB7:
- 282:application/chassis/chassis.c ****     {
- 194              		.loc 1 282 9 view .LVU45
- 195              	.LVL12:
- 282:application/chassis/chassis.c ****     {
- 196              		.loc 1 282 13 is_stmt 0 view .LVU46
- 197 0002 0024     		movs	r4, #0
- 282:application/chassis/chassis.c ****     {
- 198              		.loc 1 282 5 view .LVU47
- 199 0004 16E0     		b	.L16
- 200              	.LVL13:
- 201              	.L17:
- 202              	.LBB8:
- 294:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle*=-1.0f;
- 203              		.loc 1 294 13 is_stmt 1 view .LVU48
- 294:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle*=-1.0f;
- 204              		.loc 1 294 50 is_stmt 0 view .LVU49
- 205 0006 DFED200A 		vldr.32	s1, .L26
- 206 000a DFED207A 		vldr.32	s15, .L26+4
- 207 000e 30EE270A 		vadd.f32	s0, s0, s15
- 208              	.LVL14:
- 294:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle*=-1.0f;
- 209              		.loc 1 294 50 view .LVU50
- 210 0012 FFF7FEFF 		bl	Math_Modulus_Normalization
- 211              	.LVL15:
- 294:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle*=-1.0f;
- 212              		.loc 1 294 122 discriminator 1 view .LVU51
- 213 0016 1E4B     		ldr	r3, .L26+8
- 214 0018 53F82430 		ldr	r3, [r3, r4, lsl #2]
- 294:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle*=-1.0f;
- 215              		.loc 1 294 125 discriminator 1 view .LVU52
- 216 001c 1A68     		ldr	r2, [r3]
- 294:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle*=-1.0f;
- 217              		.loc 1 294 141 discriminator 1 view .LVU53
- 218 001e D2ED027A 		vldr.32	s15, [r2, #8]
- 294:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle*=-1.0f;
- 219              		.loc 1 294 110 discriminator 1 view .LVU54
- 220 0022 30EE270A 		vadd.f32	s0, s0, s15
- 294:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle*=-1.0f;
- 221              		.loc 1 294 48 discriminator 1 view .LVU55
- 222 0026 83ED020A 		vstr.32	s0, [r3, #8]
+ 180              		.cfi_startproc
+ 181              		@ args = 0, pretend = 0, frame = 0
+ 182              		@ frame_needed = 0, uses_anonymous_args = 0
+ 183 0000 10B5     		push	{r4, lr}
+ 184              	.LCFI1:
+ 185              		.cfi_def_cfa_offset 8
+ 186              		.cfi_offset 4, -8
+ 187              		.cfi_offset 14, -4
+ 288:application/chassis/chassis.c ****     {
+ 188              		.loc 1 288 5 view .LVU44
+ 189              	.LBB7:
+ 288:application/chassis/chassis.c ****     {
+ 190              		.loc 1 288 9 view .LVU45
+ 191              	.LVL11:
+ 288:application/chassis/chassis.c ****     {
+ 192              		.loc 1 288 13 is_stmt 0 view .LVU46
+ 193 0002 0024     		movs	r4, #0
+ 288:application/chassis/chassis.c ****     {
+ 194              		.loc 1 288 5 view .LVU47
+ 195 0004 16E0     		b	.L16
+ 196              	.LVL12:
+ 197              	.L17:
+ 198              	.LBB8:
+ 300:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle*=-1.0f;
+ 199              		.loc 1 300 13 is_stmt 1 view .LVU48
+ 300:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle*=-1.0f;
+ 200              		.loc 1 300 50 is_stmt 0 view .LVU49
+ 201 0006 DFED200A 		vldr.32	s1, .L26
+ 202 000a DFED207A 		vldr.32	s15, .L26+4
+ 203 000e 30EE270A 		vadd.f32	s0, s0, s15
+ 204              	.LVL13:
+ 300:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle*=-1.0f;
+ 205              		.loc 1 300 50 view .LVU50
+ 206 0012 FFF7FEFF 		bl	Math_Modulus_Normalization
+ 207              	.LVL14:
+ 300:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle*=-1.0f;
+ 208              		.loc 1 300 122 discriminator 1 view .LVU51
+ 209 0016 1E4B     		ldr	r3, .L26+8
+ 210 0018 53F82430 		ldr	r3, [r3, r4, lsl #2]
+ 300:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle*=-1.0f;
+ 211              		.loc 1 300 125 discriminator 1 view .LVU52
+ 212 001c 1A68     		ldr	r2, [r3]
+ 300:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle*=-1.0f;
+ 213              		.loc 1 300 141 discriminator 1 view .LVU53
+ 214 001e D2ED027A 		vldr.32	s15, [r2, #8]
+ 300:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle*=-1.0f;
+ 215              		.loc 1 300 110 discriminator 1 view .LVU54
+ 216 0022 30EE270A 		vadd.f32	s0, s0, s15
+ 300:application/chassis/chassis.c ****             motor_steer[i]->Target_Steer_Angle*=-1.0f;
+ 217              		.loc 1 300 48 discriminator 1 view .LVU55
+ 218 0026 83ED020A 		vstr.32	s0, [r3, #8]
+ 301:application/chassis/chassis.c ****         }
+ 219              		.loc 1 301 13 is_stmt 1 view .LVU56
+ 301:application/chassis/chassis.c ****         }
+ 220              		.loc 1 301 47 is_stmt 0 view .LVU57
+ 221 002a B1EE400A 		vneg.f32	s0, s0
+ 222 002e 83ED020A 		vstr.32	s0, [r3, #8]
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 12
+
+
+ 223              	.L20:
+ 301:application/chassis/chassis.c ****         }
+ 224              		.loc 1 301 47 view .LVU58
+ 225              	.LBE8:
+ 288:application/chassis/chassis.c ****     {
+ 226              		.loc 1 288 25 is_stmt 1 discriminator 2 view .LVU59
+ 227 0032 0134     		adds	r4, r4, #1
+ 228              	.LVL15:
+ 229              	.L16:
+ 288:application/chassis/chassis.c ****     {
+ 230              		.loc 1 288 20 discriminator 1 view .LVU60
+ 231 0034 012C     		cmp	r4, #1
+ 232 0036 26DC     		bgt	.L25
+ 233              	.LBB9:
+ 290:application/chassis/chassis.c **** 
+ 234              		.loc 1 290 9 view .LVU61
+ 290:application/chassis/chassis.c **** 
+ 235              		.loc 1 290 71 is_stmt 0 view .LVU62
+ 236 0038 154B     		ldr	r3, .L26+8
+ 237 003a 53F82430 		ldr	r3, [r3, r4, lsl #2]
+ 290:application/chassis/chassis.c **** 
+ 238              		.loc 1 290 74 view .LVU63
+ 239 003e 93ED020A 		vldr.32	s0, [r3, #8]
+ 290:application/chassis/chassis.c **** 
+ 240              		.loc 1 290 110 view .LVU64
+ 241 0042 1B68     		ldr	r3, [r3]
+ 290:application/chassis/chassis.c **** 
+ 242              		.loc 1 290 126 view .LVU65
+ 243 0044 D3ED027A 		vldr.32	s15, [r3, #8]
+ 290:application/chassis/chassis.c **** 
+ 244              		.loc 1 290 33 view .LVU66
+ 245 0048 DFED0F0A 		vldr.32	s1, .L26
+ 246 004c 30EE670A 		vsub.f32	s0, s0, s15
+ 247 0050 FFF7FEFF 		bl	Math_Modulus_Normalization
+ 248              	.LVL16:
+ 292:application/chassis/chassis.c ****         {
+ 249              		.loc 1 292 9 is_stmt 1 view .LVU67
+ 292:application/chassis/chassis.c ****         {
+ 250              		.loc 1 292 11 is_stmt 0 view .LVU68
+ 251 0054 DFED0F7A 		vldr.32	s15, .L26+12
+ 252 0058 B4EEE70A 		vcmpe.f32	s0, s15
+ 253 005c F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 254 0060 D1DB     		blt	.L17
+ 292:application/chassis/chassis.c ****         {
+ 255              		.loc 1 292 42 discriminator 1 view .LVU69
+ 256 0062 DFED0D7A 		vldr.32	s15, .L26+16
+ 257 0066 B4EEE70A 		vcmpe.f32	s0, s15
+ 258 006a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 259 006e CAD8     		bhi	.L17
  295:application/chassis/chassis.c ****         }
- 223              		.loc 1 295 13 is_stmt 1 view .LVU56
+ 260              		.loc 1 295 13 is_stmt 1 view .LVU70
  295:application/chassis/chassis.c ****         }
- 224              		.loc 1 295 47 is_stmt 0 view .LVU57
- 225 002a B1EE400A 		vneg.f32	s0, s0
- 226 002e 83ED020A 		vstr.32	s0, [r3, #8]
- 227              	.L20:
+ 261              		.loc 1 295 77 is_stmt 0 view .LVU71
+ 262 0070 074B     		ldr	r3, .L26+8
+ 263 0072 53F82430 		ldr	r3, [r3, r4, lsl #2]
  295:application/chassis/chassis.c ****         }
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 12
+ 264              		.loc 1 295 80 view .LVU72
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 13
 
 
- 228              		.loc 1 295 47 view .LVU58
- 229              	.LBE8:
- 282:application/chassis/chassis.c ****     {
- 230              		.loc 1 282 25 is_stmt 1 discriminator 2 view .LVU59
- 231 0032 0134     		adds	r4, r4, #1
- 232              	.LVL16:
- 233              	.L16:
- 282:application/chassis/chassis.c ****     {
- 234              		.loc 1 282 20 discriminator 1 view .LVU60
- 235 0034 012C     		cmp	r4, #1
- 236 0036 26DC     		bgt	.L25
- 237              	.LBB9:
- 284:application/chassis/chassis.c **** 
- 238              		.loc 1 284 9 view .LVU61
- 284:application/chassis/chassis.c **** 
- 239              		.loc 1 284 71 is_stmt 0 view .LVU62
- 240 0038 154B     		ldr	r3, .L26+8
- 241 003a 53F82430 		ldr	r3, [r3, r4, lsl #2]
- 284:application/chassis/chassis.c **** 
- 242              		.loc 1 284 74 view .LVU63
- 243 003e 93ED020A 		vldr.32	s0, [r3, #8]
- 284:application/chassis/chassis.c **** 
- 244              		.loc 1 284 110 view .LVU64
- 245 0042 1B68     		ldr	r3, [r3]
- 284:application/chassis/chassis.c **** 
- 246              		.loc 1 284 126 view .LVU65
- 247 0044 D3ED027A 		vldr.32	s15, [r3, #8]
- 284:application/chassis/chassis.c **** 
- 248              		.loc 1 284 33 view .LVU66
- 249 0048 DFED0F0A 		vldr.32	s1, .L26
- 250 004c 30EE670A 		vsub.f32	s0, s0, s15
- 251 0050 FFF7FEFF 		bl	Math_Modulus_Normalization
- 252              	.LVL17:
- 286:application/chassis/chassis.c ****         {
- 253              		.loc 1 286 9 is_stmt 1 view .LVU67
- 286:application/chassis/chassis.c ****         {
- 254              		.loc 1 286 11 is_stmt 0 view .LVU68
- 255 0054 DFED0F7A 		vldr.32	s15, .L26+12
- 256 0058 B4EEE70A 		vcmpe.f32	s0, s15
- 257 005c F1EE10FA 		vmrs	APSR_nzcv, FPSCR
- 258 0060 D1DB     		blt	.L17
- 286:application/chassis/chassis.c ****         {
- 259              		.loc 1 286 42 discriminator 1 view .LVU69
- 260 0062 DFED0D7A 		vldr.32	s15, .L26+16
- 261 0066 B4EEE70A 		vcmpe.f32	s0, s15
- 262 006a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
- 263 006e CAD8     		bhi	.L17
- 289:application/chassis/chassis.c ****         }
- 264              		.loc 1 289 13 is_stmt 1 view .LVU70
- 289:application/chassis/chassis.c ****         }
- 265              		.loc 1 289 77 is_stmt 0 view .LVU71
- 266 0070 074B     		ldr	r3, .L26+8
- 267 0072 53F82430 		ldr	r3, [r3, r4, lsl #2]
- 289:application/chassis/chassis.c ****         }
- 268              		.loc 1 289 80 view .LVU72
- 269 0076 1A68     		ldr	r2, [r3]
- 289:application/chassis/chassis.c ****         }
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 13
+ 265 0076 1A68     		ldr	r2, [r3]
+ 295:application/chassis/chassis.c ****         }
+ 266              		.loc 1 295 96 view .LVU73
+ 267 0078 D2ED027A 		vldr.32	s15, [r2, #8]
+ 295:application/chassis/chassis.c ****         }
+ 268              		.loc 1 295 65 view .LVU74
+ 269 007c 77EE807A 		vadd.f32	s15, s15, s0
+ 295:application/chassis/chassis.c ****         }
+ 270              		.loc 1 295 48 view .LVU75
+ 271 0080 C3ED027A 		vstr.32	s15, [r3, #8]
+ 272 0084 D5E7     		b	.L20
+ 273              	.LVL17:
+ 274              	.L25:
+ 295:application/chassis/chassis.c ****         }
+ 275              		.loc 1 295 48 view .LVU76
+ 276              	.LBE9:
+ 277              	.LBE7:
+ 305:application/chassis/chassis.c **** 
+ 278              		.loc 1 305 1 view .LVU77
+ 279 0086 10BD     		pop	{r4, pc}
+ 280              	.LVL18:
+ 281              	.L27:
+ 305:application/chassis/chassis.c **** 
+ 282              		.loc 1 305 1 view .LVU78
+ 283              		.align	2
+ 284              	.L26:
+ 285 0088 DB0FC940 		.word	1086918619
+ 286 008c DB0F4940 		.word	1078530011
+ 287 0090 00000000 		.word	motor_steer
+ 288 0094 DB0FC9BF 		.word	-1077342245
+ 289 0098 DB0FC93F 		.word	1070141403
+ 290              		.cfi_endproc
+ 291              	.LFE283:
+ 293              		.section	.text.Kinematics_Inverse_Calculate,"ax",%progbits
+ 294              		.align	1
+ 295              		.syntax unified
+ 296              		.thumb
+ 297              		.thumb_func
+ 299              	Kinematics_Inverse_Calculate:
+ 300              	.LFB284:
+ 313:application/chassis/chassis.c ****     for(int i=0;i<2;i++)
+ 301              		.loc 1 313 1 is_stmt 1 view -0
+ 302              		.cfi_startproc
+ 303              		@ args = 0, pretend = 0, frame = 0
+ 304              		@ frame_needed = 0, uses_anonymous_args = 0
+ 305 0000 38B5     		push	{r3, r4, r5, lr}
+ 306              	.LCFI2:
+ 307              		.cfi_def_cfa_offset 16
+ 308              		.cfi_offset 3, -16
+ 309              		.cfi_offset 4, -12
+ 310              		.cfi_offset 5, -8
+ 311              		.cfi_offset 14, -4
+ 312 0002 2DED028B 		vpush.64	{d8}
+ 313              	.LCFI3:
+ 314              		.cfi_def_cfa_offset 24
+ 315              		.cfi_offset 80, -24
+ 316              		.cfi_offset 81, -20
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 14
 
 
- 270              		.loc 1 289 96 view .LVU73
- 271 0078 D2ED027A 		vldr.32	s15, [r2, #8]
- 289:application/chassis/chassis.c ****         }
- 272              		.loc 1 289 65 view .LVU74
- 273 007c 77EE807A 		vadd.f32	s15, s15, s0
- 289:application/chassis/chassis.c ****         }
- 274              		.loc 1 289 48 view .LVU75
- 275 0080 C3ED027A 		vstr.32	s15, [r3, #8]
- 276 0084 D5E7     		b	.L20
- 277              	.LVL18:
- 278              	.L25:
- 289:application/chassis/chassis.c ****         }
- 279              		.loc 1 289 48 view .LVU76
- 280              	.LBE9:
- 281              	.LBE7:
- 299:application/chassis/chassis.c **** 
- 282              		.loc 1 299 1 view .LVU77
- 283 0086 10BD     		pop	{r4, pc}
- 284              	.LVL19:
- 285              	.L27:
- 299:application/chassis/chassis.c **** 
- 286              		.loc 1 299 1 view .LVU78
- 287              		.align	2
- 288              	.L26:
- 289 0088 DB0FC940 		.word	1086918619
- 290 008c DB0F4940 		.word	1078530011
- 291 0090 00000000 		.word	motor_steer
- 292 0094 DB0FC9BF 		.word	-1077342245
- 293 0098 DB0FC93F 		.word	1070141403
- 294              		.cfi_endproc
- 295              	.LFE283:
- 297              		.section	.text.Kinematics_Inverse_Calculate,"ax",%progbits
- 298              		.align	1
- 299              		.syntax unified
- 300              		.thumb
- 301              		.thumb_func
- 303              	Kinematics_Inverse_Calculate:
- 304              	.LFB284:
- 307:application/chassis/chassis.c ****     for(int i=0;i<2;i++)
- 305              		.loc 1 307 1 is_stmt 1 view -0
- 306              		.cfi_startproc
- 307              		@ args = 0, pretend = 0, frame = 0
- 308              		@ frame_needed = 0, uses_anonymous_args = 0
- 309 0000 38B5     		push	{r3, r4, r5, lr}
- 310              	.LCFI2:
- 311              		.cfi_def_cfa_offset 16
- 312              		.cfi_offset 3, -16
- 313              		.cfi_offset 4, -12
- 314              		.cfi_offset 5, -8
- 315              		.cfi_offset 14, -4
- 316 0002 2DED028B 		vpush.64	{d8}
- 317              	.LCFI3:
- 318              		.cfi_def_cfa_offset 24
- 319              		.cfi_offset 80, -24
- 320              		.cfi_offset 81, -20
- 308:application/chassis/chassis.c ****     {
- 321              		.loc 1 308 5 view .LVU80
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 14
-
-
- 322              	.LBB10:
- 308:application/chassis/chassis.c ****     {
- 323              		.loc 1 308 9 view .LVU81
- 324              	.LVL20:
- 308:application/chassis/chassis.c ****     {
- 325              		.loc 1 308 13 is_stmt 0 view .LVU82
- 326 0006 0024     		movs	r4, #0
- 308:application/chassis/chassis.c ****     {
- 327              		.loc 1 308 5 view .LVU83
- 328 0008 0CE0     		b	.L29
- 329              	.LVL21:
- 330              	.L37:
- 331              	.LBB11:
- 332              	.LBB12:
- 333              	.LBB13:
- 334              		.file 2 "Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h"
+ 314:application/chassis/chassis.c ****     {
+ 317              		.loc 1 314 5 view .LVU80
+ 318              	.LBB10:
+ 314:application/chassis/chassis.c ****     {
+ 319              		.loc 1 314 9 view .LVU81
+ 320              	.LVL19:
+ 314:application/chassis/chassis.c ****     {
+ 321              		.loc 1 314 13 is_stmt 0 view .LVU82
+ 322 0006 0024     		movs	r4, #0
+ 314:application/chassis/chassis.c ****     {
+ 323              		.loc 1 314 5 view .LVU83
+ 324 0008 0CE0     		b	.L29
+ 325              	.LVL20:
+ 326              	.L37:
+ 327              	.LBB11:
+ 328              	.LBB12:
+ 329              	.LBB13:
+ 330              		.file 2 "Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h"
    1:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h **** /******************************************************************************
    2:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****  * @file     fast_math_functions.h
    3:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****  * @brief    Public header file for CMSIS DSP Library
@@ -836,11 +838,11 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 1
   37:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h **** 
   38:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h **** #include <math.h>
   39:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h **** 
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 15
+
+
   40:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h **** #ifdef   __cplusplus
   41:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h **** extern "C"
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 15
-
-
   42:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h **** {
   43:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h **** #endif
   44:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h **** 
@@ -896,11 +898,11 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 1
   94:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****    */
   95:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****   q15_t arm_sin_q15(
   96:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****   q15_t x);
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 16
+
+
   97:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h **** 
   98:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h **** 
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 16
-
-
   99:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****   /**
  100:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****    * @brief  Fast approximation to the trigonometric cosine function for floating-point data.
  101:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****    * @param[in] x  input value in radians.
@@ -956,11 +958,11 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 1
  151:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h **** 
  152:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h **** 
  153:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h **** 
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 17
+
+
  154:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****   /**
  155:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****    * @brief  q31 vector of log values.
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 17
-
-
  156:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****    * @param[in]     pSrc       points to the input vector in q31
  157:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****    * @param[out]    pDst       points to the output vector in q5.26
  158:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****    * @param[in]     blockSize  number of samples in each vector
@@ -1016,11 +1018,11 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 1
  208:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****    *
  209:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****    * Computes the square root of a number.
  210:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****    * There are separate functions for Q15, Q31, and floating-point data types.
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 18
+
+
  211:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****    * The square root function is computed using the Newton-Raphson algorithm.
  212:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****    * This is an iterative algorithm of the form:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 18
-
-
  213:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****    * <pre>
  214:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****    *      x1 = x0 - f(x0)/f'(x0)
  215:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****    * </pre>
@@ -1076,11 +1078,11 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 1
  265:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****   #if defined (__VFP_FP__) && !defined(__SOFTFP__)
  266:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****       __ASM("VSQRT.F32 %0,%1" : "=t"(*pOut) : "t"(in));
  267:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****   #else
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 19
+
+
  268:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****       *pOut = sqrtf(in);
  269:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****   #endif
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 19
-
-
  270:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h **** #else
  271:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****       *pOut = sqrtf(in);
  272:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h **** #endif
@@ -1090,1286 +1092,1292 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 1
  276:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****     else
  277:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****     {
  278:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****       *pOut = 0.0f;
- 335              		.loc 2 278 13 view .LVU84
- 336 000a DFED297A 		vldr.32	s15, .L40
- 337              	.LVL22:
- 338              		.loc 2 278 13 view .LVU85
- 339 000e 31E0     		b	.L30
- 340              	.LVL23:
- 341              	.L32:
- 342              		.loc 2 278 13 view .LVU86
- 343              	.LBE13:
- 344              	.LBE12:
- 321:application/chassis/chassis.c ****         }
- 345              		.loc 1 321 13 is_stmt 1 view .LVU87
- 321:application/chassis/chassis.c ****         }
- 346              		.loc 1 321 24 is_stmt 0 view .LVU88
- 347 0010 284B     		ldr	r3, .L40+4
- 348 0012 53F82450 		ldr	r5, [r3, r4, lsl #2]
- 321:application/chassis/chassis.c ****         }
- 349              		.loc 1 321 50 view .LVU89
- 350 0016 B1EE400A 		vneg.f32	s0, s0
- 351              	.LVL24:
- 321:application/chassis/chassis.c ****         }
- 352              		.loc 1 321 50 view .LVU90
- 353 001a FFF7FEFF 		bl	atan2f
+ 331              		.loc 2 278 13 view .LVU84
+ 332 000a DFED297A 		vldr.32	s15, .L40
+ 333              	.LVL21:
+ 334              		.loc 2 278 13 view .LVU85
+ 335 000e 31E0     		b	.L30
+ 336              	.LVL22:
+ 337              	.L32:
+ 338              		.loc 2 278 13 view .LVU86
+ 339              	.LBE13:
+ 340              	.LBE12:
+ 327:application/chassis/chassis.c ****         }
+ 341              		.loc 1 327 13 is_stmt 1 view .LVU87
+ 327:application/chassis/chassis.c ****         }
+ 342              		.loc 1 327 24 is_stmt 0 view .LVU88
+ 343 0010 284B     		ldr	r3, .L40+4
+ 344 0012 53F82450 		ldr	r5, [r3, r4, lsl #2]
+ 327:application/chassis/chassis.c ****         }
+ 345              		.loc 1 327 50 view .LVU89
+ 346 0016 B1EE400A 		vneg.f32	s0, s0
+ 347              	.LVL23:
+ 327:application/chassis/chassis.c ****         }
+ 348              		.loc 1 327 50 view .LVU90
+ 349 001a FFF7FEFF 		bl	atan2f
+ 350              	.LVL24:
+ 327:application/chassis/chassis.c ****         }
+ 351              		.loc 1 327 48 discriminator 1 view .LVU91
+ 352 001e 85ED020A 		vstr.32	s0, [r5, #8]
+ 353              	.L33:
  354              	.LVL25:
- 321:application/chassis/chassis.c ****         }
- 355              		.loc 1 321 48 discriminator 1 view .LVU91
- 356 001e 85ED020A 		vstr.32	s0, [r5, #8]
- 357              	.L33:
- 358              	.LVL26:
- 321:application/chassis/chassis.c ****         }
- 359              		.loc 1 321 48 discriminator 1 view .LVU92
- 360              	.LBE11:
- 308:application/chassis/chassis.c ****     {
- 361              		.loc 1 308 22 is_stmt 1 discriminator 2 view .LVU93
- 362 0022 0134     		adds	r4, r4, #1
- 363              	.LVL27:
- 364              	.L29:
- 308:application/chassis/chassis.c ****     {
- 365              		.loc 1 308 18 discriminator 1 view .LVU94
- 366 0024 012C     		cmp	r4, #1
- 367 0026 3EDC     		bgt	.L39
- 368              	.LBB16:
- 310:application/chassis/chassis.c ****         tmp_velocity_x=(chassis_velocity.Taget_chassis_vx - Wheel_To_Core_Distance[i] * chassis_vel
- 369              		.loc 1 310 9 view .LVU95
- 311:application/chassis/chassis.c ****         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
- 370              		.loc 1 311 9 view .LVU96
- 311:application/chassis/chassis.c ****         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
- 371              		.loc 1 311 41 is_stmt 0 view .LVU97
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 20
+ 327:application/chassis/chassis.c ****         }
+ 355              		.loc 1 327 48 discriminator 1 view .LVU92
+ 356              	.LBE11:
+ 314:application/chassis/chassis.c ****     {
+ 357              		.loc 1 314 22 is_stmt 1 discriminator 2 view .LVU93
+ 358 0022 0134     		adds	r4, r4, #1
+ 359              	.LVL26:
+ 360              	.L29:
+ 314:application/chassis/chassis.c ****     {
+ 361              		.loc 1 314 18 discriminator 1 view .LVU94
+ 362 0024 012C     		cmp	r4, #1
+ 363 0026 3EDC     		bgt	.L39
+ 364              	.LBB16:
+ 316:application/chassis/chassis.c ****         tmp_velocity_x=(chassis_velocity.Taget_chassis_vx - Wheel_To_Core_Distance[i] * chassis_vel
+ 365              		.loc 1 316 9 view .LVU95
+ 317:application/chassis/chassis.c ****         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
+ 366              		.loc 1 317 9 view .LVU96
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 20
 
 
- 372 0028 234D     		ldr	r5, .L40+8
- 373 002a D5ED008A 		vldr.32	s17, [r5]
- 311:application/chassis/chassis.c ****         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
- 374              		.loc 1 311 83 view .LVU98
- 375 002e 234B     		ldr	r3, .L40+12
- 376 0030 03EB8403 		add	r3, r3, r4, lsl #2
- 377 0034 93ED008A 		vldr.32	s16, [r3]
- 311:application/chassis/chassis.c ****         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
- 378              		.loc 1 311 105 view .LVU99
- 379 0038 D5ED027A 		vldr.32	s15, [r5, #8]
- 311:application/chassis/chassis.c ****         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
- 380              		.loc 1 311 87 view .LVU100
- 381 003c 28EE278A 		vmul.f32	s16, s16, s15
- 311:application/chassis/chassis.c ****         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
- 382              		.loc 1 311 148 view .LVU101
- 383 0040 1F4B     		ldr	r3, .L40+16
- 384 0042 03EB8403 		add	r3, r3, r4, lsl #2
- 311:application/chassis/chassis.c ****         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
- 385              		.loc 1 311 123 view .LVU102
- 386 0046 93ED000A 		vldr.32	s0, [r3]
- 387 004a FFF7FEFF 		bl	arm_sin_f32
- 388              	.LVL28:
- 311:application/chassis/chassis.c ****         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
- 389              		.loc 1 311 122 discriminator 1 view .LVU103
- 390 004e 28EE008A 		vmul.f32	s16, s16, s0
- 311:application/chassis/chassis.c ****         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
- 391              		.loc 1 311 23 discriminator 1 view .LVU104
- 392 0052 78EEC80A 		vsub.f32	s1, s17, s16
+ 317:application/chassis/chassis.c ****         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
+ 367              		.loc 1 317 41 is_stmt 0 view .LVU97
+ 368 0028 234D     		ldr	r5, .L40+8
+ 369 002a D5ED008A 		vldr.32	s17, [r5]
+ 317:application/chassis/chassis.c ****         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
+ 370              		.loc 1 317 83 view .LVU98
+ 371 002e 234B     		ldr	r3, .L40+12
+ 372 0030 03EB8403 		add	r3, r3, r4, lsl #2
+ 373 0034 93ED008A 		vldr.32	s16, [r3]
+ 317:application/chassis/chassis.c ****         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
+ 374              		.loc 1 317 105 view .LVU99
+ 375 0038 D5ED027A 		vldr.32	s15, [r5, #8]
+ 317:application/chassis/chassis.c ****         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
+ 376              		.loc 1 317 87 view .LVU100
+ 377 003c 28EE278A 		vmul.f32	s16, s16, s15
+ 317:application/chassis/chassis.c ****         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
+ 378              		.loc 1 317 148 view .LVU101
+ 379 0040 1F4B     		ldr	r3, .L40+16
+ 380 0042 03EB8403 		add	r3, r3, r4, lsl #2
+ 317:application/chassis/chassis.c ****         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
+ 381              		.loc 1 317 123 view .LVU102
+ 382 0046 93ED000A 		vldr.32	s0, [r3]
+ 383 004a FFF7FEFF 		bl	arm_sin_f32
+ 384              	.LVL27:
+ 317:application/chassis/chassis.c ****         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
+ 385              		.loc 1 317 122 discriminator 1 view .LVU103
+ 386 004e 28EE008A 		vmul.f32	s16, s16, s0
+ 317:application/chassis/chassis.c ****         tmp_velocity_y=chassis_velocity.Taget_chassis_vy;
+ 387              		.loc 1 317 23 discriminator 1 view .LVU104
+ 388 0052 78EEC80A 		vsub.f32	s1, s17, s16
+ 389              	.LVL28:
+ 318:application/chassis/chassis.c ****         arm_sqrt_f32( tmp_velocity_x*tmp_velocity_x+tmp_velocity_y*tmp_velocity_y, &tmp_velocity_mo
+ 390              		.loc 1 318 9 is_stmt 1 view .LVU105
+ 318:application/chassis/chassis.c ****         arm_sqrt_f32( tmp_velocity_x*tmp_velocity_x+tmp_velocity_y*tmp_velocity_y, &tmp_velocity_mo
+ 391              		.loc 1 318 23 is_stmt 0 view .LVU106
+ 392 0056 95ED010A 		vldr.32	s0, [r5, #4]
  393              	.LVL29:
- 312:application/chassis/chassis.c ****         arm_sqrt_f32( tmp_velocity_x*tmp_velocity_x+tmp_velocity_y*tmp_velocity_y, &tmp_velocity_mo
- 394              		.loc 1 312 9 is_stmt 1 view .LVU105
- 312:application/chassis/chassis.c ****         arm_sqrt_f32( tmp_velocity_x*tmp_velocity_x+tmp_velocity_y*tmp_velocity_y, &tmp_velocity_mo
- 395              		.loc 1 312 23 is_stmt 0 view .LVU106
- 396 0056 95ED010A 		vldr.32	s0, [r5, #4]
- 397              	.LVL30:
- 313:application/chassis/chassis.c ****         motor_wheel[i]->Target_Wheel_Omega = tmp_velocity_modulus / RADIUS_WHEEL/1000.0f;
- 398              		.loc 1 313 9 is_stmt 1 view .LVU107
- 313:application/chassis/chassis.c ****         motor_wheel[i]->Target_Wheel_Omega = tmp_velocity_modulus / RADIUS_WHEEL/1000.0f;
- 399              		.loc 1 313 37 is_stmt 0 view .LVU108
- 400 005a 60EEA07A 		vmul.f32	s15, s1, s1
- 313:application/chassis/chassis.c ****         motor_wheel[i]->Target_Wheel_Omega = tmp_velocity_modulus / RADIUS_WHEEL/1000.0f;
- 401              		.loc 1 313 67 view .LVU109
- 402 005e 20EE007A 		vmul.f32	s14, s0, s0
- 313:application/chassis/chassis.c ****         motor_wheel[i]->Target_Wheel_Omega = tmp_velocity_modulus / RADIUS_WHEEL/1000.0f;
- 403              		.loc 1 313 9 view .LVU110
- 404 0062 77EE877A 		vadd.f32	s15, s15, s14
- 405              	.LVL31:
- 406              	.LBB15:
- 407              	.LBI12:
+ 319:application/chassis/chassis.c ****         motor_wheel[i]->Target_Wheel_Omega = tmp_velocity_modulus / RADIUS_WHEEL/1000.0f;
+ 394              		.loc 1 319 9 is_stmt 1 view .LVU107
+ 319:application/chassis/chassis.c ****         motor_wheel[i]->Target_Wheel_Omega = tmp_velocity_modulus / RADIUS_WHEEL/1000.0f;
+ 395              		.loc 1 319 37 is_stmt 0 view .LVU108
+ 396 005a 60EEA07A 		vmul.f32	s15, s1, s1
+ 319:application/chassis/chassis.c ****         motor_wheel[i]->Target_Wheel_Omega = tmp_velocity_modulus / RADIUS_WHEEL/1000.0f;
+ 397              		.loc 1 319 67 view .LVU109
+ 398 005e 20EE007A 		vmul.f32	s14, s0, s0
+ 319:application/chassis/chassis.c ****         motor_wheel[i]->Target_Wheel_Omega = tmp_velocity_modulus / RADIUS_WHEEL/1000.0f;
+ 399              		.loc 1 319 9 view .LVU110
+ 400 0062 77EE877A 		vadd.f32	s15, s15, s14
+ 401              	.LVL30:
+ 402              	.LBB15:
+ 403              	.LBI12:
  240:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****   const float32_t in,
- 408              		.loc 2 240 33 is_stmt 1 view .LVU111
- 409              	.LBB14:
+ 404              		.loc 2 240 33 is_stmt 1 view .LVU111
+ 405              	.LBB14:
  244:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****     {
- 410              		.loc 2 244 5 view .LVU112
+ 406              		.loc 2 244 5 view .LVU112
  244:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****     {
- 411              		.loc 2 244 8 is_stmt 0 view .LVU113
- 412 0066 F5EEC07A 		vcmpe.f32	s15, #0
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 21
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 21
 
 
- 413 006a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
- 414 006e CCDB     		blt	.L37
+ 407              		.loc 2 244 8 is_stmt 0 view .LVU113
+ 408 0066 F5EEC07A 		vcmpe.f32	s15, #0
+ 409 006a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 410 006e CCDB     		blt	.L37
  266:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****   #else
- 415              		.loc 2 266 7 is_stmt 1 view .LVU114
- 416              		.syntax unified
- 417              	@ 266 "Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h" 1
- 418 0070 F1EEE77A 		VSQRT.F32 s15,s15
- 419              	@ 0 "" 2
- 420              	.LVL32:
+ 411              		.loc 2 266 7 is_stmt 1 view .LVU114
+ 412              		.syntax unified
+ 413              	@ 266 "Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h" 1
+ 414 0070 F1EEE77A 		VSQRT.F32 s15,s15
+ 415              	@ 0 "" 2
+ 416              	.LVL31:
  274:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****     }
- 421              		.loc 2 274 7 view .LVU115
- 422              		.thumb
- 423              		.syntax unified
- 424              	.L30:
+ 417              		.loc 2 274 7 view .LVU115
+ 418              		.thumb
+ 419              		.syntax unified
+ 420              	.L30:
  274:Middlewares/ST/ARM/DSP/Include/dsp/fast_math_functions.h ****     }
- 425              		.loc 2 274 7 is_stmt 0 view .LVU116
- 426              	.LBE14:
- 427              	.LBE15:
- 314:application/chassis/chassis.c ****         if (tmp_velocity_modulus == 0.0f)
- 428              		.loc 1 314 9 is_stmt 1 view .LVU117
- 314:application/chassis/chassis.c ****         if (tmp_velocity_modulus == 0.0f)
- 429              		.loc 1 314 67 is_stmt 0 view .LVU118
- 430 0074 9FED137A 		vldr.32	s14, .L40+20
- 431 0078 87EE876A 		vdiv.f32	s12, s15, s14
- 314:application/chassis/chassis.c ****         if (tmp_velocity_modulus == 0.0f)
- 432              		.loc 1 314 20 view .LVU119
- 433 007c 124B     		ldr	r3, .L40+24
- 434 007e 53F82430 		ldr	r3, [r3, r4, lsl #2]
- 314:application/chassis/chassis.c ****         if (tmp_velocity_modulus == 0.0f)
- 435              		.loc 1 314 81 view .LVU120
- 436 0082 DFED126A 		vldr.32	s13, .L40+28
- 437 0086 86EE267A 		vdiv.f32	s14, s12, s13
- 314:application/chassis/chassis.c ****         if (tmp_velocity_modulus == 0.0f)
- 438              		.loc 1 314 44 view .LVU121
- 439 008a 83ED017A 		vstr.32	s14, [r3, #4]
- 315:application/chassis/chassis.c ****         {
- 440              		.loc 1 315 9 is_stmt 1 view .LVU122
- 315:application/chassis/chassis.c ****         {
- 441              		.loc 1 315 12 is_stmt 0 view .LVU123
- 442 008e F5EE407A 		vcmp.f32	s15, #0
- 443 0092 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
- 444 0096 BBD1     		bne	.L32
- 317:application/chassis/chassis.c ****         }
- 445              		.loc 1 317 13 is_stmt 1 view .LVU124
- 317:application/chassis/chassis.c ****         }
- 446              		.loc 1 317 61 is_stmt 0 view .LVU125
- 447 0098 064B     		ldr	r3, .L40+4
- 448 009a 53F82430 		ldr	r3, [r3, r4, lsl #2]
- 317:application/chassis/chassis.c ****         }
- 449              		.loc 1 317 64 view .LVU126
- 450 009e 1A68     		ldr	r2, [r3]
- 317:application/chassis/chassis.c ****         }
- 451              		.loc 1 317 80 view .LVU127
- 452 00a0 9268     		ldr	r2, [r2, #8]	@ float
- 317:application/chassis/chassis.c ****         }
- 453              		.loc 1 317 48 view .LVU128
- 454 00a2 9A60     		str	r2, [r3, #8]	@ float
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 22
+ 421              		.loc 2 274 7 is_stmt 0 view .LVU116
+ 422              	.LBE14:
+ 423              	.LBE15:
+ 320:application/chassis/chassis.c ****         if (tmp_velocity_modulus == 0.0f)
+ 424              		.loc 1 320 9 is_stmt 1 view .LVU117
+ 320:application/chassis/chassis.c ****         if (tmp_velocity_modulus == 0.0f)
+ 425              		.loc 1 320 67 is_stmt 0 view .LVU118
+ 426 0074 9FED137A 		vldr.32	s14, .L40+20
+ 427 0078 87EE876A 		vdiv.f32	s12, s15, s14
+ 320:application/chassis/chassis.c ****         if (tmp_velocity_modulus == 0.0f)
+ 428              		.loc 1 320 20 view .LVU119
+ 429 007c 124B     		ldr	r3, .L40+24
+ 430 007e 53F82430 		ldr	r3, [r3, r4, lsl #2]
+ 320:application/chassis/chassis.c ****         if (tmp_velocity_modulus == 0.0f)
+ 431              		.loc 1 320 81 view .LVU120
+ 432 0082 DFED126A 		vldr.32	s13, .L40+28
+ 433 0086 86EE267A 		vdiv.f32	s14, s12, s13
+ 320:application/chassis/chassis.c ****         if (tmp_velocity_modulus == 0.0f)
+ 434              		.loc 1 320 44 view .LVU121
+ 435 008a 83ED017A 		vstr.32	s14, [r3, #4]
+ 321:application/chassis/chassis.c ****         {
+ 436              		.loc 1 321 9 is_stmt 1 view .LVU122
+ 321:application/chassis/chassis.c ****         {
+ 437              		.loc 1 321 12 is_stmt 0 view .LVU123
+ 438 008e F5EE407A 		vcmp.f32	s15, #0
+ 439 0092 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 440 0096 BBD1     		bne	.L32
+ 323:application/chassis/chassis.c ****         }
+ 441              		.loc 1 323 13 is_stmt 1 view .LVU124
+ 323:application/chassis/chassis.c ****         }
+ 442              		.loc 1 323 61 is_stmt 0 view .LVU125
+ 443 0098 064B     		ldr	r3, .L40+4
+ 444 009a 53F82430 		ldr	r3, [r3, r4, lsl #2]
+ 323:application/chassis/chassis.c ****         }
+ 445              		.loc 1 323 64 view .LVU126
+ 446 009e 1A68     		ldr	r2, [r3]
+ 323:application/chassis/chassis.c ****         }
+ 447              		.loc 1 323 80 view .LVU127
+ 448 00a0 9268     		ldr	r2, [r2, #8]	@ float
+ 323:application/chassis/chassis.c ****         }
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 22
 
 
- 455 00a4 BDE7     		b	.L33
- 456              	.LVL33:
- 457              	.L39:
- 317:application/chassis/chassis.c ****         }
- 458              		.loc 1 317 48 view .LVU129
- 459              	.LBE16:
- 460              	.LBE10:
- 324:application/chassis/chassis.c **** }
- 461              		.loc 1 324 5 is_stmt 1 view .LVU130
- 462 00a6 FFF7FEFF 		bl	Steer_Motor_Kinematics_Nearest_Transposition
- 463              	.LVL34:
- 325:application/chassis/chassis.c **** 
- 464              		.loc 1 325 1 is_stmt 0 view .LVU131
- 465 00aa BDEC028B 		vldm	sp!, {d8}
- 466              	.LCFI4:
- 467              		.cfi_restore 80
- 468              		.cfi_restore 81
- 469              		.cfi_def_cfa_offset 16
- 470 00ae 38BD     		pop	{r3, r4, r5, pc}
- 471              	.LVL35:
- 472              	.L41:
- 325:application/chassis/chassis.c **** 
- 473              		.loc 1 325 1 view .LVU132
- 474              		.align	2
- 475              	.L40:
- 476 00b0 00000000 		.word	0
- 477 00b4 00000000 		.word	motor_steer
- 478 00b8 00000000 		.word	chassis_velocity
- 479 00bc 00000000 		.word	Wheel_To_Core_Distance
- 480 00c0 00000000 		.word	Wheel_Azimuth
- 481 00c4 0000D242 		.word	1121058816
- 482 00c8 00000000 		.word	motor_wheel
- 483 00cc 00007A44 		.word	1148846080
- 484              		.cfi_endproc
- 485              	.LFE284:
- 487              		.section	.text.LimitChassisOutput,"ax",%progbits
- 488              		.align	1
- 489              		.syntax unified
- 490              		.thumb
- 491              		.thumb_func
- 493              	LimitChassisOutput:
- 494              	.LFB285:
- 333:application/chassis/chassis.c ****     // 功率限制待添加
- 495              		.loc 1 333 1 is_stmt 1 view -0
- 496              		.cfi_startproc
- 497              		@ args = 0, pretend = 0, frame = 0
- 498              		@ frame_needed = 0, uses_anonymous_args = 0
- 499 0000 10B5     		push	{r4, lr}
- 500              	.LCFI5:
- 501              		.cfi_def_cfa_offset 8
- 502              		.cfi_offset 4, -8
- 503              		.cfi_offset 14, -4
- 339:application/chassis/chassis.c ****     {
- 504              		.loc 1 339 5 view .LVU134
- 505              	.LBB17:
- 339:application/chassis/chassis.c ****     {
- 506              		.loc 1 339 9 view .LVU135
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 23
+ 449              		.loc 1 323 48 view .LVU128
+ 450 00a2 9A60     		str	r2, [r3, #8]	@ float
+ 451 00a4 BDE7     		b	.L33
+ 452              	.LVL32:
+ 453              	.L39:
+ 323:application/chassis/chassis.c ****         }
+ 454              		.loc 1 323 48 view .LVU129
+ 455              	.LBE16:
+ 456              	.LBE10:
+ 330:application/chassis/chassis.c **** }
+ 457              		.loc 1 330 5 is_stmt 1 view .LVU130
+ 458 00a6 FFF7FEFF 		bl	Steer_Motor_Kinematics_Nearest_Transposition
+ 459              	.LVL33:
+ 331:application/chassis/chassis.c **** 
+ 460              		.loc 1 331 1 is_stmt 0 view .LVU131
+ 461 00aa BDEC028B 		vldm	sp!, {d8}
+ 462              	.LCFI4:
+ 463              		.cfi_restore 80
+ 464              		.cfi_restore 81
+ 465              		.cfi_def_cfa_offset 16
+ 466 00ae 38BD     		pop	{r3, r4, r5, pc}
+ 467              	.LVL34:
+ 468              	.L41:
+ 331:application/chassis/chassis.c **** 
+ 469              		.loc 1 331 1 view .LVU132
+ 470              		.align	2
+ 471              	.L40:
+ 472 00b0 00000000 		.word	0
+ 473 00b4 00000000 		.word	motor_steer
+ 474 00b8 00000000 		.word	chassis_velocity
+ 475 00bc 00000000 		.word	Wheel_To_Core_Distance
+ 476 00c0 00000000 		.word	Wheel_Azimuth
+ 477 00c4 0000D242 		.word	1121058816
+ 478 00c8 00000000 		.word	motor_wheel
+ 479 00cc 00007A44 		.word	1148846080
+ 480              		.cfi_endproc
+ 481              	.LFE284:
+ 483              		.section	.text.LimitChassisOutput,"ax",%progbits
+ 484              		.align	1
+ 485              		.syntax unified
+ 486              		.thumb
+ 487              		.thumb_func
+ 489              	LimitChassisOutput:
+ 490              	.LFB285:
+ 339:application/chassis/chassis.c ****     // 功率限制待添加
+ 491              		.loc 1 339 1 is_stmt 1 view -0
+ 492              		.cfi_startproc
+ 493              		@ args = 0, pretend = 0, frame = 0
+ 494              		@ frame_needed = 0, uses_anonymous_args = 0
+ 495 0000 10B5     		push	{r4, lr}
+ 496              	.LCFI5:
+ 497              		.cfi_def_cfa_offset 8
+ 498              		.cfi_offset 4, -8
+ 499              		.cfi_offset 14, -4
+ 345:application/chassis/chassis.c ****     {
+ 500              		.loc 1 345 5 view .LVU134
+ 501              	.LBB17:
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 23
 
 
- 507              	.LVL36:
- 339:application/chassis/chassis.c ****     {
- 508              		.loc 1 339 13 is_stmt 0 view .LVU136
- 509 0002 0024     		movs	r4, #0
- 339:application/chassis/chassis.c ****     {
- 510              		.loc 1 339 5 view .LVU137
- 511 0004 10E0     		b	.L43
- 512              	.LVL37:
- 513              	.L44:
- 341:application/chassis/chassis.c ****         DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->Target_Steer_Angle);
- 514              		.loc 1 341 9 is_stmt 1 view .LVU138
- 341:application/chassis/chassis.c ****         DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->Target_Steer_Angle);
- 515              		.loc 1 341 34 is_stmt 0 view .LVU139
- 516 0006 0A4B     		ldr	r3, .L46
- 517 0008 53F82430 		ldr	r3, [r3, r4, lsl #2]
- 341:application/chassis/chassis.c ****         DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->Target_Steer_Angle);
- 518              		.loc 1 341 9 view .LVU140
- 519 000c 93ED010A 		vldr.32	s0, [r3, #4]
- 520 0010 1868     		ldr	r0, [r3]
- 521 0012 FFF7FEFF 		bl	LKMotorSetRef
- 522              	.LVL38:
- 342:application/chassis/chassis.c ****     }
- 523              		.loc 1 342 9 is_stmt 1 view .LVU141
- 342:application/chassis/chassis.c ****     }
- 524              		.loc 1 342 35 is_stmt 0 view .LVU142
- 525 0016 074B     		ldr	r3, .L46+4
- 526 0018 53F82430 		ldr	r3, [r3, r4, lsl #2]
- 342:application/chassis/chassis.c ****     }
- 527              		.loc 1 342 9 view .LVU143
- 528 001c 93ED020A 		vldr.32	s0, [r3, #8]
- 529 0020 1868     		ldr	r0, [r3]
- 530 0022 FFF7FEFF 		bl	DJIMotorSetRef
- 531              	.LVL39:
- 339:application/chassis/chassis.c ****     {
- 532              		.loc 1 339 24 is_stmt 1 discriminator 3 view .LVU144
- 533 0026 0134     		adds	r4, r4, #1
- 534              	.LVL40:
- 535              	.L43:
- 339:application/chassis/chassis.c ****     {
- 536              		.loc 1 339 19 discriminator 1 view .LVU145
- 537 0028 012C     		cmp	r4, #1
- 538 002a ECDD     		ble	.L44
- 539              	.LBE17:
- 344:application/chassis/chassis.c **** 
- 540              		.loc 1 344 1 is_stmt 0 view .LVU146
- 541 002c 10BD     		pop	{r4, pc}
- 542              	.LVL41:
- 543              	.L47:
- 344:application/chassis/chassis.c **** 
- 544              		.loc 1 344 1 view .LVU147
- 545 002e 00BF     		.align	2
- 546              	.L46:
- 547 0030 00000000 		.word	motor_wheel
- 548 0034 00000000 		.word	motor_steer
- 549              		.cfi_endproc
- 550              	.LFE285:
- 552              		.section	.rodata.ChassisInit.str1.4,"aMS",%progbits,1
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 24
+ 345:application/chassis/chassis.c ****     {
+ 502              		.loc 1 345 9 view .LVU135
+ 503              	.LVL35:
+ 345:application/chassis/chassis.c ****     {
+ 504              		.loc 1 345 13 is_stmt 0 view .LVU136
+ 505 0002 0024     		movs	r4, #0
+ 345:application/chassis/chassis.c ****     {
+ 506              		.loc 1 345 5 view .LVU137
+ 507 0004 10E0     		b	.L43
+ 508              	.LVL36:
+ 509              	.L44:
+ 347:application/chassis/chassis.c ****         DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->Target_Steer_Angle);
+ 510              		.loc 1 347 9 is_stmt 1 view .LVU138
+ 347:application/chassis/chassis.c ****         DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->Target_Steer_Angle);
+ 511              		.loc 1 347 34 is_stmt 0 view .LVU139
+ 512 0006 0A4B     		ldr	r3, .L46
+ 513 0008 53F82430 		ldr	r3, [r3, r4, lsl #2]
+ 347:application/chassis/chassis.c ****         DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->Target_Steer_Angle);
+ 514              		.loc 1 347 9 view .LVU140
+ 515 000c 93ED010A 		vldr.32	s0, [r3, #4]
+ 516 0010 1868     		ldr	r0, [r3]
+ 517 0012 FFF7FEFF 		bl	LKMotorSetRef
+ 518              	.LVL37:
+ 348:application/chassis/chassis.c ****     }
+ 519              		.loc 1 348 9 is_stmt 1 view .LVU141
+ 348:application/chassis/chassis.c ****     }
+ 520              		.loc 1 348 35 is_stmt 0 view .LVU142
+ 521 0016 074B     		ldr	r3, .L46+4
+ 522 0018 53F82430 		ldr	r3, [r3, r4, lsl #2]
+ 348:application/chassis/chassis.c ****     }
+ 523              		.loc 1 348 9 view .LVU143
+ 524 001c 93ED020A 		vldr.32	s0, [r3, #8]
+ 525 0020 1868     		ldr	r0, [r3]
+ 526 0022 FFF7FEFF 		bl	DJIMotorSetRef
+ 527              	.LVL38:
+ 345:application/chassis/chassis.c ****     {
+ 528              		.loc 1 345 24 is_stmt 1 discriminator 3 view .LVU144
+ 529 0026 0134     		adds	r4, r4, #1
+ 530              	.LVL39:
+ 531              	.L43:
+ 345:application/chassis/chassis.c ****     {
+ 532              		.loc 1 345 19 discriminator 1 view .LVU145
+ 533 0028 012C     		cmp	r4, #1
+ 534 002a ECDD     		ble	.L44
+ 535              	.LBE17:
+ 350:application/chassis/chassis.c **** 
+ 536              		.loc 1 350 1 is_stmt 0 view .LVU146
+ 537 002c 10BD     		pop	{r4, pc}
+ 538              	.LVL40:
+ 539              	.L47:
+ 350:application/chassis/chassis.c **** 
+ 540              		.loc 1 350 1 view .LVU147
+ 541 002e 00BF     		.align	2
+ 542              	.L46:
+ 543 0030 00000000 		.word	motor_wheel
+ 544 0034 00000000 		.word	motor_steer
+ 545              		.cfi_endproc
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 24
 
 
- 553              		.align	2
- 554              	.LC2:
- 555 0000 63686173 		.ascii	"chassis_cmd\000"
- 555      7369735F 
- 555      636D6400 
- 556              		.align	2
- 557              	.LC3:
- 558 000c 63686173 		.ascii	"chassis_feed\000"
- 558      7369735F 
- 558      66656564 
- 558      00
- 559              		.section	.text.ChassisInit,"ax",%progbits
- 560              		.align	1
- 561              		.global	ChassisInit
- 562              		.syntax unified
- 563              		.thumb
- 564              		.thumb_func
- 566              	ChassisInit:
- 567              	.LFB280:
+ 546              	.LFE285:
+ 548              		.section	.rodata.ChassisInit.str1.4,"aMS",%progbits,1
+ 549              		.align	2
+ 550              	.LC2:
+ 551 0000 63686173 		.ascii	"chassis_cmd\000"
+ 551      7369735F 
+ 551      636D6400 
+ 552              		.align	2
+ 553              	.LC3:
+ 554 000c 63686173 		.ascii	"chassis_feed\000"
+ 554      7369735F 
+ 554      66656564 
+ 554      00
+ 555              		.section	.text.ChassisInit,"ax",%progbits
+ 556              		.align	1
+ 557              		.global	ChassisInit
+ 558              		.syntax unified
+ 559              		.thumb
+ 560              		.thumb_func
+ 562              	ChassisInit:
+ 563              	.LFB280:
   55:application/chassis/chassis.c ****     Motor_Init_Config_s motor_steer_config = {
- 568              		.loc 1 55 1 is_stmt 1 view -0
- 569              		.cfi_startproc
- 570              		@ args = 0, pretend = 0, frame = 392
- 571              		@ frame_needed = 0, uses_anonymous_args = 0
- 572 0000 2DE9F04F 		push	{r4, r5, r6, r7, r8, r9, r10, fp, lr}
- 573              	.LCFI6:
- 574              		.cfi_def_cfa_offset 36
- 575              		.cfi_offset 4, -36
- 576              		.cfi_offset 5, -32
- 577              		.cfi_offset 6, -28
- 578              		.cfi_offset 7, -24
- 579              		.cfi_offset 8, -20
- 580              		.cfi_offset 9, -16
- 581              		.cfi_offset 10, -12
- 582              		.cfi_offset 11, -8
- 583              		.cfi_offset 14, -4
- 584 0004 2DED048B 		vpush.64	{d8, d9}
- 585              	.LCFI7:
- 586              		.cfi_def_cfa_offset 52
- 587              		.cfi_offset 80, -52
- 588              		.cfi_offset 81, -48
- 589              		.cfi_offset 82, -44
- 590              		.cfi_offset 83, -40
- 591 0008 E3B0     		sub	sp, sp, #396
- 592              	.LCFI8:
- 593              		.cfi_def_cfa_offset 448
+ 564              		.loc 1 55 1 is_stmt 1 view -0
+ 565              		.cfi_startproc
+ 566              		@ args = 0, pretend = 0, frame = 392
+ 567              		@ frame_needed = 0, uses_anonymous_args = 0
+ 568 0000 2DE9F04F 		push	{r4, r5, r6, r7, r8, r9, r10, fp, lr}
+ 569              	.LCFI6:
+ 570              		.cfi_def_cfa_offset 36
+ 571              		.cfi_offset 4, -36
+ 572              		.cfi_offset 5, -32
+ 573              		.cfi_offset 6, -28
+ 574              		.cfi_offset 7, -24
+ 575              		.cfi_offset 8, -20
+ 576              		.cfi_offset 9, -16
+ 577              		.cfi_offset 10, -12
+ 578              		.cfi_offset 11, -8
+ 579              		.cfi_offset 14, -4
+ 580 0004 2DED048B 		vpush.64	{d8, d9}
+ 581              	.LCFI7:
+ 582              		.cfi_def_cfa_offset 52
+ 583              		.cfi_offset 80, -52
+ 584              		.cfi_offset 81, -48
+ 585              		.cfi_offset 82, -44
+ 586              		.cfi_offset 83, -40
+ 587 0008 E3B0     		sub	sp, sp, #396
+ 588              	.LCFI8:
+ 589              		.cfi_def_cfa_offset 448
   56:application/chassis/chassis.c ****         .can_init_config.can_handle = &hcan1,
- 594              		.loc 1 56 5 view .LVU149
+ 590              		.loc 1 56 5 view .LVU149
   56:application/chassis/chassis.c ****         .can_init_config.can_handle = &hcan1,
- 595              		.loc 1 56 25 is_stmt 0 view .LVU150
- 596 000a 4FF0B00B 		mov	fp, #176
- 597 000e 5A46     		mov	r2, fp
- 598 0010 0021     		movs	r1, #0
- 599 0012 36A8     		add	r0, sp, #216
- 600 0014 FFF7FEFF 		bl	memset
- 601              	.LVL42:
- 602 0018 B6EE009A 		vmov.f32	s18, #5.0e-1
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 25
+ 591              		.loc 1 56 25 is_stmt 0 view .LVU150
+ 592 000a 4FF0B00B 		mov	fp, #176
+ 593 000e 5A46     		mov	r2, fp
+ 594 0010 0021     		movs	r1, #0
+ 595 0012 36A8     		add	r0, sp, #216
+ 596 0014 FFF7FEFF 		bl	memset
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 25
 
 
- 603 001c 8DED3A9A 		vstr.32	s18, [sp, #232]
- 604 0020 DFED538A 		vldr.32	s17, .L52
- 605 0024 CDED3B8A 		vstr.32	s17, [sp, #236]
- 606 0028 524E     		ldr	r6, .L52+4
- 607 002a 3D96     		str	r6, [sp, #244]	@ float
- 608 002c 0725     		movs	r5, #7
- 609 002e 8DF8FC50 		strb	r5, [sp, #252]
- 610 0032 514C     		ldr	r4, .L52+8
- 611 0034 4094     		str	r4, [sp, #256]	@ float
- 612 0036 B2EE008A 		vmov.f32	s16, #8.0e+0
- 613 003a 8DED458A 		vstr.32	s16, [sp, #276]
- 614 003e DFF868A1 		ldr	r10, .L52+56
- 615 0042 CDF818A1 		str	r10, [sp, #280]	@ float
- 616 0046 4896     		str	r6, [sp, #288]	@ float
- 617 0048 8DF82851 		strb	r5, [sp, #296]
- 618 004c 4B94     		str	r4, [sp, #300]	@ float
- 619 004e 0227     		movs	r7, #2
- 620 0050 8DF86C71 		strb	r7, [sp, #364]
- 621 0054 4FF00309 		mov	r9, #3
- 622 0058 8DF86D91 		strb	r9, [sp, #365]
- 623 005c 8DF87371 		strb	r7, [sp, #371]
- 624 0060 DFF84881 		ldr	r8, .L52+60
- 625 0064 CDF87481 		str	r8, [sp, #372]
+ 597              	.LVL41:
+ 598 0018 B6EE009A 		vmov.f32	s18, #5.0e-1
+ 599 001c 8DED3A9A 		vstr.32	s18, [sp, #232]
+ 600 0020 DFED4F8A 		vldr.32	s17, .L52
+ 601 0024 CDED3B8A 		vstr.32	s17, [sp, #236]
+ 602 0028 4E4E     		ldr	r6, .L52+4
+ 603 002a 3D96     		str	r6, [sp, #244]	@ float
+ 604 002c 0725     		movs	r5, #7
+ 605 002e 8DF8FC50 		strb	r5, [sp, #252]
+ 606 0032 4D4C     		ldr	r4, .L52+8
+ 607 0034 4094     		str	r4, [sp, #256]	@ float
+ 608 0036 B2EE008A 		vmov.f32	s16, #8.0e+0
+ 609 003a 8DED458A 		vstr.32	s16, [sp, #276]
+ 610 003e DFF858A1 		ldr	r10, .L52+56
+ 611 0042 CDF818A1 		str	r10, [sp, #280]	@ float
+ 612 0046 4896     		str	r6, [sp, #288]	@ float
+ 613 0048 8DF82851 		strb	r5, [sp, #296]
+ 614 004c 4B94     		str	r4, [sp, #300]	@ float
+ 615 004e 0227     		movs	r7, #2
+ 616 0050 8DF86C71 		strb	r7, [sp, #364]
+ 617 0054 4FF00309 		mov	r9, #3
+ 618 0058 8DF86D91 		strb	r9, [sp, #365]
+ 619 005c 8DF87371 		strb	r7, [sp, #371]
+ 620 0060 DFF83881 		ldr	r8, .L52+60
+ 621 0064 CDF87481 		str	r8, [sp, #372]
   85:application/chassis/chassis.c ****         .can_init_config.can_handle = &hcan1,
- 626              		.loc 1 85 5 is_stmt 1 view .LVU151
+ 622              		.loc 1 85 5 is_stmt 1 view .LVU151
   85:application/chassis/chassis.c ****         .can_init_config.can_handle = &hcan1,
- 627              		.loc 1 85 25 is_stmt 0 view .LVU152
- 628 0068 5A46     		mov	r2, fp
- 629 006a 0021     		movs	r1, #0
- 630 006c 0AA8     		add	r0, sp, #40
- 631 006e FFF7FEFF 		bl	memset
- 632              	.LVL43:
- 633 0072 8DED0E9A 		vstr.32	s18, [sp, #56]
- 634 0076 CDED0F8A 		vstr.32	s17, [sp, #60]
- 635 007a 1196     		str	r6, [sp, #68]	@ float
- 636 007c 8DF84C50 		strb	r5, [sp, #76]
- 637 0080 1494     		str	r4, [sp, #80]	@ float
- 638 0082 8DED198A 		vstr.32	s16, [sp, #100]
- 639 0086 CDF868A0 		str	r10, [sp, #104]	@ float
- 640 008a 1C96     		str	r6, [sp, #112]	@ float
- 641 008c 8DF87850 		strb	r5, [sp, #120]
- 642 0090 1F94     		str	r4, [sp, #124]	@ float
- 643 0092 8DF8BC70 		strb	r7, [sp, #188]
- 644 0096 8DF8BD90 		strb	r9, [sp, #189]
- 645 009a 0423     		movs	r3, #4
- 646 009c 8DF8C330 		strb	r3, [sp, #195]
- 647 00a0 CDF8C480 		str	r8, [sp, #196]
+ 623              		.loc 1 85 25 is_stmt 0 view .LVU152
+ 624 0068 5A46     		mov	r2, fp
+ 625 006a 0021     		movs	r1, #0
+ 626 006c 0AA8     		add	r0, sp, #40
+ 627 006e FFF7FEFF 		bl	memset
+ 628              	.LVL42:
+ 629 0072 8DED0E9A 		vstr.32	s18, [sp, #56]
+ 630 0076 CDED0F8A 		vstr.32	s17, [sp, #60]
+ 631 007a 1196     		str	r6, [sp, #68]	@ float
+ 632 007c 8DF84C50 		strb	r5, [sp, #76]
+ 633 0080 1494     		str	r4, [sp, #80]	@ float
+ 634 0082 8DED198A 		vstr.32	s16, [sp, #100]
+ 635 0086 CDF868A0 		str	r10, [sp, #104]	@ float
+ 636 008a 1C96     		str	r6, [sp, #112]	@ float
+ 637 008c 8DF87850 		strb	r5, [sp, #120]
+ 638 0090 1F94     		str	r4, [sp, #124]	@ float
+ 639 0092 8DF8BC70 		strb	r7, [sp, #188]
+ 640 0096 8DF8BD90 		strb	r9, [sp, #189]
+ 641 009a 0423     		movs	r3, #4
+ 642 009c 8DF8C330 		strb	r3, [sp, #195]
+ 643 00a0 CDF8C480 		str	r8, [sp, #196]
  114:application/chassis/chassis.c ****     {
- 648              		.loc 1 114 5 is_stmt 1 view .LVU153
- 649              	.LBB18:
+ 644              		.loc 1 114 5 is_stmt 1 view .LVU153
+ 645              	.LBB18:
  114:application/chassis/chassis.c ****     {
- 650              		.loc 1 114 10 view .LVU154
- 651              	.LVL44:
+ 646              		.loc 1 114 10 view .LVU154
+ 647              	.LVL43:
  114:application/chassis/chassis.c ****     {
- 652              		.loc 1 114 14 is_stmt 0 view .LVU155
- 653 00a4 0024     		movs	r4, #0
- 114:application/chassis/chassis.c ****     {
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 26
+ 648              		.loc 1 114 14 is_stmt 0 view .LVU155
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 26
 
 
- 654              		.loc 1 114 5 view .LVU156
- 655 00a6 1EE0     		b	.L49
- 656              	.LVL45:
- 657              	.L50:
+ 649 00a4 0024     		movs	r4, #0
+ 114:application/chassis/chassis.c ****     {
+ 650              		.loc 1 114 5 view .LVU156
+ 651 00a6 1EE0     		b	.L49
+ 652              	.LVL44:
+ 653              	.L50:
  116:application/chassis/chassis.c ****         motor_steer_config.can_init_config.tx_id = i + 1;
- 658              		.loc 1 116 9 is_stmt 1 view .LVU157
+ 654              		.loc 1 116 9 is_stmt 1 view .LVU157
  116:application/chassis/chassis.c ****         motor_steer_config.can_init_config.tx_id = i + 1;
- 659              		.loc 1 116 43 is_stmt 0 view .LVU158
- 660 00a8 1020     		movs	r0, #16
- 661 00aa FFF7FEFF 		bl	malloc
- 662              	.LVL46:
- 663 00ae 0546     		mov	r5, r0
+ 655              		.loc 1 116 43 is_stmt 0 view .LVU158
+ 656 00a8 1020     		movs	r0, #16
+ 657 00aa FFF7FEFF 		bl	malloc
+ 658              	.LVL45:
+ 659 00ae 0546     		mov	r5, r0
  116:application/chassis/chassis.c ****         motor_steer_config.can_init_config.tx_id = i + 1;
- 664              		.loc 1 116 24 discriminator 1 view .LVU159
- 665 00b0 324B     		ldr	r3, .L52+12
- 666 00b2 43F82400 		str	r0, [r3, r4, lsl #2]
+ 660              		.loc 1 116 24 discriminator 1 view .LVU159
+ 661 00b0 2E4B     		ldr	r3, .L52+12
+ 662 00b2 43F82400 		str	r0, [r3, r4, lsl #2]
  117:application/chassis/chassis.c ****         motor_steer_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_NORM
- 667              		.loc 1 117 9 is_stmt 1 view .LVU160
+ 663              		.loc 1 117 9 is_stmt 1 view .LVU160
  117:application/chassis/chassis.c ****         motor_steer_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_NORM
- 668              		.loc 1 117 54 is_stmt 0 view .LVU161
- 669 00b6 661C     		adds	r6, r4, #1
+ 664              		.loc 1 117 54 is_stmt 0 view .LVU161
+ 665 00b6 661C     		adds	r6, r4, #1
  117:application/chassis/chassis.c ****         motor_steer_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_NORM
- 670              		.loc 1 117 50 view .LVU162
- 671 00b8 5E96     		str	r6, [sp, #376]
+ 666              		.loc 1 117 50 view .LVU162
+ 667 00b8 5E96     		str	r6, [sp, #376]
  118:application/chassis/chassis.c ****         motor_steer[i]->motor = DJIMotorInit(&motor_steer_config);
- 672              		.loc 1 118 9 is_stmt 1 view .LVU163
+ 668              		.loc 1 118 9 is_stmt 1 view .LVU163
  118:application/chassis/chassis.c ****         motor_steer[i]->motor = DJIMotorInit(&motor_steer_config);
- 673              		.loc 1 118 78 is_stmt 0 view .LVU164
- 674 00ba 0027     		movs	r7, #0
- 675 00bc 8DF86E71 		strb	r7, [sp, #366]
+ 669              		.loc 1 118 78 is_stmt 0 view .LVU164
+ 670 00ba 0027     		movs	r7, #0
+ 671 00bc 8DF86E71 		strb	r7, [sp, #366]
  119:application/chassis/chassis.c **** 
- 676              		.loc 1 119 9 is_stmt 1 view .LVU165
+ 672              		.loc 1 119 9 is_stmt 1 view .LVU165
  119:application/chassis/chassis.c **** 
- 677              		.loc 1 119 33 is_stmt 0 view .LVU166
- 678 00c0 36A8     		add	r0, sp, #216
- 679 00c2 FFF7FEFF 		bl	DJIMotorInit
- 680              	.LVL47:
+ 673              		.loc 1 119 33 is_stmt 0 view .LVU166
+ 674 00c0 36A8     		add	r0, sp, #216
+ 675 00c2 FFF7FEFF 		bl	DJIMotorInit
+ 676              	.LVL46:
  119:application/chassis/chassis.c **** 
- 681              		.loc 1 119 31 discriminator 1 view .LVU167
- 682 00c6 2860     		str	r0, [r5]
+ 677              		.loc 1 119 31 discriminator 1 view .LVU167
+ 678 00c6 2860     		str	r0, [r5]
  121:application/chassis/chassis.c ****         motor_wheel_config.can_init_config.tx_id = i + 1;
- 683              		.loc 1 121 9 is_stmt 1 view .LVU168
+ 679              		.loc 1 121 9 is_stmt 1 view .LVU168
  121:application/chassis/chassis.c ****         motor_wheel_config.can_init_config.tx_id = i + 1;
- 684              		.loc 1 121 43 is_stmt 0 view .LVU169
- 685 00c8 0820     		movs	r0, #8
- 686 00ca FFF7FEFF 		bl	malloc
- 687              	.LVL48:
- 688 00ce 0546     		mov	r5, r0
+ 680              		.loc 1 121 43 is_stmt 0 view .LVU169
+ 681 00c8 0820     		movs	r0, #8
+ 682 00ca FFF7FEFF 		bl	malloc
+ 683              	.LVL47:
+ 684 00ce 0546     		mov	r5, r0
  121:application/chassis/chassis.c ****         motor_wheel_config.can_init_config.tx_id = i + 1;
- 689              		.loc 1 121 24 discriminator 1 view .LVU170
- 690 00d0 2B4B     		ldr	r3, .L52+16
- 691 00d2 43F82400 		str	r0, [r3, r4, lsl #2]
+ 685              		.loc 1 121 24 discriminator 1 view .LVU170
+ 686 00d0 274B     		ldr	r3, .L52+16
+ 687 00d2 43F82400 		str	r0, [r3, r4, lsl #2]
  122:application/chassis/chassis.c ****         motor_wheel_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_NORM
- 692              		.loc 1 122 9 is_stmt 1 view .LVU171
+ 688              		.loc 1 122 9 is_stmt 1 view .LVU171
  122:application/chassis/chassis.c ****         motor_wheel_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_NORM
- 693              		.loc 1 122 50 is_stmt 0 view .LVU172
- 694 00d6 3296     		str	r6, [sp, #200]
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 27
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 27
 
 
+ 689              		.loc 1 122 50 is_stmt 0 view .LVU172
+ 690 00d6 3296     		str	r6, [sp, #200]
  123:application/chassis/chassis.c ****         motor_wheel[i]->motor = LKMotorInit(&motor_wheel_config);
- 695              		.loc 1 123 9 is_stmt 1 view .LVU173
+ 691              		.loc 1 123 9 is_stmt 1 view .LVU173
  123:application/chassis/chassis.c ****         motor_wheel[i]->motor = LKMotorInit(&motor_wheel_config);
- 696              		.loc 1 123 78 is_stmt 0 view .LVU174
- 697 00d8 8DF8BE70 		strb	r7, [sp, #190]
+ 692              		.loc 1 123 78 is_stmt 0 view .LVU174
+ 693 00d8 8DF8BE70 		strb	r7, [sp, #190]
  124:application/chassis/chassis.c ****     }
- 698              		.loc 1 124 9 is_stmt 1 view .LVU175
+ 694              		.loc 1 124 9 is_stmt 1 view .LVU175
  124:application/chassis/chassis.c ****     }
- 699              		.loc 1 124 33 is_stmt 0 view .LVU176
- 700 00dc 0AA8     		add	r0, sp, #40
- 701 00de FFF7FEFF 		bl	LKMotorInit
+ 695              		.loc 1 124 33 is_stmt 0 view .LVU176
+ 696 00dc 0AA8     		add	r0, sp, #40
+ 697 00de FFF7FEFF 		bl	LKMotorInit
+ 698              	.LVL48:
+ 124:application/chassis/chassis.c ****     }
+ 699              		.loc 1 124 31 discriminator 1 view .LVU177
+ 700 00e2 2860     		str	r0, [r5]
+ 114:application/chassis/chassis.c ****     {
+ 701              		.loc 1 114 29 is_stmt 1 discriminator 3 view .LVU178
  702              	.LVL49:
- 124:application/chassis/chassis.c ****     }
- 703              		.loc 1 124 31 discriminator 1 view .LVU177
- 704 00e2 2860     		str	r0, [r5]
  114:application/chassis/chassis.c ****     {
- 705              		.loc 1 114 29 is_stmt 1 discriminator 3 view .LVU178
- 706              	.LVL50:
+ 703              		.loc 1 114 29 is_stmt 0 discriminator 3 view .LVU179
+ 704 00e4 3446     		mov	r4, r6
+ 705              	.LVL50:
+ 706              	.L49:
  114:application/chassis/chassis.c ****     {
- 707              		.loc 1 114 29 is_stmt 0 discriminator 3 view .LVU179
- 708 00e4 3446     		mov	r4, r6
- 709              	.LVL51:
- 710              	.L49:
- 114:application/chassis/chassis.c ****     {
- 711              		.loc 1 114 23 is_stmt 1 discriminator 1 view .LVU180
- 712 00e6 012C     		cmp	r4, #1
- 713 00e8 DEDD     		ble	.L50
- 714              	.LBE18:
+ 707              		.loc 1 114 23 is_stmt 1 discriminator 1 view .LVU180
+ 708 00e6 012C     		cmp	r4, #1
+ 709 00e8 DEDD     		ble	.L50
+ 710              	.LBE18:
  130:application/chassis/chassis.c ****         .can_config = {
- 715              		.loc 1 130 5 view .LVU181
+ 711              		.loc 1 130 5 view .LVU181
  130:application/chassis/chassis.c ****         .can_config = {
- 716              		.loc 1 130 28 is_stmt 0 view .LVU182
- 717 00ea 0023     		movs	r3, #0
- 718 00ec 0593     		str	r3, [sp, #20]
- 719 00ee 0693     		str	r3, [sp, #24]
- 720 00f0 0793     		str	r3, [sp, #28]
- 721 00f2 0893     		str	r3, [sp, #32]
- 722 00f4 0993     		str	r3, [sp, #36]
- 723 00f6 234B     		ldr	r3, .L52+20
- 724 00f8 0593     		str	r3, [sp, #20]
- 725 00fa 40F20233 		movw	r3, #770
- 726 00fe 0693     		str	r3, [sp, #24]
- 727 0100 40F20133 		movw	r3, #769
- 728 0104 0793     		str	r3, [sp, #28]
+ 712              		.loc 1 130 28 is_stmt 0 view .LVU182
+ 713 00ea 0023     		movs	r3, #0
+ 714 00ec 0593     		str	r3, [sp, #20]
+ 715 00ee 0693     		str	r3, [sp, #24]
+ 716 00f0 0793     		str	r3, [sp, #28]
+ 717 00f2 0893     		str	r3, [sp, #32]
+ 718 00f4 0993     		str	r3, [sp, #36]
+ 719 00f6 1F4B     		ldr	r3, .L52+20
+ 720 00f8 0593     		str	r3, [sp, #20]
+ 721 00fa 40F20233 		movw	r3, #770
+ 722 00fe 0693     		str	r3, [sp, #24]
+ 723 0100 40F20133 		movw	r3, #769
+ 724 0104 0793     		str	r3, [sp, #28]
  136:application/chassis/chassis.c **** 
- 729              		.loc 1 136 5 is_stmt 1 view .LVU183
+ 725              		.loc 1 136 5 is_stmt 1 view .LVU183
  136:application/chassis/chassis.c **** 
- 730              		.loc 1 136 11 is_stmt 0 view .LVU184
- 731 0106 05A8     		add	r0, sp, #20
- 732 0108 FFF7FEFF 		bl	SuperCapInit
- 733              	.LVL52:
+ 726              		.loc 1 136 11 is_stmt 0 view .LVU184
+ 727 0106 05A8     		add	r0, sp, #20
+ 728 0108 FFF7FEFF 		bl	SuperCapInit
+ 729              	.LVL51:
  136:application/chassis/chassis.c **** 
- 734              		.loc 1 136 9 discriminator 1 view .LVU185
- 735 010c 1E4B     		ldr	r3, .L52+24
- 736 010e 1860     		str	r0, [r3]
- 138:application/chassis/chassis.c ****         .gpio_pin = light_gate_l_Pin,
- 737              		.loc 1 138 5 is_stmt 1 view .LVU186
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 28
+ 730              		.loc 1 136 9 discriminator 1 view .LVU185
+ 731 010c 1A4B     		ldr	r3, .L52+24
+ 732 010e 1860     		str	r0, [r3]
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 28
 
 
  138:application/chassis/chassis.c ****         .gpio_pin = light_gate_l_Pin,
- 738              		.loc 1 138 29 is_stmt 0 view .LVU187
- 739 0110 03AA     		add	r2, sp, #12
- 740 0112 1E4B     		ldr	r3, .L52+28
- 741 0114 93E80300 		ldm	r3, {r0, r1}
- 742 0118 82E80300 		stm	r2, {r0, r1}
+ 733              		.loc 1 138 5 is_stmt 1 view .LVU186
+ 138:application/chassis/chassis.c ****         .gpio_pin = light_gate_l_Pin,
+ 734              		.loc 1 138 29 is_stmt 0 view .LVU187
+ 735 0110 03AA     		add	r2, sp, #12
+ 736 0112 1A4B     		ldr	r3, .L52+28
+ 737 0114 93E80300 		ldm	r3, {r0, r1}
+ 738 0118 82E80300 		stm	r2, {r0, r1}
  142:application/chassis/chassis.c ****         .gpio_pin = light_gate_r_Pin,
- 743              		.loc 1 142 5 is_stmt 1 view .LVU188
+ 739              		.loc 1 142 5 is_stmt 1 view .LVU188
  142:application/chassis/chassis.c ****         .gpio_pin = light_gate_r_Pin,
- 744              		.loc 1 142 29 is_stmt 0 view .LVU189
- 745 011c 01AC     		add	r4, sp, #4
- 746              	.LVL53:
+ 740              		.loc 1 142 29 is_stmt 0 view .LVU189
+ 741 011c 01AC     		add	r4, sp, #4
+ 742              	.LVL52:
  142:application/chassis/chassis.c ****         .gpio_pin = light_gate_r_Pin,
- 747              		.loc 1 142 29 view .LVU190
- 748 011e 0833     		adds	r3, r3, #8
- 749 0120 93E80300 		ldm	r3, {r0, r1}
- 750 0124 84E80300 		stm	r4, {r0, r1}
+ 743              		.loc 1 142 29 view .LVU190
+ 744 011e 0833     		adds	r3, r3, #8
+ 745 0120 93E80300 		ldm	r3, {r0, r1}
+ 746 0124 84E80300 		stm	r4, {r0, r1}
  146:application/chassis/chassis.c ****     light_gate_r = LightGateInit(&gate_r_config); // 右光电门初始化
- 751              		.loc 1 146 5 is_stmt 1 view .LVU191
+ 747              		.loc 1 146 5 is_stmt 1 view .LVU191
  146:application/chassis/chassis.c ****     light_gate_r = LightGateInit(&gate_r_config); // 右光电门初始化
- 752              		.loc 1 146 20 is_stmt 0 view .LVU192
- 753 0128 1046     		mov	r0, r2
- 754 012a FFF7FEFF 		bl	LightGateInit
- 755              	.LVL54:
+ 748              		.loc 1 146 20 is_stmt 0 view .LVU192
+ 749 0128 1046     		mov	r0, r2
+ 750 012a FFF7FEFF 		bl	LightGateInit
+ 751              	.LVL53:
  146:application/chassis/chassis.c ****     light_gate_r = LightGateInit(&gate_r_config); // 右光电门初始化
- 756              		.loc 1 146 18 discriminator 1 view .LVU193
- 757 012e 184E     		ldr	r6, .L52+32
- 758 0130 3060     		str	r0, [r6]
- 147:application/chassis/chassis.c ****     //舵向电机零点校准
- 759              		.loc 1 147 5 is_stmt 1 view .LVU194
- 147:application/chassis/chassis.c ****     //舵向电机零点校准
- 760              		.loc 1 147 20 is_stmt 0 view .LVU195
- 761 0132 2046     		mov	r0, r4
- 762 0134 FFF7FEFF 		bl	LightGateInit
- 763              	.LVL55:
- 147:application/chassis/chassis.c ****     //舵向电机零点校准
- 764              		.loc 1 147 18 discriminator 1 view .LVU196
- 765 0138 164D     		ldr	r5, .L52+36
- 766 013a 2860     		str	r0, [r5]
- 149:application/chassis/chassis.c ****     SteerMotorSetZeroPoint(motor_steer[right],light_gate_r); 
- 767              		.loc 1 149 5 is_stmt 1 view .LVU197
- 768 013c 0F4C     		ldr	r4, .L52+12
- 769 013e 3168     		ldr	r1, [r6]
- 770 0140 2068     		ldr	r0, [r4]
- 771 0142 FFF7FEFF 		bl	SteerMotorSetZeroPoint
- 772              	.LVL56:
- 150:application/chassis/chassis.c **** 
- 773              		.loc 1 150 5 view .LVU198
- 774 0146 2968     		ldr	r1, [r5]
- 775 0148 6068     		ldr	r0, [r4, #4]
- 776 014a FFF7FEFF 		bl	SteerMotorSetZeroPoint
- 777              	.LVL57:
- 168:application/chassis/chassis.c ****     chassis_pub = PubRegister("chassis_feed", sizeof(Chassis_Upload_Data_s));
- 778              		.loc 1 168 5 view .LVU199
- 168:application/chassis/chassis.c ****     chassis_pub = PubRegister("chassis_feed", sizeof(Chassis_Upload_Data_s));
- 779              		.loc 1 168 19 is_stmt 0 view .LVU200
- 780 014e 1521     		movs	r1, #21
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 29
+ 752              		.loc 1 146 18 discriminator 1 view .LVU193
+ 753 012e 144B     		ldr	r3, .L52+32
+ 754 0130 1860     		str	r0, [r3]
+ 147:application/chassis/chassis.c **** 
+ 755              		.loc 1 147 5 is_stmt 1 view .LVU194
+ 147:application/chassis/chassis.c **** 
+ 756              		.loc 1 147 20 is_stmt 0 view .LVU195
+ 757 0132 2046     		mov	r0, r4
+ 758 0134 FFF7FEFF 		bl	LightGateInit
+ 759              	.LVL54:
+ 147:application/chassis/chassis.c **** 
+ 760              		.loc 1 147 18 discriminator 1 view .LVU196
+ 761 0138 124B     		ldr	r3, .L52+36
+ 762 013a 1860     		str	r0, [r3]
+ 165:application/chassis/chassis.c ****     chassis_pub = PubRegister("chassis_feed", sizeof(Chassis_Upload_Data_s));
+ 763              		.loc 1 165 5 is_stmt 1 view .LVU197
+ 165:application/chassis/chassis.c ****     chassis_pub = PubRegister("chassis_feed", sizeof(Chassis_Upload_Data_s));
+ 764              		.loc 1 165 19 is_stmt 0 view .LVU198
+ 765 013c 1521     		movs	r1, #21
+ 766 013e 1248     		ldr	r0, .L52+40
+ 767 0140 FFF7FEFF 		bl	SubRegister
+ 768              	.LVL55:
+ 165:application/chassis/chassis.c ****     chassis_pub = PubRegister("chassis_feed", sizeof(Chassis_Upload_Data_s));
+ 769              		.loc 1 165 17 discriminator 1 view .LVU199
+ 770 0144 114B     		ldr	r3, .L52+44
+ 771 0146 1860     		str	r0, [r3]
+ 166:application/chassis/chassis.c **** #endif // ONE_BOARD
+ 772              		.loc 1 166 5 is_stmt 1 view .LVU200
+ 166:application/chassis/chassis.c **** #endif // ONE_BOARD
+ 773              		.loc 1 166 19 is_stmt 0 view .LVU201
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 29
 
 
- 781 0150 1148     		ldr	r0, .L52+40
- 782 0152 FFF7FEFF 		bl	SubRegister
- 783              	.LVL58:
- 168:application/chassis/chassis.c ****     chassis_pub = PubRegister("chassis_feed", sizeof(Chassis_Upload_Data_s));
- 784              		.loc 1 168 17 discriminator 1 view .LVU201
- 785 0156 114B     		ldr	r3, .L52+44
- 786 0158 1860     		str	r0, [r3]
- 169:application/chassis/chassis.c **** #endif // ONE_BOARD
- 787              		.loc 1 169 5 is_stmt 1 view .LVU202
- 169:application/chassis/chassis.c **** #endif // ONE_BOARD
- 788              		.loc 1 169 19 is_stmt 0 view .LVU203
- 789 015a 0121     		movs	r1, #1
- 790 015c 1048     		ldr	r0, .L52+48
- 791 015e FFF7FEFF 		bl	PubRegister
- 792              	.LVL59:
- 169:application/chassis/chassis.c **** #endif // ONE_BOARD
- 793              		.loc 1 169 17 discriminator 1 view .LVU204
- 794 0162 104B     		ldr	r3, .L52+52
- 795 0164 1860     		str	r0, [r3]
- 171:application/chassis/chassis.c **** /**
- 796              		.loc 1 171 1 view .LVU205
- 797 0166 63B0     		add	sp, sp, #396
- 798              	.LCFI9:
- 799              		.cfi_def_cfa_offset 52
- 800              		@ sp needed
- 801 0168 BDEC048B 		vldm	sp!, {d8-d9}
- 802              	.LCFI10:
- 803              		.cfi_restore 82
- 804              		.cfi_restore 83
- 805              		.cfi_restore 80
- 806              		.cfi_restore 81
- 807              		.cfi_def_cfa_offset 36
- 808 016c BDE8F08F 		pop	{r4, r5, r6, r7, r8, r9, r10, fp, pc}
- 809              	.L53:
- 810              		.align	2
- 811              	.L52:
- 812 0170 CDCCCC3D 		.word	1036831949
- 813 0174 00504347 		.word	1195593728
- 814 0178 00C82F47 		.word	1194313728
- 815 017c 00000000 		.word	motor_steer
- 816 0180 00000000 		.word	motor_wheel
- 817 0184 00000000 		.word	hcan2
- 818 0188 00000000 		.word	cap
- 819 018c 00000000 		.word	.LANCHOR0
- 820 0190 00000000 		.word	light_gate_l
- 821 0194 00000000 		.word	light_gate_r
- 822 0198 00000000 		.word	.LC2
- 823 019c 00000000 		.word	chassis_sub
- 824 01a0 0C000000 		.word	.LC3
- 825 01a4 00000000 		.word	chassis_pub
- 826 01a8 0000A040 		.word	1084227584
- 827 01ac 00000000 		.word	hcan1
- 828              		.cfi_endproc
- 829              	.LFE280:
- 831              		.section	.text.ChassisTask,"ax",%progbits
- 832              		.align	1
- 833              		.global	ChassisTask
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 30
+ 774 0148 0121     		movs	r1, #1
+ 775 014a 1148     		ldr	r0, .L52+48
+ 776 014c FFF7FEFF 		bl	PubRegister
+ 777              	.LVL56:
+ 166:application/chassis/chassis.c **** #endif // ONE_BOARD
+ 778              		.loc 1 166 17 discriminator 1 view .LVU202
+ 779 0150 104B     		ldr	r3, .L52+52
+ 780 0152 1860     		str	r0, [r3]
+ 168:application/chassis/chassis.c **** /**
+ 781              		.loc 1 168 1 view .LVU203
+ 782 0154 63B0     		add	sp, sp, #396
+ 783              	.LCFI9:
+ 784              		.cfi_def_cfa_offset 52
+ 785              		@ sp needed
+ 786 0156 BDEC048B 		vldm	sp!, {d8-d9}
+ 787              	.LCFI10:
+ 788              		.cfi_restore 82
+ 789              		.cfi_restore 83
+ 790              		.cfi_restore 80
+ 791              		.cfi_restore 81
+ 792              		.cfi_def_cfa_offset 36
+ 793 015a BDE8F08F 		pop	{r4, r5, r6, r7, r8, r9, r10, fp, pc}
+ 794              	.L53:
+ 795 015e 00BF     		.align	2
+ 796              	.L52:
+ 797 0160 CDCCCC3D 		.word	1036831949
+ 798 0164 00504347 		.word	1195593728
+ 799 0168 00C82F47 		.word	1194313728
+ 800 016c 00000000 		.word	motor_steer
+ 801 0170 00000000 		.word	motor_wheel
+ 802 0174 00000000 		.word	hcan2
+ 803 0178 00000000 		.word	cap
+ 804 017c 00000000 		.word	.LANCHOR0
+ 805 0180 00000000 		.word	light_gate_l
+ 806 0184 00000000 		.word	light_gate_r
+ 807 0188 00000000 		.word	.LC2
+ 808 018c 00000000 		.word	chassis_sub
+ 809 0190 0C000000 		.word	.LC3
+ 810 0194 00000000 		.word	chassis_pub
+ 811 0198 0000A040 		.word	1084227584
+ 812 019c 00000000 		.word	hcan1
+ 813              		.cfi_endproc
+ 814              	.LFE280:
+ 816              		.section	.text.ChassisTask,"ax",%progbits
+ 817              		.align	1
+ 818              		.global	ChassisTask
+ 819              		.syntax unified
+ 820              		.thumb
+ 821              		.thumb_func
+ 823              	ChassisTask:
+ 824              	.LFB287:
+ 372:application/chassis/chassis.c **** 
+ 373:application/chassis/chassis.c **** /* 机器人底盘控制核心任务 */
+ 374:application/chassis/chassis.c **** void ChassisTask()
+ 375:application/chassis/chassis.c **** {
+ 825              		.loc 1 375 1 is_stmt 1 view -0
+ 826              		.cfi_startproc
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 30
 
 
- 834              		.syntax unified
- 835              		.thumb
- 836              		.thumb_func
- 838              	ChassisTask:
- 839              	.LFB287:
- 366:application/chassis/chassis.c **** 
- 367:application/chassis/chassis.c **** /* 机器人底盘控制核心任务 */
- 368:application/chassis/chassis.c **** void ChassisTask()
- 369:application/chassis/chassis.c **** {
- 840              		.loc 1 369 1 is_stmt 1 view -0
- 841              		.cfi_startproc
- 842              		@ args = 0, pretend = 0, frame = 0
- 843              		@ frame_needed = 0, uses_anonymous_args = 0
- 844 0000 38B5     		push	{r3, r4, r5, lr}
- 845              	.LCFI11:
- 846              		.cfi_def_cfa_offset 16
- 847              		.cfi_offset 3, -16
- 848              		.cfi_offset 4, -12
- 849              		.cfi_offset 5, -8
- 850              		.cfi_offset 14, -4
- 851 0002 2DED028B 		vpush.64	{d8}
- 852              	.LCFI12:
- 853              		.cfi_def_cfa_offset 24
- 854              		.cfi_offset 80, -24
- 855              		.cfi_offset 81, -20
- 370:application/chassis/chassis.c ****     // 后续增加没收到消息的处理(双板的情况)
- 371:application/chassis/chassis.c ****     // 获取新的控制信息
- 372:application/chassis/chassis.c **** #ifdef ONE_BOARD
- 373:application/chassis/chassis.c ****     SubGetMessage(chassis_sub, &chassis_cmd_recv);
- 856              		.loc 1 373 5 view .LVU207
- 857 0006 5B4C     		ldr	r4, .L70
- 858 0008 2146     		mov	r1, r4
- 859 000a 5B4B     		ldr	r3, .L70+4
- 860 000c 1868     		ldr	r0, [r3]
- 861 000e FFF7FEFF 		bl	SubGetMessage
- 862              	.LVL60:
- 374:application/chassis/chassis.c **** #endif
- 375:application/chassis/chassis.c **** #ifdef CHASSIS_BOARD
- 376:application/chassis/chassis.c ****     chassis_cmd_recv = *(Chassis_Ctrl_Cmd_s *)CANCommGet(chasiss_can_comm);
- 377:application/chassis/chassis.c **** #endif // CHASSIS_BOARD
- 378:application/chassis/chassis.c **** 
- 379:application/chassis/chassis.c ****     if (chassis_cmd_recv.chassis_mode == CHASSIS_ZERO_FORCE)
- 863              		.loc 1 379 5 view .LVU208
- 864              		.loc 1 379 25 is_stmt 0 view .LVU209
- 865 0012 237C     		ldrb	r3, [r4, #16]	@ zero_extendqisi2
- 866              		.loc 1 379 8 view .LVU210
- 867 0014 1BBB     		cbnz	r3, .L55
- 380:application/chassis/chassis.c ****     { // 如果出现重要模块离线或遥控器设置为急停,让电机停止
- 381:application/chassis/chassis.c ****         LKMotorStop(motor_wheel[left] -> motor);
- 868              		.loc 1 381 9 is_stmt 1 view .LVU211
- 869              		.loc 1 381 32 is_stmt 0 view .LVU212
- 870 0016 594C     		ldr	r4, .L70+8
- 871 0018 2368     		ldr	r3, [r4]
- 872              		.loc 1 381 9 view .LVU213
- 873 001a 1868     		ldr	r0, [r3]
- 874 001c FFF7FEFF 		bl	LKMotorStop
- 875              	.LVL61:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 31
+ 827              		@ args = 0, pretend = 0, frame = 0
+ 828              		@ frame_needed = 0, uses_anonymous_args = 0
+ 829 0000 38B5     		push	{r3, r4, r5, lr}
+ 830              	.LCFI11:
+ 831              		.cfi_def_cfa_offset 16
+ 832              		.cfi_offset 3, -16
+ 833              		.cfi_offset 4, -12
+ 834              		.cfi_offset 5, -8
+ 835              		.cfi_offset 14, -4
+ 836 0002 2DED028B 		vpush.64	{d8}
+ 837              	.LCFI12:
+ 838              		.cfi_def_cfa_offset 24
+ 839              		.cfi_offset 80, -24
+ 840              		.cfi_offset 81, -20
+ 376:application/chassis/chassis.c ****     // 后续增加没收到消息的处理(双板的情况)
+ 377:application/chassis/chassis.c ****     // 获取新的控制信息
+ 378:application/chassis/chassis.c **** #ifdef ONE_BOARD
+ 379:application/chassis/chassis.c ****     SubGetMessage(chassis_sub, &chassis_cmd_recv);
+ 841              		.loc 1 379 5 view .LVU205
+ 842 0006 604C     		ldr	r4, .L70
+ 843 0008 2146     		mov	r1, r4
+ 844 000a 604B     		ldr	r3, .L70+4
+ 845 000c 1868     		ldr	r0, [r3]
+ 846 000e FFF7FEFF 		bl	SubGetMessage
+ 847              	.LVL57:
+ 380:application/chassis/chassis.c **** #endif
+ 381:application/chassis/chassis.c **** #ifdef CHASSIS_BOARD
+ 382:application/chassis/chassis.c ****     chassis_cmd_recv = *(Chassis_Ctrl_Cmd_s *)CANCommGet(chasiss_can_comm);
+ 383:application/chassis/chassis.c **** #endif // CHASSIS_BOARD
+ 384:application/chassis/chassis.c **** 
+ 385:application/chassis/chassis.c ****     if (chassis_cmd_recv.chassis_mode == CHASSIS_ZERO_FORCE)
+ 848              		.loc 1 385 5 view .LVU206
+ 849              		.loc 1 385 25 is_stmt 0 view .LVU207
+ 850 0012 237C     		ldrb	r3, [r4, #16]	@ zero_extendqisi2
+ 851              		.loc 1 385 8 view .LVU208
+ 852 0014 1BBB     		cbnz	r3, .L55
+ 386:application/chassis/chassis.c ****     { // 如果出现重要模块离线或遥控器设置为急停,让电机停止
+ 387:application/chassis/chassis.c ****         LKMotorStop(motor_wheel[left] -> motor);
+ 853              		.loc 1 387 9 is_stmt 1 view .LVU209
+ 854              		.loc 1 387 32 is_stmt 0 view .LVU210
+ 855 0016 5E4C     		ldr	r4, .L70+8
+ 856 0018 2368     		ldr	r3, [r4]
+ 857              		.loc 1 387 9 view .LVU211
+ 858 001a 1868     		ldr	r0, [r3]
+ 859 001c FFF7FEFF 		bl	LKMotorStop
+ 860              	.LVL58:
+ 388:application/chassis/chassis.c ****         LKMotorStop(motor_wheel[right] ->motor);
+ 861              		.loc 1 388 9 is_stmt 1 view .LVU212
+ 862              		.loc 1 388 32 is_stmt 0 view .LVU213
+ 863 0020 6368     		ldr	r3, [r4, #4]
+ 864              		.loc 1 388 9 view .LVU214
+ 865 0022 1868     		ldr	r0, [r3]
+ 866 0024 FFF7FEFF 		bl	LKMotorStop
+ 867              	.LVL59:
+ 389:application/chassis/chassis.c ****         DJIMotorStop(motor_steer[left] ->motor);
+ 868              		.loc 1 389 9 is_stmt 1 view .LVU215
+ 869              		.loc 1 389 33 is_stmt 0 view .LVU216
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 31
 
 
- 382:application/chassis/chassis.c ****         LKMotorStop(motor_wheel[right] ->motor);
- 876              		.loc 1 382 9 is_stmt 1 view .LVU214
- 877              		.loc 1 382 32 is_stmt 0 view .LVU215
- 878 0020 6368     		ldr	r3, [r4, #4]
- 879              		.loc 1 382 9 view .LVU216
- 880 0022 1868     		ldr	r0, [r3]
- 881 0024 FFF7FEFF 		bl	LKMotorStop
- 882              	.LVL62:
- 383:application/chassis/chassis.c ****         DJIMotorStop(motor_steer[left] ->motor);
- 883              		.loc 1 383 9 is_stmt 1 view .LVU217
- 884              		.loc 1 383 33 is_stmt 0 view .LVU218
- 885 0028 554C     		ldr	r4, .L70+12
- 886 002a 2368     		ldr	r3, [r4]
- 887              		.loc 1 383 9 view .LVU219
- 888 002c 1868     		ldr	r0, [r3]
- 889 002e FFF7FEFF 		bl	DJIMotorStop
- 890              	.LVL63:
- 384:application/chassis/chassis.c ****         DJIMotorStop(motor_steer[right]->motor);
- 891              		.loc 1 384 9 is_stmt 1 view .LVU220
- 892              		.loc 1 384 33 is_stmt 0 view .LVU221
- 893 0032 6368     		ldr	r3, [r4, #4]
- 894              		.loc 1 384 9 view .LVU222
- 895 0034 1868     		ldr	r0, [r3]
- 896 0036 FFF7FEFF 		bl	DJIMotorStop
- 897              	.LVL64:
- 385:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_ZERO_FORCE;
- 898              		.loc 1 385 9 is_stmt 1 view .LVU223
- 899              		.loc 1 385 30 is_stmt 0 view .LVU224
- 900 003a 524B     		ldr	r3, .L70+16
- 901 003c 0022     		movs	r2, #0
- 902 003e 9A70     		strb	r2, [r3, #2]
- 903              	.L56:
- 386:application/chassis/chassis.c ****     }
- 387:application/chassis/chassis.c ****     else
- 388:application/chassis/chassis.c ****     { // 正常工作
- 389:application/chassis/chassis.c ****         LKMotorEnable(motor_wheel[left] -> motor);
- 390:application/chassis/chassis.c ****         LKMotorEnable(motor_wheel[right]-> motor);
- 391:application/chassis/chassis.c ****         DJIMotorEnable(motor_steer[left]-> motor);
- 392:application/chassis/chassis.c ****         DJIMotorEnable(motor_steer[right]->motor);
- 393:application/chassis/chassis.c ****         DJIMotorOuterLoop(motor_steer[left]-> motor, ANGLE_LOOP);
- 394:application/chassis/chassis.c ****         DJIMotorOuterLoop(motor_steer[right]-> motor, ANGLE_LOOP);
- 395:application/chassis/chassis.c ****     }
- 396:application/chassis/chassis.c **** 
- 397:application/chassis/chassis.c ****     // 根据控制模式设定旋转速度
- 398:application/chassis/chassis.c ****     switch (chassis_cmd_recv.chassis_mode)
- 904              		.loc 1 398 5 is_stmt 1 view .LVU225
- 905              		.loc 1 398 29 is_stmt 0 view .LVU226
- 906 0040 4C4B     		ldr	r3, .L70
- 907 0042 1B7C     		ldrb	r3, [r3, #16]	@ zero_extendqisi2
- 908              		.loc 1 398 5 view .LVU227
- 909 0044 022B     		cmp	r3, #2
- 910 0046 27D0     		beq	.L57
- 911 0048 032B     		cmp	r3, #3
- 912 004a 65D0     		beq	.L58
- 913 004c 012B     		cmp	r3, #1
- 914 004e 29D1     		bne	.L60
- 399:application/chassis/chassis.c ****     {
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 32
+ 870 0028 5A4C     		ldr	r4, .L70+12
+ 871 002a 2368     		ldr	r3, [r4]
+ 872              		.loc 1 389 9 view .LVU217
+ 873 002c 1868     		ldr	r0, [r3]
+ 874 002e FFF7FEFF 		bl	DJIMotorStop
+ 875              	.LVL60:
+ 390:application/chassis/chassis.c ****         DJIMotorStop(motor_steer[right]->motor);
+ 876              		.loc 1 390 9 is_stmt 1 view .LVU218
+ 877              		.loc 1 390 33 is_stmt 0 view .LVU219
+ 878 0032 6368     		ldr	r3, [r4, #4]
+ 879              		.loc 1 390 9 view .LVU220
+ 880 0034 1868     		ldr	r0, [r3]
+ 881 0036 FFF7FEFF 		bl	DJIMotorStop
+ 882              	.LVL61:
+ 391:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_ZERO_FORCE;
+ 883              		.loc 1 391 9 is_stmt 1 view .LVU221
+ 884              		.loc 1 391 30 is_stmt 0 view .LVU222
+ 885 003a 574B     		ldr	r3, .L70+16
+ 886 003c 0022     		movs	r2, #0
+ 887 003e 9A70     		strb	r2, [r3, #2]
+ 888              	.L56:
+ 392:application/chassis/chassis.c ****     }
+ 393:application/chassis/chassis.c ****     else
+ 394:application/chassis/chassis.c ****     { // 正常工作
+ 395:application/chassis/chassis.c ****         LKMotorEnable(motor_wheel[left] -> motor);
+ 396:application/chassis/chassis.c ****         LKMotorEnable(motor_wheel[right]-> motor);
+ 397:application/chassis/chassis.c ****         DJIMotorEnable(motor_steer[left]-> motor);
+ 398:application/chassis/chassis.c ****         DJIMotorEnable(motor_steer[right]->motor);
+ 399:application/chassis/chassis.c ****         //舵向电机零点校准
+ 400:application/chassis/chassis.c ****         SteerMotorSetZeroPoint(motor_steer[left],light_gate_l); 
+ 401:application/chassis/chassis.c ****         SteerMotorSetZeroPoint(motor_steer[right],light_gate_r); 
+ 402:application/chassis/chassis.c ****         //将舵向电机更改成角度环
+ 403:application/chassis/chassis.c ****         DJIMotorOuterLoop(motor_steer[left]-> motor, ANGLE_LOOP);
+ 404:application/chassis/chassis.c ****         DJIMotorOuterLoop(motor_steer[right]-> motor, ANGLE_LOOP);
+ 405:application/chassis/chassis.c ****     }
+ 406:application/chassis/chassis.c **** 
+ 407:application/chassis/chassis.c ****     // 根据控制模式设定旋转速度
+ 408:application/chassis/chassis.c ****     switch (chassis_cmd_recv.chassis_mode)
+ 889              		.loc 1 408 5 is_stmt 1 view .LVU223
+ 890              		.loc 1 408 29 is_stmt 0 view .LVU224
+ 891 0040 514B     		ldr	r3, .L70
+ 892 0042 1B7C     		ldrb	r3, [r3, #16]	@ zero_extendqisi2
+ 893              		.loc 1 408 5 view .LVU225
+ 894 0044 022B     		cmp	r3, #2
+ 895 0046 31D0     		beq	.L57
+ 896 0048 032B     		cmp	r3, #3
+ 897 004a 6FD0     		beq	.L58
+ 898 004c 012B     		cmp	r3, #1
+ 899 004e 33D1     		bne	.L60
+ 409:application/chassis/chassis.c ****     {
+ 410:application/chassis/chassis.c ****     case CHASSIS_NO_FOLLOW: // 底盘不旋转,但维持全向机动,一般用于调整云台姿态
+ 411:application/chassis/chassis.c ****         chassis_cmd_recv.wz = 0;
+ 412:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
+ 413:application/chassis/chassis.c ****         break;
+ 414:application/chassis/chassis.c ****     case CHASSIS_FOLLOW_GIMBAL_YAW: // 跟随云台,不单独设置pid,以误差角度平方为速�
+ 415:application/chassis/chassis.c ****         chassis_velocity.Taget_chassis_wz = 5.0f * chassis_cmd_recv.offset_angle * abs(chassis_cmd_
+ 416:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz>=2500)chassis_velocity.Taget_chassis_wz=2500;
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 32
 
 
- 400:application/chassis/chassis.c ****     case CHASSIS_NO_FOLLOW: // 底盘不旋转,但维持全向机动,一般用于调整云台姿态
- 401:application/chassis/chassis.c ****         chassis_cmd_recv.wz = 0;
- 402:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
- 403:application/chassis/chassis.c ****         break;
- 404:application/chassis/chassis.c ****     case CHASSIS_FOLLOW_GIMBAL_YAW: // 跟随云台,不单独设置pid,以误差角度平方为速�
- 405:application/chassis/chassis.c ****         chassis_velocity.Taget_chassis_wz = 5.0f * chassis_cmd_recv.offset_angle * abs(chassis_cmd_
- 406:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz>=2500)chassis_velocity.Taget_chassis_wz=2500;
- 407:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz<=-2500)chassis_velocity.Taget_chassis_wz=-2500;
- 408:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
- 409:application/chassis/chassis.c ****         // wz=0;
- 410:application/chassis/chassis.c ****         break;
- 411:application/chassis/chassis.c ****     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规
- 412:application/chassis/chassis.c ****         // int get_wz =get();
- 413:application/chassis/chassis.c ****         chassis_velocity.Taget_chassis_wz = 3500;
- 915              		.loc 1 413 9 is_stmt 1 view .LVU228
- 916              		.loc 1 413 43 is_stmt 0 view .LVU229
- 917 0050 4D4B     		ldr	r3, .L70+20
- 918 0052 4E4A     		ldr	r2, .L70+24
- 919 0054 9A60     		str	r2, [r3, #8]	@ float
- 414:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_ROTATE;
- 920              		.loc 1 414 9 is_stmt 1 view .LVU230
- 921              		.loc 1 414 30 is_stmt 0 view .LVU231
- 922 0056 4B4B     		ldr	r3, .L70+16
- 923 0058 0122     		movs	r2, #1
- 924 005a 9A70     		strb	r2, [r3, #2]
- 415:application/chassis/chassis.c ****         break;
- 925              		.loc 1 415 9 is_stmt 1 view .LVU232
- 926 005c 22E0     		b	.L60
- 927              	.L55:
- 389:application/chassis/chassis.c ****         LKMotorEnable(motor_wheel[right]-> motor);
- 928              		.loc 1 389 9 view .LVU233
- 389:application/chassis/chassis.c ****         LKMotorEnable(motor_wheel[right]-> motor);
- 929              		.loc 1 389 34 is_stmt 0 view .LVU234
- 930 005e 474C     		ldr	r4, .L70+8
- 931 0060 2368     		ldr	r3, [r4]
- 389:application/chassis/chassis.c ****         LKMotorEnable(motor_wheel[right]-> motor);
- 932              		.loc 1 389 9 view .LVU235
- 933 0062 1868     		ldr	r0, [r3]
- 934 0064 FFF7FEFF 		bl	LKMotorEnable
- 935              	.LVL65:
- 390:application/chassis/chassis.c ****         DJIMotorEnable(motor_steer[left]-> motor);
- 936              		.loc 1 390 9 is_stmt 1 view .LVU236
- 390:application/chassis/chassis.c ****         DJIMotorEnable(motor_steer[left]-> motor);
- 937              		.loc 1 390 34 is_stmt 0 view .LVU237
- 938 0068 6368     		ldr	r3, [r4, #4]
- 390:application/chassis/chassis.c ****         DJIMotorEnable(motor_steer[left]-> motor);
- 939              		.loc 1 390 9 view .LVU238
- 940 006a 1868     		ldr	r0, [r3]
- 941 006c FFF7FEFF 		bl	LKMotorEnable
- 942              	.LVL66:
- 391:application/chassis/chassis.c ****         DJIMotorEnable(motor_steer[right]->motor);
- 943              		.loc 1 391 9 is_stmt 1 view .LVU239
- 391:application/chassis/chassis.c ****         DJIMotorEnable(motor_steer[right]->motor);
- 944              		.loc 1 391 35 is_stmt 0 view .LVU240
- 945 0070 434C     		ldr	r4, .L70+12
- 946 0072 2368     		ldr	r3, [r4]
- 391:application/chassis/chassis.c ****         DJIMotorEnable(motor_steer[right]->motor);
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 33
+ 417:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz<=-2500)chassis_velocity.Taget_chassis_wz=-2500;
+ 418:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+ 419:application/chassis/chassis.c ****         // wz=0;
+ 420:application/chassis/chassis.c ****         break;
+ 421:application/chassis/chassis.c ****     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规
+ 422:application/chassis/chassis.c ****         // int get_wz =get();
+ 423:application/chassis/chassis.c ****         chassis_velocity.Taget_chassis_wz = 3500;
+ 900              		.loc 1 423 9 is_stmt 1 view .LVU226
+ 901              		.loc 1 423 43 is_stmt 0 view .LVU227
+ 902 0050 524B     		ldr	r3, .L70+20
+ 903 0052 534A     		ldr	r2, .L70+24
+ 904 0054 9A60     		str	r2, [r3, #8]	@ float
+ 424:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_ROTATE;
+ 905              		.loc 1 424 9 is_stmt 1 view .LVU228
+ 906              		.loc 1 424 30 is_stmt 0 view .LVU229
+ 907 0056 504B     		ldr	r3, .L70+16
+ 908 0058 0122     		movs	r2, #1
+ 909 005a 9A70     		strb	r2, [r3, #2]
+ 425:application/chassis/chassis.c ****         break;
+ 910              		.loc 1 425 9 is_stmt 1 view .LVU230
+ 911 005c 2CE0     		b	.L60
+ 912              	.L55:
+ 395:application/chassis/chassis.c ****         LKMotorEnable(motor_wheel[right]-> motor);
+ 913              		.loc 1 395 9 view .LVU231
+ 395:application/chassis/chassis.c ****         LKMotorEnable(motor_wheel[right]-> motor);
+ 914              		.loc 1 395 34 is_stmt 0 view .LVU232
+ 915 005e 4C4C     		ldr	r4, .L70+8
+ 916 0060 2368     		ldr	r3, [r4]
+ 395:application/chassis/chassis.c ****         LKMotorEnable(motor_wheel[right]-> motor);
+ 917              		.loc 1 395 9 view .LVU233
+ 918 0062 1868     		ldr	r0, [r3]
+ 919 0064 FFF7FEFF 		bl	LKMotorEnable
+ 920              	.LVL62:
+ 396:application/chassis/chassis.c ****         DJIMotorEnable(motor_steer[left]-> motor);
+ 921              		.loc 1 396 9 is_stmt 1 view .LVU234
+ 396:application/chassis/chassis.c ****         DJIMotorEnable(motor_steer[left]-> motor);
+ 922              		.loc 1 396 34 is_stmt 0 view .LVU235
+ 923 0068 6368     		ldr	r3, [r4, #4]
+ 396:application/chassis/chassis.c ****         DJIMotorEnable(motor_steer[left]-> motor);
+ 924              		.loc 1 396 9 view .LVU236
+ 925 006a 1868     		ldr	r0, [r3]
+ 926 006c FFF7FEFF 		bl	LKMotorEnable
+ 927              	.LVL63:
+ 397:application/chassis/chassis.c ****         DJIMotorEnable(motor_steer[right]->motor);
+ 928              		.loc 1 397 9 is_stmt 1 view .LVU237
+ 397:application/chassis/chassis.c ****         DJIMotorEnable(motor_steer[right]->motor);
+ 929              		.loc 1 397 35 is_stmt 0 view .LVU238
+ 930 0070 484C     		ldr	r4, .L70+12
+ 931 0072 2368     		ldr	r3, [r4]
+ 397:application/chassis/chassis.c ****         DJIMotorEnable(motor_steer[right]->motor);
+ 932              		.loc 1 397 9 view .LVU239
+ 933 0074 1868     		ldr	r0, [r3]
+ 934 0076 FFF7FEFF 		bl	DJIMotorEnable
+ 935              	.LVL64:
+ 398:application/chassis/chassis.c ****         //舵向电机零点校准
+ 936              		.loc 1 398 9 is_stmt 1 view .LVU240
+ 398:application/chassis/chassis.c ****         //舵向电机零点校准
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 33
 
 
- 947              		.loc 1 391 9 view .LVU241
- 948 0074 1868     		ldr	r0, [r3]
- 949 0076 FFF7FEFF 		bl	DJIMotorEnable
- 950              	.LVL67:
- 392:application/chassis/chassis.c ****         DJIMotorOuterLoop(motor_steer[left]-> motor, ANGLE_LOOP);
- 951              		.loc 1 392 9 is_stmt 1 view .LVU242
- 392:application/chassis/chassis.c ****         DJIMotorOuterLoop(motor_steer[left]-> motor, ANGLE_LOOP);
- 952              		.loc 1 392 35 is_stmt 0 view .LVU243
- 953 007a 6368     		ldr	r3, [r4, #4]
- 392:application/chassis/chassis.c ****         DJIMotorOuterLoop(motor_steer[left]-> motor, ANGLE_LOOP);
- 954              		.loc 1 392 9 view .LVU244
- 955 007c 1868     		ldr	r0, [r3]
- 956 007e FFF7FEFF 		bl	DJIMotorEnable
- 957              	.LVL68:
- 393:application/chassis/chassis.c ****         DJIMotorOuterLoop(motor_steer[right]-> motor, ANGLE_LOOP);
- 958              		.loc 1 393 9 is_stmt 1 view .LVU245
- 393:application/chassis/chassis.c ****         DJIMotorOuterLoop(motor_steer[right]-> motor, ANGLE_LOOP);
- 959              		.loc 1 393 38 is_stmt 0 view .LVU246
- 960 0082 2368     		ldr	r3, [r4]
- 393:application/chassis/chassis.c ****         DJIMotorOuterLoop(motor_steer[right]-> motor, ANGLE_LOOP);
- 961              		.loc 1 393 9 view .LVU247
- 962 0084 0421     		movs	r1, #4
- 963 0086 1868     		ldr	r0, [r3]
- 964 0088 FFF7FEFF 		bl	DJIMotorOuterLoop
- 965              	.LVL69:
- 394:application/chassis/chassis.c ****     }
- 966              		.loc 1 394 9 is_stmt 1 view .LVU248
- 394:application/chassis/chassis.c ****     }
- 967              		.loc 1 394 38 is_stmt 0 view .LVU249
- 968 008c 6368     		ldr	r3, [r4, #4]
- 394:application/chassis/chassis.c ****     }
- 969              		.loc 1 394 9 view .LVU250
- 970 008e 0421     		movs	r1, #4
- 971 0090 1868     		ldr	r0, [r3]
- 972 0092 FFF7FEFF 		bl	DJIMotorOuterLoop
- 973              	.LVL70:
- 974 0096 D3E7     		b	.L56
- 975              	.L57:
- 401:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
- 976              		.loc 1 401 9 is_stmt 1 view .LVU251
- 401:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
- 977              		.loc 1 401 29 is_stmt 0 view .LVU252
- 978 0098 364B     		ldr	r3, .L70
- 979 009a 0022     		movs	r2, #0
- 980 009c 9A60     		str	r2, [r3, #8]	@ float
- 402:application/chassis/chassis.c ****         break;
- 981              		.loc 1 402 9 is_stmt 1 view .LVU253
- 402:application/chassis/chassis.c ****         break;
- 982              		.loc 1 402 30 is_stmt 0 view .LVU254
- 983 009e 394B     		ldr	r3, .L70+16
- 984 00a0 0222     		movs	r2, #2
- 985 00a2 9A70     		strb	r2, [r3, #2]
- 403:application/chassis/chassis.c ****     case CHASSIS_FOLLOW_GIMBAL_YAW: // 跟随云台,不单独设置pid,以误差角度平方为速�
- 986              		.loc 1 403 9 is_stmt 1 view .LVU255
- 987              	.L60:
- 416:application/chassis/chassis.c ****     default:
- 417:application/chassis/chassis.c ****         break;
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 34
+ 937              		.loc 1 398 35 is_stmt 0 view .LVU241
+ 938 007a 6368     		ldr	r3, [r4, #4]
+ 398:application/chassis/chassis.c ****         //舵向电机零点校准
+ 939              		.loc 1 398 9 view .LVU242
+ 940 007c 1868     		ldr	r0, [r3]
+ 941 007e FFF7FEFF 		bl	DJIMotorEnable
+ 942              	.LVL65:
+ 400:application/chassis/chassis.c ****         SteerMotorSetZeroPoint(motor_steer[right],light_gate_r); 
+ 943              		.loc 1 400 9 is_stmt 1 view .LVU243
+ 944 0082 484B     		ldr	r3, .L70+28
+ 945 0084 1968     		ldr	r1, [r3]
+ 946 0086 2068     		ldr	r0, [r4]
+ 947 0088 FFF7FEFF 		bl	SteerMotorSetZeroPoint
+ 948              	.LVL66:
+ 401:application/chassis/chassis.c ****         //将舵向电机更改成角度环
+ 949              		.loc 1 401 9 view .LVU244
+ 950 008c 464B     		ldr	r3, .L70+32
+ 951 008e 1968     		ldr	r1, [r3]
+ 952 0090 6068     		ldr	r0, [r4, #4]
+ 953 0092 FFF7FEFF 		bl	SteerMotorSetZeroPoint
+ 954              	.LVL67:
+ 403:application/chassis/chassis.c ****         DJIMotorOuterLoop(motor_steer[right]-> motor, ANGLE_LOOP);
+ 955              		.loc 1 403 9 view .LVU245
+ 403:application/chassis/chassis.c ****         DJIMotorOuterLoop(motor_steer[right]-> motor, ANGLE_LOOP);
+ 956              		.loc 1 403 38 is_stmt 0 view .LVU246
+ 957 0096 2368     		ldr	r3, [r4]
+ 403:application/chassis/chassis.c ****         DJIMotorOuterLoop(motor_steer[right]-> motor, ANGLE_LOOP);
+ 958              		.loc 1 403 9 view .LVU247
+ 959 0098 0421     		movs	r1, #4
+ 960 009a 1868     		ldr	r0, [r3]
+ 961 009c FFF7FEFF 		bl	DJIMotorOuterLoop
+ 962              	.LVL68:
+ 404:application/chassis/chassis.c ****     }
+ 963              		.loc 1 404 9 is_stmt 1 view .LVU248
+ 404:application/chassis/chassis.c ****     }
+ 964              		.loc 1 404 38 is_stmt 0 view .LVU249
+ 965 00a0 6368     		ldr	r3, [r4, #4]
+ 404:application/chassis/chassis.c ****     }
+ 966              		.loc 1 404 9 view .LVU250
+ 967 00a2 0421     		movs	r1, #4
+ 968 00a4 1868     		ldr	r0, [r3]
+ 969 00a6 FFF7FEFF 		bl	DJIMotorOuterLoop
+ 970              	.LVL69:
+ 971 00aa C9E7     		b	.L56
+ 972              	.L57:
+ 411:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
+ 973              		.loc 1 411 9 is_stmt 1 view .LVU251
+ 411:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
+ 974              		.loc 1 411 29 is_stmt 0 view .LVU252
+ 975 00ac 364B     		ldr	r3, .L70
+ 976 00ae 0022     		movs	r2, #0
+ 977 00b0 9A60     		str	r2, [r3, #8]	@ float
+ 412:application/chassis/chassis.c ****         break;
+ 978              		.loc 1 412 9 is_stmt 1 view .LVU253
+ 412:application/chassis/chassis.c ****         break;
+ 979              		.loc 1 412 30 is_stmt 0 view .LVU254
+ 980 00b2 394B     		ldr	r3, .L70+16
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 34
 
 
- 418:application/chassis/chassis.c ****     }
- 419:application/chassis/chassis.c **** 
- 420:application/chassis/chassis.c ****     // 根据云台和底盘的角度offset将控制量映射到底盘坐标系上
- 421:application/chassis/chassis.c ****     // 底盘逆时针旋转为角度正方向;云台命令的方向以云台指向的方向为x,�
- 422:application/chassis/chassis.c ****     static float sin_theta, cos_theta;
- 988              		.loc 1 422 5 view .LVU256
- 423:application/chassis/chassis.c ****     cos_theta = arm_cos_f32(chassis_cmd_recv.offset_angle * DEGREE_2_RAD);
- 989              		.loc 1 423 5 view .LVU257
- 990              		.loc 1 423 45 is_stmt 0 view .LVU258
- 991 00a4 334C     		ldr	r4, .L70
- 992 00a6 94ED030A 		vldr.32	s0, [r4, #12]
- 993              		.loc 1 423 17 view .LVU259
- 994 00aa 9FED398A 		vldr.32	s16, .L70+28
- 995 00ae 20EE080A 		vmul.f32	s0, s0, s16
- 996 00b2 FFF7FEFF 		bl	arm_cos_f32
- 997              	.LVL71:
- 998              		.loc 1 423 15 discriminator 1 view .LVU260
- 999 00b6 374D     		ldr	r5, .L70+32
- 1000 00b8 85ED000A 		vstr.32	s0, [r5]
- 424:application/chassis/chassis.c ****     sin_theta = arm_sin_f32(chassis_cmd_recv.offset_angle * DEGREE_2_RAD);
- 1001              		.loc 1 424 5 is_stmt 1 view .LVU261
- 1002              		.loc 1 424 45 is_stmt 0 view .LVU262
- 1003 00bc 94ED030A 		vldr.32	s0, [r4, #12]
- 1004              		.loc 1 424 17 view .LVU263
- 1005 00c0 20EE080A 		vmul.f32	s0, s0, s16
- 1006 00c4 FFF7FEFF 		bl	arm_sin_f32
- 1007              	.LVL72:
- 1008              		.loc 1 424 15 discriminator 1 view .LVU264
- 1009 00c8 334B     		ldr	r3, .L70+36
- 1010 00ca 83ED000A 		vstr.32	s0, [r3]
- 425:application/chassis/chassis.c ****     chassis_velocity.Taget_chassis_vx = +chassis_cmd_recv.vx * cos_theta + chassis_cmd_recv.vy * si
- 1011              		.loc 1 425 5 is_stmt 1 view .LVU265
- 1012              		.loc 1 425 58 is_stmt 0 view .LVU266
- 1013 00ce D4ED007A 		vldr.32	s15, [r4]
- 1014              		.loc 1 425 62 view .LVU267
- 1015 00d2 95ED007A 		vldr.32	s14, [r5]
- 1016 00d6 67EE876A 		vmul.f32	s13, s15, s14
- 1017              		.loc 1 425 92 view .LVU268
- 1018 00da 94ED016A 		vldr.32	s12, [r4, #4]
- 1019              		.loc 1 425 96 view .LVU269
- 1020 00de 60EE065A 		vmul.f32	s11, s0, s12
- 1021              		.loc 1 425 74 view .LVU270
- 1022 00e2 76EEA56A 		vadd.f32	s13, s13, s11
- 1023              		.loc 1 425 39 view .LVU271
- 1024 00e6 284B     		ldr	r3, .L70+20
- 1025 00e8 C3ED006A 		vstr.32	s13, [r3]
- 426:application/chassis/chassis.c ****     chassis_velocity.Taget_chassis_vy = -chassis_cmd_recv.vx * sin_theta + chassis_cmd_recv.vy * co
- 1026              		.loc 1 426 5 is_stmt 1 view .LVU272
- 1027              		.loc 1 426 62 is_stmt 0 view .LVU273
- 1028 00ec 67EEC07A 		vnmul.f32	s15, s15, s0
- 1029              		.loc 1 426 96 view .LVU274
- 1030 00f0 27EE067A 		vmul.f32	s14, s14, s12
- 1031              		.loc 1 426 74 view .LVU275
- 1032 00f4 77EE877A 		vadd.f32	s15, s15, s14
- 1033              		.loc 1 426 39 view .LVU276
- 1034 00f8 C3ED017A 		vstr.32	s15, [r3, #4]
- 427:application/chassis/chassis.c ****     //计算底盘输出
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 35
-
-
- 428:application/chassis/chassis.c ****     Kinematics_Inverse_Calculate();
- 1035              		.loc 1 428 5 is_stmt 1 view .LVU277
- 1036 00fc FFF7FEFF 		bl	Kinematics_Inverse_Calculate
- 1037              	.LVL73:
+ 981 00b4 0222     		movs	r2, #2
+ 982 00b6 9A70     		strb	r2, [r3, #2]
+ 413:application/chassis/chassis.c ****     case CHASSIS_FOLLOW_GIMBAL_YAW: // 跟随云台,不单独设置pid,以误差角度平方为速�
+ 983              		.loc 1 413 9 is_stmt 1 view .LVU255
+ 984              	.L60:
+ 426:application/chassis/chassis.c ****     default:
+ 427:application/chassis/chassis.c ****         break;
+ 428:application/chassis/chassis.c ****     }
  429:application/chassis/chassis.c **** 
- 430:application/chassis/chassis.c ****     // 根据裁判系统的反馈数据和电容数据对输出限幅并设定闭环参考值
- 431:application/chassis/chassis.c ****     LimitChassisOutput();
- 1038              		.loc 1 431 5 view .LVU278
- 1039 0100 FFF7FEFF 		bl	LimitChassisOutput
- 1040              	.LVL74:
- 432:application/chassis/chassis.c **** 
- 433:application/chassis/chassis.c ****     // 根据电机的反馈速度和IMU(如果有)计算真实速度
- 434:application/chassis/chassis.c ****     EstimateSpeed();
- 1041              		.loc 1 434 5 view .LVU279
- 1042 0104 FFF7FEFF 		bl	EstimateSpeed
- 1043              	.LVL75:
- 435:application/chassis/chassis.c **** 
- 436:application/chassis/chassis.c ****     // // 获取裁判系统数据   建议将裁判系统与底盘分离，所以此处数据应�
- 437:application/chassis/chassis.c ****     // // 我方颜色id小于7是红色,大于7是蓝色,注意这里发送的是对方的颜色, 
- 438:application/chassis/chassis.c ****     // chassis_feedback_data.enemy_color = referee_data->GameRobotState.robot_id > 7 ? 1 : 0;
- 439:application/chassis/chassis.c ****     // // 当前只做了17mm热量的数据获取,后续根据robot_def中的宏切换双枪管和
- 440:application/chassis/chassis.c ****     // chassis_feedback_data.bullet_speed = referee_data->GameRobotState.shooter_id1_17mm_speed_lim
- 441:application/chassis/chassis.c ****     // chassis_feedback_data.rest_heat = referee_data->PowerHeatData.shooter_heat0;
+ 430:application/chassis/chassis.c ****     // 根据云台和底盘的角度offset将控制量映射到底盘坐标系上
+ 431:application/chassis/chassis.c ****     // 底盘逆时针旋转为角度正方向;云台命令的方向以云台指向的方向为x,�
+ 432:application/chassis/chassis.c ****     static float sin_theta, cos_theta;
+ 985              		.loc 1 432 5 view .LVU256
+ 433:application/chassis/chassis.c ****     cos_theta = arm_cos_f32(chassis_cmd_recv.offset_angle * DEGREE_2_RAD);
+ 986              		.loc 1 433 5 view .LVU257
+ 987              		.loc 1 433 45 is_stmt 0 view .LVU258
+ 988 00b8 334C     		ldr	r4, .L70
+ 989 00ba 94ED030A 		vldr.32	s0, [r4, #12]
+ 990              		.loc 1 433 17 view .LVU259
+ 991 00be 9FED3B8A 		vldr.32	s16, .L70+36
+ 992 00c2 20EE080A 		vmul.f32	s0, s0, s16
+ 993 00c6 FFF7FEFF 		bl	arm_cos_f32
+ 994              	.LVL70:
+ 995              		.loc 1 433 15 discriminator 1 view .LVU260
+ 996 00ca 394D     		ldr	r5, .L70+40
+ 997 00cc 85ED000A 		vstr.32	s0, [r5]
+ 434:application/chassis/chassis.c ****     sin_theta = arm_sin_f32(chassis_cmd_recv.offset_angle * DEGREE_2_RAD);
+ 998              		.loc 1 434 5 is_stmt 1 view .LVU261
+ 999              		.loc 1 434 45 is_stmt 0 view .LVU262
+ 1000 00d0 94ED030A 		vldr.32	s0, [r4, #12]
+ 1001              		.loc 1 434 17 view .LVU263
+ 1002 00d4 20EE080A 		vmul.f32	s0, s0, s16
+ 1003 00d8 FFF7FEFF 		bl	arm_sin_f32
+ 1004              	.LVL71:
+ 1005              		.loc 1 434 15 discriminator 1 view .LVU264
+ 1006 00dc 354B     		ldr	r3, .L70+44
+ 1007 00de 83ED000A 		vstr.32	s0, [r3]
+ 435:application/chassis/chassis.c ****     chassis_velocity.Taget_chassis_vx = +chassis_cmd_recv.vx * cos_theta + chassis_cmd_recv.vy * si
+ 1008              		.loc 1 435 5 is_stmt 1 view .LVU265
+ 1009              		.loc 1 435 58 is_stmt 0 view .LVU266
+ 1010 00e2 D4ED007A 		vldr.32	s15, [r4]
+ 1011              		.loc 1 435 62 view .LVU267
+ 1012 00e6 95ED007A 		vldr.32	s14, [r5]
+ 1013 00ea 67EE876A 		vmul.f32	s13, s15, s14
+ 1014              		.loc 1 435 92 view .LVU268
+ 1015 00ee 94ED016A 		vldr.32	s12, [r4, #4]
+ 1016              		.loc 1 435 96 view .LVU269
+ 1017 00f2 60EE065A 		vmul.f32	s11, s0, s12
+ 1018              		.loc 1 435 74 view .LVU270
+ 1019 00f6 76EEA56A 		vadd.f32	s13, s13, s11
+ 1020              		.loc 1 435 39 view .LVU271
+ 1021 00fa 284B     		ldr	r3, .L70+20
+ 1022 00fc C3ED006A 		vstr.32	s13, [r3]
+ 436:application/chassis/chassis.c ****     chassis_velocity.Taget_chassis_vy = -chassis_cmd_recv.vx * sin_theta + chassis_cmd_recv.vy * co
+ 1023              		.loc 1 436 5 is_stmt 1 view .LVU272
+ 1024              		.loc 1 436 62 is_stmt 0 view .LVU273
+ 1025 0100 67EEC07A 		vnmul.f32	s15, s15, s0
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 35
+
+
+ 1026              		.loc 1 436 96 view .LVU274
+ 1027 0104 27EE067A 		vmul.f32	s14, s14, s12
+ 1028              		.loc 1 436 74 view .LVU275
+ 1029 0108 77EE877A 		vadd.f32	s15, s15, s14
+ 1030              		.loc 1 436 39 view .LVU276
+ 1031 010c C3ED017A 		vstr.32	s15, [r3, #4]
+ 437:application/chassis/chassis.c ****     //计算底盘输出
+ 438:application/chassis/chassis.c ****     Kinematics_Inverse_Calculate();
+ 1032              		.loc 1 438 5 is_stmt 1 view .LVU277
+ 1033 0110 FFF7FEFF 		bl	Kinematics_Inverse_Calculate
+ 1034              	.LVL72:
+ 439:application/chassis/chassis.c **** 
+ 440:application/chassis/chassis.c ****     // 根据裁判系统的反馈数据和电容数据对输出限幅并设定闭环参考值
+ 441:application/chassis/chassis.c ****     LimitChassisOutput();
+ 1035              		.loc 1 441 5 view .LVU278
+ 1036 0114 FFF7FEFF 		bl	LimitChassisOutput
+ 1037              	.LVL73:
  442:application/chassis/chassis.c **** 
- 443:application/chassis/chassis.c ****     // 推送反馈消息
- 444:application/chassis/chassis.c **** #ifdef ONE_BOARD
- 445:application/chassis/chassis.c ****     PubPushMessage(chassis_pub, (void *)&chassis_feedback_data);
- 1044              		.loc 1 445 5 view .LVU280
- 1045 0108 2449     		ldr	r1, .L70+40
- 1046 010a 254B     		ldr	r3, .L70+44
- 1047 010c 1868     		ldr	r0, [r3]
- 1048 010e FFF7FEFF 		bl	PubPushMessage
- 1049              	.LVL76:
- 446:application/chassis/chassis.c **** #endif
- 447:application/chassis/chassis.c **** #ifdef CHASSIS_BOARD
- 448:application/chassis/chassis.c ****     CANCommSend(chasiss_can_comm, (void *)&chassis_feedback_data);
- 449:application/chassis/chassis.c **** #endif // CHASSIS_BOARD
- 450:application/chassis/chassis.c **** }
- 1050              		.loc 1 450 1 is_stmt 0 view .LVU281
- 1051 0112 BDEC028B 		vldm	sp!, {d8}
- 1052              	.LCFI13:
- 1053              		.cfi_remember_state
- 1054              		.cfi_restore 80
- 1055              		.cfi_restore 81
- 1056              		.cfi_def_cfa_offset 16
- 1057 0116 38BD     		pop	{r3, r4, r5, pc}
- 1058              	.L58:
- 1059              	.LCFI14:
- 1060              		.cfi_restore_state
- 405:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz>=2500)chassis_velocity.Taget_chassis_wz=2500;
- 1061              		.loc 1 405 9 is_stmt 1 view .LVU282
- 405:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz>=2500)chassis_velocity.Taget_chassis_wz=2500;
- 1062              		.loc 1 405 68 is_stmt 0 view .LVU283
- 1063 0118 164B     		ldr	r3, .L70
- 1064 011a 93ED037A 		vldr.32	s14, [r3, #12]
- 405:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz>=2500)chassis_velocity.Taget_chassis_wz=2500;
- 1065              		.loc 1 405 50 view .LVU284
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 36
+ 443:application/chassis/chassis.c ****     // 根据电机的反馈速度和IMU(如果有)计算真实速度
+ 444:application/chassis/chassis.c ****     EstimateSpeed();
+ 1038              		.loc 1 444 5 view .LVU279
+ 1039 0118 FFF7FEFF 		bl	EstimateSpeed
+ 1040              	.LVL74:
+ 445:application/chassis/chassis.c **** 
+ 446:application/chassis/chassis.c ****     // // 获取裁判系统数据   建议将裁判系统与底盘分离，所以此处数据应�
+ 447:application/chassis/chassis.c ****     // // 我方颜色id小于7是红色,大于7是蓝色,注意这里发送的是对方的颜色, 
+ 448:application/chassis/chassis.c ****     // chassis_feedback_data.enemy_color = referee_data->GameRobotState.robot_id > 7 ? 1 : 0;
+ 449:application/chassis/chassis.c ****     // // 当前只做了17mm热量的数据获取,后续根据robot_def中的宏切换双枪管和
+ 450:application/chassis/chassis.c ****     // chassis_feedback_data.bullet_speed = referee_data->GameRobotState.shooter_id1_17mm_speed_lim
+ 451:application/chassis/chassis.c ****     // chassis_feedback_data.rest_heat = referee_data->PowerHeatData.shooter_heat0;
+ 452:application/chassis/chassis.c **** 
+ 453:application/chassis/chassis.c ****     // 推送反馈消息
+ 454:application/chassis/chassis.c **** #ifdef ONE_BOARD
+ 455:application/chassis/chassis.c ****     PubPushMessage(chassis_pub, (void *)&chassis_feedback_data);
+ 1041              		.loc 1 455 5 view .LVU280
+ 1042 011c 2649     		ldr	r1, .L70+48
+ 1043 011e 274B     		ldr	r3, .L70+52
+ 1044 0120 1868     		ldr	r0, [r3]
+ 1045 0122 FFF7FEFF 		bl	PubPushMessage
+ 1046              	.LVL75:
+ 456:application/chassis/chassis.c **** #endif
+ 457:application/chassis/chassis.c **** #ifdef CHASSIS_BOARD
+ 458:application/chassis/chassis.c ****     CANCommSend(chasiss_can_comm, (void *)&chassis_feedback_data);
+ 459:application/chassis/chassis.c **** #endif // CHASSIS_BOARD
+ 460:application/chassis/chassis.c **** }
+ 1047              		.loc 1 460 1 is_stmt 0 view .LVU281
+ 1048 0126 BDEC028B 		vldm	sp!, {d8}
+ 1049              	.LCFI13:
+ 1050              		.cfi_remember_state
+ 1051              		.cfi_restore 80
+ 1052              		.cfi_restore 81
+ 1053              		.cfi_def_cfa_offset 16
+ 1054 012a 38BD     		pop	{r3, r4, r5, pc}
+ 1055              	.L58:
+ 1056              	.LCFI14:
+ 1057              		.cfi_restore_state
+ 415:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz>=2500)chassis_velocity.Taget_chassis_wz=2500;
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 36
 
 
- 1066 011e F1EE047A 		vmov.f32	s15, #5.0e+0
- 1067 0122 67EE277A 		vmul.f32	s15, s14, s15
- 405:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz>=2500)chassis_velocity.Taget_chassis_wz=2500;
- 1068              		.loc 1 405 84 view .LVU285
- 1069 0126 B5EEC07A 		vcmpe.f32	s14, #0
- 1070 012a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
- 1071 012e 1DDD     		ble	.L69
- 1072              	.L61:
- 405:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz>=2500)chassis_velocity.Taget_chassis_wz=2500;
- 1073              		.loc 1 405 82 discriminator 4 view .LVU286
- 1074 0130 67EE877A 		vmul.f32	s15, s15, s14
- 405:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz>=2500)chassis_velocity.Taget_chassis_wz=2500;
- 1075              		.loc 1 405 43 discriminator 4 view .LVU287
- 1076 0134 144B     		ldr	r3, .L70+20
- 1077 0136 C3ED027A 		vstr.32	s15, [r3, #8]
- 406:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz<=-2500)chassis_velocity.Taget_chassis_wz=-2500;
- 1078              		.loc 1 406 9 is_stmt 1 view .LVU288
- 406:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz<=-2500)chassis_velocity.Taget_chassis_wz=-2500;
- 1079              		.loc 1 406 11 is_stmt 0 view .LVU289
- 1080 013a 9FED1A7A 		vldr.32	s14, .L70+48
- 1081 013e F4EEC77A 		vcmpe.f32	s15, s14
- 1082 0142 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
- 1083 0146 01DB     		blt	.L62
- 406:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz<=-2500)chassis_velocity.Taget_chassis_wz=-2500;
- 1084              		.loc 1 406 52 is_stmt 1 discriminator 1 view .LVU290
- 406:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz<=-2500)chassis_velocity.Taget_chassis_wz=-2500;
- 1085              		.loc 1 406 85 is_stmt 0 discriminator 1 view .LVU291
- 1086 0148 83ED027A 		vstr.32	s14, [r3, #8]
- 1087              	.L62:
- 407:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
- 1088              		.loc 1 407 9 is_stmt 1 view .LVU292
- 407:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
- 1089              		.loc 1 407 28 is_stmt 0 view .LVU293
- 1090 014c 0E4B     		ldr	r3, .L70+20
- 1091 014e 93ED027A 		vldr.32	s14, [r3, #8]
- 407:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
- 1092              		.loc 1 407 11 view .LVU294
- 1093 0152 DFED157A 		vldr.32	s15, .L70+52
- 1094 0156 B4EEE77A 		vcmpe.f32	s14, s15
- 1095 015a F1EE10FA 		vmrs	APSR_nzcv, FPSCR
- 1096 015e 01D8     		bhi	.L64
- 407:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
- 1097              		.loc 1 407 53 is_stmt 1 discriminator 1 view .LVU295
- 407:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
- 1098              		.loc 1 407 86 is_stmt 0 discriminator 1 view .LVU296
- 1099 0160 C3ED027A 		vstr.32	s15, [r3, #8]
- 1100              	.L64:
- 408:application/chassis/chassis.c ****         // wz=0;
- 1101              		.loc 1 408 9 is_stmt 1 view .LVU297
- 408:application/chassis/chassis.c ****         // wz=0;
- 1102              		.loc 1 408 30 is_stmt 0 view .LVU298
- 1103 0164 074B     		ldr	r3, .L70+16
- 1104 0166 0322     		movs	r2, #3
- 1105 0168 9A70     		strb	r2, [r3, #2]
- 410:application/chassis/chassis.c ****     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规
- 1106              		.loc 1 410 9 is_stmt 1 view .LVU299
- 1107 016a 9BE7     		b	.L60
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 37
+ 1058              		.loc 1 415 9 is_stmt 1 view .LVU282
+ 415:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz>=2500)chassis_velocity.Taget_chassis_wz=2500;
+ 1059              		.loc 1 415 68 is_stmt 0 view .LVU283
+ 1060 012c 164B     		ldr	r3, .L70
+ 1061 012e 93ED037A 		vldr.32	s14, [r3, #12]
+ 415:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz>=2500)chassis_velocity.Taget_chassis_wz=2500;
+ 1062              		.loc 1 415 50 view .LVU284
+ 1063 0132 F1EE047A 		vmov.f32	s15, #5.0e+0
+ 1064 0136 67EE277A 		vmul.f32	s15, s14, s15
+ 415:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz>=2500)chassis_velocity.Taget_chassis_wz=2500;
+ 1065              		.loc 1 415 84 view .LVU285
+ 1066 013a B5EEC07A 		vcmpe.f32	s14, #0
+ 1067 013e F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 1068 0142 1DDD     		ble	.L69
+ 1069              	.L61:
+ 415:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz>=2500)chassis_velocity.Taget_chassis_wz=2500;
+ 1070              		.loc 1 415 82 discriminator 4 view .LVU286
+ 1071 0144 67EE877A 		vmul.f32	s15, s15, s14
+ 415:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz>=2500)chassis_velocity.Taget_chassis_wz=2500;
+ 1072              		.loc 1 415 43 discriminator 4 view .LVU287
+ 1073 0148 144B     		ldr	r3, .L70+20
+ 1074 014a C3ED027A 		vstr.32	s15, [r3, #8]
+ 416:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz<=-2500)chassis_velocity.Taget_chassis_wz=-2500;
+ 1075              		.loc 1 416 9 is_stmt 1 view .LVU288
+ 416:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz<=-2500)chassis_velocity.Taget_chassis_wz=-2500;
+ 1076              		.loc 1 416 11 is_stmt 0 view .LVU289
+ 1077 014e 9FED1C7A 		vldr.32	s14, .L70+56
+ 1078 0152 F4EEC77A 		vcmpe.f32	s15, s14
+ 1079 0156 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 1080 015a 01DB     		blt	.L62
+ 416:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz<=-2500)chassis_velocity.Taget_chassis_wz=-2500;
+ 1081              		.loc 1 416 52 is_stmt 1 discriminator 1 view .LVU290
+ 416:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz<=-2500)chassis_velocity.Taget_chassis_wz=-2500;
+ 1082              		.loc 1 416 85 is_stmt 0 discriminator 1 view .LVU291
+ 1083 015c 83ED027A 		vstr.32	s14, [r3, #8]
+ 1084              	.L62:
+ 417:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+ 1085              		.loc 1 417 9 is_stmt 1 view .LVU292
+ 417:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+ 1086              		.loc 1 417 28 is_stmt 0 view .LVU293
+ 1087 0160 0E4B     		ldr	r3, .L70+20
+ 1088 0162 93ED027A 		vldr.32	s14, [r3, #8]
+ 417:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+ 1089              		.loc 1 417 11 view .LVU294
+ 1090 0166 DFED177A 		vldr.32	s15, .L70+60
+ 1091 016a B4EEE77A 		vcmpe.f32	s14, s15
+ 1092 016e F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 1093 0172 01D8     		bhi	.L64
+ 417:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+ 1094              		.loc 1 417 53 is_stmt 1 discriminator 1 view .LVU295
+ 417:application/chassis/chassis.c ****         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+ 1095              		.loc 1 417 86 is_stmt 0 discriminator 1 view .LVU296
+ 1096 0174 C3ED027A 		vstr.32	s15, [r3, #8]
+ 1097              	.L64:
+ 418:application/chassis/chassis.c ****         // wz=0;
+ 1098              		.loc 1 418 9 is_stmt 1 view .LVU297
+ 418:application/chassis/chassis.c ****         // wz=0;
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 37
 
 
- 1108              	.L69:
- 405:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz>=2500)chassis_velocity.Taget_chassis_wz=2500;
- 1109              		.loc 1 405 84 is_stmt 0 discriminator 2 view .LVU300
- 1110 016c B1EE477A 		vneg.f32	s14, s14
- 1111 0170 DEE7     		b	.L61
- 1112              	.L71:
- 1113 0172 00BF     		.align	2
- 1114              	.L70:
- 1115 0174 00000000 		.word	chassis_cmd_recv
- 1116 0178 00000000 		.word	chassis_sub
- 1117 017c 00000000 		.word	motor_wheel
- 1118 0180 00000000 		.word	motor_steer
- 1119 0184 00000000 		.word	ui_data
- 1120 0188 00000000 		.word	chassis_velocity
- 1121 018c 00C05A45 		.word	1163575296
- 1122 0190 35FA8E3C 		.word	1016003125
- 1123 0194 00000000 		.word	cos_theta.1
- 1124 0198 00000000 		.word	sin_theta.0
- 1125 019c 00000000 		.word	chassis_feedback_data
- 1126 01a0 00000000 		.word	chassis_pub
- 1127 01a4 00401C45 		.word	1159479296
- 1128 01a8 00401CC5 		.word	-988004352
- 1129              		.cfi_endproc
- 1130              	.LFE287:
- 1132              		.section	.bss.sin_theta.0,"aw",%nobits
- 1133              		.align	2
- 1136              	sin_theta.0:
- 1137 0000 00000000 		.space	4
- 1138              		.section	.bss.cos_theta.1,"aw",%nobits
- 1139              		.align	2
- 1142              	cos_theta.1:
- 1143 0000 00000000 		.space	4
- 1144              		.section	.bss.chassis_velocity,"aw",%nobits
- 1145              		.align	2
- 1148              	chassis_velocity:
- 1149 0000 00000000 		.space	24
- 1149      00000000 
- 1149      00000000 
- 1149      00000000 
- 1149      00000000 
- 1150              		.section	.bss.light_gate_r,"aw",%nobits
- 1151              		.align	2
- 1154              	light_gate_r:
- 1155 0000 00000000 		.space	4
- 1156              		.section	.bss.light_gate_l,"aw",%nobits
- 1157              		.align	2
- 1160              	light_gate_l:
- 1161 0000 00000000 		.space	4
- 1162              		.section	.bss.motor_steer,"aw",%nobits
- 1163              		.align	2
- 1166              	motor_steer:
- 1167 0000 00000000 		.space	8
- 1167      00000000 
- 1168              		.section	.bss.motor_wheel,"aw",%nobits
- 1169              		.align	2
- 1172              	motor_wheel:
- 1173 0000 00000000 		.space	8
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 38
+ 1099              		.loc 1 418 30 is_stmt 0 view .LVU298
+ 1100 0178 074B     		ldr	r3, .L70+16
+ 1101 017a 0322     		movs	r2, #3
+ 1102 017c 9A70     		strb	r2, [r3, #2]
+ 420:application/chassis/chassis.c ****     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规
+ 1103              		.loc 1 420 9 is_stmt 1 view .LVU299
+ 1104 017e 9BE7     		b	.L60
+ 1105              	.L69:
+ 415:application/chassis/chassis.c ****         if(chassis_velocity.Taget_chassis_wz>=2500)chassis_velocity.Taget_chassis_wz=2500;
+ 1106              		.loc 1 415 84 is_stmt 0 discriminator 2 view .LVU300
+ 1107 0180 B1EE477A 		vneg.f32	s14, s14
+ 1108 0184 DEE7     		b	.L61
+ 1109              	.L71:
+ 1110 0186 00BF     		.align	2
+ 1111              	.L70:
+ 1112 0188 00000000 		.word	chassis_cmd_recv
+ 1113 018c 00000000 		.word	chassis_sub
+ 1114 0190 00000000 		.word	motor_wheel
+ 1115 0194 00000000 		.word	motor_steer
+ 1116 0198 00000000 		.word	ui_data
+ 1117 019c 00000000 		.word	chassis_velocity
+ 1118 01a0 00C05A45 		.word	1163575296
+ 1119 01a4 00000000 		.word	light_gate_l
+ 1120 01a8 00000000 		.word	light_gate_r
+ 1121 01ac 35FA8E3C 		.word	1016003125
+ 1122 01b0 00000000 		.word	cos_theta.1
+ 1123 01b4 00000000 		.word	sin_theta.0
+ 1124 01b8 00000000 		.word	chassis_feedback_data
+ 1125 01bc 00000000 		.word	chassis_pub
+ 1126 01c0 00401C45 		.word	1159479296
+ 1127 01c4 00401CC5 		.word	-988004352
+ 1128              		.cfi_endproc
+ 1129              	.LFE287:
+ 1131              		.section	.bss.sin_theta.0,"aw",%nobits
+ 1132              		.align	2
+ 1135              	sin_theta.0:
+ 1136 0000 00000000 		.space	4
+ 1137              		.section	.bss.cos_theta.1,"aw",%nobits
+ 1138              		.align	2
+ 1141              	cos_theta.1:
+ 1142 0000 00000000 		.space	4
+ 1143              		.section	.bss.chassis_velocity,"aw",%nobits
+ 1144              		.align	2
+ 1147              	chassis_velocity:
+ 1148 0000 00000000 		.space	24
+ 1148      00000000 
+ 1148      00000000 
+ 1148      00000000 
+ 1148      00000000 
+ 1149              		.section	.bss.light_gate_r,"aw",%nobits
+ 1150              		.align	2
+ 1153              	light_gate_r:
+ 1154 0000 00000000 		.space	4
+ 1155              		.section	.bss.light_gate_l,"aw",%nobits
+ 1156              		.align	2
+ 1159              	light_gate_l:
+ 1160 0000 00000000 		.space	4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 38
 
 
- 1173      00000000 
- 1174              		.section	.bss.cap,"aw",%nobits
- 1175              		.align	2
- 1178              	cap:
- 1179 0000 00000000 		.space	4
- 1180              		.section	.bss.ui_data,"aw",%nobits
- 1181              		.align	2
- 1184              	ui_data:
- 1185 0000 00000000 		.space	40
- 1185      00000000 
- 1185      00000000 
- 1185      00000000 
- 1185      00000000 
- 1186              		.section	.rodata.Wheel_Azimuth,"a"
- 1187              		.align	2
- 1190              	Wheel_Azimuth:
- 1191 0000 DB0F4940 		.word	1078530011
- 1192 0004 00000000 		.word	0
- 1193              		.section	.rodata.Wheel_To_Core_Distance,"a"
- 1194              		.align	2
- 1197              	Wheel_To_Core_Distance:
- 1198 0000 D9CF403E 		.word	1044434905
- 1199 0004 D9CF403E 		.word	1044434905
- 1200              		.section	.bss.chassis_feedback_data,"aw",%nobits
- 1201              		.align	2
- 1204              	chassis_feedback_data:
- 1205 0000 00       		.space	1
- 1206              		.section	.bss.chassis_cmd_recv,"aw",%nobits
- 1207              		.align	2
- 1210              	chassis_cmd_recv:
- 1211 0000 00000000 		.space	21
- 1211      00000000 
- 1211      00000000 
- 1211      00000000 
- 1211      00000000 
- 1212              		.section	.bss.chassis_sub,"aw",%nobits
- 1213              		.align	2
- 1216              	chassis_sub:
- 1217 0000 00000000 		.space	4
- 1218              		.section	.bss.chassis_pub,"aw",%nobits
- 1219              		.align	2
- 1222              	chassis_pub:
- 1223 0000 00000000 		.space	4
- 1224              		.section	.rodata
- 1225              		.align	2
- 1226              		.set	.LANCHOR0,. + 0
- 1227              	.LC0:
- 1228 0000 00080240 		.word	1073874944
- 1229 0004 0400     		.short	4
- 1230 0006 0000     		.space	2
- 1231              	.LC1:
- 1232 0008 00080240 		.word	1073874944
- 1233 000c 0800     		.short	8
- 1234 000e 0000     		.space	2
- 1235              		.text
- 1236              	.Letext0:
- 1237              		.file 3 "C:/msys64/mingw64/arm-none-eabi/include/machine/_default_types.h"
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 39
+ 1161              		.section	.bss.motor_steer,"aw",%nobits
+ 1162              		.align	2
+ 1165              	motor_steer:
+ 1166 0000 00000000 		.space	8
+ 1166      00000000 
+ 1167              		.section	.bss.motor_wheel,"aw",%nobits
+ 1168              		.align	2
+ 1171              	motor_wheel:
+ 1172 0000 00000000 		.space	8
+ 1172      00000000 
+ 1173              		.section	.bss.cap,"aw",%nobits
+ 1174              		.align	2
+ 1177              	cap:
+ 1178 0000 00000000 		.space	4
+ 1179              		.section	.bss.ui_data,"aw",%nobits
+ 1180              		.align	2
+ 1183              	ui_data:
+ 1184 0000 00000000 		.space	40
+ 1184      00000000 
+ 1184      00000000 
+ 1184      00000000 
+ 1184      00000000 
+ 1185              		.section	.rodata.Wheel_Azimuth,"a"
+ 1186              		.align	2
+ 1189              	Wheel_Azimuth:
+ 1190 0000 DB0F4940 		.word	1078530011
+ 1191 0004 00000000 		.word	0
+ 1192              		.section	.rodata.Wheel_To_Core_Distance,"a"
+ 1193              		.align	2
+ 1196              	Wheel_To_Core_Distance:
+ 1197 0000 D9CF403E 		.word	1044434905
+ 1198 0004 D9CF403E 		.word	1044434905
+ 1199              		.section	.bss.chassis_feedback_data,"aw",%nobits
+ 1200              		.align	2
+ 1203              	chassis_feedback_data:
+ 1204 0000 00       		.space	1
+ 1205              		.section	.bss.chassis_cmd_recv,"aw",%nobits
+ 1206              		.align	2
+ 1209              	chassis_cmd_recv:
+ 1210 0000 00000000 		.space	21
+ 1210      00000000 
+ 1210      00000000 
+ 1210      00000000 
+ 1210      00000000 
+ 1211              		.section	.bss.chassis_sub,"aw",%nobits
+ 1212              		.align	2
+ 1215              	chassis_sub:
+ 1216 0000 00000000 		.space	4
+ 1217              		.section	.bss.chassis_pub,"aw",%nobits
+ 1218              		.align	2
+ 1221              	chassis_pub:
+ 1222 0000 00000000 		.space	4
+ 1223              		.section	.rodata
+ 1224              		.align	2
+ 1225              		.set	.LANCHOR0,. + 0
+ 1226              	.LC0:
+ 1227 0000 00080240 		.word	1073874944
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 39
 
 
- 1238              		.file 4 "C:/msys64/mingw64/arm-none-eabi/include/sys/_stdint.h"
- 1239              		.file 5 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
- 1240              		.file 6 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h"
- 1241              		.file 7 "C:/msys64/mingw64/lib/gcc/arm-none-eabi/13.3.0/include/stddef.h"
- 1242              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_can.h"
- 1243              		.file 9 "Inc/can.h"
- 1244              		.file 10 "bsp/can/bsp_can.h"
- 1245              		.file 11 "Middlewares/ST/ARM/DSP/Include/arm_math_types.h"
- 1246              		.file 12 "modules/algorithm/controller.h"
- 1247              		.file 13 "modules/motor/motor_def.h"
- 1248              		.file 14 "modules/daemon/daemon.h"
- 1249              		.file 15 "modules/motor/LKmotor/LK_motor.h"
- 1250              		.file 16 "modules/master_machine/master_process.h"
- 1251              		.file 17 "application/robot_def.h"
- 1252              		.file 18 "modules/motor/DJImotor/dji_motor.h"
- 1253              		.file 19 "modules/super_cap/super_cap.h"
- 1254              		.file 20 "modules/light_gate/light_gate.h"
- 1255              		.file 21 "modules/message_center/message_center.h"
- 1256              		.file 22 "modules/referee/referee_protocol.h"
- 1257              		.file 23 "modules/referee/rm_referee.h"
- 1258              		.file 24 "application/chassis/chassis.h"
- 1259              		.file 25 "modules/Math/drv_math.h"
- 1260              		.file 26 "C:/msys64/mingw64/arm-none-eabi/include/math.h"
- 1261              		.file 27 "C:/msys64/mingw64/arm-none-eabi/include/stdlib.h"
- 1262              		.file 28 "<built-in>"
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 40
+ 1228 0004 0400     		.short	4
+ 1229 0006 0000     		.space	2
+ 1230              	.LC1:
+ 1231 0008 00080240 		.word	1073874944
+ 1232 000c 0800     		.short	8
+ 1233 000e 0000     		.space	2
+ 1234              		.text
+ 1235              	.Letext0:
+ 1236              		.file 3 "C:/msys64/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 1237              		.file 4 "C:/msys64/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 1238              		.file 5 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 1239              		.file 6 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h"
+ 1240              		.file 7 "C:/msys64/mingw64/lib/gcc/arm-none-eabi/13.3.0/include/stddef.h"
+ 1241              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_can.h"
+ 1242              		.file 9 "Inc/can.h"
+ 1243              		.file 10 "bsp/can/bsp_can.h"
+ 1244              		.file 11 "Middlewares/ST/ARM/DSP/Include/arm_math_types.h"
+ 1245              		.file 12 "modules/algorithm/controller.h"
+ 1246              		.file 13 "modules/motor/motor_def.h"
+ 1247              		.file 14 "modules/daemon/daemon.h"
+ 1248              		.file 15 "modules/motor/LKmotor/LK_motor.h"
+ 1249              		.file 16 "modules/master_machine/master_process.h"
+ 1250              		.file 17 "application/robot_def.h"
+ 1251              		.file 18 "modules/motor/DJImotor/dji_motor.h"
+ 1252              		.file 19 "modules/super_cap/super_cap.h"
+ 1253              		.file 20 "modules/light_gate/light_gate.h"
+ 1254              		.file 21 "modules/message_center/message_center.h"
+ 1255              		.file 22 "modules/referee/referee_protocol.h"
+ 1256              		.file 23 "modules/referee/rm_referee.h"
+ 1257              		.file 24 "application/chassis/chassis.h"
+ 1258              		.file 25 "modules/Math/drv_math.h"
+ 1259              		.file 26 "C:/msys64/mingw64/arm-none-eabi/include/math.h"
+ 1260              		.file 27 "C:/msys64/mingw64/arm-none-eabi/include/stdlib.h"
+ 1261              		.file 28 "<built-in>"
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 40
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 chassis.c
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:21     .text.EstimateSpeed:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:26     .text.EstimateSpeed:00000000 EstimateSpeed
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:84     .text.EstimateSpeed:00000038 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1148   .bss.chassis_velocity:00000000 chassis_velocity
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1172   .bss.motor_wheel:00000000 motor_wheel
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:91     .text.SteerMotorSetZeroPoint:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:96     .text.SteerMotorSetZeroPoint:00000000 SteerMotorSetZeroPoint
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:171    .text.SteerMotorSetZeroPoint:00000040 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:176    .text.Steer_Motor_Kinematics_Nearest_Transposition:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:181    .text.Steer_Motor_Kinematics_Nearest_Transposition:00000000 Steer_Motor_Kinematics_Nearest_Transposition
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:289    .text.Steer_Motor_Kinematics_Nearest_Transposition:00000088 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1166   .bss.motor_steer:00000000 motor_steer
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:298    .text.Kinematics_Inverse_Calculate:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:303    .text.Kinematics_Inverse_Calculate:00000000 Kinematics_Inverse_Calculate
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:476    .text.Kinematics_Inverse_Calculate:000000b0 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1197   .rodata.Wheel_To_Core_Distance:00000000 Wheel_To_Core_Distance
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1190   .rodata.Wheel_Azimuth:00000000 Wheel_Azimuth
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:488    .text.LimitChassisOutput:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:493    .text.LimitChassisOutput:00000000 LimitChassisOutput
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:547    .text.LimitChassisOutput:00000030 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:553    .rodata.ChassisInit.str1.4:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:560    .text.ChassisInit:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:566    .text.ChassisInit:00000000 ChassisInit
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:812    .text.ChassisInit:00000170 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1178   .bss.cap:00000000 cap
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1160   .bss.light_gate_l:00000000 light_gate_l
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1154   .bss.light_gate_r:00000000 light_gate_r
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1216   .bss.chassis_sub:00000000 chassis_sub
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1222   .bss.chassis_pub:00000000 chassis_pub
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:832    .text.ChassisTask:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:838    .text.ChassisTask:00000000 ChassisTask
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1115   .text.ChassisTask:00000174 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1210   .bss.chassis_cmd_recv:00000000 chassis_cmd_recv
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1184   .bss.ui_data:00000000 ui_data
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1142   .bss.cos_theta.1:00000000 cos_theta.1
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1136   .bss.sin_theta.0:00000000 sin_theta.0
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1204   .bss.chassis_feedback_data:00000000 chassis_feedback_data
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1133   .bss.sin_theta.0:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1139   .bss.cos_theta.1:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1145   .bss.chassis_velocity:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1151   .bss.light_gate_r:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1157   .bss.light_gate_l:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1163   .bss.motor_steer:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1169   .bss.motor_wheel:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1175   .bss.cap:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1181   .bss.ui_data:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1187   .rodata.Wheel_Azimuth:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1194   .rodata.Wheel_To_Core_Distance:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1201   .bss.chassis_feedback_data:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1207   .bss.chassis_cmd_recv:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1213   .bss.chassis_sub:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1219   .bss.chassis_pub:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s:1225   .rodata:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:21     .text.EstimateSpeed:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:26     .text.EstimateSpeed:00000000 EstimateSpeed
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:84     .text.EstimateSpeed:00000038 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1147   .bss.chassis_velocity:00000000 chassis_velocity
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1171   .bss.motor_wheel:00000000 motor_wheel
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:91     .text.SteerMotorSetZeroPoint:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:96     .text.SteerMotorSetZeroPoint:00000000 SteerMotorSetZeroPoint
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:167    .text.SteerMotorSetZeroPoint:00000038 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:172    .text.Steer_Motor_Kinematics_Nearest_Transposition:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:177    .text.Steer_Motor_Kinematics_Nearest_Transposition:00000000 Steer_Motor_Kinematics_Nearest_Transposition
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:285    .text.Steer_Motor_Kinematics_Nearest_Transposition:00000088 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1165   .bss.motor_steer:00000000 motor_steer
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:294    .text.Kinematics_Inverse_Calculate:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:299    .text.Kinematics_Inverse_Calculate:00000000 Kinematics_Inverse_Calculate
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:472    .text.Kinematics_Inverse_Calculate:000000b0 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1196   .rodata.Wheel_To_Core_Distance:00000000 Wheel_To_Core_Distance
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1189   .rodata.Wheel_Azimuth:00000000 Wheel_Azimuth
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:484    .text.LimitChassisOutput:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:489    .text.LimitChassisOutput:00000000 LimitChassisOutput
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:543    .text.LimitChassisOutput:00000030 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:549    .rodata.ChassisInit.str1.4:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:556    .text.ChassisInit:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:562    .text.ChassisInit:00000000 ChassisInit
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:797    .text.ChassisInit:00000160 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1177   .bss.cap:00000000 cap
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1159   .bss.light_gate_l:00000000 light_gate_l
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1153   .bss.light_gate_r:00000000 light_gate_r
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1215   .bss.chassis_sub:00000000 chassis_sub
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1221   .bss.chassis_pub:00000000 chassis_pub
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:817    .text.ChassisTask:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:823    .text.ChassisTask:00000000 ChassisTask
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1112   .text.ChassisTask:00000188 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1209   .bss.chassis_cmd_recv:00000000 chassis_cmd_recv
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1183   .bss.ui_data:00000000 ui_data
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1141   .bss.cos_theta.1:00000000 cos_theta.1
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1135   .bss.sin_theta.0:00000000 sin_theta.0
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1203   .bss.chassis_feedback_data:00000000 chassis_feedback_data
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1132   .bss.sin_theta.0:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1138   .bss.cos_theta.1:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1144   .bss.chassis_velocity:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1150   .bss.light_gate_r:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1156   .bss.light_gate_l:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1162   .bss.motor_steer:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1168   .bss.motor_wheel:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1174   .bss.cap:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1180   .bss.ui_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1186   .rodata.Wheel_Azimuth:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1193   .rodata.Wheel_To_Core_Distance:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1200   .bss.chassis_feedback_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1206   .bss.chassis_cmd_recv:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1212   .bss.chassis_sub:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1218   .bss.chassis_pub:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s:1224   .rodata:00000000 $d
 
 UNDEFINED SYMBOLS
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccPpXjSf.s 			page 41
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccxIBKMS.s 			page 41
 
 
-DJIMotorEnable
 LightGateTask
 DJIMotorSetRef
 DJIMotorStop
@@ -2390,6 +2398,7 @@ hcan1
 SubGetMessage
 LKMotorStop
 LKMotorEnable
+DJIMotorEnable
 DJIMotorOuterLoop
 arm_cos_f32
 PubPushMessage

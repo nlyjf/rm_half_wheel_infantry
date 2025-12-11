@@ -193,7 +193,7 @@ static void SteerMotorSetZeroPoint(Motor_Steer_s *steer_motor, LightGateInstance
         break;
     }
 }
-static void SteerMotorSetZeroPoint_both()
+static uint8_t SteerMotorSetZeroPoint_both()
 {
     uint8_t flag = STEER_CALIB_NONE;
     uint8_t gate_l_change_state = GATE_NONE;

@@ -85,9 +85,9 @@ build/gimbal.o: application/gimbal/gimbal.c application/gimbal/gimbal.h \
  Middlewares/Third_Party/SEGGER/RTT/../Config/SEGGER_RTT_Conf.h \
  Middlewares/Third_Party/SEGGER/Config/SEGGER_RTT_Conf.h \
  modules/motor/motor_def.h modules/daemon/daemon.h \
- modules/message_center/message_center.h modules/general_def.h \
- modules/BMI088/bmi088.h bsp/spi/bsp_spi.h Inc/spi.h Inc/gpio.h \
- bsp/gpio/bsp_gpio.h bsp/pwm/bsp_pwm.h Inc/tim.h \
+ modules/motor/RSmotor/rs_motor.h modules/message_center/message_center.h \
+ modules/general_def.h modules/BMI088/bmi088.h bsp/spi/bsp_spi.h \
+ Inc/spi.h Inc/gpio.h bsp/gpio/bsp_gpio.h bsp/pwm/bsp_pwm.h Inc/tim.h \
  modules/motor/JZmotor/jz_motor.h application/vision/vision.h
 application/gimbal/gimbal.h:
 application/robot_def.h:
@@ -188,6 +188,7 @@ Middlewares/Third_Party/SEGGER/RTT/../Config/SEGGER_RTT_Conf.h:
 Middlewares/Third_Party/SEGGER/Config/SEGGER_RTT_Conf.h:
 modules/motor/motor_def.h:
 modules/daemon/daemon.h:
+modules/motor/RSmotor/rs_motor.h:
 modules/message_center/message_center.h:
 modules/general_def.h:
 modules/BMI088/bmi088.h:
