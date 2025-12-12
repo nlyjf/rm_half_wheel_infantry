@@ -37,21 +37,21 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 70, // 80  10
-                .Ki = 5,   //5
-                .Kd = 1,    //5
+                .Kp = 0.01, 
+                .Ki = 0,  
+                .Kd = 0,   
                 .DeadBand = 0.1,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 100,
                 .MaxOut = 500,
             },
             .speed_PID = {
-                .Kp = 60,  // 50
-                .Ki = 100, // 200
+                .Kp = 0.01,  // 
+                .Ki = 0, // 
                 .Kd = 0,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-                .IntegralLimit = 3000,
-                .MaxOut = 20000,
+                .IntegralLimit = 5.5,
+                .MaxOut = 5.5,
             },
             .other_angle_feedback_ptr = &gimba_IMU_data->YawTotalAngle,
             // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
@@ -61,7 +61,7 @@ void GimbalInit()
             .angle_feedback_source = MOTOR_FEED,//OTHER_FEED
             .speed_feedback_source = MOTOR_FEED,//OTHER_FEED
             .outer_loop_type = ANGLE_LOOP,
-            .close_loop_type = ANGLE_LOOP | SPEED_LOOP,
+            .close_loop_type = SPEED_LOOP | ANGLE_LOOP,
             .motor_reverse_flag = MOTOR_DIRECTION_REVERSE,//MOTOR_DIRECTION_NORMAL 修改
         },
         .motor_type = RS05,
@@ -120,7 +120,8 @@ void GimbalTask()
     SubGetMessage(gimbal_sub, &gimbal_cmd_recv);
 
     RSMotorEnable(yaw_motor);
-    RSMotorSetRef(yaw_motor, 1);
+    RSMotorSetRef(yaw_motor, 360.0f);
+
     // // @todo:现在已不再需要电机反馈,实际上可以始终使用IMU的姿态数据来作为云台的反馈,yaw电机的offset只是用来跟随底盘
     // // 根据控制模式进行电机反馈切换和过渡,视觉模式在robot_cmd模块就已经设置好,gimbal只看yaw_ref和pitch_ref
     // switch (gimbal_cmd_recv.gimbal_mode)

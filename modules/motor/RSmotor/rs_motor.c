@@ -51,11 +51,16 @@ static void DecodeRSMotor(CANInstance *motor_can)
     measure->last_position = measure->position;
     // 解析角度 (Byte1-2)
     tmp = (uint16_t)((rxbuff[1] << 8) | rxbuff[2]);
-    measure->position = uint_to_float(tmp, RS_P_MIN, RS_P_MAX, 16);
-
+    measure->position = uint_to_float(tmp, RS_P_MIN, RS_P_MAX, 16) * RAD_2_DEGREE;
+    // 将角度规范化到 [-180, 180] 范围内
+    if(measure->position > 180.0f) 
+        measure->position -= 360.0f;
+    else if(measure->position < -180.0f) 
+        measure->position += 360.0f;
+        
     // 解析速度 (Byte3 和 Byte4[7-4])
     tmp = (uint16_t)((rxbuff[3] << 4) | (rxbuff[4] >> 4));
-    measure->velocity = uint_to_float(tmp, RS_V_MIN, RS_V_MAX, 12);
+    measure->velocity = uint_to_float(tmp, RS_V_MIN, RS_V_MAX, 12) *RAD_2_DEGREE;
 
     // 解析扭矩 (Byte4[3-0] 和 Byte5)
     tmp = (uint16_t)(((rxbuff[4] & 0x0F) << 8) | rxbuff[5]);
@@ -196,7 +201,7 @@ void RSMotorTask(void const *argument)
         if (setting->motor_reverse_flag == MOTOR_DIRECTION_REVERSE)
             pid_ref *= -1;
 
-        if ((setting->close_loop_type == (ANGLE_LOOP | SPEED_LOOP)) && setting->outer_loop_type == ANGLE_LOOP)
+        if ((setting->close_loop_type == ANGLE_AND_SPEED_LOOP) && setting->outer_loop_type == ANGLE_LOOP)
         {
             if (setting->angle_feedback_source == OTHER_FEED)
                 pid_measure = *motor->motor_controller.other_angle_feedback_ptr;
@@ -216,7 +221,7 @@ void RSMotorTask(void const *argument)
             else
                 pid_measure = measure->velocity;
             // measure单位是rad / s ,ref是angle per sec,统一到angle下计算
-            pid_ref = PIDCalculate(&motor->motor_controller.speed_PID, pid_measure, pid_ref);
+            pid_ref = PIDCalculate(&motor->motor_controller.speed_PID, pid_measure , pid_ref);
         }
 
         if (setting->feedforward_flag & CURRENT_FEEDFORWARD)
