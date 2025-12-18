@@ -45,7 +45,7 @@ static Power_Sampling_Instance *power_sampling;
 static float dt = 0;
 /* 用于自旋变速策略的时间变量 */
 static float t=0.3;
-static const float find_zero_speed=10;
+static const float find_zero_speed=0.1;
 static Chassis_Velocity_s chassis_velocity;
 /* 私有函数计算的中介变量,设为静态避免参数传递的开销 */
 
@@ -76,8 +76,8 @@ void ChassisInit()
                 .MaxOut = 16,384,
             },
             .speed_PID = {
-                .Kp = 8, // 4.5
-                .Ki = 5,  // 0
+                .Kp = 0.1, // 4.5
+                .Ki = 0,  // 0
                 .Kd = 0,  // 0
                 .IntegralLimit = 0,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
@@ -96,7 +96,7 @@ void ChassisInit()
             .angle_feedback_source = MOTOR_FEED,
             .speed_feedback_source = MOTOR_FEED,
             .outer_loop_type = SPEED_LOOP,
-            .close_loop_type = ANGLE_LOOP | SPEED_LOOP | CURRENT_LOOP,
+            .close_loop_type =SPEED_LOOP | CURRENT_LOOP,
             
         },
         .motor_type = M3508,
@@ -134,6 +134,7 @@ void ChassisInit()
         motor_steer_config.can_init_config.tx_id = i + 1;
         motor_steer_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_NORMAL;
         motor_steer[i]->motor = DJIMotorInit(&motor_steer_config);
+        motor_steer[i]->find_zero_flag = 0;
         motor_wheel[i] = (Motor_Wheel_s *)malloc(sizeof(Motor_Wheel_s));
         motor_wheel_config.can_init_config.tx_id = i + 1;
         motor_wheel_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_NORMAL;
@@ -186,6 +187,7 @@ static void SteerFindZero()
         }
         else if(LightGateUpdate(light_gate[i])==1)//遮挡到未遮挡
         {
+            motor_steer[i]->motor->measure.total_round =0;
             motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.angle_single_round;
             motor_steer[i]->motor->motor_settings.outer_loop_type=ANGLE_LOOP;
             DJIMotorSetRef(motor_steer[i]->motor,motor_steer[i]->zero_angle);
@@ -193,6 +195,7 @@ static void SteerFindZero()
         }
         else
         {
+            motor_steer[i]->motor->measure.total_round =0;
             motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.angle_single_round;
             motor_steer[i]->motor->motor_settings.outer_loop_type=ANGLE_LOOP;
             DJIMotorSetRef(motor_steer[i]->motor,motor_steer[i]->zero_angle);
@@ -206,6 +209,7 @@ static void SteerFindZero()
         }
         else if(LightGateUpdate(light_gate[i])==1)//遮挡到未遮挡
         {
+            motor_steer[i]->motor->measure.total_round =0;
             motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.angle_single_round;
             motor_steer[i]->motor->motor_settings.outer_loop_type=ANGLE_LOOP;
             DJIMotorSetRef(motor_steer[i]->motor,motor_steer[i]->zero_angle);
@@ -213,6 +217,7 @@ static void SteerFindZero()
         }
         else
         {
+            motor_steer[i]->motor->measure.total_round =0;
             motor_steer[i]->zero_angle=motor_steer[i]->motor->measure.angle_single_round;
             motor_steer[i]->motor->motor_settings.outer_loop_type=ANGLE_LOOP;
             DJIMotorSetRef(motor_steer[i]->motor,motor_steer[i]->zero_angle);
@@ -350,10 +355,10 @@ void ChassisTask()
         DJIMotorEnable(motor_steer[left]-> motor);
         DJIMotorEnable(motor_steer[right]->motor);
     }
-    if( motor_steer[left]->find_zero_flag==true &&motor_steer[right]->find_zero_flag==true)
+    if( motor_steer[left]->find_zero_flag==false )//&&motor_steer[right]->find_zero_flag==true
     {
-        DJIMotorEnable(motor_steer[left]-> motor);
-        DJIMotorEnable(motor_steer[right]->motor);
+        // DJIMotorEnable(motor_steer[left]-> motor);
+        // DJIMotorEnable(motor_steer[right]->motor);
         chassis_cmd_recv.chassis_mode=CHASSIS_FIND_ZERO;
     }
     // 根据控制模式设定旋转速度

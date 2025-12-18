@@ -67,10 +67,6 @@ void Error_Handler(void);
 #define LED_G_GPIO_Port GPIOH
 #define LED_B_Pin GPIO_PIN_10
 #define LED_B_GPIO_Port GPIOH
-#define light_gate_l_Pin GPIO_PIN_2
-#define light_gate_l_GPIO_Port GPIOC
-#define light_gate_r_Pin GPIO_PIN_3
-#define light_gate_r_GPIO_Port GPIOC
 #define BUZZER_Pin GPIO_PIN_14
 #define BUZZER_GPIO_Port GPIOD
 #define KEY_Pin GPIO_PIN_0
@@ -80,11 +76,15 @@ void Error_Handler(void);
 #define INT_ACC_Pin GPIO_PIN_4
 #define INT_ACC_GPIO_Port GPIOC
 #define INT_ACC_EXTI_IRQn EXTI4_IRQn
+#define light_gate_r_Pin GPIO_PIN_13
+#define light_gate_r_GPIO_Port GPIOE
 #define INT_GYRO_Pin GPIO_PIN_5
 #define INT_GYRO_GPIO_Port GPIOC
 #define INT_GYRO_EXTI_IRQn EXTI9_5_IRQn
 #define SERVO_Pin GPIO_PIN_9
 #define SERVO_GPIO_Port GPIOE
+#define light_gate_l_Pin GPIO_PIN_11
+#define light_gate_l_GPIO_Port GPIOE
 #define CS1_GYRO_Pin GPIO_PIN_0
 #define CS1_GYRO_GPIO_Port GPIOB
 
