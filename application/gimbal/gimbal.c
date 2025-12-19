@@ -37,16 +37,16 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 0.01, 
-                .Ki = 0,  
-                .Kd = 0,   
-                .DeadBand = 0.1,
+                .Kp = 1.5,  //0.5
+                .Ki = 0.1, //0.05
+                .Kd = 0.1,  //0.1 
+                .DeadBand = 0.01 * PI,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-                .IntegralLimit = 100,
-                .MaxOut = 500,
+                .IntegralLimit = 5.5,
+                .MaxOut = 5.5,
             },
             .speed_PID = {
-                .Kp = 0.01,  // 
+                .Kp = 1,  // 
                 .Ki = 0, // 
                 .Kd = 0,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
@@ -120,7 +120,7 @@ void GimbalTask()
     SubGetMessage(gimbal_sub, &gimbal_cmd_recv);
 
     RSMotorEnable(yaw_motor);
-    RSMotorSetRef(yaw_motor, 360.0f);
+    RSMotorSetRef(yaw_motor, PI / 2);
 
     // // @todo:现在已不再需要电机反馈,实际上可以始终使用IMU的姿态数据来作为云台的反馈,yaw电机的offset只是用来跟随底盘
     // // 根据控制模式进行电机反馈切换和过渡,视觉模式在robot_cmd模块就已经设置好,gimbal只看yaw_ref和pitch_ref

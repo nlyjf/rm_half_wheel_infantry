@@ -219,7 +219,7 @@ static void RemoteControlSet()
         gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
     }
-    else if (switch_is_up(rc_data[TEMP].rc.switch_right))
+    else if (switch_is_up(rc_data[TEMP].rc.switch_right)) // 右侧开关状态[上],底盘和云台分离,云台保持不转动
     {
         
          chassis_cmd_send.chassis_mode = CHASSIS_ROTATE;

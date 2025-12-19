@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
   29:application/cmd/robot_cmd.c **** #define MIN_PITCH -30
   30:application/cmd/robot_cmd.c **** #define MAX_YAW 20
   31:application/cmd/robot_cmd.c **** #define MIN_YAW -20
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 2
 
 
   32:application/cmd/robot_cmd.c **** 
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
   86:application/cmd/robot_cmd.c ****     .IntegralLimit = 0.8,
   87:application/cmd/robot_cmd.c ****     .MaxOut = 1.5,
   88:application/cmd/robot_cmd.c ****     .DeadBand = 0.0001,
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 3
 
 
   89:application/cmd/robot_cmd.c **** };
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
   29              		.cfi_startproc
   30              		@ args = 0, pretend = 0, frame = 0
   31              		@ frame_needed = 0, uses_anonymous_args = 0
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 4
 
 
   32              		@ link register save eliminated.
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
   76              		.loc 1 151 47 is_stmt 0 view .LVU18
   77 004c 9FED057A 		vldr.32	s14, .L5+8
   78 0050 77EEC77A 		vsub.f32	s15, s15, s14
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 5
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 5
 
 
   79              		.loc 1 151 39 view .LVU19
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  184:application/cmd/robot_cmd.c ****                     lost_time--;
  185:application/cmd/robot_cmd.c ****                 }
  186:application/cmd/robot_cmd.c ****                 else{
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 6
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 6
 
 
  187:application/cmd/robot_cmd.c ****                     shoot_cmd_send.load_mode = LOAD_STOP;
@@ -353,12 +353,12 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  219:application/cmd/robot_cmd.c ****         gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
  220:application/cmd/robot_cmd.c ****         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
  221:application/cmd/robot_cmd.c ****     }
- 222:application/cmd/robot_cmd.c ****     else if (switch_is_up(rc_data[TEMP].rc.switch_right))
+ 222:application/cmd/robot_cmd.c ****     else if (switch_is_up(rc_data[TEMP].rc.switch_right)) // 右侧开关状态[上],底盘和云�
  120              		.loc 1 222 10 is_stmt 1 view .LVU27
  121              		.loc 1 222 13 is_stmt 0 view .LVU28
  122 000e 012A     		cmp	r2, #1
  123 0010 0ED1     		bne	.L9
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 7
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 7
 
 
  223:application/cmd/robot_cmd.c ****     {
@@ -418,7 +418,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  163 0044 3C4A     		ldr	r2, .L27+4
  164 0046 C2ED017A 		vstr.32	s15, [r2, #4]
  232:application/cmd/robot_cmd.c ****     chassis_cmd_send.vx = 20.0f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 8
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 8
 
 
  165              		.loc 1 232 5 is_stmt 1 view .LVU46
@@ -478,7 +478,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  187              		.loc 1 264 5 view .LVU57
  188              		.loc 1 264 25 is_stmt 0 view .LVU58
  189 0068 B3F90830 		ldrsh	r3, [r3, #8]
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 9
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 9
 
 
  190              		.loc 1 264 8 view .LVU59
@@ -538,7 +538,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  226              		.loc 1 219 37 is_stmt 0 view .LVU75
  227 0096 2949     		ldr	r1, .L27+8
  228 0098 0120     		movs	r0, #1
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 10
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 10
 
 
  229 009a 0873     		strb	r0, [r1, #12]
@@ -598,7 +598,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  267 00e4 F4EEC77A 		vcmpe.f32	s15, s14
  268 00e8 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
  269 00ec 02DD     		ble	.L22
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 11
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 11
 
 
  245:application/cmd/robot_cmd.c ****         }
@@ -658,7 +658,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  307              		.loc 1 260 9 is_stmt 1 view .LVU108
  260:application/cmd/robot_cmd.c ****         LOGERROR("[CMD] emergency stop!");   
  308              		.loc 1 260 34 is_stmt 0 view .LVU109
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 12
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 12
 
 
  309 011e 4A70     		strb	r2, [r1, #1]
@@ -718,7 +718,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  289:application/cmd/robot_cmd.c **** 
  290:application/cmd/robot_cmd.c **** static void Imageroadcontrol()
  291:application/cmd/robot_cmd.c **** {
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 13
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 13
 
 
  292:application/cmd/robot_cmd.c **** 
@@ -778,7 +778,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  346:application/cmd/robot_cmd.c ****         break;
  347:application/cmd/robot_cmd.c ****     default:
  348:application/cmd/robot_cmd.c ****         shoot_cmd_send.shoot_rate=14;
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 14
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 14
 
 
  349:application/cmd/robot_cmd.c ****         ui_data.shoot_rate=14;
@@ -838,7 +838,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  403:application/cmd/robot_cmd.c ****         gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
  404:application/cmd/robot_cmd.c ****         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
  405:application/cmd/robot_cmd.c ****         break;
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 15
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 15
 
 
  406:application/cmd/robot_cmd.c ****     default:
@@ -898,7 +898,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  460:application/cmd/robot_cmd.c **** {
  461:application/cmd/robot_cmd.c ****     chassis_cmd_send.vy =  -(rc_data[TEMP].key[KEY_PRESS].d * 3000 - rc_data[TEMP].key[KEY_PRESS].a
  462:application/cmd/robot_cmd.c ****     chassis_cmd_send.vx = (rc_data[TEMP].key[KEY_PRESS].w * 3000 - rc_data[TEMP].key[KEY_PRESS].s *
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 16
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 16
 
 
  463:application/cmd/robot_cmd.c ****     gimbal_cmd_send.yaw += (float)rc_data[TEMP].mouse.x / 660 * 1;
@@ -958,7 +958,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  517:application/cmd/robot_cmd.c ****     }
  518:application/cmd/robot_cmd.c ****     switch (rc_data[TEMP].key_count[KEY_PRESS][Key_C] % 4) // C键设置底盘速度
  519:application/cmd/robot_cmd.c ****     {
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 17
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 17
 
 
  520:application/cmd/robot_cmd.c ****     case 0:
@@ -1018,7 +1018,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  574:application/cmd/robot_cmd.c ****     {
  575:application/cmd/robot_cmd.c ****     case 0:
  576:application/cmd/robot_cmd.c ****         robot_state = ROBOT_READY;
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 18
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 18
 
 
  577:application/cmd/robot_cmd.c ****         shoot_cmd_send.shoot_mode = SHOOT_ON;
@@ -1078,7 +1078,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  631:application/cmd/robot_cmd.c ****     if (switch_is_mid(rc_data[TEMP].rc.switch_left))
  632:application/cmd/robot_cmd.c ****     {
  633:application/cmd/robot_cmd.c ****         robot_state = ROBOT_READY;
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 19
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 19
 
 
  634:application/cmd/robot_cmd.c ****         // chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
@@ -1138,7 +1138,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  381 001c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
  382              		.loc 1 657 12 view .LVU129
  383 001e 012B     		cmp	r3, #1
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 20
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 20
 
 
  384 0020 02D0     		beq	.L29
@@ -1198,7 +1198,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  420              		.section	.text.RobotCMDInit,"ax",%progbits
  421              		.align	1
  422              		.global	RobotCMDInit
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 21
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 21
 
 
  423              		.syntax unified
@@ -1258,7 +1258,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  466 0024 1C48     		ldr	r0, .L36+28
  467 0026 FFF7FEFF 		bl	PubRegister
  468              	.LVL3:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 22
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 22
 
 
  109:application/cmd/robot_cmd.c ****     gimbal_feed_sub = SubRegister("gimbal_feed", sizeof(Gimbal_Upload_Data_s));
@@ -1318,7 +1318,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  116:application/cmd/robot_cmd.c **** #endif // ONE_BOARD
  509              		.loc 1 116 24 is_stmt 0 view .LVU159
  510 005e 0121     		movs	r1, #1
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 23
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 23
 
 
  511 0060 1748     		ldr	r0, .L36+68
@@ -1378,7 +1378,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  557              	.LFE281:
  559              		.section	.text.RobotCMDTask,"ax",%progbits
  560              		.align	1
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 24
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 24
 
 
  561              		.global	RobotCMDTask
@@ -1438,7 +1438,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  599 0024 FFF7FEFF 		bl	UpdateControlMode
  600              	.LVL13:
  681:application/cmd/robot_cmd.c ****     // if(imageRoad_rc[TEMP].rc.mode_sw==1 ||imageRoad_rc[TEMP].rc.mode_sw==0)
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 25
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 25
 
 
  682:application/cmd/robot_cmd.c ****     // {
@@ -1498,7 +1498,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  714:application/cmd/robot_cmd.c ****     //     // shoot_cmd_send.shoot_rate = 8;
  715:application/cmd/robot_cmd.c ****     //     // shoot_cmd_send.bullet_speed = 15;
  716:application/cmd/robot_cmd.c ****     //     // }
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 26
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 26
 
 
  717:application/cmd/robot_cmd.c ****     // }
@@ -1558,7 +1558,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  694:application/cmd/robot_cmd.c ****     }
  651              		.loc 1 694 30 is_stmt 0 view .LVU189
  652 0078 094B     		ldr	r3, .L49+24
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 27
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 27
 
 
  653 007a 83ED017A 		vstr.32	s14, [r3, #4]
@@ -1618,7 +1618,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  711 0014 07       		.byte	7
  712 0015 000000   		.space	3
  713 0018 CDCC4C3F 		.word	1061997773
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 28
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 28
 
 
  714 001c 00000000 		.space	108
@@ -1678,7 +1678,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  778              	shoot_cmd_send:
  779 0000 00000000 		.space	10
  779      00000000 
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 29
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 29
 
 
  779      0000
@@ -1738,7 +1738,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  842              		.align	2
  845              	chassis_fetch_data:
  846 0000 00       		.space	1
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 30
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 30
 
 
  847              		.section	.bss.chassis_cmd_send,"aw",%nobits
@@ -1785,84 +1785,84 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 1
  890              		.file 25 "modules/referee/rm_referee.h"
  891              		.file 26 "modules/referee/imageRoad.h"
  892              		.file 27 "modules/referee/referee_task.h"
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 31
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 31
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 robot_cmd.c
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:21     .text.CalcOffsetAngle:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:26     .text.CalcOffsetAngle:00000000 CalcOffsetAngle
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:87     .text.CalcOffsetAngle:0000005c $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:796    .bss.gimbal_fetch_data:00000000 gimbal_fetch_data
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:684    .bss.angle.0:00000000 angle.0
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:851    .bss.chassis_cmd_send:00000000 chassis_cmd_send
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:96     .text.RemoteControlSet:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:101    .text.RemoteControlSet:00000000 RemoteControlSet
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:332    .text.RemoteControlSet:00000134 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:839    .bss.rc_data:00000000 rc_data
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:802    .bss.gimbal_cmd_send:00000000 gimbal_cmd_send
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:820    .bss.ui_data:00000000 ui_data
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:778    .bss.shoot_cmd_send:00000000 shoot_cmd_send
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:766    .bss.robot_state:00000000 robot_state
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:344    .text.UpdateControlMode:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:349    .text.UpdateControlMode:00000000 UpdateControlMode
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:396    .text.UpdateControlMode:0000002c $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:761    .bss.gimbal_control_mode:00000000 gimbal_control_mode
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:402    .rodata.RobotCMDInit.str1.4:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:421    .text.RobotCMDInit:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:427    .text.RobotCMDInit:00000000 RobotCMDInit
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:535    .text.RobotCMDInit:0000007c $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:832    .bss.imageRoad_rc:00000000 imageRoad_rc
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:826    .bss.referee_data:00000000 referee_data
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:814    .bss.gimbal_cmd_pub:00000000 gimbal_cmd_pub
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:808    .bss.gimbal_feed_sub:00000000 gimbal_feed_sub
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:790    .bss.shoot_cmd_pub:00000000 shoot_cmd_pub
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:784    .bss.shoot_feed_sub:00000000 shoot_feed_sub
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:863    .bss.chassis_cmd_pub:00000000 chassis_cmd_pub
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:857    .bss.chassis_feed_sub:00000000 chassis_feed_sub
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:560    .text.RobotCMDTask:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:566    .text.RobotCMDTask:00000000 RobotCMDTask
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:663    .text.RobotCMDTask:00000088 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:845    .bss.chassis_fetch_data:00000000 chassis_fetch_data
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:772    .bss.shoot_fetch_data:00000000 shoot_fetch_data
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:681    .bss.angle.0:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:691    .bss.bmi088_data:00000000 bmi088_data
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:688    .bss.bmi088_data:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:698    .bss.bmi088_test:00000000 bmi088_test
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:695    .bss.bmi088_test:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:705    .data.Vision_PID_pitch:00000000 Vision_PID_pitch
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:702    .data.Vision_PID_pitch:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:720    .data.Vision_PID_yaw:00000000 Vision_PID_yaw
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:717    .data.Vision_PID_yaw:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:735    .bss.rxpack:00000000 rxpack
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:732    .bss.rxpack:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:742    .bss.lost_time:00000000 lost_time
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:739    .bss.lost_time:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:749    .bss.shoot_mode_vision:00000000 shoot_mode_vision
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:746    .bss.shoot_mode_vision:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:756    .bss.flag_vision_:00000000 flag_vision_
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:753    .bss.flag_vision_:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:762    .bss.gimbal_control_mode:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:767    .bss.robot_state:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:769    .bss.shoot_fetch_data:00000000 $d
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s 			page 32
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:21     .text.CalcOffsetAngle:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:26     .text.CalcOffsetAngle:00000000 CalcOffsetAngle
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:87     .text.CalcOffsetAngle:0000005c $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:796    .bss.gimbal_fetch_data:00000000 gimbal_fetch_data
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:684    .bss.angle.0:00000000 angle.0
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:851    .bss.chassis_cmd_send:00000000 chassis_cmd_send
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:96     .text.RemoteControlSet:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:101    .text.RemoteControlSet:00000000 RemoteControlSet
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:332    .text.RemoteControlSet:00000134 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:839    .bss.rc_data:00000000 rc_data
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:802    .bss.gimbal_cmd_send:00000000 gimbal_cmd_send
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:820    .bss.ui_data:00000000 ui_data
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:778    .bss.shoot_cmd_send:00000000 shoot_cmd_send
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:766    .bss.robot_state:00000000 robot_state
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:344    .text.UpdateControlMode:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:349    .text.UpdateControlMode:00000000 UpdateControlMode
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:396    .text.UpdateControlMode:0000002c $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:761    .bss.gimbal_control_mode:00000000 gimbal_control_mode
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:402    .rodata.RobotCMDInit.str1.4:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:421    .text.RobotCMDInit:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:427    .text.RobotCMDInit:00000000 RobotCMDInit
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:535    .text.RobotCMDInit:0000007c $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:832    .bss.imageRoad_rc:00000000 imageRoad_rc
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:826    .bss.referee_data:00000000 referee_data
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:814    .bss.gimbal_cmd_pub:00000000 gimbal_cmd_pub
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:808    .bss.gimbal_feed_sub:00000000 gimbal_feed_sub
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:790    .bss.shoot_cmd_pub:00000000 shoot_cmd_pub
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:784    .bss.shoot_feed_sub:00000000 shoot_feed_sub
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:863    .bss.chassis_cmd_pub:00000000 chassis_cmd_pub
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:857    .bss.chassis_feed_sub:00000000 chassis_feed_sub
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:560    .text.RobotCMDTask:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:566    .text.RobotCMDTask:00000000 RobotCMDTask
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:663    .text.RobotCMDTask:00000088 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:845    .bss.chassis_fetch_data:00000000 chassis_fetch_data
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:772    .bss.shoot_fetch_data:00000000 shoot_fetch_data
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:681    .bss.angle.0:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:691    .bss.bmi088_data:00000000 bmi088_data
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:688    .bss.bmi088_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:698    .bss.bmi088_test:00000000 bmi088_test
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:695    .bss.bmi088_test:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:705    .data.Vision_PID_pitch:00000000 Vision_PID_pitch
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:702    .data.Vision_PID_pitch:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:720    .data.Vision_PID_yaw:00000000 Vision_PID_yaw
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:717    .data.Vision_PID_yaw:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:735    .bss.rxpack:00000000 rxpack
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:732    .bss.rxpack:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:742    .bss.lost_time:00000000 lost_time
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:739    .bss.lost_time:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:749    .bss.shoot_mode_vision:00000000 shoot_mode_vision
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:746    .bss.shoot_mode_vision:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:756    .bss.flag_vision_:00000000 flag_vision_
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:753    .bss.flag_vision_:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:762    .bss.gimbal_control_mode:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:767    .bss.robot_state:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:769    .bss.shoot_fetch_data:00000000 $d
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s 			page 32
 
 
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:775    .bss.shoot_cmd_send:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:781    .bss.shoot_feed_sub:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:787    .bss.shoot_cmd_pub:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:793    .bss.gimbal_fetch_data:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:799    .bss.gimbal_cmd_send:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:805    .bss.gimbal_feed_sub:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:811    .bss.gimbal_cmd_pub:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:817    .bss.ui_data:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:823    .bss.referee_data:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:829    .bss.imageRoad_rc:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:836    .bss.rc_data:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:842    .bss.chassis_fetch_data:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:848    .bss.chassis_cmd_send:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:854    .bss.chassis_feed_sub:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccU0ZQaD.s:860    .bss.chassis_cmd_pub:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:775    .bss.shoot_cmd_send:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:781    .bss.shoot_feed_sub:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:787    .bss.shoot_cmd_pub:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:793    .bss.gimbal_fetch_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:799    .bss.gimbal_cmd_send:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:805    .bss.gimbal_feed_sub:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:811    .bss.gimbal_cmd_pub:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:817    .bss.ui_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:823    .bss.referee_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:829    .bss.imageRoad_rc:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:836    .bss.rc_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:842    .bss.chassis_fetch_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:848    .bss.chassis_cmd_send:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:854    .bss.chassis_feed_sub:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cceuTZUJ.s:860    .bss.chassis_cmd_pub:00000000 $d
 
 UNDEFINED SYMBOLS
 RemoteControlInit
