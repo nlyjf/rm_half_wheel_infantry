@@ -49,18 +49,21 @@ static void DecodeRSMotor(CANInstance *motor_can)
     DaemonReload(motor->daemon);
 
     measure->last_position = measure->position;
+    // 解析ID
+    motor->measure.id = rxbuff[0];
     // 解析角度 (Byte1-2)
     tmp = (uint16_t)((rxbuff[1] << 8) | rxbuff[2]);
     measure->position = uint_to_float(tmp, RS_P_MIN, RS_P_MAX, 16);
-    // 将角度规范化到 [-π, π] 范围内
-    measure->position = fmodf(measure->position + PI, 2 * PI);
+    // 将角度规范化到 [0, 360] 范围内
+    measure->position = fmodf(measure->position * RAD_2_DEGREE + 360.0f, 360.0f);
     if (measure->position < 0) 
-        measure->position += 2 * PI;
-    measure->position -= PI;
+        measure->position += 360.0f;
+    if (measure->position >= 360.0f)
+        measure->position = 0.0f;
         
     // 解析速度 (Byte3 和 Byte4[7-4])
     tmp = (uint16_t)((rxbuff[3] << 4) | (rxbuff[4] >> 4));
-    measure->velocity = uint_to_float(tmp, RS_V_MIN, RS_V_MAX, 12);
+    measure->velocity = uint_to_float(tmp, RS_V_MIN, RS_V_MAX, 12) * RAD_2_DEGREE;
 
     // 解析扭矩 (Byte4[3-0] 和 Byte5)
     tmp = (uint16_t)(((rxbuff[4] & 0x0F) << 8) | rxbuff[5]);
@@ -158,36 +161,6 @@ void RSMotorOuterLoop(RSMotorInstance *motor, Closeloop_Type_e type)
     motor->motor_settings.outer_loop_type = type;
 }
 
-// @todo 传入MIT模式的5个参数进行控制
-void RSMotorMITControl(RSMotorInstance *motor, float position, float velocity, float kp, float kd, float torque)
-{
-    uint8_t *tx_buff = motor->motor_can_instance->tx_buff;
-    
-    // 限制参数范围
-    LIMIT_MIN_MAX(position, RS_P_MIN, RS_P_MAX);
-    LIMIT_MIN_MAX(velocity, RS_V_MIN, RS_V_MAX);
-    LIMIT_MIN_MAX(kp, 0, RS_KP_MAX);
-    LIMIT_MIN_MAX(kd, 0, RS_KD_MAX);
-    LIMIT_MIN_MAX(torque, RS_T_MIN, RS_T_MAX);
-    
-    // 打包MIT控制数据
-    uint16_t position_uint = float_to_uint(position, RS_P_MIN, RS_P_MAX, 16);
-    uint16_t velocity_uint = float_to_uint(velocity, RS_V_MIN, RS_V_MAX, 12);
-    uint16_t kp_uint = float_to_uint(kp, 0, RS_KP_MAX, 12);
-    uint16_t kd_uint = float_to_uint(kd, 0, RS_KD_MAX, 12);
-    uint16_t torque_uint = float_to_uint(torque, RS_T_MIN, RS_T_MAX, 12);
-    
-    tx_buff[0] = (position_uint >> 8) & 0xFF;
-    tx_buff[1] = position_uint & 0xFF;
-    tx_buff[2] = (velocity_uint >> 4) & 0xFF;
-    tx_buff[3] = ((velocity_uint & 0x0F) << 4) | ((kp_uint >> 8) & 0x0F);
-    tx_buff[4] = kp_uint & 0xFF;
-    tx_buff[5] = (kd_uint >> 4) & 0xFF;
-    tx_buff[6] = ((kd_uint & 0x0F) << 4) | ((torque_uint >> 8) & 0x0F);
-    tx_buff[7] = torque_uint & 0xFF;
-    
-    CANTransmit(motor->motor_can_instance, 1);
-}
 void RSMotorTask(void const *argument)
 {
     float set, pid_measure, pid_ref;
@@ -203,7 +176,7 @@ void RSMotorTask(void const *argument)
         if (setting->motor_reverse_flag == MOTOR_DIRECTION_REVERSE)
             pid_ref *= -1;
 
-        if ((setting->close_loop_type == ANGLE_AND_SPEED_LOOP) && setting->outer_loop_type == ANGLE_LOOP)
+        if ((setting->close_loop_type & ANGLE_LOOP) && setting->outer_loop_type == ANGLE_LOOP)
         {
             if (setting->angle_feedback_source == OTHER_FEED)
                 pid_measure = *motor->motor_controller.other_angle_feedback_ptr;
@@ -213,7 +186,7 @@ void RSMotorTask(void const *argument)
             pid_ref = PIDCalculate(&motor->motor_controller.angle_PID, pid_measure, pid_ref);
         }
 
-        if ((setting->close_loop_type == SPEED_LOOP) && setting->outer_loop_type == SPEED_LOOP)
+        if ((setting->close_loop_type & SPEED_LOOP) && setting->outer_loop_type & (ANGLE_LOOP | SPEED_LOOP))
         {
             if (setting->feedforward_flag & SPEED_FEEDFORWARD)
                 pid_ref += *motor->motor_controller.speed_feedforward_ptr;
@@ -264,6 +237,37 @@ void RSMotorControlInit()
         osThreadDef(task_name, RSMotorTask, osPriorityNormal, 0, 128);
         rs_task_handle[i] = osThreadCreate(osThread(task_name), rs_motor_instance[i]);
     }
+}
+
+// @todo 传入MIT模式的5个参数进行控制
+void RSMotorMITControl(RSMotorInstance *motor, float position, float velocity, float kp, float kd, float torque)
+{
+    uint8_t *tx_buff = motor->motor_can_instance->tx_buff;
+    
+    // 限制参数范围
+    LIMIT_MIN_MAX(position, RS_P_MIN, RS_P_MAX);
+    LIMIT_MIN_MAX(velocity, RS_V_MIN, RS_V_MAX);
+    LIMIT_MIN_MAX(kp, 0, RS_KP_MAX);
+    LIMIT_MIN_MAX(kd, 0, RS_KD_MAX);
+    LIMIT_MIN_MAX(torque, RS_T_MIN, RS_T_MAX);
+    
+    // 打包MIT控制数据
+    uint16_t position_uint = float_to_uint(position, RS_P_MIN, RS_P_MAX, 16);
+    uint16_t velocity_uint = float_to_uint(velocity, RS_V_MIN, RS_V_MAX, 12);
+    uint16_t kp_uint = float_to_uint(kp, 0, RS_KP_MAX, 12);
+    uint16_t kd_uint = float_to_uint(kd, 0, RS_KD_MAX, 12);
+    uint16_t torque_uint = float_to_uint(torque, RS_T_MIN, RS_T_MAX, 12);
+    
+    tx_buff[0] = (position_uint >> 8) & 0xFF;
+    tx_buff[1] = position_uint & 0xFF;
+    tx_buff[2] = (velocity_uint >> 4) & 0xFF;
+    tx_buff[3] = ((velocity_uint & 0x0F) << 4) | ((kp_uint >> 8) & 0x0F);
+    tx_buff[4] = kp_uint & 0xFF;
+    tx_buff[5] = (kd_uint >> 4) & 0xFF;
+    tx_buff[6] = ((kd_uint & 0x0F) << 4) | ((torque_uint >> 8) & 0x0F);
+    tx_buff[7] = torque_uint & 0xFF;
+    
+    CANTransmit(motor->motor_can_instance, 1);
 }
 
 

@@ -79,16 +79,16 @@ build/gimbal.o: application/gimbal/gimbal.c application/gimbal/gimbal.h \
  Middlewares/ST/ARM/DSP/Include/dsp/window_functions.h \
  modules/master_machine/master_process.h bsp/usart/bsp_usart.h \
  modules/master_machine/seasky_protocol.h \
- modules/motor/DJImotor/dji_motor.h bsp/can/bsp_can.h Inc/can.h \
- Inc/main.h modules/algorithm/controller.h bsp/dwt/bsp_dwt.h \
- bsp/log/bsp_log.h Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT.h \
+ modules/motor/RSmotor/rs_motor.h bsp/can/bsp_can.h Inc/can.h Inc/main.h \
+ modules/algorithm/controller.h bsp/dwt/bsp_dwt.h bsp/log/bsp_log.h \
+ Middlewares/Third_Party/SEGGER/RTT/SEGGER_RTT.h \
  Middlewares/Third_Party/SEGGER/RTT/../Config/SEGGER_RTT_Conf.h \
  Middlewares/Third_Party/SEGGER/Config/SEGGER_RTT_Conf.h \
  modules/motor/motor_def.h modules/daemon/daemon.h \
- modules/motor/RSmotor/rs_motor.h modules/message_center/message_center.h \
+ modules/motor/DMmotor/dmmotor.h modules/message_center/message_center.h \
  modules/general_def.h modules/BMI088/bmi088.h bsp/spi/bsp_spi.h \
  Inc/spi.h Inc/gpio.h bsp/gpio/bsp_gpio.h bsp/pwm/bsp_pwm.h Inc/tim.h \
- modules/motor/JZmotor/jz_motor.h application/vision/vision.h
+ application/vision/vision.h modules/encoder/zf_abs_encoder.h
 application/gimbal/gimbal.h:
 application/robot_def.h:
 modules/imu/ins_task.h:
@@ -176,7 +176,7 @@ Middlewares/ST/ARM/DSP/Include/dsp/window_functions.h:
 modules/master_machine/master_process.h:
 bsp/usart/bsp_usart.h:
 modules/master_machine/seasky_protocol.h:
-modules/motor/DJImotor/dji_motor.h:
+modules/motor/RSmotor/rs_motor.h:
 bsp/can/bsp_can.h:
 Inc/can.h:
 Inc/main.h:
@@ -188,7 +188,7 @@ Middlewares/Third_Party/SEGGER/RTT/../Config/SEGGER_RTT_Conf.h:
 Middlewares/Third_Party/SEGGER/Config/SEGGER_RTT_Conf.h:
 modules/motor/motor_def.h:
 modules/daemon/daemon.h:
-modules/motor/RSmotor/rs_motor.h:
+modules/motor/DMmotor/dmmotor.h:
 modules/message_center/message_center.h:
 modules/general_def.h:
 modules/BMI088/bmi088.h:
@@ -198,5 +198,5 @@ Inc/gpio.h:
 bsp/gpio/bsp_gpio.h:
 bsp/pwm/bsp_pwm.h:
 Inc/tim.h:
-modules/motor/JZmotor/jz_motor.h:
 application/vision/vision.h:
+modules/encoder/zf_abs_encoder.h:

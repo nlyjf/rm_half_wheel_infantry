@@ -202,7 +202,19 @@ ENCODERInstance * zf_abs_encoder_Init(SPI_HandleTypeDef *encoder_SPI)
 
 uint8_t zf_abs_encoder_Acquire(void)
 {
+    encoder_instance->measure.last_position = encoder_instance->measure.position;
     encoder_instance->measure.position = encoder_angle_spi();
     encoder_instance->measure.angle = encoder_instance->measure.position *ZF_ENCODER_ECD_TO_DEGREE;
+
+    if (encoder_instance->measure.position - encoder_instance->measure.last_position > 2048)
+    {
+        encoder_instance->measure.total_round--;
+    }
+    else if (encoder_instance->measure.position - encoder_instance->measure.last_position < -2048)
+    {
+        encoder_instance->measure.total_round++;
+    }
+    encoder_instance->measure.total_angle = encoder_instance->measure.angle + encoder_instance->measure.total_round * 360.0f;
+    
     return 1;
 }

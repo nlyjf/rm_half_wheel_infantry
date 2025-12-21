@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s 			page 1
   28:modules/ist8310/ist8310.c ****  *
   29:modules/ist8310/ist8310.c ****  * @param ist 发生中断的IST8310实例
   30:modules/ist8310/ist8310.c ****  */
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s 			page 2
 
 
   31:modules/ist8310/ist8310.c **** static void IST8310Decode(IICInstance *iic)
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s 			page 1
   37:modules/ist8310/ist8310.c ****     for (uint8_t i = 0; i < 3; i++)
   75              		.loc 1 37 33 is_stmt 1 discriminator 3 view .LVU16
   76 0036 0133     		adds	r3, r3, #1
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s 			page 3
 
 
   77              	.LVL5:
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s 			page 1
   49:modules/ist8310/ist8310.c ****     // 先获取IST8310实例的指针(通过gpio实例的父指针id)
   50:modules/ist8310/ist8310.c ****     IST8310Instance *ist_for_transfer = (IST8310Instance *)gpio->id;
  121              		.loc 1 50 5 is_stmt 1 view .LVU22
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s 			page 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s 			page 4
 
 
  122              		.loc 1 50 22 is_stmt 0 view .LVU23
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s 			page 1
  170              	.LCFI5:
  171              		.cfi_def_cfa_offset 28
  172              		.cfi_offset 4, -28
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s 			page 5
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s 			page 5
 
 
  173              		.cfi_offset 5, -24
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s 			page 1
  214              		.loc 1 71 48 is_stmt 0 view .LVU47
  215 0028 2D4B     		ldr	r3, .L18+4
  216 002a AB62     		str	r3, [r5, #40]
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s 			page 6
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s 			page 6
 
 
   72:modules/ist8310/ist8310.c ****     // 分别注册两个GPIO和IIC
@@ -358,7 +358,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s 			page 1
  258 0066 0DF10F02 		add	r2, sp, #15
  259 006a 3146     		mov	r1, r6
  260 006c FFF7FEFF 		bl	IICAccessMem
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s 			page 7
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s 			page 7
 
 
  261              	.LVL24:
@@ -418,7 +418,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s 			page 1
  306 00ba 9DF80F30 		ldrb	r3, [sp, #15]	@ zero_extendqisi2
  307              		.loc 1 93 12 view .LVU74
  308 00be 9A42     		cmp	r2, r3
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s 			page 8
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s 			page 8
 
 
  309 00c0 02D1     		bne	.L13
@@ -478,7 +478,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s 			page 1
  351              	.L18:
  352 00dc 00000000 		.word	IST8310Decode
  353 00e0 00000000 		.word	IST8310StartTransfer
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s 			page 9
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s 			page 9
 
 
  354 00e4 00000000 		.word	ist8310_instance
@@ -513,23 +513,23 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s 			page 1
  388              		.file 14 "C:/msys64/mingw64/arm-none-eabi/include/string.h"
  389              		.file 15 "C:/msys64/mingw64/arm-none-eabi/include/stdlib.h"
  390              		.file 16 "<built-in>"
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s 			page 10
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s 			page 10
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 ist8310.c
-C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s:21     .text.IST8310Decode:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s:26     .text.IST8310Decode:00000000 IST8310Decode
-C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s:95     .text.IST8310Decode:00000044 $d
-C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s:100    .text.IST8310StartTransfer:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s:105    .text.IST8310StartTransfer:00000000 IST8310StartTransfer
-C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s:155    .text.IST8310Init:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s:161    .text.IST8310Init:00000000 IST8310Init
-C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s:352    .text.IST8310Init:000000dc $d
-C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s:372    .bss.ist8310_instance:00000000 ist8310_instance
-C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s:363    .data.ist8310_write_reg_data_error:00000000 ist8310_write_reg_data_error
-C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s:360    .data.ist8310_write_reg_data_error:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\ccG62Bs9.s:369    .bss.ist8310_instance:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s:21     .text.IST8310Decode:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s:26     .text.IST8310Decode:00000000 IST8310Decode
+C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s:95     .text.IST8310Decode:00000044 $d
+C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s:100    .text.IST8310StartTransfer:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s:105    .text.IST8310StartTransfer:00000000 IST8310StartTransfer
+C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s:155    .text.IST8310Init:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s:161    .text.IST8310Init:00000000 IST8310Init
+C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s:352    .text.IST8310Init:000000dc $d
+C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s:372    .bss.ist8310_instance:00000000 ist8310_instance
+C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s:363    .data.ist8310_write_reg_data_error:00000000 ist8310_write_reg_data_error
+C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s:360    .data.ist8310_write_reg_data_error:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\cciiCdWB.s:369    .bss.ist8310_instance:00000000 $d
 
 UNDEFINED SYMBOLS
 IICAccessMem

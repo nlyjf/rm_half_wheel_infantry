@@ -29,9 +29,12 @@
 
 typedef struct
 {
-    float angle;     // 绝对式位置，0-360°
+    float angle;           // 绝对式位置，0-360°
     uint16_t position;     // 绝对式位置，0-4095
+    uint16_t last_position;
 
+    float total_angle;     // 总角度,顺时针为正
+    int32_t total_round;   // 总圈数,顺时针为正
 } ZF_ABS_ENCODER_Data_t;
 
 /* ENCODER实例结构体定义 */

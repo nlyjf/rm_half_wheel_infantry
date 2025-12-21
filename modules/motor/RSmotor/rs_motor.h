@@ -33,19 +33,17 @@ typedef enum {
     RS_CMD_MOTOR_MODE = 0xfc,   // 使能,会响应指令
     RS_CMD_RESET_MODE = 0xfd,   // 停止电机，对外无力
     RS_CMD_ZERO_POSITION = 0xfe, // 将当前的位置设置为编码器零位
-    DM_CMD_CLEAR_ERROR = 0xfb // 清除电机过热错误
+    RS_CMD_CLEAR_ERROR = 0xfb // 清除电机过热错误
 } RSMotor_Mode_e;
  /* RS电机CAN反馈信息*/
 typedef struct
 {
     uint8_t id;                 //电机id
     float last_position;
-    float position;
-    float velocity;
+    float position;            //单圈角度 单位度
+    float velocity;            //角速度   单位rad/s
     float torque;
     float temperature;
-    // uint16_t last_ecd;        // 上一次读取的编码器值
-    // uint16_t ecd;             // 当前编码器值
 
     float angle_single_round; // 单圈角度
     float total_angle;   // 总角度,注意方向
@@ -123,7 +121,7 @@ void RSMotorOuterLoop(RSMotorInstance *motor, Closeloop_Type_e type);
  * 
  * @param motor 电机实例
  */
-void DMMotorCaliEncoder(RSMotorInstance *motor);
+void RSMotorCaliEncoder(RSMotorInstance *motor);
 
 /**
  * @brief 修改电机CAN ID

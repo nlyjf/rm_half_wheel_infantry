@@ -1,17 +1,18 @@
 #include "gimbal.h"
 #include "robot_def.h"
-#include "dji_motor.h"
 #include "rs_motor.h"
+#include "dmmotor.h"
 #include "ins_task.h"
 #include "message_center.h"
 #include "general_def.h"
 #include "bmi088.h"
-#include "jz_motor.h"
 #include "vision.h"
+#include "zf_abs_encoder.h"
 
 static attitude_t *gimba_IMU_data; // 云台IMU数据
 static RSMotorInstance *yaw_motor;
-static DJIMotorInstance *pitch_motor;
+static DMMotorInstance *pitch_down_motor,*pitch_up_motor;
+static ENCODERInstance *zf_abs_encoder;
 float pitch_re,gy_re;
 static Publisher_t *gimbal_pub;                   // 云台应用消息发布者(云台反馈给cmd)
 static Subscriber_t *gimbal_sub;                  // cmd控制消息订阅者
@@ -21,14 +22,10 @@ static Gimbal_Ctrl_Cmd_s gimbal_cmd_recv;         // 来自cmd的控制信息
 static BMI088Instance *bmi088; // 云台IMU
 void GimbalInit()
 {   
-    gimba_IMU_data = INS_Init(); // IMU先初始化,获取姿态数据指针赋给yaw电机的其他数据来源
-    // YAW,can1
-    if((gimba_IMU_data->Pitch)>0 && (gimba_IMU_data->Pitch)<180)
-    pitch_re =abs(gimba_IMU_data->Pitch)-180;
-    else if((gimba_IMU_data->Pitch)<0 && (gimba_IMU_data->Pitch)>-180)
-    pitch_re =180-abs(gimba_IMU_data->Pitch); 
-    gy_re = (gimba_IMU_data->Gyro[0]);
+    gimba_IMU_data = INS_Init();                  // IMU先初始化,获取姿态数据指针赋给yaw电机的其他数据来源
+    zf_abs_encoder = zf_abs_encoder_Init(&hspi2); // 逐飞编码器先初始化,获取编码器数据指针赋给yaw电机的其他数据来源
 
+    // YAW,can1,RS05
     Motor_Init_Config_s yaw_config = {
         .can_init_config = {
             .can_handle = &hcan1,
@@ -37,40 +34,42 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 1.5,  //0.5
-                .Ki = 0.1, //0.05
-                .Kd = 0.1,  //0.1 
-                .DeadBand = 0.01 * PI,
+                .Kp = 4,  
+                .Ki = 1,
+                .Kd = 0.01,  
+                .DeadBand = 0.1,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-                .IntegralLimit = 5.5,
-                .MaxOut = 5.5,
+                .IntegralLimit = 10000,
+                .MaxOut = 15000,
             },
             .speed_PID = {
-                .Kp = 1,  // 
+                .Kp = 0.01,  // 
                 .Ki = 0, // 
                 .Kd = 0,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 5.5,
                 .MaxOut = 5.5,
             },
-            .other_angle_feedback_ptr = &gimba_IMU_data->YawTotalAngle,
+            .other_angle_feedback_ptr = &zf_abs_encoder->measure.total_angle,
             // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
             .other_speed_feedback_ptr = &gimba_IMU_data->Gyro[2],
         },
         .controller_setting_init_config = {
             .angle_feedback_source = MOTOR_FEED,//OTHER_FEED
             .speed_feedback_source = MOTOR_FEED,//OTHER_FEED
-            .outer_loop_type = ANGLE_LOOP,
-            .close_loop_type = SPEED_LOOP | ANGLE_LOOP,
-            .motor_reverse_flag = MOTOR_DIRECTION_REVERSE,//MOTOR_DIRECTION_NORMAL 修改
+            .outer_loop_type = ANGLE_LOOP, //ANGLE_LOOP
+            .close_loop_type = SPEED_LOOP | ANGLE_LOOP, //SPEED_LOOP | ANGLE_LOOP
+            .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_REVERSE 修改
         },
         .motor_type = RS05,
     };
-    // PITCH,can1
-    Motor_Init_Config_s pitch_config = {
+
+    // 下面的PITCH,can2,dm4310p
+    Motor_Init_Config_s pitch_down_config = {
         .can_init_config = {
-            .can_handle = &hcan1,
-            .tx_id = 2,
+            .can_handle = &hcan2,
+            .tx_id = 1,
+            .rx_id = 1,
         },
         .controller_param_init_config = {
             .angle_PID = {
@@ -89,24 +88,66 @@ void GimbalInit()
                 .IntegralLimit = 3000,
                 .MaxOut = 20000,
             },
-            .other_angle_feedback_ptr = &pitch_re,//&gimba_IMU_data->Pitch,//&pitch_re,
+            // .other_angle_feedback_ptr = &pitch_re,//&gimba_IMU_data->Pitch,//&pitch_re,
             // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
             .other_speed_feedback_ptr =&gy_re,//(&gimba_IMU_data->Gyro[0]),//&gy_re,
         },
         .controller_setting_init_config = {
-            .angle_feedback_source = OTHER_FEED,
-            .speed_feedback_source = OTHER_FEED,
+            .angle_feedback_source = MOTOR_FEED,
+            .speed_feedback_source = MOTOR_FEED,
             .outer_loop_type = ANGLE_LOOP,
             .close_loop_type = SPEED_LOOP | ANGLE_LOOP,
             .motor_reverse_flag = MOTOR_DIRECTION_REVERSE,//MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_NORMAL,
             .feedback_reverse_flag=FEEDBACK_DIRECTION_REVERSE,//FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_REVERSE,  //FEEDBACK_DIRECTION_REVERSE
            
         },
-        .motor_type = GM6020,
+        .motor_type = DM4310P,
     };
+
+    // 上面的PITCH,can2,dm4310
+    Motor_Init_Config_s pitch_up_config = {
+        .can_init_config = {
+            .can_handle = &hcan2,
+            .tx_id = 2,
+            .rx_id = 2,
+        },
+        .controller_param_init_config = {
+            .angle_PID = {
+                .Kp = 30, // 50
+                .Ki = 10, //130
+                .Kd = 0.05, //0.05
+                .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
+                .IntegralLimit = 400,
+                .MaxOut = 500,
+            },
+            .speed_PID = {
+                .Kp = 50,  // 50  50  
+                .Ki = 50, // 350  170    初始为50，350，0
+                .Kd = 1,   // 0  0
+                .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
+                .IntegralLimit = 3000,
+                .MaxOut = 20000,
+            },
+            // .other_angle_feedback_ptr = &pitch_re,//&gimba_IMU_data->Pitch,//&pitch_re,
+            // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
+            .other_speed_feedback_ptr =&gy_re,//(&gimba_IMU_data->Gyro[0]),//&gy_re,
+        },
+        .controller_setting_init_config = {
+            .angle_feedback_source = MOTOR_FEED,
+            .speed_feedback_source = MOTOR_FEED,
+            .outer_loop_type = ANGLE_LOOP,
+            .close_loop_type = SPEED_LOOP | ANGLE_LOOP,
+            .motor_reverse_flag = MOTOR_DIRECTION_REVERSE,//MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_NORMAL,
+            .feedback_reverse_flag=FEEDBACK_DIRECTION_REVERSE,//FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_REVERSE,  //FEEDBACK_DIRECTION_REVERSE
+           
+        },
+        .motor_type = DM4310,
+    };
+    
     // 电机对total_angle闭环,上电时为零,会保持静止,收到遥控器数据再动
     yaw_motor = RSMotorInit(&yaw_config);
-    pitch_motor = DJIMotorInit(&pitch_config);
+    pitch_down_motor = DMMotorInit(&pitch_down_config);
+    pitch_up_motor = DMMotorInit(&pitch_up_config);
     //vision_to_init();
     gimbal_pub = PubRegister("gimbal_feed", sizeof(Gimbal_Upload_Data_s));
     gimbal_sub = SubRegister("gimbal_cmd", sizeof(Gimbal_Ctrl_Cmd_s));
@@ -119,8 +160,9 @@ void GimbalTask()
     // 后续增加未收到数据的处理
     SubGetMessage(gimbal_sub, &gimbal_cmd_recv);
 
+    zf_abs_encoder_Acquire();
     RSMotorEnable(yaw_motor);
-    RSMotorSetRef(yaw_motor, PI / 2);
+    RSMotorSetRef(yaw_motor, 180);
 
     // // @todo:现在已不再需要电机反馈,实际上可以始终使用IMU的姿态数据来作为云台的反馈,yaw电机的offset只是用来跟随底盘
     // // 根据控制模式进行电机反馈切换和过渡,视觉模式在robot_cmd模块就已经设置好,gimbal只看yaw_ref和pitch_ref
@@ -163,14 +205,10 @@ void GimbalTask()
 
     // 设置反馈数据,主要是imu和yaw的ecd
 
-    if((gimba_IMU_data->Pitch)>0 && (gimba_IMU_data->Pitch)<180)
-    pitch_re =abs(gimba_IMU_data->Pitch)-180;
-    else if((gimba_IMU_data->Pitch)<0 && (gimba_IMU_data->Pitch)>-180)
-    pitch_re =180-abs(gimba_IMU_data->Pitch); 
     gy_re = (gimba_IMU_data->Gyro[0]);
     gimbal_feedback_data.gimbal_imu_data = *gimba_IMU_data;
-    gimbal_feedback_data.yaw_motor_single_round_angle = yaw_motor->measure.angle_single_round;
-    VisionSetAltitude(yaw_motor->measure.total_angle,pitch_motor->measure.total_angle,0);
+    gimbal_feedback_data.yaw_motor_single_round_angle = yaw_motor->measure.position;
+    VisionSetAltitude(yaw_motor->measure.total_angle,pitch_up_motor->measure.total_angle,0);
     // 推送消息
     PubPushMessage(gimbal_pub, (void *)&gimbal_feedback_data);
 }
