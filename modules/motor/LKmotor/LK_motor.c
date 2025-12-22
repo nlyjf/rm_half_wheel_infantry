@@ -122,7 +122,7 @@ void LKMotorControl()
             if (setting->angle_feedback_source == OTHER_FEED)
                 pid_measure = *motor->other_speed_feedback_ptr;
             else
-                pid_measure = measure->speed_rads;
+                pid_measure = measure->speed_rads*RAD_2_DEGREE;
             pid_ref = PIDCalculate(&motor->speed_PID, pid_measure, pid_ref);
             if (setting->feedforward_flag & CURRENT_FEEDFORWARD)
                 pid_ref += *motor->current_feedforward_ptr;

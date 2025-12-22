@@ -228,12 +228,12 @@ static void RemoteControlSet()
     }
 
     // 底盘参数,目前没有加入小陀螺(调试似乎暂时没有必要),系数需要调整
-    chassis_cmd_send.vy = 20.0f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
-    chassis_cmd_send.vx = 20.0f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
+    chassis_cmd_send.vy = 0.005f * (float)rc_data[TEMP].rc.rocker_r1; // _水平方向
+    chassis_cmd_send.vx = 0.005f * (float)rc_data[TEMP].rc.rocker_r_; // 1竖直方向
     
 
     // 云台参数,确定云台控制数据
-    if (switch_is_mid(rc_data[TEMP].rc.switch_left)) // 左侧开关状态为[中],视觉模式
+    if (switch_is_mid(rc_data[TEMP].rc.switch_left)) // 左侧开关状态为[中]
     {
         // if(referee_data->GameRobotState.power_management_chassis_output == 0){
         //     chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
@@ -696,10 +696,10 @@ void RobotCMDTask()
 
     // robot_state = ROBOT_READY;
     // chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
-    if (switch_is_mid(rc_data[TEMP].rc.switch_left)) 
-    {
+    // if (switch_is_mid(rc_data[TEMP].rc.switch_left)) 
+    // {
         RemoteControlSet();
-    }
+    // }
     // //左上 视觉
     // else if (switch_is_up(rc_data[TEMP].rc.switch_left)) 
     // {
