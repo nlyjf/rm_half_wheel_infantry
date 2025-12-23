@@ -11,25 +11,25 @@
 #define ECD_ANGLE_COEF_DM 0.043945f     // (360/8192),将编码器值转化为角度制
 #define REDUCTION_RATIO_DM 10           // 自身减速比
 
-#define DM_P_MIN  (-12.5f)
-#define DM_P_MAX  12.5f
-#define DM_V_MIN  (-45.0f)
-#define DM_V_MAX  45.0f
-#define DM_T_MIN  (-18.0f)
-#define DM_T_MAX   18.0f
+#define DM_P_MIN  (-12.57f)
+#define DM_P_MAX  12.57f
+#define DM_V_MIN  (-21.0f)
+#define DM_V_MAX  21.0f
+#define DM_T_MIN  (-12.5f)
+#define DM_T_MAX   12.5f
 
 typedef struct 
 {
     uint8_t id;
     uint8_t state;
-    float velocity;         // 速度,逆时针为正（转子正视方向）,单位：rad/s
+    float velocity;         // 速度,逆时针为正（转子正视方向）,单位：°/s
     float last_position;
     float position;         // 位置,逆时针为正（转子正视方向）,单位：°
     float torque;           // 转矩,注意方向,单位：N·s
     float T_Mos;
     float T_Rotor;
     
-    float total_angle;   // 总角度,逆时针为正（转子正视方向）,单位：rad
+    float total_angle;   // 总角度,逆时针为正（转子正视方向）,单位：°
     int32_t total_round; // 总圈数,注意方向
 }DM_Motor_Measure_s;
 

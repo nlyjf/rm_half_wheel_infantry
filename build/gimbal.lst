@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVExisa.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 1
   17:application/gimbal/gimbal.c **** static Publisher_t *gimbal_pub;                   // 云台应用消息发布者(云台反馈给cmd
   18:application/gimbal/gimbal.c **** static Subscriber_t *gimbal_sub;                  // cmd控制消息订阅者
   19:application/gimbal/gimbal.c **** static Gimbal_Upload_Data_s gimbal_feedback_data; // 回传给cmd的云台状态信息
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVExisa.s 			page 2
 
 
   20:application/gimbal/gimbal.c **** static Gimbal_Ctrl_Cmd_s gimbal_cmd_recv;         // 来自cmd的控制信息
@@ -118,15 +118,15 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 1
   28:application/gimbal/gimbal.c ****     // YAW,can1,RS05
   29:application/gimbal/gimbal.c ****     Motor_Init_Config_s yaw_config = {
   82              		.loc 1 29 5 is_stmt 1 view .LVU7
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVExisa.s 			page 3
 
 
   83              		.loc 1 29 25 is_stmt 0 view .LVU8
-  84 0020 4FF0B009 		mov	r9, #176
-  85 0024 4A46     		mov	r2, r9
-  86 0026 0021     		movs	r1, #0
-  87 0028 58A8     		add	r0, sp, #352
-  88 002a FFF7FEFF 		bl	memset
+  84 0020 B027     		movs	r7, #176
+  85 0022 3A46     		mov	r2, r7
+  86 0024 0021     		movs	r1, #0
+  87 0026 58A8     		add	r0, sp, #352
+  88 0028 FFF7FEFF 		bl	memset
   89              	.LVL2:
   30:application/gimbal/gimbal.c ****         .can_init_config = {
   31:application/gimbal/gimbal.c ****             .can_handle = &hcan1,
@@ -153,50 +153,50 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 1
   52:application/gimbal/gimbal.c ****             },
   53:application/gimbal/gimbal.c ****             .other_angle_feedback_ptr = &zf_abs_encoder->measure.total_angle,
   90              		.loc 1 53 41 view .LVU9
-  91 002e 0C34     		adds	r4, r4, #12
+  91 002c 0C34     		adds	r4, r4, #12
   29:application/gimbal/gimbal.c ****         .can_init_config = {
   92              		.loc 1 29 25 view .LVU10
-  93 0030 5894     		str	r4, [sp, #352]
+  93 002e 5894     		str	r4, [sp, #352]
   54:application/gimbal/gimbal.c ****             // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的body
   55:application/gimbal/gimbal.c ****             .other_speed_feedback_ptr = &gimba_IMU_data->Gyro[2],
   94              		.loc 1 55 56 view .LVU11
-  95 0032 2B68     		ldr	r3, [r5]
+  95 0030 2B68     		ldr	r3, [r5]
   96              		.loc 1 55 41 view .LVU12
-  97 0034 0833     		adds	r3, r3, #8
+  97 0032 0833     		adds	r3, r3, #8
   29:application/gimbal/gimbal.c ****         .can_init_config = {
   98              		.loc 1 29 25 view .LVU13
-  99 0036 5993     		str	r3, [sp, #356]
- 100 0038 5D4B     		ldr	r3, .L3+12
- 101 003a 6793     		str	r3, [sp, #412]	@ float
- 102 003c 5D4A     		ldr	r2, .L3+16
- 103 003e 6A92     		str	r2, [sp, #424]	@ float
- 104 0040 0725     		movs	r5, #7
- 105 0042 8DF8B051 		strb	r5, [sp, #432]
- 106 0046 6D92     		str	r2, [sp, #436]	@ float
- 107 0048 4FF08142 		mov	r2, #1082130432
- 108 004c 7292     		str	r2, [sp, #456]	@ float
- 109 004e B7EE008A 		vmov.f32	s16, #1.0e+0
- 110 0052 8DED738A 		vstr.32	s16, [sp, #460]
- 111 0056 7493     		str	r3, [sp, #464]	@ float
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 4
+  99 0034 5993     		str	r3, [sp, #356]
+ 100 0036 5E4B     		ldr	r3, .L3+12
+ 101 0038 6793     		str	r3, [sp, #412]	@ float
+ 102 003a 5E4A     		ldr	r2, .L3+16
+ 103 003c 6A92     		str	r2, [sp, #424]	@ float
+ 104 003e 0724     		movs	r4, #7
+ 105 0040 8DF8B041 		strb	r4, [sp, #432]
+ 106 0044 6D92     		str	r2, [sp, #436]	@ float
+ 107 0046 4FF08142 		mov	r2, #1082130432
+ 108 004a 7292     		str	r2, [sp, #456]	@ float
+ 109 004c F7EE00BA 		vmov.f32	s23, #1.0e+0
+ 110 0050 CDED73BA 		vstr.32	s23, [sp, #460]
+ 111 0054 7493     		str	r3, [sp, #464]	@ float
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVExisa.s 			page 4
 
 
- 112 0058 574B     		ldr	r3, .L3+20
- 113 005a 7593     		str	r3, [sp, #468]	@ float
- 114 005c 574B     		ldr	r3, .L3+24
- 115 005e 7693     		str	r3, [sp, #472]	@ float
- 116 0060 8DF8DC51 		strb	r5, [sp, #476]
- 117 0064 564B     		ldr	r3, .L3+28
- 118 0066 7893     		str	r3, [sp, #480]	@ float
- 119 0068 4FF00408 		mov	r8, #4
- 120 006c 8DF8F481 		strb	r8, [sp, #500]
- 121 0070 0627     		movs	r7, #6
- 122 0072 8DF8F571 		strb	r7, [sp, #501]
- 123 0076 8DF8FB51 		strb	r5, [sp, #507]
+ 112 0056 584B     		ldr	r3, .L3+20
+ 113 0058 7593     		str	r3, [sp, #468]	@ float
+ 114 005a 584B     		ldr	r3, .L3+24
+ 115 005c 7693     		str	r3, [sp, #472]	@ float
+ 116 005e 8DF8DC41 		strb	r4, [sp, #476]
+ 117 0062 574B     		ldr	r3, .L3+28
+ 118 0064 7893     		str	r3, [sp, #480]	@ float
+ 119 0066 4FF0040A 		mov	r10, #4
+ 120 006a 8DF8F4A1 		strb	r10, [sp, #500]
+ 121 006e 4FF00609 		mov	r9, #6
+ 122 0072 8DF8F591 		strb	r9, [sp, #501]
+ 123 0076 8DF8FB41 		strb	r4, [sp, #507]
  124 007a 524B     		ldr	r3, .L3+32
  125 007c 7F93     		str	r3, [sp, #508]
- 126 007e 0124     		movs	r4, #1
- 127 0080 8094     		str	r4, [sp, #512]
+ 126 007e 0125     		movs	r5, #1
+ 127 0080 8095     		str	r5, [sp, #512]
  128 0082 FD23     		movs	r3, #253
  129 0084 8193     		str	r3, [sp, #516]
   56:application/gimbal/gimbal.c ****         },
@@ -214,50 +214,49 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 1
   68:application/gimbal/gimbal.c ****     Motor_Init_Config_s pitch_down_config = {
  130              		.loc 1 68 5 is_stmt 1 view .LVU14
  131              		.loc 1 68 25 is_stmt 0 view .LVU15
- 132 0086 4A46     		mov	r2, r9
+ 132 0086 3A46     		mov	r2, r7
  133 0088 0021     		movs	r1, #0
- 134 008a 0DEB0900 		add	r0, sp, r9
+ 134 008a 0DEB0700 		add	r0, sp, r7
  135 008e FFF7FEFF 		bl	memset
  136              	.LVL3:
- 137 0092 DFF868B1 		ldr	fp, .L3+88
+ 137 0092 DFF870B1 		ldr	fp, .L3+96
  138 0096 CDF8B4B0 		str	fp, [sp, #180]
- 139 009a 4B4E     		ldr	r6, .L3+36
- 140 009c 3B96     		str	r6, [sp, #236]	@ float
- 141 009e 3C96     		str	r6, [sp, #240]	@ float
- 142 00a0 8DED3D8A 		vstr.32	s16, [sp, #244]
- 143 00a4 DFED49BA 		vldr.32	s23, .L3+40
- 144 00a8 CDED3EBA 		vstr.32	s23, [sp, #248]
- 145 00ac 8DF80051 		strb	r5, [sp, #256]
- 146 00b0 9FED47BA 		vldr.32	s22, .L3+44
- 147 00b4 8DED41BA 		vstr.32	s22, [sp, #260]
- 148 00b8 F3EE0EAA 		vmov.f32	s21, #3.0e+1
- 149 00bc CDED46AA 		vstr.32	s21, [sp, #280]
- 150 00c0 B2EE04AA 		vmov.f32	s20, #1.0e+1
- 151 00c4 8DED47AA 		vstr.32	s20, [sp, #284]
- 152 00c8 DFED429A 		vldr.32	s19, .L3+48
- 153 00cc CDED489A 		vstr.32	s19, [sp, #288]
- 154 00d0 9FED419A 		vldr.32	s18, .L3+52
- 155 00d4 8DED499A 		vstr.32	s18, [sp, #292]
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 5
+ 139 009a 4B4B     		ldr	r3, .L3+36
+ 140 009c 3B93     		str	r3, [sp, #236]	@ float
+ 141 009e 3C93     		str	r3, [sp, #240]	@ float
+ 142 00a0 9FED4ABA 		vldr.32	s22, .L3+40
+ 143 00a4 8DED3EBA 		vstr.32	s22, [sp, #248]
+ 144 00a8 8DF80041 		strb	r4, [sp, #256]
+ 145 00ac DFED48AA 		vldr.32	s21, .L3+44
+ 146 00b0 CDED41AA 		vstr.32	s21, [sp, #260]
+ 147 00b4 B3EE0E8A 		vmov.f32	s16, #3.0e+1
+ 148 00b8 8DED468A 		vstr.32	s16, [sp, #280]
+ 149 00bc B2EE04AA 		vmov.f32	s20, #1.0e+1
+ 150 00c0 8DED47AA 		vstr.32	s20, [sp, #284]
+ 151 00c4 DFED439A 		vldr.32	s19, .L3+48
+ 152 00c8 CDED489A 		vstr.32	s19, [sp, #288]
+ 153 00cc 9FED429A 		vldr.32	s18, .L3+52
+ 154 00d0 8DED499A 		vstr.32	s18, [sp, #292]
+ 155 00d4 8DF82C41 		strb	r4, [sp, #300]
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVExisa.s 			page 5
 
 
- 156 00d8 8DF82C51 		strb	r5, [sp, #300]
- 157 00dc DFED3F8A 		vldr.32	s17, .L3+56
- 158 00e0 CDED4C8A 		vstr.32	s17, [sp, #304]
- 159 00e4 8DF84481 		strb	r8, [sp, #324]
- 160 00e8 8DF84571 		strb	r7, [sp, #325]
- 161 00ec 8DF84641 		strb	r4, [sp, #326]
- 162 00f0 8DF84741 		strb	r4, [sp, #327]
- 163 00f4 0823     		movs	r3, #8
- 164 00f6 8DF84B31 		strb	r3, [sp, #331]
- 165 00fa DFF804A1 		ldr	r10, .L3+92
- 166 00fe CDF84CA1 		str	r10, [sp, #332]
- 167 0102 5494     		str	r4, [sp, #336]
- 168 0104 5594     		str	r4, [sp, #340]
+ 156 00d8 DFED408A 		vldr.32	s17, .L3+56
+ 157 00dc CDED4C8A 		vstr.32	s17, [sp, #304]
+ 158 00e0 0226     		movs	r6, #2
+ 159 00e2 8DF84461 		strb	r6, [sp, #324]
+ 160 00e6 8DF84561 		strb	r6, [sp, #325]
+ 161 00ea 0823     		movs	r3, #8
+ 162 00ec 8DF84B31 		strb	r3, [sp, #331]
+ 163 00f0 DFF81481 		ldr	r8, .L3+100
+ 164 00f4 CDF84C81 		str	r8, [sp, #332]
+ 165 00f8 5495     		str	r5, [sp, #336]
+ 166 00fa 1123     		movs	r3, #17
+ 167 00fc 5593     		str	r3, [sp, #340]
   69:application/gimbal/gimbal.c ****         .can_init_config = {
   70:application/gimbal/gimbal.c ****             .can_handle = &hcan2,
   71:application/gimbal/gimbal.c ****             .tx_id = 1,
-  72:application/gimbal/gimbal.c ****             .rx_id = 1,
+  72:application/gimbal/gimbal.c ****             .rx_id = 0x11,
   73:application/gimbal/gimbal.c ****         },
   74:application/gimbal/gimbal.c ****         .controller_param_init_config = {
   75:application/gimbal/gimbal.c ****             .angle_PID = {
@@ -269,9 +268,9 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 1
   81:application/gimbal/gimbal.c ****                 .MaxOut = 500,
   82:application/gimbal/gimbal.c ****             },
   83:application/gimbal/gimbal.c ****             .speed_PID = {
-  84:application/gimbal/gimbal.c ****                 .Kp = 50,  // 50  50  
-  85:application/gimbal/gimbal.c ****                 .Ki = 50, // 350  170    初始为50，350，0
-  86:application/gimbal/gimbal.c ****                 .Kd = 1,   // 0  0
+  84:application/gimbal/gimbal.c ****                 .Kp = 0.005,  // 50  50  
+  85:application/gimbal/gimbal.c ****                 .Ki = 0.005, // 350  170    初始为50，350，0
+  86:application/gimbal/gimbal.c ****                 .Kd = 0,   // 0  0
   87:application/gimbal/gimbal.c ****                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measure
   88:application/gimbal/gimbal.c ****                 .IntegralLimit = 3000,
   89:application/gimbal/gimbal.c ****                 .MaxOut = 20000,
@@ -283,10 +282,10 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 1
   95:application/gimbal/gimbal.c ****         .controller_setting_init_config = {
   96:application/gimbal/gimbal.c ****             .angle_feedback_source = MOTOR_FEED,
   97:application/gimbal/gimbal.c ****             .speed_feedback_source = MOTOR_FEED,
-  98:application/gimbal/gimbal.c ****             .outer_loop_type = ANGLE_LOOP,
-  99:application/gimbal/gimbal.c ****             .close_loop_type = SPEED_LOOP | ANGLE_LOOP,
- 100:application/gimbal/gimbal.c ****             .motor_reverse_flag = MOTOR_DIRECTION_REVERSE,//MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTIO
- 101:application/gimbal/gimbal.c ****             .feedback_reverse_flag=FEEDBACK_DIRECTION_REVERSE,//FEEDBACK_DIRECTION_NORMAL,//FEEDBAC
+  98:application/gimbal/gimbal.c ****             .outer_loop_type = SPEED_LOOP,
+  99:application/gimbal/gimbal.c ****             .close_loop_type = SPEED_LOOP,
+ 100:application/gimbal/gimbal.c ****             .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION
+ 101:application/gimbal/gimbal.c ****             .feedback_reverse_flag=FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_NORMAL,//FEEDBACK
  102:application/gimbal/gimbal.c ****            
  103:application/gimbal/gimbal.c ****         },
  104:application/gimbal/gimbal.c ****         .motor_type = DM4310P,
@@ -294,43 +293,42 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 1
  106:application/gimbal/gimbal.c **** 
  107:application/gimbal/gimbal.c ****     // 上面的PITCH,can2,dm4310
  108:application/gimbal/gimbal.c ****     Motor_Init_Config_s pitch_up_config = {
- 169              		.loc 1 108 5 is_stmt 1 view .LVU16
- 170              		.loc 1 108 25 is_stmt 0 view .LVU17
- 171 0106 4A46     		mov	r2, r9
- 172 0108 0021     		movs	r1, #0
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 6
+ 168              		.loc 1 108 5 is_stmt 1 view .LVU16
+ 169              		.loc 1 108 25 is_stmt 0 view .LVU17
+ 170 00fe 3A46     		mov	r2, r7
+ 171 0100 0021     		movs	r1, #0
+ 172 0102 6846     		mov	r0, sp
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVExisa.s 			page 6
 
 
- 173 010a 6846     		mov	r0, sp
- 174 010c FFF7FEFF 		bl	memset
- 175              	.LVL4:
- 176 0110 CDF804B0 		str	fp, [sp, #4]
- 177 0114 0F96     		str	r6, [sp, #60]	@ float
- 178 0116 1096     		str	r6, [sp, #64]	@ float
- 179 0118 8DED118A 		vstr.32	s16, [sp, #68]
- 180 011c CDED12BA 		vstr.32	s23, [sp, #72]
- 181 0120 8DF85050 		strb	r5, [sp, #80]
- 182 0124 8DED15BA 		vstr.32	s22, [sp, #84]
- 183 0128 CDED1AAA 		vstr.32	s21, [sp, #104]
- 184 012c 8DED1BAA 		vstr.32	s20, [sp, #108]
- 185 0130 CDED1C9A 		vstr.32	s19, [sp, #112]
- 186 0134 8DED1D9A 		vstr.32	s18, [sp, #116]
- 187 0138 8DF87C50 		strb	r5, [sp, #124]
- 188 013c CDED208A 		vstr.32	s17, [sp, #128]
- 189 0140 8DF89480 		strb	r8, [sp, #148]
- 190 0144 8DF89570 		strb	r7, [sp, #149]
- 191 0148 8DF89640 		strb	r4, [sp, #150]
- 192 014c 8DF89740 		strb	r4, [sp, #151]
- 193 0150 0923     		movs	r3, #9
- 194 0152 8DF89B30 		strb	r3, [sp, #155]
- 195 0156 CDF89CA0 		str	r10, [sp, #156]
- 196 015a 0223     		movs	r3, #2
- 197 015c 2893     		str	r3, [sp, #160]
- 198 015e 2993     		str	r3, [sp, #164]
+ 173 0104 FFF7FEFF 		bl	memset
+ 174              	.LVL4:
+ 175 0108 CDF804B0 		str	fp, [sp, #4]
+ 176 010c 344B     		ldr	r3, .L3+60
+ 177 010e 0F93     		str	r3, [sp, #60]	@ float
+ 178 0110 1093     		str	r3, [sp, #64]	@ float
+ 179 0112 CDED11BA 		vstr.32	s23, [sp, #68]
+ 180 0116 8DED12BA 		vstr.32	s22, [sp, #72]
+ 181 011a 8DF85040 		strb	r4, [sp, #80]
+ 182 011e CDED15AA 		vstr.32	s21, [sp, #84]
+ 183 0122 8DED1A8A 		vstr.32	s16, [sp, #104]
+ 184 0126 8DED1BAA 		vstr.32	s20, [sp, #108]
+ 185 012a CDED1C9A 		vstr.32	s19, [sp, #112]
+ 186 012e 8DED1D9A 		vstr.32	s18, [sp, #116]
+ 187 0132 8DF87C40 		strb	r4, [sp, #124]
+ 188 0136 CDED208A 		vstr.32	s17, [sp, #128]
+ 189 013a 8DF894A0 		strb	r10, [sp, #148]
+ 190 013e 8DF89590 		strb	r9, [sp, #149]
+ 191 0142 0923     		movs	r3, #9
+ 192 0144 8DF89B30 		strb	r3, [sp, #155]
+ 193 0148 CDF89C80 		str	r8, [sp, #156]
+ 194 014c 2896     		str	r6, [sp, #160]
+ 195 014e 1223     		movs	r3, #18
+ 196 0150 2993     		str	r3, [sp, #164]
  109:application/gimbal/gimbal.c ****         .can_init_config = {
  110:application/gimbal/gimbal.c ****             .can_handle = &hcan2,
  111:application/gimbal/gimbal.c ****             .tx_id = 2,
- 112:application/gimbal/gimbal.c ****             .rx_id = 2,
+ 112:application/gimbal/gimbal.c ****             .rx_id = 0x12,
  113:application/gimbal/gimbal.c ****         },
  114:application/gimbal/gimbal.c ****         .controller_param_init_config = {
  115:application/gimbal/gimbal.c ****             .angle_PID = {
@@ -358,11 +356,11 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 1
  137:application/gimbal/gimbal.c ****             .speed_feedback_source = MOTOR_FEED,
  138:application/gimbal/gimbal.c ****             .outer_loop_type = ANGLE_LOOP,
  139:application/gimbal/gimbal.c ****             .close_loop_type = SPEED_LOOP | ANGLE_LOOP,
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 7
+ 140:application/gimbal/gimbal.c ****             .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION
+ 141:application/gimbal/gimbal.c ****             .feedback_reverse_flag=FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_NORMAL,//FEEDBACK
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVExisa.s 			page 7
 
 
- 140:application/gimbal/gimbal.c ****             .motor_reverse_flag = MOTOR_DIRECTION_REVERSE,//MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTIO
- 141:application/gimbal/gimbal.c ****             .feedback_reverse_flag=FEEDBACK_DIRECTION_REVERSE,//FEEDBACK_DIRECTION_NORMAL,//FEEDBAC
  142:application/gimbal/gimbal.c ****            
  143:application/gimbal/gimbal.c ****         },
  144:application/gimbal/gimbal.c ****         .motor_type = DM4310,
@@ -370,395 +368,445 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 1
  146:application/gimbal/gimbal.c ****     
  147:application/gimbal/gimbal.c ****     // 电机对total_angle闭环,上电时为零,会保持静止,收到遥控器数据再动
  148:application/gimbal/gimbal.c ****     yaw_motor = RSMotorInit(&yaw_config);
- 199              		.loc 1 148 5 is_stmt 1 view .LVU18
- 200              		.loc 1 148 17 is_stmt 0 view .LVU19
- 201 0160 58A8     		add	r0, sp, #352
- 202 0162 FFF7FEFF 		bl	RSMotorInit
- 203              	.LVL5:
- 204              		.loc 1 148 15 discriminator 1 view .LVU20
- 205 0166 1E4B     		ldr	r3, .L3+60
- 206 0168 1860     		str	r0, [r3]
+ 197              		.loc 1 148 5 is_stmt 1 view .LVU18
+ 198              		.loc 1 148 17 is_stmt 0 view .LVU19
+ 199 0152 58A8     		add	r0, sp, #352
+ 200 0154 FFF7FEFF 		bl	RSMotorInit
+ 201              	.LVL5:
+ 202              		.loc 1 148 15 discriminator 1 view .LVU20
+ 203 0158 224B     		ldr	r3, .L3+64
+ 204 015a 1860     		str	r0, [r3]
  149:application/gimbal/gimbal.c ****     pitch_down_motor = DMMotorInit(&pitch_down_config);
- 207              		.loc 1 149 5 is_stmt 1 view .LVU21
- 208              		.loc 1 149 24 is_stmt 0 view .LVU22
- 209 016a 0DEB0900 		add	r0, sp, r9
- 210 016e FFF7FEFF 		bl	DMMotorInit
- 211              	.LVL6:
- 212              		.loc 1 149 22 discriminator 1 view .LVU23
- 213 0172 1C4B     		ldr	r3, .L3+64
- 214 0174 1860     		str	r0, [r3]
- 150:application/gimbal/gimbal.c ****     pitch_up_motor = DMMotorInit(&pitch_up_config);
- 215              		.loc 1 150 5 is_stmt 1 view .LVU24
- 216              		.loc 1 150 22 is_stmt 0 view .LVU25
- 217 0176 6846     		mov	r0, sp
- 218 0178 FFF7FEFF 		bl	DMMotorInit
- 219              	.LVL7:
- 220              		.loc 1 150 20 discriminator 1 view .LVU26
- 221 017c 1A4B     		ldr	r3, .L3+68
- 222 017e 1860     		str	r0, [r3]
- 151:application/gimbal/gimbal.c ****     //vision_to_init();
- 152:application/gimbal/gimbal.c ****     gimbal_pub = PubRegister("gimbal_feed", sizeof(Gimbal_Upload_Data_s));
- 223              		.loc 1 152 5 is_stmt 1 view .LVU27
- 224              		.loc 1 152 18 is_stmt 0 view .LVU28
- 225 0180 2A21     		movs	r1, #42
- 226 0182 1A48     		ldr	r0, .L3+72
- 227 0184 FFF7FEFF 		bl	PubRegister
- 228              	.LVL8:
- 229              		.loc 1 152 16 discriminator 1 view .LVU29
- 230 0188 194B     		ldr	r3, .L3+76
- 231 018a 1860     		str	r0, [r3]
- 153:application/gimbal/gimbal.c ****     gimbal_sub = SubRegister("gimbal_cmd", sizeof(Gimbal_Ctrl_Cmd_s));
- 232              		.loc 1 153 5 is_stmt 1 view .LVU30
- 233              		.loc 1 153 18 is_stmt 0 view .LVU31
- 234 018c 0D21     		movs	r1, #13
- 235 018e 1948     		ldr	r0, .L3+80
- 236 0190 FFF7FEFF 		bl	SubRegister
- 237              	.LVL9:
- 238              		.loc 1 153 16 discriminator 1 view .LVU32
- 239 0194 184B     		ldr	r3, .L3+84
- 240 0196 1860     		str	r0, [r3]
- 154:application/gimbal/gimbal.c **** }
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 8
+ 205              		.loc 1 149 5 is_stmt 1 view .LVU21
+ 206              		.loc 1 149 24 is_stmt 0 view .LVU22
+ 207 015c 0DEB0700 		add	r0, sp, r7
+ 208 0160 FFF7FEFF 		bl	DMMotorInit
+ 209              	.LVL6:
+ 210              		.loc 1 149 22 discriminator 1 view .LVU23
+ 211 0164 204B     		ldr	r3, .L3+68
+ 212 0166 1860     		str	r0, [r3]
+ 150:application/gimbal/gimbal.c ****     pitch_down_motor->pos_limit_enable = 1;
+ 213              		.loc 1 150 5 is_stmt 1 view .LVU24
+ 214              		.loc 1 150 40 is_stmt 0 view .LVU25
+ 215 0168 80F8E451 		strb	r5, [r0, #484]
+ 151:application/gimbal/gimbal.c ****     pitch_down_motor->pos_limit_min = -10.0f; // 下限,单位度
+ 216              		.loc 1 151 5 is_stmt 1 view .LVU26
+ 217              		.loc 1 151 37 is_stmt 0 view .LVU27
+ 218 016c 1F4B     		ldr	r3, .L3+72
+ 219 016e C0F8E831 		str	r3, [r0, #488]	@ float
+ 152:application/gimbal/gimbal.c ****     pitch_down_motor->pos_limit_max = 30.0f;  // 上限,单位度
+ 220              		.loc 1 152 5 is_stmt 1 view .LVU28
+ 221              		.loc 1 152 37 is_stmt 0 view .LVU29
+ 222 0172 80ED7B8A 		vstr.32	s16, [r0, #492]
+ 153:application/gimbal/gimbal.c ****     pitch_up_motor = DMMotorInit(&pitch_up_config);
+ 223              		.loc 1 153 5 is_stmt 1 view .LVU30
+ 224              		.loc 1 153 22 is_stmt 0 view .LVU31
+ 225 0176 6846     		mov	r0, sp
+ 226 0178 FFF7FEFF 		bl	DMMotorInit
+ 227              	.LVL7:
+ 228              		.loc 1 153 20 discriminator 1 view .LVU32
+ 229 017c 1C4B     		ldr	r3, .L3+76
+ 230 017e 1860     		str	r0, [r3]
+ 154:application/gimbal/gimbal.c ****     //vision_to_init();
+ 155:application/gimbal/gimbal.c ****     gimbal_pub = PubRegister("gimbal_feed", sizeof(Gimbal_Upload_Data_s));
+ 231              		.loc 1 155 5 is_stmt 1 view .LVU33
+ 232              		.loc 1 155 18 is_stmt 0 view .LVU34
+ 233 0180 2A21     		movs	r1, #42
+ 234 0182 1C48     		ldr	r0, .L3+80
+ 235 0184 FFF7FEFF 		bl	PubRegister
+ 236              	.LVL8:
+ 237              		.loc 1 155 16 discriminator 1 view .LVU35
+ 238 0188 1B4B     		ldr	r3, .L3+84
+ 239 018a 1860     		str	r0, [r3]
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVExisa.s 			page 8
 
 
- 241              		.loc 1 154 1 view .LVU33
- 242 0198 0DF5057D 		add	sp, sp, #532
- 243              	.LCFI3:
- 244              		.cfi_def_cfa_offset 68
- 245              		@ sp needed
- 246 019c BDEC088B 		vldm	sp!, {d8-d11}
- 247              	.LCFI4:
- 248              		.cfi_restore 86
- 249              		.cfi_restore 87
- 250              		.cfi_restore 84
- 251              		.cfi_restore 85
- 252              		.cfi_restore 82
- 253              		.cfi_restore 83
- 254              		.cfi_restore 80
- 255              		.cfi_restore 81
- 256              		.cfi_def_cfa_offset 36
- 257 01a0 BDE8F08F 		pop	{r4, r5, r6, r7, r8, r9, r10, fp, pc}
- 258              	.L4:
- 259              		.align	2
- 260              	.L3:
- 261 01a4 00000000 		.word	gimba_IMU_data
- 262 01a8 00000000 		.word	hspi2
- 263 01ac 00000000 		.word	zf_abs_encoder
- 264 01b0 0AD7233C 		.word	1008981770
- 265 01b4 0000B040 		.word	1085276160
- 266 01b8 00606A46 		.word	1181376512
- 267 01bc CDCCCC3D 		.word	1036831949
- 268 01c0 00401C46 		.word	1176256512
- 269 01c4 00000000 		.word	hcan1
- 270 01c8 00004842 		.word	1112014848
- 271 01cc 00409C46 		.word	1184645120
- 272 01d0 00803B45 		.word	1161527296
- 273 01d4 CDCC4C3D 		.word	1028443341
- 274 01d8 0000FA43 		.word	1140457472
- 275 01dc 0000C843 		.word	1137180672
- 276 01e0 00000000 		.word	yaw_motor
- 277 01e4 00000000 		.word	pitch_down_motor
- 278 01e8 00000000 		.word	pitch_up_motor
- 279 01ec 00000000 		.word	.LC0
- 280 01f0 00000000 		.word	gimbal_pub
- 281 01f4 0C000000 		.word	.LC1
- 282 01f8 00000000 		.word	gimbal_sub
- 283 01fc 00000000 		.word	gy_re
- 284 0200 00000000 		.word	hcan2
- 285              		.cfi_endproc
- 286              	.LFE275:
- 288              		.section	.text.GimbalTask,"ax",%progbits
- 289              		.align	1
- 290              		.global	GimbalTask
- 291              		.syntax unified
- 292              		.thumb
- 293              		.thumb_func
- 295              	GimbalTask:
- 296              	.LFB276:
- 155:application/gimbal/gimbal.c **** 
- 156:application/gimbal/gimbal.c **** /* 机器人云台控制核心任务,后续考虑只保留IMU控制,不再需要电机的反馈 */
- 157:application/gimbal/gimbal.c **** void GimbalTask()
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 9
+ 156:application/gimbal/gimbal.c ****     gimbal_sub = SubRegister("gimbal_cmd", sizeof(Gimbal_Ctrl_Cmd_s));
+ 240              		.loc 1 156 5 is_stmt 1 view .LVU36
+ 241              		.loc 1 156 18 is_stmt 0 view .LVU37
+ 242 018c 0D21     		movs	r1, #13
+ 243 018e 1B48     		ldr	r0, .L3+88
+ 244 0190 FFF7FEFF 		bl	SubRegister
+ 245              	.LVL9:
+ 246              		.loc 1 156 16 discriminator 1 view .LVU38
+ 247 0194 1A4B     		ldr	r3, .L3+92
+ 248 0196 1860     		str	r0, [r3]
+ 157:application/gimbal/gimbal.c **** }
+ 249              		.loc 1 157 1 view .LVU39
+ 250 0198 0DF5057D 		add	sp, sp, #532
+ 251              	.LCFI3:
+ 252              		.cfi_def_cfa_offset 68
+ 253              		@ sp needed
+ 254 019c BDEC088B 		vldm	sp!, {d8-d11}
+ 255              	.LCFI4:
+ 256              		.cfi_restore 86
+ 257              		.cfi_restore 87
+ 258              		.cfi_restore 84
+ 259              		.cfi_restore 85
+ 260              		.cfi_restore 82
+ 261              		.cfi_restore 83
+ 262              		.cfi_restore 80
+ 263              		.cfi_restore 81
+ 264              		.cfi_def_cfa_offset 36
+ 265 01a0 BDE8F08F 		pop	{r4, r5, r6, r7, r8, r9, r10, fp, pc}
+ 266              	.L4:
+ 267              		.align	2
+ 268              	.L3:
+ 269 01a4 00000000 		.word	gimba_IMU_data
+ 270 01a8 00000000 		.word	hspi2
+ 271 01ac 00000000 		.word	zf_abs_encoder
+ 272 01b0 0AD7233C 		.word	1008981770
+ 273 01b4 0000B040 		.word	1085276160
+ 274 01b8 00606A46 		.word	1181376512
+ 275 01bc CDCCCC3D 		.word	1036831949
+ 276 01c0 00401C46 		.word	1176256512
+ 277 01c4 00000000 		.word	hcan1
+ 278 01c8 0AD7A33B 		.word	1000593162
+ 279 01cc 00409C46 		.word	1184645120
+ 280 01d0 00803B45 		.word	1161527296
+ 281 01d4 CDCC4C3D 		.word	1028443341
+ 282 01d8 0000FA43 		.word	1140457472
+ 283 01dc 0000C843 		.word	1137180672
+ 284 01e0 00004842 		.word	1112014848
+ 285 01e4 00000000 		.word	yaw_motor
+ 286 01e8 00000000 		.word	pitch_down_motor
+ 287 01ec 000020C1 		.word	-1054867456
+ 288 01f0 00000000 		.word	pitch_up_motor
+ 289 01f4 00000000 		.word	.LC0
+ 290 01f8 00000000 		.word	gimbal_pub
+ 291 01fc 0C000000 		.word	.LC1
+ 292 0200 00000000 		.word	gimbal_sub
+ 293 0204 00000000 		.word	gy_re
+ 294 0208 00000000 		.word	hcan2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVExisa.s 			page 9
 
 
- 158:application/gimbal/gimbal.c **** {
- 297              		.loc 1 158 1 is_stmt 1 view -0
- 298              		.cfi_startproc
- 299              		@ args = 0, pretend = 0, frame = 0
- 300              		@ frame_needed = 0, uses_anonymous_args = 0
- 301 0000 38B5     		push	{r3, r4, r5, lr}
- 302              	.LCFI5:
- 303              		.cfi_def_cfa_offset 16
- 304              		.cfi_offset 3, -16
- 305              		.cfi_offset 4, -12
- 306              		.cfi_offset 5, -8
- 307              		.cfi_offset 14, -4
- 159:application/gimbal/gimbal.c ****     // 获取云台控制数据
- 160:application/gimbal/gimbal.c ****     // 后续增加未收到数据的处理
- 161:application/gimbal/gimbal.c ****     SubGetMessage(gimbal_sub, &gimbal_cmd_recv);
- 308              		.loc 1 161 5 view .LVU35
- 309 0002 1E49     		ldr	r1, .L7
- 310 0004 1E4B     		ldr	r3, .L7+4
- 311 0006 1868     		ldr	r0, [r3]
- 312 0008 FFF7FEFF 		bl	SubGetMessage
- 313              	.LVL10:
- 162:application/gimbal/gimbal.c **** 
- 163:application/gimbal/gimbal.c ****     zf_abs_encoder_Acquire();
- 314              		.loc 1 163 5 view .LVU36
- 315 000c FFF7FEFF 		bl	zf_abs_encoder_Acquire
- 316              	.LVL11:
- 164:application/gimbal/gimbal.c ****     RSMotorEnable(yaw_motor);
- 317              		.loc 1 164 5 view .LVU37
- 318 0010 1C4D     		ldr	r5, .L7+8
- 319 0012 2868     		ldr	r0, [r5]
- 320 0014 FFF7FEFF 		bl	RSMotorEnable
- 321              	.LVL12:
- 165:application/gimbal/gimbal.c ****     RSMotorSetRef(yaw_motor, 180);
- 322              		.loc 1 165 5 view .LVU38
- 323 0018 9FED1B0A 		vldr.32	s0, .L7+12
- 324 001c 2868     		ldr	r0, [r5]
- 325 001e FFF7FEFF 		bl	RSMotorSetRef
- 326              	.LVL13:
- 166:application/gimbal/gimbal.c **** 
- 167:application/gimbal/gimbal.c ****     // // @todo:现在已不再需要电机反馈,实际上可以始终使用IMU的姿态数据来�
- 168:application/gimbal/gimbal.c ****     // // 根据控制模式进行电机反馈切换和过渡,视觉模式在robot_cmd模块就已�
- 169:application/gimbal/gimbal.c ****     // switch (gimbal_cmd_recv.gimbal_mode)
- 170:application/gimbal/gimbal.c ****     // {
- 171:application/gimbal/gimbal.c ****     // // 停止
- 172:application/gimbal/gimbal.c ****     // case GIMBAL_ZERO_FORCE:
- 173:application/gimbal/gimbal.c ****     //     DJIMotorStop(yaw_motor);
- 174:application/gimbal/gimbal.c ****     //     DJIMotorStop(pitch_motor);
- 175:application/gimbal/gimbal.c ****     //     break;
- 176:application/gimbal/gimbal.c ****     // // 使用陀螺仪的反馈,底盘根据yaw电机的offset跟随云台或视觉模式采用
- 177:application/gimbal/gimbal.c ****     // case GIMBAL_GYRO_MODE: // 后续只保留此模式
- 178:application/gimbal/gimbal.c ****     //     DJIMotorEnable(yaw_motor);
- 179:application/gimbal/gimbal.c ****     //     DJIMotorEnable(pitch_motor);
- 180:application/gimbal/gimbal.c ****     //     DJIMotorChangeFeed(yaw_motor, ANGLE_LOOP, OTHER_FEED);
- 181:application/gimbal/gimbal.c ****     //     DJIMotorChangeFeed(yaw_motor, SPEED_LOOP, OTHER_FEED);
- 182:application/gimbal/gimbal.c ****     //     DJIMotorChangeFeed(pitch_motor, ANGLE_LOOP, OTHER_FEED);
- 183:application/gimbal/gimbal.c ****     //     DJIMotorChangeFeed(pitch_motor, SPEED_LOOP, OTHER_FEED);
- 184:application/gimbal/gimbal.c ****     //     DJIMotorSetRef(yaw_motor, gimbal_cmd_recv.yaw); // yaw和pitch会在robot_cmd中处理�
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 10
+ 295              		.cfi_endproc
+ 296              	.LFE275:
+ 298              		.section	.text.GimbalTask,"ax",%progbits
+ 299              		.align	1
+ 300              		.global	GimbalTask
+ 301              		.syntax unified
+ 302              		.thumb
+ 303              		.thumb_func
+ 305              	GimbalTask:
+ 306              	.LFB276:
+ 158:application/gimbal/gimbal.c **** 
+ 159:application/gimbal/gimbal.c **** /* 机器人云台控制核心任务,后续考虑只保留IMU控制,不再需要电机的反馈 */
+ 160:application/gimbal/gimbal.c **** void GimbalTask()
+ 161:application/gimbal/gimbal.c **** {
+ 307              		.loc 1 161 1 is_stmt 1 view -0
+ 308              		.cfi_startproc
+ 309              		@ args = 0, pretend = 0, frame = 0
+ 310              		@ frame_needed = 0, uses_anonymous_args = 0
+ 311 0000 70B5     		push	{r4, r5, r6, lr}
+ 312              	.LCFI5:
+ 313              		.cfi_def_cfa_offset 16
+ 314              		.cfi_offset 4, -16
+ 315              		.cfi_offset 5, -12
+ 316              		.cfi_offset 6, -8
+ 317              		.cfi_offset 14, -4
+ 318 0002 2DED028B 		vpush.64	{d8}
+ 319              	.LCFI6:
+ 320              		.cfi_def_cfa_offset 24
+ 321              		.cfi_offset 80, -24
+ 322              		.cfi_offset 81, -20
+ 162:application/gimbal/gimbal.c ****     // 获取云台控制数据
+ 163:application/gimbal/gimbal.c ****     // 后续增加未收到数据的处理
+ 164:application/gimbal/gimbal.c ****     SubGetMessage(gimbal_sub, &gimbal_cmd_recv);
+ 323              		.loc 1 164 5 view .LVU41
+ 324 0006 2849     		ldr	r1, .L7
+ 325 0008 284B     		ldr	r3, .L7+4
+ 326 000a 1868     		ldr	r0, [r3]
+ 327 000c FFF7FEFF 		bl	SubGetMessage
+ 328              	.LVL10:
+ 165:application/gimbal/gimbal.c **** 
+ 166:application/gimbal/gimbal.c ****     zf_abs_encoder_Acquire();
+ 329              		.loc 1 166 5 view .LVU42
+ 330 0010 FFF7FEFF 		bl	zf_abs_encoder_Acquire
+ 331              	.LVL11:
+ 167:application/gimbal/gimbal.c ****     RSMotorEnable(yaw_motor);
+ 332              		.loc 1 167 5 view .LVU43
+ 333 0014 264E     		ldr	r6, .L7+8
+ 334 0016 3068     		ldr	r0, [r6]
+ 335 0018 FFF7FEFF 		bl	RSMotorEnable
+ 336              	.LVL12:
+ 168:application/gimbal/gimbal.c ****     RSMotorSetRef(yaw_motor, 180);
+ 337              		.loc 1 168 5 view .LVU44
+ 338 001c 9FED250A 		vldr.32	s0, .L7+12
+ 339 0020 3068     		ldr	r0, [r6]
+ 340 0022 FFF7FEFF 		bl	RSMotorSetRef
+ 341              	.LVL13:
+ 169:application/gimbal/gimbal.c ****     DMMotorEnable(pitch_down_motor);
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVExisa.s 			page 10
 
 
- 185:application/gimbal/gimbal.c ****     //     DJIMotorSetRef(pitch_motor, gimbal_cmd_recv.pitch);
- 186:application/gimbal/gimbal.c ****     //     break;
- 187:application/gimbal/gimbal.c ****     // // 云台自由模式,使用编码器反馈,底盘和云台分离,仅云台旋转,一般用�
- 188:application/gimbal/gimbal.c ****     // case GIMBAL_FREE_MODE: // 后续删除,或加入云台追地盘的跟随模式(响应速度�
- 189:application/gimbal/gimbal.c ****     //     DJIMotorEnable(yaw_motor);
- 190:application/gimbal/gimbal.c ****     //     DJIMotorEnable(pitch_motor);
- 191:application/gimbal/gimbal.c ****     //     DJIMotorChangeFeed(yaw_motor, ANGLE_LOOP, OTHER_FEED);
- 192:application/gimbal/gimbal.c ****     //     DJIMotorChangeFeed(yaw_motor, SPEED_LOOP, OTHER_FEED);
- 193:application/gimbal/gimbal.c ****     //     DJIMotorChangeFeed(pitch_motor, ANGLE_LOOP, OTHER_FEED);
- 194:application/gimbal/gimbal.c ****     //     DJIMotorChangeFeed(pitch_motor, SPEED_LOOP, OTHER_FEED);
- 195:application/gimbal/gimbal.c ****     //     DJIMotorSetRef(yaw_motor, gimbal_cmd_recv.yaw); // yaw和pitch会在robot_cmd中处理�
- 196:application/gimbal/gimbal.c ****     //     DJIMotorSetRef(pitch_motor, gimbal_cmd_recv.pitch);
- 197:application/gimbal/gimbal.c ****     //     break;
- 198:application/gimbal/gimbal.c ****     // default:
- 199:application/gimbal/gimbal.c ****     //     break;
- 200:application/gimbal/gimbal.c ****     // }
- 201:application/gimbal/gimbal.c **** 
- 202:application/gimbal/gimbal.c ****     // 在合适的地方添加pitch重力补偿前馈力矩
- 203:application/gimbal/gimbal.c ****     // 根据IMU姿态/pitch电机角度反馈计算出当前配重下的重力矩
- 204:application/gimbal/gimbal.c ****     // ...
- 205:application/gimbal/gimbal.c **** 
- 206:application/gimbal/gimbal.c ****     // 设置反馈数据,主要是imu和yaw的ecd
+ 342              		.loc 1 169 5 view .LVU45
+ 343 0026 244C     		ldr	r4, .L7+16
+ 344 0028 2068     		ldr	r0, [r4]
+ 345 002a FFF7FEFF 		bl	DMMotorEnable
+ 346              	.LVL14:
+ 170:application/gimbal/gimbal.c ****     DMMotorSetRef(pitch_down_motor, 360);
+ 347              		.loc 1 170 5 view .LVU46
+ 348 002e 9FED238A 		vldr.32	s16, .L7+20
+ 349 0032 B0EE480A 		vmov.f32	s0, s16
+ 350 0036 2068     		ldr	r0, [r4]
+ 351 0038 FFF7FEFF 		bl	DMMotorSetRef
+ 352              	.LVL15:
+ 171:application/gimbal/gimbal.c ****     DMMotorEnable(pitch_up_motor);
+ 353              		.loc 1 171 5 view .LVU47
+ 354 003c 204D     		ldr	r5, .L7+24
+ 355 003e 2868     		ldr	r0, [r5]
+ 356 0040 FFF7FEFF 		bl	DMMotorEnable
+ 357              	.LVL16:
+ 172:application/gimbal/gimbal.c ****     DMMotorSetRef(pitch_up_motor, 360);
+ 358              		.loc 1 172 5 view .LVU48
+ 359 0044 B0EE480A 		vmov.f32	s0, s16
+ 360 0048 2868     		ldr	r0, [r5]
+ 361 004a FFF7FEFF 		bl	DMMotorSetRef
+ 362              	.LVL17:
+ 173:application/gimbal/gimbal.c ****     // // @todo:现在已不再需要电机反馈,实际上可以始终使用IMU的姿态数据来�
+ 174:application/gimbal/gimbal.c ****     // // 根据控制模式进行电机反馈切换和过渡,视觉模式在robot_cmd模块就已�
+ 175:application/gimbal/gimbal.c ****     // switch (gimbal_cmd_recv.gimbal_mode)
+ 176:application/gimbal/gimbal.c ****     // {
+ 177:application/gimbal/gimbal.c ****     // // 停止
+ 178:application/gimbal/gimbal.c ****     // case GIMBAL_ZERO_FORCE:
+ 179:application/gimbal/gimbal.c ****     //     DJIMotorStop(yaw_motor);
+ 180:application/gimbal/gimbal.c ****     //     DJIMotorStop(pitch_motor);
+ 181:application/gimbal/gimbal.c ****     //     break;
+ 182:application/gimbal/gimbal.c ****     // // 使用陀螺仪的反馈,底盘根据yaw电机的offset跟随云台或视觉模式采用
+ 183:application/gimbal/gimbal.c ****     // case GIMBAL_GYRO_MODE: // 后续只保留此模式
+ 184:application/gimbal/gimbal.c ****     //     DJIMotorEnable(yaw_motor);
+ 185:application/gimbal/gimbal.c ****     //     DJIMotorEnable(pitch_motor);
+ 186:application/gimbal/gimbal.c ****     //     DJIMotorChangeFeed(yaw_motor, ANGLE_LOOP, OTHER_FEED);
+ 187:application/gimbal/gimbal.c ****     //     DJIMotorChangeFeed(yaw_motor, SPEED_LOOP, OTHER_FEED);
+ 188:application/gimbal/gimbal.c ****     //     DJIMotorChangeFeed(pitch_motor, ANGLE_LOOP, OTHER_FEED);
+ 189:application/gimbal/gimbal.c ****     //     DJIMotorChangeFeed(pitch_motor, SPEED_LOOP, OTHER_FEED);
+ 190:application/gimbal/gimbal.c ****     //     DJIMotorSetRef(yaw_motor, gimbal_cmd_recv.yaw); // yaw和pitch会在robot_cmd中处理�
+ 191:application/gimbal/gimbal.c ****     //     DJIMotorSetRef(pitch_motor, gimbal_cmd_recv.pitch);
+ 192:application/gimbal/gimbal.c ****     //     break;
+ 193:application/gimbal/gimbal.c ****     // // 云台自由模式,使用编码器反馈,底盘和云台分离,仅云台旋转,一般用�
+ 194:application/gimbal/gimbal.c ****     // case GIMBAL_FREE_MODE: // 后续删除,或加入云台追地盘的跟随模式(响应速度�
+ 195:application/gimbal/gimbal.c ****     //     DJIMotorEnable(yaw_motor);
+ 196:application/gimbal/gimbal.c ****     //     DJIMotorEnable(pitch_motor);
+ 197:application/gimbal/gimbal.c ****     //     DJIMotorChangeFeed(yaw_motor, ANGLE_LOOP, OTHER_FEED);
+ 198:application/gimbal/gimbal.c ****     //     DJIMotorChangeFeed(yaw_motor, SPEED_LOOP, OTHER_FEED);
+ 199:application/gimbal/gimbal.c ****     //     DJIMotorChangeFeed(pitch_motor, ANGLE_LOOP, OTHER_FEED);
+ 200:application/gimbal/gimbal.c ****     //     DJIMotorChangeFeed(pitch_motor, SPEED_LOOP, OTHER_FEED);
+ 201:application/gimbal/gimbal.c ****     //     DJIMotorSetRef(yaw_motor, gimbal_cmd_recv.yaw); // yaw和pitch会在robot_cmd中处理�
+ 202:application/gimbal/gimbal.c ****     //     DJIMotorSetRef(pitch_motor, gimbal_cmd_recv.pitch);
+ 203:application/gimbal/gimbal.c ****     //     break;
+ 204:application/gimbal/gimbal.c ****     // default:
+ 205:application/gimbal/gimbal.c ****     //     break;
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVExisa.s 			page 11
+
+
+ 206:application/gimbal/gimbal.c ****     // }
  207:application/gimbal/gimbal.c **** 
- 208:application/gimbal/gimbal.c ****     gy_re = (gimba_IMU_data->Gyro[0]);
- 327              		.loc 1 208 5 view .LVU39
- 328              		.loc 1 208 28 is_stmt 0 view .LVU40
- 329 0022 1A4B     		ldr	r3, .L7+16
- 330 0024 1B68     		ldr	r3, [r3]
- 331              		.loc 1 208 34 view .LVU41
- 332 0026 1968     		ldr	r1, [r3]	@ float
- 333              		.loc 1 208 11 view .LVU42
- 334 0028 194A     		ldr	r2, .L7+20
- 335 002a 1160     		str	r1, [r2]	@ float
- 209:application/gimbal/gimbal.c ****     gimbal_feedback_data.gimbal_imu_data = *gimba_IMU_data;
- 336              		.loc 1 209 5 is_stmt 1 view .LVU43
- 337              		.loc 1 209 42 is_stmt 0 view .LVU44
- 338 002c 194C     		ldr	r4, .L7+24
- 339 002e A646     		mov	lr, r4
- 340 0030 9C46     		mov	ip, r3
- 341 0032 BCE80F00 		ldmia	ip!, {r0, r1, r2, r3}
- 342 0036 AEE80F00 		stmia	lr!, {r0, r1, r2, r3}
- 343 003a BCE80F00 		ldmia	ip!, {r0, r1, r2, r3}
- 344 003e AEE80F00 		stmia	lr!, {r0, r1, r2, r3}
- 345 0042 9CE80300 		ldm	ip, {r0, r1}
- 346 0046 8EE80300 		stm	lr, {r0, r1}
- 210:application/gimbal/gimbal.c ****     gimbal_feedback_data.yaw_motor_single_round_angle = yaw_motor->measure.position;
- 347              		.loc 1 210 5 is_stmt 1 view .LVU45
- 348              		.loc 1 210 66 is_stmt 0 view .LVU46
- 349 004a 2B68     		ldr	r3, [r5]
- 350              		.loc 1 210 75 view .LVU47
- 351 004c D3ED027A 		vldr.32	s15, [r3, #8]
- 352              		.loc 1 210 55 view .LVU48
- 353 0050 FCEEE77A 		vcvt.u32.f32	s15, s15
- 354 0054 17EE902A 		vmov	r2, s15	@ int
- 355 0058 2285     		strh	r2, [r4, #40]	@ movhi
- 211:application/gimbal/gimbal.c ****     VisionSetAltitude(yaw_motor->measure.total_angle,pitch_up_motor->measure.total_angle,0);
- 356              		.loc 1 211 5 is_stmt 1 view .LVU49
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 11
+ 208:application/gimbal/gimbal.c ****     // 在合适的地方添加pitch重力补偿前馈力矩
+ 209:application/gimbal/gimbal.c ****     // 根据IMU姿态/pitch电机角度反馈计算出当前配重下的重力矩
+ 210:application/gimbal/gimbal.c ****     // ...
+ 211:application/gimbal/gimbal.c **** 
+ 212:application/gimbal/gimbal.c ****     // 设置反馈数据,主要是imu和yaw的ecd
+ 213:application/gimbal/gimbal.c **** 
+ 214:application/gimbal/gimbal.c ****     gy_re = (gimba_IMU_data->Gyro[0]);
+ 363              		.loc 1 214 5 view .LVU49
+ 364              		.loc 1 214 28 is_stmt 0 view .LVU50
+ 365 004e 1D4B     		ldr	r3, .L7+28
+ 366 0050 1B68     		ldr	r3, [r3]
+ 367              		.loc 1 214 34 view .LVU51
+ 368 0052 1968     		ldr	r1, [r3]	@ float
+ 369              		.loc 1 214 11 view .LVU52
+ 370 0054 1C4A     		ldr	r2, .L7+32
+ 371 0056 1160     		str	r1, [r2]	@ float
+ 215:application/gimbal/gimbal.c ****     gimbal_feedback_data.gimbal_imu_data = *gimba_IMU_data;
+ 372              		.loc 1 215 5 is_stmt 1 view .LVU53
+ 373              		.loc 1 215 42 is_stmt 0 view .LVU54
+ 374 0058 1C4C     		ldr	r4, .L7+36
+ 375 005a A646     		mov	lr, r4
+ 376 005c 9C46     		mov	ip, r3
+ 377 005e BCE80F00 		ldmia	ip!, {r0, r1, r2, r3}
+ 378 0062 AEE80F00 		stmia	lr!, {r0, r1, r2, r3}
+ 379 0066 BCE80F00 		ldmia	ip!, {r0, r1, r2, r3}
+ 380 006a AEE80F00 		stmia	lr!, {r0, r1, r2, r3}
+ 381 006e 9CE80300 		ldm	ip, {r0, r1}
+ 382 0072 8EE80300 		stm	lr, {r0, r1}
+ 216:application/gimbal/gimbal.c ****     gimbal_feedback_data.yaw_motor_single_round_angle = yaw_motor->measure.position;
+ 383              		.loc 1 216 5 is_stmt 1 view .LVU55
+ 384              		.loc 1 216 66 is_stmt 0 view .LVU56
+ 385 0076 3368     		ldr	r3, [r6]
+ 386              		.loc 1 216 75 view .LVU57
+ 387 0078 D3ED027A 		vldr.32	s15, [r3, #8]
+ 388              		.loc 1 216 55 view .LVU58
+ 389 007c FCEEE77A 		vcvt.u32.f32	s15, s15
+ 390 0080 17EE902A 		vmov	r2, s15	@ int
+ 391 0084 2285     		strh	r2, [r4, #40]	@ movhi
+ 217:application/gimbal/gimbal.c ****     VisionSetAltitude(yaw_motor->measure.total_angle,pitch_up_motor->measure.total_angle,0);
+ 392              		.loc 1 217 5 is_stmt 1 view .LVU59
+ 393              		.loc 1 217 68 is_stmt 0 view .LVU60
+ 394 0086 2A68     		ldr	r2, [r5]
+ 395              		.loc 1 217 5 view .LVU61
+ 396 0088 9FED111A 		vldr.32	s2, .L7+40
+ 397 008c D2ED070A 		vldr.32	s1, [r2, #28]
+ 398 0090 93ED070A 		vldr.32	s0, [r3, #28]
+ 399 0094 FFF7FEFF 		bl	VisionSetAltitude
+ 400              	.LVL18:
+ 218:application/gimbal/gimbal.c ****     // 推送消息
+ 219:application/gimbal/gimbal.c ****     PubPushMessage(gimbal_pub, (void *)&gimbal_feedback_data);
+ 401              		.loc 1 219 5 is_stmt 1 view .LVU62
+ 402 0098 2146     		mov	r1, r4
+ 403 009a 0E4B     		ldr	r3, .L7+44
+ 404 009c 1868     		ldr	r0, [r3]
+ 405 009e FFF7FEFF 		bl	PubPushMessage
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVExisa.s 			page 12
 
 
- 357              		.loc 1 211 68 is_stmt 0 view .LVU50
- 358 005a 0F4A     		ldr	r2, .L7+28
- 359 005c 1268     		ldr	r2, [r2]
- 360              		.loc 1 211 5 view .LVU51
- 361 005e 9FED0F1A 		vldr.32	s2, .L7+32
- 362 0062 D2ED070A 		vldr.32	s1, [r2, #28]
- 363 0066 93ED070A 		vldr.32	s0, [r3, #28]
- 364 006a FFF7FEFF 		bl	VisionSetAltitude
- 365              	.LVL14:
- 212:application/gimbal/gimbal.c ****     // 推送消息
- 213:application/gimbal/gimbal.c ****     PubPushMessage(gimbal_pub, (void *)&gimbal_feedback_data);
- 366              		.loc 1 213 5 is_stmt 1 view .LVU52
- 367 006e 2146     		mov	r1, r4
- 368 0070 0B4B     		ldr	r3, .L7+36
- 369 0072 1868     		ldr	r0, [r3]
- 370 0074 FFF7FEFF 		bl	PubPushMessage
- 371              	.LVL15:
- 214:application/gimbal/gimbal.c **** }
- 372              		.loc 1 214 1 is_stmt 0 view .LVU53
- 373 0078 38BD     		pop	{r3, r4, r5, pc}
- 374              	.L8:
- 375 007a 00BF     		.align	2
- 376              	.L7:
- 377 007c 00000000 		.word	gimbal_cmd_recv
- 378 0080 00000000 		.word	gimbal_sub
- 379 0084 00000000 		.word	yaw_motor
- 380 0088 00003443 		.word	1127481344
- 381 008c 00000000 		.word	gimba_IMU_data
- 382 0090 00000000 		.word	gy_re
- 383 0094 00000000 		.word	gimbal_feedback_data
- 384 0098 00000000 		.word	pitch_up_motor
- 385 009c 00000000 		.word	0
- 386 00a0 00000000 		.word	gimbal_pub
- 387              		.cfi_endproc
- 388              	.LFE276:
- 390              		.section	.bss.gimbal_cmd_recv,"aw",%nobits
- 391              		.align	2
- 394              	gimbal_cmd_recv:
- 395 0000 00000000 		.space	13
- 395      00000000 
- 395      00000000 
- 395      00
- 396              		.section	.bss.gimbal_feedback_data,"aw",%nobits
- 397              		.align	2
- 400              	gimbal_feedback_data:
- 401 0000 00000000 		.space	42
- 401      00000000 
- 401      00000000 
- 401      00000000 
- 401      00000000 
- 402              		.section	.bss.gimbal_sub,"aw",%nobits
- 403              		.align	2
- 406              	gimbal_sub:
- 407 0000 00000000 		.space	4
- 408              		.section	.bss.gimbal_pub,"aw",%nobits
- 409              		.align	2
- 412              	gimbal_pub:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 12
+ 406              	.LVL19:
+ 220:application/gimbal/gimbal.c **** }
+ 407              		.loc 1 220 1 is_stmt 0 view .LVU63
+ 408 00a2 BDEC028B 		vldm	sp!, {d8}
+ 409              	.LCFI7:
+ 410              		.cfi_restore 80
+ 411              		.cfi_restore 81
+ 412              		.cfi_def_cfa_offset 16
+ 413 00a6 70BD     		pop	{r4, r5, r6, pc}
+ 414              	.L8:
+ 415              		.align	2
+ 416              	.L7:
+ 417 00a8 00000000 		.word	gimbal_cmd_recv
+ 418 00ac 00000000 		.word	gimbal_sub
+ 419 00b0 00000000 		.word	yaw_motor
+ 420 00b4 00003443 		.word	1127481344
+ 421 00b8 00000000 		.word	pitch_down_motor
+ 422 00bc 0000B443 		.word	1135869952
+ 423 00c0 00000000 		.word	pitch_up_motor
+ 424 00c4 00000000 		.word	gimba_IMU_data
+ 425 00c8 00000000 		.word	gy_re
+ 426 00cc 00000000 		.word	gimbal_feedback_data
+ 427 00d0 00000000 		.word	0
+ 428 00d4 00000000 		.word	gimbal_pub
+ 429              		.cfi_endproc
+ 430              	.LFE276:
+ 432              		.section	.bss.gimbal_cmd_recv,"aw",%nobits
+ 433              		.align	2
+ 436              	gimbal_cmd_recv:
+ 437 0000 00000000 		.space	13
+ 437      00000000 
+ 437      00000000 
+ 437      00
+ 438              		.section	.bss.gimbal_feedback_data,"aw",%nobits
+ 439              		.align	2
+ 442              	gimbal_feedback_data:
+ 443 0000 00000000 		.space	42
+ 443      00000000 
+ 443      00000000 
+ 443      00000000 
+ 443      00000000 
+ 444              		.section	.bss.gimbal_sub,"aw",%nobits
+ 445              		.align	2
+ 448              	gimbal_sub:
+ 449 0000 00000000 		.space	4
+ 450              		.section	.bss.gimbal_pub,"aw",%nobits
+ 451              		.align	2
+ 454              	gimbal_pub:
+ 455 0000 00000000 		.space	4
+ 456              		.global	gy_re
+ 457              		.section	.bss.gy_re,"aw",%nobits
+ 458              		.align	2
+ 461              	gy_re:
+ 462 0000 00000000 		.space	4
+ 463              		.global	pitch_re
+ 464              		.section	.bss.pitch_re,"aw",%nobits
+ 465              		.align	2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVExisa.s 			page 13
 
 
- 413 0000 00000000 		.space	4
- 414              		.global	gy_re
- 415              		.section	.bss.gy_re,"aw",%nobits
- 416              		.align	2
- 419              	gy_re:
- 420 0000 00000000 		.space	4
- 421              		.global	pitch_re
- 422              		.section	.bss.pitch_re,"aw",%nobits
- 423              		.align	2
- 426              	pitch_re:
- 427 0000 00000000 		.space	4
- 428              		.section	.bss.zf_abs_encoder,"aw",%nobits
- 429              		.align	2
- 432              	zf_abs_encoder:
- 433 0000 00000000 		.space	4
- 434              		.section	.bss.pitch_up_motor,"aw",%nobits
- 435              		.align	2
- 438              	pitch_up_motor:
- 439 0000 00000000 		.space	4
- 440              		.section	.bss.pitch_down_motor,"aw",%nobits
- 441              		.align	2
- 444              	pitch_down_motor:
- 445 0000 00000000 		.space	4
- 446              		.section	.bss.yaw_motor,"aw",%nobits
- 447              		.align	2
- 450              	yaw_motor:
- 451 0000 00000000 		.space	4
- 452              		.section	.bss.gimba_IMU_data,"aw",%nobits
- 453              		.align	2
- 456              	gimba_IMU_data:
- 457 0000 00000000 		.space	4
- 458              		.text
- 459              	.Letext0:
- 460              		.file 2 "C:/msys64/mingw64/arm-none-eabi/include/machine/_default_types.h"
- 461              		.file 3 "C:/msys64/mingw64/arm-none-eabi/include/sys/_stdint.h"
- 462              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
- 463              		.file 5 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h"
- 464              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
- 465              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h"
- 466              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
- 467              		.file 9 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_can.h"
- 468              		.file 10 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_spi.h"
- 469              		.file 11 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h"
- 470              		.file 12 "modules/imu/ins_task.h"
- 471              		.file 13 "application/robot_def.h"
- 472              		.file 14 "Inc/can.h"
- 473              		.file 15 "bsp/can/bsp_can.h"
- 474              		.file 16 "modules/algorithm/controller.h"
- 475              		.file 17 "modules/motor/motor_def.h"
- 476              		.file 18 "modules/daemon/daemon.h"
- 477              		.file 19 "modules/motor/RSmotor/rs_motor.h"
- 478              		.file 20 "modules/motor/DMmotor/dmmotor.h"
- 479              		.file 21 "modules/message_center/message_center.h"
- 480              		.file 22 "Inc/spi.h"
- 481              		.file 23 "bsp/spi/bsp_spi.h"
- 482              		.file 24 "bsp/gpio/bsp_gpio.h"
- 483              		.file 25 "bsp/pwm/bsp_pwm.h"
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 13
-
-
- 484              		.file 26 "modules/BMI088/bmi088.h"
- 485              		.file 27 "modules/encoder/zf_abs_encoder.h"
- 486              		.file 28 "modules/master_machine/master_process.h"
- 487              		.file 29 "<built-in>"
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s 			page 14
+ 468              	pitch_re:
+ 469 0000 00000000 		.space	4
+ 470              		.section	.bss.zf_abs_encoder,"aw",%nobits
+ 471              		.align	2
+ 474              	zf_abs_encoder:
+ 475 0000 00000000 		.space	4
+ 476              		.section	.bss.pitch_up_motor,"aw",%nobits
+ 477              		.align	2
+ 480              	pitch_up_motor:
+ 481 0000 00000000 		.space	4
+ 482              		.section	.bss.pitch_down_motor,"aw",%nobits
+ 483              		.align	2
+ 486              	pitch_down_motor:
+ 487 0000 00000000 		.space	4
+ 488              		.section	.bss.yaw_motor,"aw",%nobits
+ 489              		.align	2
+ 492              	yaw_motor:
+ 493 0000 00000000 		.space	4
+ 494              		.section	.bss.gimba_IMU_data,"aw",%nobits
+ 495              		.align	2
+ 498              	gimba_IMU_data:
+ 499 0000 00000000 		.space	4
+ 500              		.text
+ 501              	.Letext0:
+ 502              		.file 2 "C:/msys64/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 503              		.file 3 "C:/msys64/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 504              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 505              		.file 5 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h"
+ 506              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 507              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h"
+ 508              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 509              		.file 9 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_can.h"
+ 510              		.file 10 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_spi.h"
+ 511              		.file 11 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h"
+ 512              		.file 12 "modules/imu/ins_task.h"
+ 513              		.file 13 "application/robot_def.h"
+ 514              		.file 14 "Inc/can.h"
+ 515              		.file 15 "bsp/can/bsp_can.h"
+ 516              		.file 16 "modules/algorithm/controller.h"
+ 517              		.file 17 "modules/motor/motor_def.h"
+ 518              		.file 18 "modules/daemon/daemon.h"
+ 519              		.file 19 "modules/motor/RSmotor/rs_motor.h"
+ 520              		.file 20 "modules/motor/DMmotor/dmmotor.h"
+ 521              		.file 21 "modules/message_center/message_center.h"
+ 522              		.file 22 "Inc/spi.h"
+ 523              		.file 23 "bsp/spi/bsp_spi.h"
+ 524              		.file 24 "bsp/gpio/bsp_gpio.h"
+ 525              		.file 25 "bsp/pwm/bsp_pwm.h"
+ 526              		.file 26 "modules/BMI088/bmi088.h"
+ 527              		.file 27 "modules/encoder/zf_abs_encoder.h"
+ 528              		.file 28 "modules/master_machine/master_process.h"
+ 529              		.file 29 "<built-in>"
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccVExisa.s 			page 14
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 gimbal.c
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:21     .rodata.GimbalInit.str1.4:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:28     .text.GimbalInit:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:34     .text.GimbalInit:00000000 GimbalInit
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:261    .text.GimbalInit:000001a4 $d
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:456    .bss.gimba_IMU_data:00000000 gimba_IMU_data
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:432    .bss.zf_abs_encoder:00000000 zf_abs_encoder
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:450    .bss.yaw_motor:00000000 yaw_motor
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:444    .bss.pitch_down_motor:00000000 pitch_down_motor
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:438    .bss.pitch_up_motor:00000000 pitch_up_motor
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:412    .bss.gimbal_pub:00000000 gimbal_pub
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:406    .bss.gimbal_sub:00000000 gimbal_sub
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:419    .bss.gy_re:00000000 gy_re
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:289    .text.GimbalTask:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:295    .text.GimbalTask:00000000 GimbalTask
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:377    .text.GimbalTask:0000007c $d
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:394    .bss.gimbal_cmd_recv:00000000 gimbal_cmd_recv
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:400    .bss.gimbal_feedback_data:00000000 gimbal_feedback_data
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:391    .bss.gimbal_cmd_recv:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:397    .bss.gimbal_feedback_data:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:403    .bss.gimbal_sub:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:409    .bss.gimbal_pub:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:416    .bss.gy_re:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:426    .bss.pitch_re:00000000 pitch_re
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:423    .bss.pitch_re:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:429    .bss.zf_abs_encoder:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:435    .bss.pitch_up_motor:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:441    .bss.pitch_down_motor:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:447    .bss.yaw_motor:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\cc0kvLKs.s:453    .bss.gimba_IMU_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:21     .rodata.GimbalInit.str1.4:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:28     .text.GimbalInit:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:34     .text.GimbalInit:00000000 GimbalInit
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:269    .text.GimbalInit:000001a4 $d
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:498    .bss.gimba_IMU_data:00000000 gimba_IMU_data
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:474    .bss.zf_abs_encoder:00000000 zf_abs_encoder
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:492    .bss.yaw_motor:00000000 yaw_motor
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:486    .bss.pitch_down_motor:00000000 pitch_down_motor
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:480    .bss.pitch_up_motor:00000000 pitch_up_motor
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:454    .bss.gimbal_pub:00000000 gimbal_pub
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:448    .bss.gimbal_sub:00000000 gimbal_sub
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:461    .bss.gy_re:00000000 gy_re
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:299    .text.GimbalTask:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:305    .text.GimbalTask:00000000 GimbalTask
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:417    .text.GimbalTask:000000a8 $d
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:436    .bss.gimbal_cmd_recv:00000000 gimbal_cmd_recv
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:442    .bss.gimbal_feedback_data:00000000 gimbal_feedback_data
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:433    .bss.gimbal_cmd_recv:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:439    .bss.gimbal_feedback_data:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:445    .bss.gimbal_sub:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:451    .bss.gimbal_pub:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:458    .bss.gy_re:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:468    .bss.pitch_re:00000000 pitch_re
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:465    .bss.pitch_re:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:471    .bss.zf_abs_encoder:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:477    .bss.pitch_up_motor:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:483    .bss.pitch_down_motor:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:489    .bss.yaw_motor:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccVExisa.s:495    .bss.gimba_IMU_data:00000000 $d
 
 UNDEFINED SYMBOLS
 INS_Init
@@ -775,5 +823,7 @@ SubGetMessage
 zf_abs_encoder_Acquire
 RSMotorEnable
 RSMotorSetRef
+DMMotorEnable
+DMMotorSetRef
 VisionSetAltitude
 PubPushMessage

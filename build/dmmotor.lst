@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 1
   35              		.loc 1 21 11 is_stmt 0 view .LVU2
   36 0000 31EE601A 		vsub.f32	s2, s2, s1
   37              	.LVL1:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 2
 
 
   22:modules/motor/DMmotor/dmmotor.c ****     float offset = x_min;
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 1
   29:modules/motor/DMmotor/dmmotor.c ****     return ((float)x_int) * span / ((float)((1 << bits) - 1)) + offset;
   87              		.loc 1 29 5 view .LVU19
   88              		.loc 1 29 13 is_stmt 0 view .LVU20
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 3
 
 
   89 0008 F8EEE77A 		vcvt.f32.s32	s15, s15
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 1
   38:modules/motor/DMmotor/dmmotor.c ****     motor->motor_can_instace->tx_buff[7] = (uint8_t)cmd; // 最后一位是命令id
  137              		.loc 1 38 5 is_stmt 1 view .LVU33
  138              		.loc 1 38 10 is_stmt 0 view .LVU34
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 4
 
 
  139 0012 D1F8F431 		ldr	r3, [r1, #500]
@@ -238,11 +238,11 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 1
   56:modules/motor/DMmotor/dmmotor.c ****     tmp = (uint16_t)((rxbuff[1] << 8) | rxbuff[2]);
   57:modules/motor/DMmotor/dmmotor.c ****     measure->position = uint_to_float(tmp, DM_P_MIN, DM_P_MAX, 16) * RAD_2_DEGREE;
   58:modules/motor/DMmotor/dmmotor.c **** 
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 5
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 5
 
 
   59:modules/motor/DMmotor/dmmotor.c ****     tmp = (uint16_t)((rxbuff[3] << 4) | rxbuff[4] >> 4);
-  60:modules/motor/DMmotor/dmmotor.c ****     measure->velocity = uint_to_float(tmp, DM_V_MIN, DM_V_MAX, 12);
+  60:modules/motor/DMmotor/dmmotor.c ****     measure->velocity = uint_to_float(tmp, DM_V_MIN, DM_V_MAX, 12) * RAD_2_DEGREE;
   61:modules/motor/DMmotor/dmmotor.c **** 
   62:modules/motor/DMmotor/dmmotor.c ****     tmp = (uint16_t)(((rxbuff[4] & 0x0f) << 8) | rxbuff[5]);
   63:modules/motor/DMmotor/dmmotor.c ****     measure->torque = uint_to_float(tmp, DM_T_MIN, DM_T_MAX, 12);
@@ -298,7 +298,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 1
   80:modules/motor/DMmotor/dmmotor.c ****         DMMotorSetMode(DM_CMD_MOTOR_MODE, motor); // 尝试重新让电机进入控制模式
   81:modules/motor/DMmotor/dmmotor.c **** }
  211              		.loc 1 81 1 view .LVU54
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 6
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 6
 
 
  212 0020 08BD     		pop	{r3, pc}
@@ -339,456 +339,463 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 1
  246              		.cfi_offset 4, -12
  247              		.cfi_offset 5, -8
  248              		.cfi_offset 14, -4
- 249 0002 2DED028B 		vpush.64	{d8}
+ 249 0002 2DED048B 		vpush.64	{d8, d9}
  250              	.LCFI3:
- 251              		.cfi_def_cfa_offset 24
- 252              		.cfi_offset 80, -24
- 253              		.cfi_offset 81, -20
- 254 0006 0546     		mov	r5, r0
+ 251              		.cfi_def_cfa_offset 32
+ 252              		.cfi_offset 80, -32
+ 253              		.cfi_offset 81, -28
+ 254              		.cfi_offset 82, -24
+ 255              		.cfi_offset 83, -20
+ 256 0006 0546     		mov	r5, r0
   45:modules/motor/DMmotor/dmmotor.c ****     uint8_t *rxbuff = motor_can->rx_buff;
- 255              		.loc 1 45 5 is_stmt 1 view .LVU59
+ 257              		.loc 1 45 5 is_stmt 1 view .LVU59
   46:modules/motor/DMmotor/dmmotor.c ****     DMMotorInstance *motor = (DMMotorInstance *)motor_can->id;
- 256              		.loc 1 46 5 view .LVU60
- 257              	.LVL18:
+ 258              		.loc 1 46 5 view .LVU60
+ 259              	.LVL18:
   47:modules/motor/DMmotor/dmmotor.c ****     DM_Motor_Measure_s *measure = &(motor->measure); // 将can实例中保存的id转换成电机�
- 258              		.loc 1 47 5 view .LVU61
+ 260              		.loc 1 47 5 view .LVU61
   47:modules/motor/DMmotor/dmmotor.c ****     DM_Motor_Measure_s *measure = &(motor->measure); // 将can实例中保存的id转换成电机�
- 259              		.loc 1 47 22 is_stmt 0 view .LVU62
- 260 0008 D0F83D40 		ldr	r4, [r0, #61]	@ unaligned
- 261              	.LVL19:
+ 261              		.loc 1 47 22 is_stmt 0 view .LVU62
+ 262 0008 D0F83D40 		ldr	r4, [r0, #61]	@ unaligned
+ 263              	.LVL19:
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 7
+
+
   48:modules/motor/DMmotor/dmmotor.c **** 
- 262              		.loc 1 48 5 is_stmt 1 view .LVU63
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 7
-
-
+ 264              		.loc 1 48 5 is_stmt 1 view .LVU63
   50:modules/motor/DMmotor/dmmotor.c **** 
- 263              		.loc 1 50 5 view .LVU64
- 264 000c D4F8F801 		ldr	r0, [r4, #504]
- 265              	.LVL20:
+ 265              		.loc 1 50 5 view .LVU64
+ 266 000c D4F8F801 		ldr	r0, [r4, #504]
+ 267              	.LVL20:
   50:modules/motor/DMmotor/dmmotor.c **** 
- 266              		.loc 1 50 5 is_stmt 0 view .LVU65
- 267 0010 FFF7FEFF 		bl	DaemonReload
- 268              	.LVL21:
+ 268              		.loc 1 50 5 is_stmt 0 view .LVU65
+ 269 0010 FFF7FEFF 		bl	DaemonReload
+ 270              	.LVL21:
   52:modules/motor/DMmotor/dmmotor.c ****     measure->state = rxbuff[0]>>4;
- 269              		.loc 1 52 5 is_stmt 1 view .LVU66
+ 271              		.loc 1 52 5 is_stmt 1 view .LVU66
   52:modules/motor/DMmotor/dmmotor.c ****     measure->state = rxbuff[0]>>4;
- 270              		.loc 1 52 25 is_stmt 0 view .LVU67
- 271 0014 95F82C30 		ldrb	r3, [r5, #44]	@ zero_extendqisi2
+ 272              		.loc 1 52 25 is_stmt 0 view .LVU67
+ 273 0014 95F82C30 		ldrb	r3, [r5, #44]	@ zero_extendqisi2
   52:modules/motor/DMmotor/dmmotor.c ****     measure->state = rxbuff[0]>>4;
- 272              		.loc 1 52 29 view .LVU68
- 273 0018 03F00F03 		and	r3, r3, #15
+ 274              		.loc 1 52 29 view .LVU68
+ 275 0018 03F00F03 		and	r3, r3, #15
   52:modules/motor/DMmotor/dmmotor.c ****     measure->state = rxbuff[0]>>4;
- 274              		.loc 1 52 17 view .LVU69
- 275 001c 2370     		strb	r3, [r4]
+ 276              		.loc 1 52 17 view .LVU69
+ 277 001c 2370     		strb	r3, [r4]
   53:modules/motor/DMmotor/dmmotor.c **** 
- 276              		.loc 1 53 5 is_stmt 1 view .LVU70
+ 278              		.loc 1 53 5 is_stmt 1 view .LVU70
   53:modules/motor/DMmotor/dmmotor.c **** 
- 277              		.loc 1 53 28 is_stmt 0 view .LVU71
- 278 001e 95F82C30 		ldrb	r3, [r5, #44]	@ zero_extendqisi2
+ 279              		.loc 1 53 28 is_stmt 0 view .LVU71
+ 280 001e 95F82C30 		ldrb	r3, [r5, #44]	@ zero_extendqisi2
   53:modules/motor/DMmotor/dmmotor.c **** 
- 279              		.loc 1 53 20 view .LVU72
- 280 0022 1B09     		lsrs	r3, r3, #4
- 281 0024 6370     		strb	r3, [r4, #1]
+ 281              		.loc 1 53 20 view .LVU72
+ 282 0022 1B09     		lsrs	r3, r3, #4
+ 283 0024 6370     		strb	r3, [r4, #1]
   55:modules/motor/DMmotor/dmmotor.c ****     tmp = (uint16_t)((rxbuff[1] << 8) | rxbuff[2]);
- 282              		.loc 1 55 5 is_stmt 1 view .LVU73
+ 284              		.loc 1 55 5 is_stmt 1 view .LVU73
   55:modules/motor/DMmotor/dmmotor.c ****     tmp = (uint16_t)((rxbuff[1] << 8) | rxbuff[2]);
- 283              		.loc 1 55 37 is_stmt 0 view .LVU74
- 284 0026 D4ED038A 		vldr.32	s17, [r4, #12]
+ 285              		.loc 1 55 37 is_stmt 0 view .LVU74
+ 286 0026 D4ED038A 		vldr.32	s17, [r4, #12]
   55:modules/motor/DMmotor/dmmotor.c ****     tmp = (uint16_t)((rxbuff[1] << 8) | rxbuff[2]);
- 285              		.loc 1 55 28 view .LVU75
- 286 002a C4ED028A 		vstr.32	s17, [r4, #8]
+ 287              		.loc 1 55 28 view .LVU75
+ 288 002a C4ED028A 		vstr.32	s17, [r4, #8]
   56:modules/motor/DMmotor/dmmotor.c ****     measure->position = uint_to_float(tmp, DM_P_MIN, DM_P_MAX, 16) * RAD_2_DEGREE;
- 287              		.loc 1 56 5 is_stmt 1 view .LVU76
+ 289              		.loc 1 56 5 is_stmt 1 view .LVU76
   56:modules/motor/DMmotor/dmmotor.c ****     measure->position = uint_to_float(tmp, DM_P_MIN, DM_P_MAX, 16) * RAD_2_DEGREE;
- 288              		.loc 1 56 29 is_stmt 0 view .LVU77
- 289 002e 95F82D00 		ldrb	r0, [r5, #45]	@ zero_extendqisi2
+ 290              		.loc 1 56 29 is_stmt 0 view .LVU77
+ 291 002e 95F82D00 		ldrb	r0, [r5, #45]	@ zero_extendqisi2
   56:modules/motor/DMmotor/dmmotor.c ****     measure->position = uint_to_float(tmp, DM_P_MIN, DM_P_MAX, 16) * RAD_2_DEGREE;
- 290              		.loc 1 56 47 view .LVU78
- 291 0032 95F82E30 		ldrb	r3, [r5, #46]	@ zero_extendqisi2
- 292              	.LVL22:
+ 292              		.loc 1 56 47 view .LVU78
+ 293 0032 95F82E30 		ldrb	r3, [r5, #46]	@ zero_extendqisi2
+ 294              	.LVL22:
   57:modules/motor/DMmotor/dmmotor.c **** 
- 293              		.loc 1 57 5 is_stmt 1 view .LVU79
+ 295              		.loc 1 57 5 is_stmt 1 view .LVU79
   57:modules/motor/DMmotor/dmmotor.c **** 
- 294              		.loc 1 57 25 is_stmt 0 view .LVU80
- 295 0036 1021     		movs	r1, #16
- 296 0038 F2EE090A 		vmov.f32	s1, #1.25e+1
- 297 003c BAEE090A 		vmov.f32	s0, #-1.25e+1
- 298 0040 43EA0020 		orr	r0, r3, r0, lsl #8
- 299              	.LVL23:
+ 296              		.loc 1 57 25 is_stmt 0 view .LVU80
+ 297 0036 1021     		movs	r1, #16
+ 298 0038 DFED330A 		vldr.32	s1, .L22
+ 299 003c 9FED330A 		vldr.32	s0, .L22+4
+ 300 0040 43EA0020 		orr	r0, r3, r0, lsl #8
+ 301              	.LVL23:
   57:modules/motor/DMmotor/dmmotor.c **** 
- 300              		.loc 1 57 25 view .LVU81
- 301 0044 FFF7FEFF 		bl	uint_to_float
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 8
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 8
 
 
- 302              	.LVL24:
+ 302              		.loc 1 57 25 view .LVU81
+ 303 0044 FFF7FEFF 		bl	uint_to_float
+ 304              	.LVL24:
   57:modules/motor/DMmotor/dmmotor.c **** 
- 303              		.loc 1 57 68 discriminator 1 view .LVU82
- 304 0048 DFED2E7A 		vldr.32	s15, .L22
- 305 004c 20EE278A 		vmul.f32	s16, s0, s15
+ 305              		.loc 1 57 68 discriminator 1 view .LVU82
+ 306 0048 9FED319A 		vldr.32	s18, .L22+8
+ 307 004c 20EE098A 		vmul.f32	s16, s0, s18
   57:modules/motor/DMmotor/dmmotor.c **** 
- 306              		.loc 1 57 23 discriminator 1 view .LVU83
- 307 0050 84ED038A 		vstr.32	s16, [r4, #12]
-  59:modules/motor/DMmotor/dmmotor.c ****     measure->velocity = uint_to_float(tmp, DM_V_MIN, DM_V_MAX, 12);
- 308              		.loc 1 59 5 is_stmt 1 view .LVU84
-  59:modules/motor/DMmotor/dmmotor.c ****     measure->velocity = uint_to_float(tmp, DM_V_MIN, DM_V_MAX, 12);
- 309              		.loc 1 59 29 is_stmt 0 view .LVU85
- 310 0054 95F82F00 		ldrb	r0, [r5, #47]	@ zero_extendqisi2
-  59:modules/motor/DMmotor/dmmotor.c ****     measure->velocity = uint_to_float(tmp, DM_V_MIN, DM_V_MAX, 12);
- 311              		.loc 1 59 47 view .LVU86
- 312 0058 95F83030 		ldrb	r3, [r5, #48]	@ zero_extendqisi2
-  59:modules/motor/DMmotor/dmmotor.c ****     measure->velocity = uint_to_float(tmp, DM_V_MIN, DM_V_MAX, 12);
- 313              		.loc 1 59 39 view .LVU87
- 314 005c 1B09     		lsrs	r3, r3, #4
- 315              	.LVL25:
+ 308              		.loc 1 57 23 discriminator 1 view .LVU83
+ 309 0050 84ED038A 		vstr.32	s16, [r4, #12]
+  59:modules/motor/DMmotor/dmmotor.c ****     measure->velocity = uint_to_float(tmp, DM_V_MIN, DM_V_MAX, 12) * RAD_2_DEGREE;
+ 310              		.loc 1 59 5 is_stmt 1 view .LVU84
+  59:modules/motor/DMmotor/dmmotor.c ****     measure->velocity = uint_to_float(tmp, DM_V_MIN, DM_V_MAX, 12) * RAD_2_DEGREE;
+ 311              		.loc 1 59 29 is_stmt 0 view .LVU85
+ 312 0054 95F82F00 		ldrb	r0, [r5, #47]	@ zero_extendqisi2
+  59:modules/motor/DMmotor/dmmotor.c ****     measure->velocity = uint_to_float(tmp, DM_V_MIN, DM_V_MAX, 12) * RAD_2_DEGREE;
+ 313              		.loc 1 59 47 view .LVU86
+ 314 0058 95F83030 		ldrb	r3, [r5, #48]	@ zero_extendqisi2
+  59:modules/motor/DMmotor/dmmotor.c ****     measure->velocity = uint_to_float(tmp, DM_V_MIN, DM_V_MAX, 12) * RAD_2_DEGREE;
+ 315              		.loc 1 59 39 view .LVU87
+ 316 005c 1B09     		lsrs	r3, r3, #4
+ 317              	.LVL25:
   60:modules/motor/DMmotor/dmmotor.c **** 
- 316              		.loc 1 60 5 is_stmt 1 view .LVU88
+ 318              		.loc 1 60 5 is_stmt 1 view .LVU88
   60:modules/motor/DMmotor/dmmotor.c **** 
- 317              		.loc 1 60 25 is_stmt 0 view .LVU89
- 318 005e 0C21     		movs	r1, #12
- 319 0060 DFED290A 		vldr.32	s1, .L22+4
- 320 0064 9FED290A 		vldr.32	s0, .L22+8
- 321 0068 43EA0010 		orr	r0, r3, r0, lsl #4
- 322              	.LVL26:
+ 319              		.loc 1 60 25 is_stmt 0 view .LVU89
+ 320 005e 0C21     		movs	r1, #12
+ 321 0060 F3EE050A 		vmov.f32	s1, #2.1e+1
+ 322 0064 BBEE050A 		vmov.f32	s0, #-2.1e+1
+ 323 0068 43EA0010 		orr	r0, r3, r0, lsl #4
+ 324              	.LVL26:
   60:modules/motor/DMmotor/dmmotor.c **** 
- 323              		.loc 1 60 25 view .LVU90
- 324 006c FFF7FEFF 		bl	uint_to_float
- 325              	.LVL27:
+ 325              		.loc 1 60 25 view .LVU90
+ 326 006c FFF7FEFF 		bl	uint_to_float
+ 327              	.LVL27:
   60:modules/motor/DMmotor/dmmotor.c **** 
- 326              		.loc 1 60 23 discriminator 1 view .LVU91
- 327 0070 84ED010A 		vstr.32	s0, [r4, #4]
+ 328              		.loc 1 60 68 discriminator 1 view .LVU91
+ 329 0070 20EE090A 		vmul.f32	s0, s0, s18
+  60:modules/motor/DMmotor/dmmotor.c **** 
+ 330              		.loc 1 60 23 discriminator 1 view .LVU92
+ 331 0074 84ED010A 		vstr.32	s0, [r4, #4]
   62:modules/motor/DMmotor/dmmotor.c ****     measure->torque = uint_to_float(tmp, DM_T_MIN, DM_T_MAX, 12);
- 328              		.loc 1 62 5 is_stmt 1 view .LVU92
+ 332              		.loc 1 62 5 is_stmt 1 view .LVU93
   62:modules/motor/DMmotor/dmmotor.c ****     measure->torque = uint_to_float(tmp, DM_T_MIN, DM_T_MAX, 12);
- 329              		.loc 1 62 30 is_stmt 0 view .LVU93
- 330 0074 95F83030 		ldrb	r3, [r5, #48]	@ zero_extendqisi2
+ 333              		.loc 1 62 30 is_stmt 0 view .LVU94
+ 334 0078 95F83030 		ldrb	r3, [r5, #48]	@ zero_extendqisi2
   62:modules/motor/DMmotor/dmmotor.c ****     measure->torque = uint_to_float(tmp, DM_T_MIN, DM_T_MAX, 12);
- 331              		.loc 1 62 56 view .LVU94
- 332 0078 95F83100 		ldrb	r0, [r5, #49]	@ zero_extendqisi2
+ 335              		.loc 1 62 56 view .LVU95
+ 336 007c 95F83100 		ldrb	r0, [r5, #49]	@ zero_extendqisi2
   62:modules/motor/DMmotor/dmmotor.c ****     measure->torque = uint_to_float(tmp, DM_T_MIN, DM_T_MAX, 12);
- 333              		.loc 1 62 48 view .LVU95
- 334 007c 1B02     		lsls	r3, r3, #8
- 335 007e 03F47063 		and	r3, r3, #3840
- 336              	.LVL28:
+ 337              		.loc 1 62 48 view .LVU96
+ 338 0080 1B02     		lsls	r3, r3, #8
+ 339 0082 03F47063 		and	r3, r3, #3840
+ 340              	.LVL28:
   63:modules/motor/DMmotor/dmmotor.c **** 
- 337              		.loc 1 63 5 is_stmt 1 view .LVU96
+ 341              		.loc 1 63 5 is_stmt 1 view .LVU97
   63:modules/motor/DMmotor/dmmotor.c **** 
- 338              		.loc 1 63 23 is_stmt 0 view .LVU97
- 339 0082 0C21     		movs	r1, #12
- 340 0084 F3EE020A 		vmov.f32	s1, #1.8e+1
- 341 0088 BBEE020A 		vmov.f32	s0, #-1.8e+1
- 342 008c 1843     		orrs	r0, r0, r3
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 9
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 9
 
 
- 343              	.LVL29:
+ 342              		.loc 1 63 23 is_stmt 0 view .LVU98
+ 343 0086 0C21     		movs	r1, #12
+ 344 0088 F2EE090A 		vmov.f32	s1, #1.25e+1
+ 345 008c BAEE090A 		vmov.f32	s0, #-1.25e+1
+ 346 0090 1843     		orrs	r0, r0, r3
+ 347              	.LVL29:
   63:modules/motor/DMmotor/dmmotor.c **** 
- 344              		.loc 1 63 23 view .LVU98
- 345 008e FFF7FEFF 		bl	uint_to_float
- 346              	.LVL30:
+ 348              		.loc 1 63 23 view .LVU99
+ 349 0092 FFF7FEFF 		bl	uint_to_float
+ 350              	.LVL30:
   63:modules/motor/DMmotor/dmmotor.c **** 
- 347              		.loc 1 63 21 discriminator 1 view .LVU99
- 348 0092 84ED040A 		vstr.32	s0, [r4, #16]
+ 351              		.loc 1 63 21 discriminator 1 view .LVU100
+ 352 0096 84ED040A 		vstr.32	s0, [r4, #16]
   65:modules/motor/DMmotor/dmmotor.c ****     measure->T_Rotor = (float)rxbuff[7];
- 349              		.loc 1 65 5 is_stmt 1 view .LVU100
+ 353              		.loc 1 65 5 is_stmt 1 view .LVU101
   65:modules/motor/DMmotor/dmmotor.c ****     measure->T_Rotor = (float)rxbuff[7];
- 350              		.loc 1 65 35 is_stmt 0 view .LVU101
- 351 0096 95F83230 		ldrb	r3, [r5, #50]	@ zero_extendqisi2
- 352 009a 07EE903A 		vmov	s15, r3	@ int
+ 354              		.loc 1 65 35 is_stmt 0 view .LVU102
+ 355 009a 95F83230 		ldrb	r3, [r5, #50]	@ zero_extendqisi2
+ 356 009e 07EE903A 		vmov	s15, r3	@ int
   65:modules/motor/DMmotor/dmmotor.c ****     measure->T_Rotor = (float)rxbuff[7];
- 353              		.loc 1 65 22 view .LVU102
- 354 009e F8EE677A 		vcvt.f32.u32	s15, s15
+ 357              		.loc 1 65 22 view .LVU103
+ 358 00a2 F8EE677A 		vcvt.f32.u32	s15, s15
   65:modules/motor/DMmotor/dmmotor.c ****     measure->T_Rotor = (float)rxbuff[7];
- 355              		.loc 1 65 20 view .LVU103
- 356 00a2 C4ED057A 		vstr.32	s15, [r4, #20]
+ 359              		.loc 1 65 20 view .LVU104
+ 360 00a6 C4ED057A 		vstr.32	s15, [r4, #20]
   66:modules/motor/DMmotor/dmmotor.c **** 
- 357              		.loc 1 66 5 is_stmt 1 view .LVU104
+ 361              		.loc 1 66 5 is_stmt 1 view .LVU105
   66:modules/motor/DMmotor/dmmotor.c **** 
- 358              		.loc 1 66 37 is_stmt 0 view .LVU105
- 359 00a6 95F83330 		ldrb	r3, [r5, #51]	@ zero_extendqisi2
- 360 00aa 07EE903A 		vmov	s15, r3	@ int
+ 362              		.loc 1 66 37 is_stmt 0 view .LVU106
+ 363 00aa 95F83330 		ldrb	r3, [r5, #51]	@ zero_extendqisi2
+ 364 00ae 07EE903A 		vmov	s15, r3	@ int
   66:modules/motor/DMmotor/dmmotor.c **** 
- 361              		.loc 1 66 24 view .LVU106
- 362 00ae F8EE677A 		vcvt.f32.u32	s15, s15
+ 365              		.loc 1 66 24 view .LVU107
+ 366 00b2 F8EE677A 		vcvt.f32.u32	s15, s15
   66:modules/motor/DMmotor/dmmotor.c **** 
- 363              		.loc 1 66 22 view .LVU107
- 364 00b2 C4ED067A 		vstr.32	s15, [r4, #24]
+ 367              		.loc 1 66 22 view .LVU108
+ 368 00b6 C4ED067A 		vstr.32	s15, [r4, #24]
   68:modules/motor/DMmotor/dmmotor.c ****         measure->total_round--;
- 365              		.loc 1 68 5 is_stmt 1 view .LVU108
+ 369              		.loc 1 68 5 is_stmt 1 view .LVU109
   68:modules/motor/DMmotor/dmmotor.c ****         measure->total_round--;
- 366              		.loc 1 68 27 is_stmt 0 view .LVU109
- 367 00b6 78EE688A 		vsub.f32	s17, s16, s17
+ 370              		.loc 1 68 27 is_stmt 0 view .LVU110
+ 371 00ba 78EE688A 		vsub.f32	s17, s16, s17
   68:modules/motor/DMmotor/dmmotor.c ****         measure->total_round--;
- 368              		.loc 1 68 8 view .LVU110
- 369 00ba DFED157A 		vldr.32	s15, .L22+12
- 370 00be F4EEE78A 		vcmpe.f32	s17, s15
- 371 00c2 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
- 372 00c6 12DD     		ble	.L20
+ 372              		.loc 1 68 8 view .LVU111
+ 373 00be DFED157A 		vldr.32	s15, .L22+12
+ 374 00c2 F4EEE78A 		vcmpe.f32	s17, s15
+ 375 00c6 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 376 00ca 12DD     		ble	.L20
   69:modules/motor/DMmotor/dmmotor.c ****     else if (measure->position - measure->last_position < -720)
- 373              		.loc 1 69 9 is_stmt 1 view .LVU111
+ 377              		.loc 1 69 9 is_stmt 1 view .LVU112
   69:modules/motor/DMmotor/dmmotor.c ****     else if (measure->position - measure->last_position < -720)
- 374              		.loc 1 69 16 is_stmt 0 view .LVU112
- 375 00c8 236A     		ldr	r3, [r4, #32]
+ 378              		.loc 1 69 16 is_stmt 0 view .LVU113
+ 379 00cc 236A     		ldr	r3, [r4, #32]
   69:modules/motor/DMmotor/dmmotor.c ****     else if (measure->position - measure->last_position < -720)
- 376              		.loc 1 69 29 view .LVU113
- 377 00ca 013B     		subs	r3, r3, #1
- 378 00cc 2362     		str	r3, [r4, #32]
- 379              	.L16:
-  72:modules/motor/DMmotor/dmmotor.c **** }
- 380              		.loc 1 72 5 is_stmt 1 view .LVU114
-  72:modules/motor/DMmotor/dmmotor.c **** }
- 381              		.loc 1 72 35 is_stmt 0 view .LVU115
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 10
+ 380              		.loc 1 69 29 view .LVU114
+ 381 00ce 013B     		subs	r3, r3, #1
+ 382 00d0 2362     		str	r3, [r4, #32]
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 10
 
 
- 382 00ce 236A     		ldr	r3, [r4, #32]
+ 383              	.L16:
   72:modules/motor/DMmotor/dmmotor.c **** }
- 383              		.loc 1 72 49 view .LVU116
- 384 00d0 4FF4B462 		mov	r2, #1440
- 385 00d4 02FB03F3 		mul	r3, r2, r3
- 386 00d8 07EE903A 		vmov	s15, r3	@ int
+ 384              		.loc 1 72 5 is_stmt 1 view .LVU115
   72:modules/motor/DMmotor/dmmotor.c **** }
- 387              		.loc 1 72 56 view .LVU117
- 388 00dc F8EEE77A 		vcvt.f32.s32	s15, s15
- 389 00e0 77EE887A 		vadd.f32	s15, s15, s16
+ 385              		.loc 1 72 35 is_stmt 0 view .LVU116
+ 386 00d2 236A     		ldr	r3, [r4, #32]
   72:modules/motor/DMmotor/dmmotor.c **** }
- 390              		.loc 1 72 26 view .LVU118
- 391 00e4 C4ED077A 		vstr.32	s15, [r4, #28]
+ 387              		.loc 1 72 49 view .LVU117
+ 388 00d4 4FF4B462 		mov	r2, #1440
+ 389 00d8 02FB03F3 		mul	r3, r2, r3
+ 390 00dc 07EE903A 		vmov	s15, r3	@ int
+  72:modules/motor/DMmotor/dmmotor.c **** }
+ 391              		.loc 1 72 56 view .LVU118
+ 392 00e0 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 393 00e4 77EE887A 		vadd.f32	s15, s15, s16
+  72:modules/motor/DMmotor/dmmotor.c **** }
+ 394              		.loc 1 72 26 view .LVU119
+ 395 00e8 C4ED077A 		vstr.32	s15, [r4, #28]
   73:modules/motor/DMmotor/dmmotor.c **** 
- 392              		.loc 1 73 1 view .LVU119
- 393 00e8 BDEC028B 		vldm	sp!, {d8}
- 394              	.LCFI4:
- 395              		.cfi_remember_state
- 396              		.cfi_restore 80
- 397              		.cfi_restore 81
- 398              		.cfi_def_cfa_offset 16
- 399 00ec 38BD     		pop	{r3, r4, r5, pc}
- 400              	.LVL31:
- 401              	.L20:
- 402              	.LCFI5:
- 403              		.cfi_restore_state
+ 396              		.loc 1 73 1 view .LVU120
+ 397 00ec BDEC048B 		vldm	sp!, {d8-d9}
+ 398              	.LCFI4:
+ 399              		.cfi_remember_state
+ 400              		.cfi_restore 82
+ 401              		.cfi_restore 83
+ 402              		.cfi_restore 80
+ 403              		.cfi_restore 81
+ 404              		.cfi_def_cfa_offset 16
+ 405 00f0 38BD     		pop	{r3, r4, r5, pc}
+ 406              	.LVL31:
+ 407              	.L20:
+ 408              	.LCFI5:
+ 409              		.cfi_restore_state
   70:modules/motor/DMmotor/dmmotor.c ****         measure->total_round++;
- 404              		.loc 1 70 10 is_stmt 1 view .LVU120
+ 410              		.loc 1 70 10 is_stmt 1 view .LVU121
   70:modules/motor/DMmotor/dmmotor.c ****         measure->total_round++;
- 405              		.loc 1 70 13 is_stmt 0 view .LVU121
- 406 00ee DFED097A 		vldr.32	s15, .L22+16
- 407 00f2 F4EEE78A 		vcmpe.f32	s17, s15
- 408 00f6 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
- 409 00fa E8D5     		bpl	.L16
+ 411              		.loc 1 70 13 is_stmt 0 view .LVU122
+ 412 00f2 DFED097A 		vldr.32	s15, .L22+16
+ 413 00f6 F4EEE78A 		vcmpe.f32	s17, s15
+ 414 00fa F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 415 00fe E8D5     		bpl	.L16
   71:modules/motor/DMmotor/dmmotor.c ****     measure->total_angle = measure->total_round * 1440 + measure->position;
- 410              		.loc 1 71 9 is_stmt 1 view .LVU122
+ 416              		.loc 1 71 9 is_stmt 1 view .LVU123
   71:modules/motor/DMmotor/dmmotor.c ****     measure->total_angle = measure->total_round * 1440 + measure->position;
- 411              		.loc 1 71 16 is_stmt 0 view .LVU123
- 412 00fc 236A     		ldr	r3, [r4, #32]
+ 417              		.loc 1 71 16 is_stmt 0 view .LVU124
+ 418 0100 236A     		ldr	r3, [r4, #32]
   71:modules/motor/DMmotor/dmmotor.c ****     measure->total_angle = measure->total_round * 1440 + measure->position;
- 413              		.loc 1 71 29 view .LVU124
- 414 00fe 0133     		adds	r3, r3, #1
- 415 0100 2362     		str	r3, [r4, #32]
- 416 0102 E4E7     		b	.L16
- 417              	.L23:
- 418              		.align	2
- 419              	.L22:
- 420 0104 E12E6542 		.word	1113927393
- 421 0108 00003442 		.word	1110704128
- 422 010c 000034C2 		.word	-1036779520
- 423 0110 00003444 		.word	1144258560
- 424 0114 000034C4 		.word	-1003225088
- 425              		.cfi_endproc
- 426              	.LFE283:
- 428              		.section	.text.DMMotorCaliEncoder,"ax",%progbits
- 429              		.align	1
- 430              		.global	DMMotorCaliEncoder
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 11
+ 419              		.loc 1 71 29 view .LVU125
+ 420 0102 0133     		adds	r3, r3, #1
+ 421 0104 2362     		str	r3, [r4, #32]
+ 422 0106 E4E7     		b	.L16
+ 423              	.L23:
+ 424              		.align	2
+ 425              	.L22:
+ 426 0108 B81E4941 		.word	1095311032
+ 427 010c B81E49C1 		.word	-1052172616
+ 428 0110 E12E6542 		.word	1113927393
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 11
 
 
- 431              		.syntax unified
- 432              		.thumb
- 433              		.thumb_func
- 435              	DMMotorCaliEncoder:
- 436              	.LVL32:
- 437              	.LFB285:
+ 429 0114 00003444 		.word	1144258560
+ 430 0118 000034C4 		.word	-1003225088
+ 431              		.cfi_endproc
+ 432              	.LFE283:
+ 434              		.section	.text.DMMotorCaliEncoder,"ax",%progbits
+ 435              		.align	1
+ 436              		.global	DMMotorCaliEncoder
+ 437              		.syntax unified
+ 438              		.thumb
+ 439              		.thumb_func
+ 441              	DMMotorCaliEncoder:
+ 442              	.LVL32:
+ 443              	.LFB285:
   82:modules/motor/DMmotor/dmmotor.c **** void DMMotorCaliEncoder(DMMotorInstance *motor)
   83:modules/motor/DMmotor/dmmotor.c **** {
- 438              		.loc 1 83 1 is_stmt 1 view -0
- 439              		.cfi_startproc
- 440              		@ args = 0, pretend = 0, frame = 0
- 441              		@ frame_needed = 0, uses_anonymous_args = 0
- 442              		.loc 1 83 1 is_stmt 0 view .LVU126
- 443 0000 70B5     		push	{r4, r5, r6, lr}
- 444              	.LCFI6:
- 445              		.cfi_def_cfa_offset 16
- 446              		.cfi_offset 4, -16
- 447              		.cfi_offset 5, -12
- 448              		.cfi_offset 6, -8
- 449              		.cfi_offset 14, -4
- 450 0002 2DED028B 		vpush.64	{d8}
- 451              	.LCFI7:
- 452              		.cfi_def_cfa_offset 24
- 453              		.cfi_offset 80, -24
- 454              		.cfi_offset 81, -20
- 455 0006 0546     		mov	r5, r0
+ 444              		.loc 1 83 1 is_stmt 1 view -0
+ 445              		.cfi_startproc
+ 446              		@ args = 0, pretend = 0, frame = 0
+ 447              		@ frame_needed = 0, uses_anonymous_args = 0
+ 448              		.loc 1 83 1 is_stmt 0 view .LVU127
+ 449 0000 70B5     		push	{r4, r5, r6, lr}
+ 450              	.LCFI6:
+ 451              		.cfi_def_cfa_offset 16
+ 452              		.cfi_offset 4, -16
+ 453              		.cfi_offset 5, -12
+ 454              		.cfi_offset 6, -8
+ 455              		.cfi_offset 14, -4
+ 456 0002 2DED028B 		vpush.64	{d8}
+ 457              	.LCFI7:
+ 458              		.cfi_def_cfa_offset 24
+ 459              		.cfi_offset 80, -24
+ 460              		.cfi_offset 81, -20
+ 461 0006 0546     		mov	r5, r0
   84:modules/motor/DMmotor/dmmotor.c **** 
   85:modules/motor/DMmotor/dmmotor.c ****     uint16_t p, v, kp, kd, t;
- 456              		.loc 1 85 5 is_stmt 1 view .LVU127
+ 462              		.loc 1 85 5 is_stmt 1 view .LVU128
   86:modules/motor/DMmotor/dmmotor.c ****     p = float_to_uint(0, DM_P_MIN, DM_P_MAX, 16);
- 457              		.loc 1 86 5 view .LVU128
- 458              		.loc 1 86 9 is_stmt 0 view .LVU129
- 459 0008 9FED298A 		vldr.32	s16, .L26
- 460 000c 1020     		movs	r0, #16
- 461              	.LVL33:
- 462              		.loc 1 86 9 view .LVU130
- 463 000e B2EE091A 		vmov.f32	s2, #1.25e+1
- 464 0012 FAEE090A 		vmov.f32	s1, #-1.25e+1
- 465 0016 B0EE480A 		vmov.f32	s0, s16
- 466 001a FFF7FEFF 		bl	float_to_uint
- 467              	.LVL34:
- 468 001e 0646     		mov	r6, r0
- 469              	.LVL35:
+ 463              		.loc 1 86 5 view .LVU129
+ 464              		.loc 1 86 9 is_stmt 0 view .LVU130
+ 465 0008 9FED298A 		vldr.32	s16, .L26
+ 466 000c 1020     		movs	r0, #16
+ 467              	.LVL33:
+ 468              		.loc 1 86 9 view .LVU131
+ 469 000e 9FED291A 		vldr.32	s2, .L26+4
+ 470 0012 DFED290A 		vldr.32	s1, .L26+8
+ 471 0016 B0EE480A 		vmov.f32	s0, s16
+ 472 001a FFF7FEFF 		bl	float_to_uint
+ 473              	.LVL34:
+ 474 001e 0646     		mov	r6, r0
+ 475              	.LVL35:
   87:modules/motor/DMmotor/dmmotor.c ****     v = float_to_uint(0, DM_V_MIN, DM_V_MAX, 12);
- 470              		.loc 1 87 5 is_stmt 1 view .LVU131
- 471              		.loc 1 87 9 is_stmt 0 view .LVU132
- 472 0020 0C20     		movs	r0, #12
- 473 0022 9FED241A 		vldr.32	s2, .L26+4
- 474 0026 DFED240A 		vldr.32	s1, .L26+8
- 475 002a B0EE480A 		vmov.f32	s0, s16
- 476 002e FFF7FEFF 		bl	float_to_uint
- 477              	.LVL36:
- 478 0032 0446     		mov	r4, r0
- 479              	.LVL37:
+ 476              		.loc 1 87 5 is_stmt 1 view .LVU132
+ 477              		.loc 1 87 9 is_stmt 0 view .LVU133
+ 478 0020 0C20     		movs	r0, #12
+ 479 0022 B3EE051A 		vmov.f32	s2, #2.1e+1
+ 480 0026 FBEE050A 		vmov.f32	s1, #-2.1e+1
+ 481 002a B0EE480A 		vmov.f32	s0, s16
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 12
+
+
+ 482 002e FFF7FEFF 		bl	float_to_uint
+ 483              	.LVL36:
+ 484 0032 0446     		mov	r4, r0
+ 485              	.LVL37:
   88:modules/motor/DMmotor/dmmotor.c ****     kp = 0;
- 480              		.loc 1 88 5 is_stmt 1 view .LVU133
+ 486              		.loc 1 88 5 is_stmt 1 view .LVU134
   89:modules/motor/DMmotor/dmmotor.c ****     kd = 0;
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 12
-
-
- 481              		.loc 1 89 5 view .LVU134
+ 487              		.loc 1 89 5 view .LVU135
   90:modules/motor/DMmotor/dmmotor.c ****     t = float_to_uint(0, DM_T_MIN, DM_T_MAX, 12);
- 482              		.loc 1 90 5 view .LVU135
- 483              		.loc 1 90 9 is_stmt 0 view .LVU136
- 484 0034 0C20     		movs	r0, #12
- 485 0036 B3EE021A 		vmov.f32	s2, #1.8e+1
- 486 003a FBEE020A 		vmov.f32	s1, #-1.8e+1
- 487 003e B0EE480A 		vmov.f32	s0, s16
- 488 0042 FFF7FEFF 		bl	float_to_uint
- 489              	.LVL38:
+ 488              		.loc 1 90 5 view .LVU136
+ 489              		.loc 1 90 9 is_stmt 0 view .LVU137
+ 490 0034 0C20     		movs	r0, #12
+ 491 0036 B2EE091A 		vmov.f32	s2, #1.25e+1
+ 492 003a FAEE090A 		vmov.f32	s1, #-1.25e+1
+ 493 003e B0EE480A 		vmov.f32	s0, s16
+ 494 0042 FFF7FEFF 		bl	float_to_uint
+ 495              	.LVL38:
   91:modules/motor/DMmotor/dmmotor.c **** 
   92:modules/motor/DMmotor/dmmotor.c ****     uint8_t *buf = motor->motor_can_instace->tx_buff;
- 490              		.loc 1 92 5 is_stmt 1 view .LVU137
- 491              		.loc 1 92 25 is_stmt 0 view .LVU138
- 492 0046 D5F8F431 		ldr	r3, [r5, #500]
- 493              	.LVL39:
+ 496              		.loc 1 92 5 is_stmt 1 view .LVU138
+ 497              		.loc 1 92 25 is_stmt 0 view .LVU139
+ 498 0046 D5F8F431 		ldr	r3, [r5, #500]
+ 499              	.LVL39:
   93:modules/motor/DMmotor/dmmotor.c ****     buf[0] = p >> 8;
- 494              		.loc 1 93 5 is_stmt 1 view .LVU139
- 495              		.loc 1 93 12 is_stmt 0 view .LVU140
- 496 004a 320A     		lsrs	r2, r6, #8
- 497 004c 83F82420 		strb	r2, [r3, #36]
+ 500              		.loc 1 93 5 is_stmt 1 view .LVU140
+ 501              		.loc 1 93 12 is_stmt 0 view .LVU141
+ 502 004a 320A     		lsrs	r2, r6, #8
+ 503 004c 83F82420 		strb	r2, [r3, #36]
   94:modules/motor/DMmotor/dmmotor.c ****     buf[1] = p & 0xFF;
- 498              		.loc 1 94 5 is_stmt 1 view .LVU141
- 499              		.loc 1 94 12 is_stmt 0 view .LVU142
- 500 0050 83F82560 		strb	r6, [r3, #37]
+ 504              		.loc 1 94 5 is_stmt 1 view .LVU142
+ 505              		.loc 1 94 12 is_stmt 0 view .LVU143
+ 506 0050 83F82560 		strb	r6, [r3, #37]
   95:modules/motor/DMmotor/dmmotor.c ****     buf[2] = v >> 4;
- 501              		.loc 1 95 5 is_stmt 1 view .LVU143
- 502              		.loc 1 95 12 is_stmt 0 view .LVU144
- 503 0054 2209     		lsrs	r2, r4, #4
- 504 0056 83F82620 		strb	r2, [r3, #38]
+ 507              		.loc 1 95 5 is_stmt 1 view .LVU144
+ 508              		.loc 1 95 12 is_stmt 0 view .LVU145
+ 509 0054 2209     		lsrs	r2, r4, #4
+ 510 0056 83F82620 		strb	r2, [r3, #38]
   96:modules/motor/DMmotor/dmmotor.c ****     buf[3] = ((v & 0xF) << 4) | (kp >> 8);
- 505              		.loc 1 96 5 is_stmt 1 view .LVU145
- 506              		.loc 1 96 31 is_stmt 0 view .LVU146
- 507 005a 2401     		lsls	r4, r4, #4
- 508              	.LVL40:
- 509              		.loc 1 96 12 view .LVU147
- 510 005c 83F82740 		strb	r4, [r3, #39]
+ 511              		.loc 1 96 5 is_stmt 1 view .LVU146
+ 512              		.loc 1 96 31 is_stmt 0 view .LVU147
+ 513 005a 2401     		lsls	r4, r4, #4
+ 514              	.LVL40:
+ 515              		.loc 1 96 12 view .LVU148
+ 516 005c 83F82740 		strb	r4, [r3, #39]
   97:modules/motor/DMmotor/dmmotor.c ****     buf[4] = kp & 0xFF;
- 511              		.loc 1 97 5 is_stmt 1 view .LVU148
- 512              		.loc 1 97 12 is_stmt 0 view .LVU149
- 513 0060 0022     		movs	r2, #0
- 514 0062 83F82820 		strb	r2, [r3, #40]
+ 517              		.loc 1 97 5 is_stmt 1 view .LVU149
+ 518              		.loc 1 97 12 is_stmt 0 view .LVU150
+ 519 0060 0022     		movs	r2, #0
+ 520 0062 83F82820 		strb	r2, [r3, #40]
   98:modules/motor/DMmotor/dmmotor.c ****     buf[5] = kd >> 4;
- 515              		.loc 1 98 5 is_stmt 1 view .LVU150
- 516              		.loc 1 98 12 is_stmt 0 view .LVU151
- 517 0066 83F82920 		strb	r2, [r3, #41]
+ 521              		.loc 1 98 5 is_stmt 1 view .LVU151
+ 522              		.loc 1 98 12 is_stmt 0 view .LVU152
+ 523 0066 83F82920 		strb	r2, [r3, #41]
   99:modules/motor/DMmotor/dmmotor.c ****     buf[6] = ((kd & 0xF) << 4) | (t >> 8);
- 518              		.loc 1 99 5 is_stmt 1 view .LVU152
- 519              		.loc 1 99 32 is_stmt 0 view .LVU153
- 520 006a C0F30722 		ubfx	r2, r0, #8, #8
- 521              		.loc 1 99 12 view .LVU154
- 522 006e 83F82A20 		strb	r2, [r3, #42]
+ 524              		.loc 1 99 5 is_stmt 1 view .LVU153
+ 525              		.loc 1 99 32 is_stmt 0 view .LVU154
+ 526 006a C0F30722 		ubfx	r2, r0, #8, #8
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 13
+
+
+ 527              		.loc 1 99 12 view .LVU155
+ 528 006e 83F82A20 		strb	r2, [r3, #42]
  100:modules/motor/DMmotor/dmmotor.c ****     buf[7] = t & 0xff;
- 523              		.loc 1 100 5 is_stmt 1 view .LVU155
- 524              		.loc 1 100 12 is_stmt 0 view .LVU156
- 525 0072 83F82B00 		strb	r0, [r3, #43]
+ 529              		.loc 1 100 5 is_stmt 1 view .LVU156
+ 530              		.loc 1 100 12 is_stmt 0 view .LVU157
+ 531 0072 83F82B00 		strb	r0, [r3, #43]
  101:modules/motor/DMmotor/dmmotor.c **** 
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 13
-
-
  102:modules/motor/DMmotor/dmmotor.c ****     memcpy(zero_buff, buf, 6); // 初始化的时候至少调用一次,故将其他指令为0时发
- 526              		.loc 1 102 5 is_stmt 1 view .LVU157
- 527 0076 114A     		ldr	r2, .L26+12
- 528 0078 586A     		ldr	r0, [r3, #36]	@ unaligned
- 529              	.LVL41:
- 530              		.loc 1 102 5 is_stmt 0 view .LVU158
- 531 007a 1060     		str	r0, [r2]
- 532 007c 1B8D     		ldrh	r3, [r3, #40]	@ unaligned
- 533              	.LVL42:
- 534              		.loc 1 102 5 view .LVU159
- 535 007e 9380     		strh	r3, [r2, #4]	@ unaligned
+ 532              		.loc 1 102 5 is_stmt 1 view .LVU158
+ 533 0076 114A     		ldr	r2, .L26+12
+ 534 0078 586A     		ldr	r0, [r3, #36]	@ unaligned
+ 535              	.LVL41:
+ 536              		.loc 1 102 5 is_stmt 0 view .LVU159
+ 537 007a 1060     		str	r0, [r2]
+ 538 007c 1B8D     		ldrh	r3, [r3, #40]	@ unaligned
+ 539              	.LVL42:
+ 540              		.loc 1 102 5 view .LVU160
+ 541 007e 9380     		strh	r3, [r2, #4]	@ unaligned
  103:modules/motor/DMmotor/dmmotor.c ****     CANTransmit(motor->motor_can_instace, 1);
- 536              		.loc 1 103 5 is_stmt 1 view .LVU160
- 537 0080 B7EE000A 		vmov.f32	s0, #1.0e+0
- 538 0084 D5F8F401 		ldr	r0, [r5, #500]
- 539 0088 FFF7FEFF 		bl	CANTransmit
- 540              	.LVL43:
+ 542              		.loc 1 103 5 is_stmt 1 view .LVU161
+ 543 0080 B7EE000A 		vmov.f32	s0, #1.0e+0
+ 544 0084 D5F8F401 		ldr	r0, [r5, #500]
+ 545 0088 FFF7FEFF 		bl	CANTransmit
+ 546              	.LVL43:
  104:modules/motor/DMmotor/dmmotor.c ****     DWT_Delay(0.1);
- 541              		.loc 1 104 5 view .LVU161
- 542 008c 9FED0C8A 		vldr.32	s16, .L26+16
- 543 0090 B0EE480A 		vmov.f32	s0, s16
- 544 0094 FFF7FEFF 		bl	DWT_Delay
- 545              	.LVL44:
+ 547              		.loc 1 104 5 view .LVU162
+ 548 008c 9FED0C8A 		vldr.32	s16, .L26+16
+ 549 0090 B0EE480A 		vmov.f32	s0, s16
+ 550 0094 FFF7FEFF 		bl	DWT_Delay
+ 551              	.LVL44:
  105:modules/motor/DMmotor/dmmotor.c **** 
  106:modules/motor/DMmotor/dmmotor.c ****     // 设置零点
  107:modules/motor/DMmotor/dmmotor.c ****     DMMotorSetMode(DM_CMD_ZERO_POSITION, motor);
- 546              		.loc 1 107 5 view .LVU162
- 547 0098 2946     		mov	r1, r5
- 548 009a FE20     		movs	r0, #254
- 549 009c FFF7FEFF 		bl	DMMotorSetMode
- 550              	.LVL45:
+ 552              		.loc 1 107 5 view .LVU163
+ 553 0098 2946     		mov	r1, r5
+ 554 009a FE20     		movs	r0, #254
+ 555 009c FFF7FEFF 		bl	DMMotorSetMode
+ 556              	.LVL45:
  108:modules/motor/DMmotor/dmmotor.c ****     DWT_Delay(0.1);
- 551              		.loc 1 108 5 view .LVU163
- 552 00a0 B0EE480A 		vmov.f32	s0, s16
- 553 00a4 FFF7FEFF 		bl	DWT_Delay
- 554              	.LVL46:
+ 557              		.loc 1 108 5 view .LVU164
+ 558 00a0 B0EE480A 		vmov.f32	s0, s16
+ 559 00a4 FFF7FEFF 		bl	DWT_Delay
+ 560              	.LVL46:
  109:modules/motor/DMmotor/dmmotor.c **** }
- 555              		.loc 1 109 1 is_stmt 0 view .LVU164
- 556 00a8 BDEC028B 		vldm	sp!, {d8}
- 557              	.LCFI8:
- 558              		.cfi_restore 80
- 559              		.cfi_restore 81
- 560              		.cfi_def_cfa_offset 16
- 561 00ac 70BD     		pop	{r4, r5, r6, pc}
- 562              	.LVL47:
- 563              	.L27:
- 564              		.loc 1 109 1 view .LVU165
- 565 00ae 00BF     		.align	2
- 566              	.L26:
- 567 00b0 00000000 		.word	0
- 568 00b4 00003442 		.word	1110704128
- 569 00b8 000034C2 		.word	-1036779520
- 570 00bc 00000000 		.word	zero_buff
- 571 00c0 CDCCCC3D 		.word	1036831949
- 572              		.cfi_endproc
- 573              	.LFE285:
- 575              		.section	.text.DMMotorChangeFeed,"ax",%progbits
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 14
+ 561              		.loc 1 109 1 is_stmt 0 view .LVU165
+ 562 00a8 BDEC028B 		vldm	sp!, {d8}
+ 563              	.LCFI8:
+ 564              		.cfi_restore 80
+ 565              		.cfi_restore 81
+ 566              		.cfi_def_cfa_offset 16
+ 567 00ac 70BD     		pop	{r4, r5, r6, pc}
+ 568              	.LVL47:
+ 569              	.L27:
+ 570              		.loc 1 109 1 view .LVU166
+ 571 00ae 00BF     		.align	2
+ 572              	.L26:
+ 573 00b0 00000000 		.word	0
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 14
 
 
- 576              		.align	1
- 577              		.global	DMMotorChangeFeed
- 578              		.syntax unified
- 579              		.thumb
- 580              		.thumb_func
- 582              	DMMotorChangeFeed:
- 583              	.LVL48:
- 584              	.LFB287:
+ 574 00b4 B81E4941 		.word	1095311032
+ 575 00b8 B81E49C1 		.word	-1052172616
+ 576 00bc 00000000 		.word	zero_buff
+ 577 00c0 CDCCCC3D 		.word	1036831949
+ 578              		.cfi_endproc
+ 579              	.LFE285:
+ 581              		.section	.text.DMMotorChangeFeed,"ax",%progbits
+ 582              		.align	1
+ 583              		.global	DMMotorChangeFeed
+ 584              		.syntax unified
+ 585              		.thumb
+ 586              		.thumb_func
+ 588              	DMMotorChangeFeed:
+ 589              	.LVL48:
+ 590              	.LFB287:
  110:modules/motor/DMmotor/dmmotor.c **** DMMotorInstance *DMMotorInit(Motor_Init_Config_s *config)
  111:modules/motor/DMmotor/dmmotor.c **** {
  112:modules/motor/DMmotor/dmmotor.c ****     DMMotorInstance *motor = (DMMotorInstance *)zmalloc(sizeof(DMMotorInstance));
@@ -814,8 +821,8 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 1
  132:modules/motor/DMmotor/dmmotor.c ****     DMMotorEnable(motor);
  133:modules/motor/DMmotor/dmmotor.c ****     DMMotorSetMode(DM_CMD_MOTOR_MODE, motor);
  134:modules/motor/DMmotor/dmmotor.c ****     DWT_Delay(0.1);
- 135:modules/motor/DMmotor/dmmotor.c ****     // DMMotorCaliEncoder(motor);
- 136:modules/motor/DMmotor/dmmotor.c ****     // DWT_Delay(0.1);
+ 135:modules/motor/DMmotor/dmmotor.c ****     DMMotorCaliEncoder(motor);
+ 136:modules/motor/DMmotor/dmmotor.c ****     DWT_Delay(0.1);
  137:modules/motor/DMmotor/dmmotor.c ****     dm_motor_instance[idx++] = motor;
  138:modules/motor/DMmotor/dmmotor.c ****     return motor;
  139:modules/motor/DMmotor/dmmotor.c **** }
@@ -823,58 +830,58 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 1
  141:modules/motor/DMmotor/dmmotor.c **** /* 电流只能通过电机自带传感器监测,后续考虑加入力矩传感器应变片等 */
  142:modules/motor/DMmotor/dmmotor.c **** void DMMotorChangeFeed(DMMotorInstance *motor, Closeloop_Type_e loop, Feedback_Source_e type)
  143:modules/motor/DMmotor/dmmotor.c **** {
- 585              		.loc 1 143 1 is_stmt 1 view -0
- 586              		.cfi_startproc
- 587              		@ args = 0, pretend = 0, frame = 0
- 588              		@ frame_needed = 0, uses_anonymous_args = 0
- 589              		@ link register save eliminated.
+ 591              		.loc 1 143 1 is_stmt 1 view -0
+ 592              		.cfi_startproc
+ 593              		@ args = 0, pretend = 0, frame = 0
+ 594              		@ frame_needed = 0, uses_anonymous_args = 0
+ 595              		@ link register save eliminated.
  144:modules/motor/DMmotor/dmmotor.c ****     if (loop == ANGLE_LOOP)
- 590              		.loc 1 144 5 view .LVU167
- 591              		.loc 1 144 8 is_stmt 0 view .LVU168
- 592 0000 0429     		cmp	r1, #4
- 593 0002 02D0     		beq	.L31
+ 596              		.loc 1 144 5 view .LVU168
+ 597              		.loc 1 144 8 is_stmt 0 view .LVU169
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 15
+
+
+ 598 0000 0429     		cmp	r1, #4
+ 599 0002 02D0     		beq	.L31
  145:modules/motor/DMmotor/dmmotor.c ****         motor->motor_settings.angle_feedback_source = type;
  146:modules/motor/DMmotor/dmmotor.c ****     else if (loop == SPEED_LOOP)
- 594              		.loc 1 146 10 is_stmt 1 view .LVU169
- 595              		.loc 1 146 13 is_stmt 0 view .LVU170
- 596 0004 0229     		cmp	r1, #2
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 15
-
-
- 597 0006 03D0     		beq	.L32
- 598              	.L28:
+ 600              		.loc 1 146 10 is_stmt 1 view .LVU170
+ 601              		.loc 1 146 13 is_stmt 0 view .LVU171
+ 602 0004 0229     		cmp	r1, #2
+ 603 0006 03D0     		beq	.L32
+ 604              	.L28:
  147:modules/motor/DMmotor/dmmotor.c ****         motor->motor_settings.speed_feedback_source = type;
  148:modules/motor/DMmotor/dmmotor.c ****     else
  149:modules/motor/DMmotor/dmmotor.c ****         LOGERROR("[dm_motor] loop type error, check memory access and func param"); // 检查是否
  150:modules/motor/DMmotor/dmmotor.c **** }
- 599              		.loc 1 150 1 view .LVU171
- 600 0008 7047     		bx	lr
- 601              	.L31:
+ 605              		.loc 1 150 1 view .LVU172
+ 606 0008 7047     		bx	lr
+ 607              	.L31:
  145:modules/motor/DMmotor/dmmotor.c ****         motor->motor_settings.angle_feedback_source = type;
- 602              		.loc 1 145 9 is_stmt 1 view .LVU172
+ 608              		.loc 1 145 9 is_stmt 1 view .LVU173
  145:modules/motor/DMmotor/dmmotor.c ****         motor->motor_settings.angle_feedback_source = type;
- 603              		.loc 1 145 53 is_stmt 0 view .LVU173
- 604 000a 80F82820 		strb	r2, [r0, #40]
- 605 000e 7047     		bx	lr
- 606              	.L32:
+ 609              		.loc 1 145 53 is_stmt 0 view .LVU174
+ 610 000a 80F82820 		strb	r2, [r0, #40]
+ 611 000e 7047     		bx	lr
+ 612              	.L32:
  147:modules/motor/DMmotor/dmmotor.c ****         motor->motor_settings.speed_feedback_source = type;
- 607              		.loc 1 147 9 is_stmt 1 view .LVU174
+ 613              		.loc 1 147 9 is_stmt 1 view .LVU175
  147:modules/motor/DMmotor/dmmotor.c ****         motor->motor_settings.speed_feedback_source = type;
- 608              		.loc 1 147 53 is_stmt 0 view .LVU175
- 609 0010 80F82920 		strb	r2, [r0, #41]
- 610              		.loc 1 150 1 view .LVU176
- 611 0014 F8E7     		b	.L28
- 612              		.cfi_endproc
- 613              	.LFE287:
- 615              		.section	.text.DMMotorSetRef,"ax",%progbits
- 616              		.align	1
- 617              		.global	DMMotorSetRef
- 618              		.syntax unified
- 619              		.thumb
- 620              		.thumb_func
- 622              	DMMotorSetRef:
- 623              	.LVL49:
- 624              	.LFB288:
+ 614              		.loc 1 147 53 is_stmt 0 view .LVU176
+ 615 0010 80F82920 		strb	r2, [r0, #41]
+ 616              		.loc 1 150 1 view .LVU177
+ 617 0014 F8E7     		b	.L28
+ 618              		.cfi_endproc
+ 619              	.LFE287:
+ 621              		.section	.text.DMMotorSetRef,"ax",%progbits
+ 622              		.align	1
+ 623              		.global	DMMotorSetRef
+ 624              		.syntax unified
+ 625              		.thumb
+ 626              		.thumb_func
+ 628              	DMMotorSetRef:
+ 629              	.LVL49:
+ 630              	.LFB288:
  151:modules/motor/DMmotor/dmmotor.c **** 
  152:modules/motor/DMmotor/dmmotor.c **** 
  153:modules/motor/DMmotor/dmmotor.c **** /**
@@ -885,432 +892,456 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 1
  158:modules/motor/DMmotor/dmmotor.c ****  */
  159:modules/motor/DMmotor/dmmotor.c **** void DMMotorSetRef(DMMotorInstance *motor, float ref)
  160:modules/motor/DMmotor/dmmotor.c **** {
- 625              		.loc 1 160 1 is_stmt 1 view -0
- 626              		.cfi_startproc
- 627              		@ args = 0, pretend = 0, frame = 0
- 628              		@ frame_needed = 0, uses_anonymous_args = 0
- 629              		@ link register save eliminated.
+ 631              		.loc 1 160 1 is_stmt 1 view -0
+ 632              		.cfi_startproc
+ 633              		@ args = 0, pretend = 0, frame = 0
+ 634              		@ frame_needed = 0, uses_anonymous_args = 0
+ 635              		@ link register save eliminated.
  161:modules/motor/DMmotor/dmmotor.c ****     motor->motor_controller.pid_ref = ref;
- 630              		.loc 1 161 5 view .LVU178
- 631              		.loc 1 161 37 is_stmt 0 view .LVU179
- 632 0000 80ED760A 		vstr.32	s0, [r0, #472]
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 16
+
+
+ 636              		.loc 1 161 5 view .LVU179
+ 637              		.loc 1 161 37 is_stmt 0 view .LVU180
+ 638 0000 80ED760A 		vstr.32	s0, [r0, #472]
  162:modules/motor/DMmotor/dmmotor.c **** }
- 633              		.loc 1 162 1 view .LVU180
- 634 0004 7047     		bx	lr
- 635              		.cfi_endproc
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 16
-
-
- 636              	.LFE288:
- 638              		.section	.text.DMMotorSetReverse,"ax",%progbits
- 639              		.align	1
- 640              		.global	DMMotorSetReverse
- 641              		.syntax unified
- 642              		.thumb
- 643              		.thumb_func
- 645              	DMMotorSetReverse:
- 646              	.LVL50:
- 647              	.LFB289:
+ 639              		.loc 1 162 1 view .LVU181
+ 640 0004 7047     		bx	lr
+ 641              		.cfi_endproc
+ 642              	.LFE288:
+ 644              		.section	.text.DMMotorSetReverse,"ax",%progbits
+ 645              		.align	1
+ 646              		.global	DMMotorSetReverse
+ 647              		.syntax unified
+ 648              		.thumb
+ 649              		.thumb_func
+ 651              	DMMotorSetReverse:
+ 652              	.LVL50:
+ 653              	.LFB289:
  163:modules/motor/DMmotor/dmmotor.c **** 
  164:modules/motor/DMmotor/dmmotor.c **** // 反向
  165:modules/motor/DMmotor/dmmotor.c **** void DMMotorSetReverse(DMMotorInstance *motor, uint8_t reverse_flag)
  166:modules/motor/DMmotor/dmmotor.c **** {
- 648              		.loc 1 166 1 is_stmt 1 view -0
- 649              		.cfi_startproc
- 650              		@ args = 0, pretend = 0, frame = 0
- 651              		@ frame_needed = 0, uses_anonymous_args = 0
- 652              		@ link register save eliminated.
+ 654              		.loc 1 166 1 is_stmt 1 view -0
+ 655              		.cfi_startproc
+ 656              		@ args = 0, pretend = 0, frame = 0
+ 657              		@ frame_needed = 0, uses_anonymous_args = 0
+ 658              		@ link register save eliminated.
  167:modules/motor/DMmotor/dmmotor.c ****     motor->motor_settings.feedback_reverse_flag = reverse_flag;
- 653              		.loc 1 167 5 view .LVU182
- 654              		.loc 1 167 49 is_stmt 0 view .LVU183
- 655 0000 80F82710 		strb	r1, [r0, #39]
+ 659              		.loc 1 167 5 view .LVU183
+ 660              		.loc 1 167 49 is_stmt 0 view .LVU184
+ 661 0000 80F82710 		strb	r1, [r0, #39]
  168:modules/motor/DMmotor/dmmotor.c **** }
- 656              		.loc 1 168 1 view .LVU184
- 657 0004 7047     		bx	lr
- 658              		.cfi_endproc
- 659              	.LFE289:
- 661              		.section	.text.DMMotorSetFed,"ax",%progbits
- 662              		.align	1
- 663              		.global	DMMotorSetFed
- 664              		.syntax unified
- 665              		.thumb
- 666              		.thumb_func
- 668              	DMMotorSetFed:
- 669              	.LVL51:
- 670              	.LFB290:
+ 662              		.loc 1 168 1 view .LVU185
+ 663 0004 7047     		bx	lr
+ 664              		.cfi_endproc
+ 665              	.LFE289:
+ 667              		.section	.text.DMMotorSetFed,"ax",%progbits
+ 668              		.align	1
+ 669              		.global	DMMotorSetFed
+ 670              		.syntax unified
+ 671              		.thumb
+ 672              		.thumb_func
+ 674              	DMMotorSetFed:
+ 675              	.LVL51:
+ 676              	.LFB290:
  169:modules/motor/DMmotor/dmmotor.c **** // 设前馈
  170:modules/motor/DMmotor/dmmotor.c **** void DMMotorSetFed(DMMotorInstance *motor, float fed)
  171:modules/motor/DMmotor/dmmotor.c **** {
- 671              		.loc 1 171 1 is_stmt 1 view -0
- 672              		.cfi_startproc
- 673              		@ args = 0, pretend = 0, frame = 0
- 674              		@ frame_needed = 0, uses_anonymous_args = 0
- 675              		@ link register save eliminated.
+ 677              		.loc 1 171 1 is_stmt 1 view -0
+ 678              		.cfi_startproc
+ 679              		@ args = 0, pretend = 0, frame = 0
+ 680              		@ frame_needed = 0, uses_anonymous_args = 0
+ 681              		@ link register save eliminated.
  172:modules/motor/DMmotor/dmmotor.c ****     motor->feedforward = fed;
- 676              		.loc 1 172 5 view .LVU186
- 677              		.loc 1 172 24 is_stmt 0 view .LVU187
- 678 0000 80ED780A 		vstr.32	s0, [r0, #480]
+ 682              		.loc 1 172 5 view .LVU187
+ 683              		.loc 1 172 24 is_stmt 0 view .LVU188
+ 684 0000 80ED780A 		vstr.32	s0, [r0, #480]
  173:modules/motor/DMmotor/dmmotor.c **** }
- 679              		.loc 1 173 1 view .LVU188
- 680 0004 7047     		bx	lr
- 681              		.cfi_endproc
- 682              	.LFE290:
- 684              		.section	.text.DMMotorEnable,"ax",%progbits
- 685              		.align	1
- 686              		.global	DMMotorEnable
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 17
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 17
 
 
- 687              		.syntax unified
- 688              		.thumb
- 689              		.thumb_func
- 691              	DMMotorEnable:
- 692              	.LVL52:
- 693              	.LFB291:
+ 685              		.loc 1 173 1 view .LVU189
+ 686 0004 7047     		bx	lr
+ 687              		.cfi_endproc
+ 688              	.LFE290:
+ 690              		.section	.text.DMMotorEnable,"ax",%progbits
+ 691              		.align	1
+ 692              		.global	DMMotorEnable
+ 693              		.syntax unified
+ 694              		.thumb
+ 695              		.thumb_func
+ 697              	DMMotorEnable:
+ 698              	.LVL52:
+ 699              	.LFB291:
  174:modules/motor/DMmotor/dmmotor.c **** 
  175:modules/motor/DMmotor/dmmotor.c **** void DMMotorEnable(DMMotorInstance *motor)
  176:modules/motor/DMmotor/dmmotor.c **** {
- 694              		.loc 1 176 1 is_stmt 1 view -0
- 695              		.cfi_startproc
- 696              		@ args = 0, pretend = 0, frame = 0
- 697              		@ frame_needed = 0, uses_anonymous_args = 0
- 698              		@ link register save eliminated.
+ 700              		.loc 1 176 1 is_stmt 1 view -0
+ 701              		.cfi_startproc
+ 702              		@ args = 0, pretend = 0, frame = 0
+ 703              		@ frame_needed = 0, uses_anonymous_args = 0
+ 704              		@ link register save eliminated.
  177:modules/motor/DMmotor/dmmotor.c ****     motor->stop_flag = MOTOR_ENALBED;
- 699              		.loc 1 177 5 view .LVU190
- 700              		.loc 1 177 22 is_stmt 0 view .LVU191
- 701 0000 0123     		movs	r3, #1
- 702 0002 80F8F031 		strb	r3, [r0, #496]
+ 705              		.loc 1 177 5 view .LVU191
+ 706              		.loc 1 177 22 is_stmt 0 view .LVU192
+ 707 0000 0123     		movs	r3, #1
+ 708 0002 80F8F031 		strb	r3, [r0, #496]
  178:modules/motor/DMmotor/dmmotor.c **** }
- 703              		.loc 1 178 1 view .LVU192
- 704 0006 7047     		bx	lr
- 705              		.cfi_endproc
- 706              	.LFE291:
- 708              		.section	.text.DMMotorInit,"ax",%progbits
- 709              		.align	1
- 710              		.global	DMMotorInit
- 711              		.syntax unified
- 712              		.thumb
- 713              		.thumb_func
- 715              	DMMotorInit:
- 716              	.LVL53:
- 717              	.LFB286:
+ 709              		.loc 1 178 1 view .LVU193
+ 710 0006 7047     		bx	lr
+ 711              		.cfi_endproc
+ 712              	.LFE291:
+ 714              		.section	.text.DMMotorInit,"ax",%progbits
+ 715              		.align	1
+ 716              		.global	DMMotorInit
+ 717              		.syntax unified
+ 718              		.thumb
+ 719              		.thumb_func
+ 721              	DMMotorInit:
+ 722              	.LVL53:
+ 723              	.LFB286:
  111:modules/motor/DMmotor/dmmotor.c ****     DMMotorInstance *motor = (DMMotorInstance *)zmalloc(sizeof(DMMotorInstance));
- 718              		.loc 1 111 1 is_stmt 1 view -0
- 719              		.cfi_startproc
- 720              		@ args = 0, pretend = 0, frame = 16
- 721              		@ frame_needed = 0, uses_anonymous_args = 0
+ 724              		.loc 1 111 1 is_stmt 1 view -0
+ 725              		.cfi_startproc
+ 726              		@ args = 0, pretend = 0, frame = 16
+ 727              		@ frame_needed = 0, uses_anonymous_args = 0
  111:modules/motor/DMmotor/dmmotor.c ****     DMMotorInstance *motor = (DMMotorInstance *)zmalloc(sizeof(DMMotorInstance));
- 722              		.loc 1 111 1 is_stmt 0 view .LVU194
- 723 0000 30B5     		push	{r4, r5, lr}
- 724              	.LCFI9:
- 725              		.cfi_def_cfa_offset 12
- 726              		.cfi_offset 4, -12
- 727              		.cfi_offset 5, -8
- 728              		.cfi_offset 14, -4
- 729 0002 85B0     		sub	sp, sp, #20
- 730              	.LCFI10:
- 731              		.cfi_def_cfa_offset 32
- 732 0004 0546     		mov	r5, r0
- 112:modules/motor/DMmotor/dmmotor.c ****     
- 733              		.loc 1 112 5 is_stmt 1 view .LVU195
- 112:modules/motor/DMmotor/dmmotor.c ****     
- 734              		.loc 1 112 49 is_stmt 0 view .LVU196
- 735 0006 4FF40270 		mov	r0, #520
- 736              	.LVL54:
- 112:modules/motor/DMmotor/dmmotor.c ****     
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 18
+ 728              		.loc 1 111 1 is_stmt 0 view .LVU195
+ 729 0000 30B5     		push	{r4, r5, lr}
+ 730              	.LCFI9:
+ 731              		.cfi_def_cfa_offset 12
+ 732              		.cfi_offset 4, -12
+ 733              		.cfi_offset 5, -8
+ 734              		.cfi_offset 14, -4
+ 735 0002 2DED028B 		vpush.64	{d8}
+ 736              	.LCFI10:
+ 737              		.cfi_def_cfa_offset 20
+ 738              		.cfi_offset 80, -20
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 18
 
 
- 737              		.loc 1 112 49 view .LVU197
- 738 000a FFF7FEFF 		bl	zmalloc
- 739              	.LVL55:
- 740 000e 0446     		mov	r4, r0
- 741              	.LVL56:
+ 739              		.cfi_offset 81, -16
+ 740 0006 85B0     		sub	sp, sp, #20
+ 741              	.LCFI11:
+ 742              		.cfi_def_cfa_offset 40
+ 743 0008 0546     		mov	r5, r0
+ 112:modules/motor/DMmotor/dmmotor.c ****     
+ 744              		.loc 1 112 5 is_stmt 1 view .LVU196
+ 112:modules/motor/DMmotor/dmmotor.c ****     
+ 745              		.loc 1 112 49 is_stmt 0 view .LVU197
+ 746 000a 4FF40270 		mov	r0, #520
+ 747              	.LVL54:
+ 112:modules/motor/DMmotor/dmmotor.c ****     
+ 748              		.loc 1 112 49 view .LVU198
+ 749 000e FFF7FEFF 		bl	zmalloc
+ 750              	.LVL55:
+ 751 0012 0446     		mov	r4, r0
+ 752              	.LVL56:
  114:modules/motor/DMmotor/dmmotor.c ****     PIDInit(&motor->motor_controller.current_PID, &config->controller_param_init_config.current_PID
- 742              		.loc 1 114 5 is_stmt 1 view .LVU198
+ 753              		.loc 1 114 5 is_stmt 1 view .LVU199
  114:modules/motor/DMmotor/dmmotor.c ****     PIDInit(&motor->motor_controller.current_PID, &config->controller_param_init_config.current_PID
- 743              		.loc 1 114 27 is_stmt 0 view .LVU199
- 744 0010 05F19403 		add	r3, r5, #148
- 745 0014 93E80300 		ldm	r3, {r0, r1}
- 746              	.LVL57:
+ 754              		.loc 1 114 27 is_stmt 0 view .LVU200
+ 755 0014 05F19403 		add	r3, r5, #148
+ 756 0018 93E80300 		ldm	r3, {r0, r1}
+ 757              	.LVL57:
  114:modules/motor/DMmotor/dmmotor.c ****     PIDInit(&motor->motor_controller.current_PID, &config->controller_param_init_config.current_PID
- 747              		.loc 1 114 27 view .LVU200
- 748 0018 6062     		str	r0, [r4, #36]
- 749 001a 2185     		strh	r1, [r4, #40]	@ movhi
- 750 001c 090C     		lsrs	r1, r1, #16
- 751 001e 84F82A10 		strb	r1, [r4, #42]
+ 758              		.loc 1 114 27 view .LVU201
+ 759 001c 6062     		str	r0, [r4, #36]
+ 760 001e 2185     		strh	r1, [r4, #40]	@ movhi
+ 761 0020 090C     		lsrs	r1, r1, #16
+ 762 0022 84F82A10 		strb	r1, [r4, #42]
  115:modules/motor/DMmotor/dmmotor.c ****     PIDInit(&motor->motor_controller.speed_PID, &config->controller_param_init_config.speed_PID);
- 752              		.loc 1 115 5 is_stmt 1 view .LVU201
- 753 0022 05F11001 		add	r1, r5, #16
- 754 0026 04F14000 		add	r0, r4, #64
- 755 002a FFF7FEFF 		bl	PIDInit
- 756              	.LVL58:
+ 763              		.loc 1 115 5 is_stmt 1 view .LVU202
+ 764 0026 05F11001 		add	r1, r5, #16
+ 765 002a 04F14000 		add	r0, r4, #64
+ 766 002e FFF7FEFF 		bl	PIDInit
+ 767              	.LVL58:
  116:modules/motor/DMmotor/dmmotor.c ****     PIDInit(&motor->motor_controller.angle_PID, &config->controller_param_init_config.angle_PID);
- 757              		.loc 1 116 5 view .LVU202
- 758 002e 05F13C01 		add	r1, r5, #60
- 759 0032 04F1C800 		add	r0, r4, #200
- 760 0036 FFF7FEFF 		bl	PIDInit
- 761              	.LVL59:
+ 768              		.loc 1 116 5 view .LVU203
+ 769 0032 05F13C01 		add	r1, r5, #60
+ 770 0036 04F1C800 		add	r0, r4, #200
+ 771 003a FFF7FEFF 		bl	PIDInit
+ 772              	.LVL59:
  117:modules/motor/DMmotor/dmmotor.c ****     motor->motor_controller.other_angle_feedback_ptr = config->controller_param_init_config.other_a
- 762              		.loc 1 117 5 view .LVU203
- 763 003a 05F16801 		add	r1, r5, #104
- 764 003e 04F5A870 		add	r0, r4, #336
- 765 0042 FFF7FEFF 		bl	PIDInit
- 766              	.LVL60:
+ 773              		.loc 1 117 5 view .LVU204
+ 774 003e 05F16801 		add	r1, r5, #104
+ 775 0042 04F5A870 		add	r0, r4, #336
+ 776 0046 FFF7FEFF 		bl	PIDInit
+ 777              	.LVL60:
  118:modules/motor/DMmotor/dmmotor.c ****     motor->motor_controller.other_speed_feedback_ptr = config->controller_param_init_config.other_s
- 767              		.loc 1 118 5 view .LVU204
+ 778              		.loc 1 118 5 view .LVU205
  118:modules/motor/DMmotor/dmmotor.c ****     motor->motor_controller.other_speed_feedback_ptr = config->controller_param_init_config.other_s
- 768              		.loc 1 118 92 is_stmt 0 view .LVU205
- 769 0046 2B68     		ldr	r3, [r5]
+ 779              		.loc 1 118 92 is_stmt 0 view .LVU206
+ 780 004a 2B68     		ldr	r3, [r5]
  118:modules/motor/DMmotor/dmmotor.c ****     motor->motor_controller.other_speed_feedback_ptr = config->controller_param_init_config.other_s
- 770              		.loc 1 118 54 view .LVU206
- 771 0048 2363     		str	r3, [r4, #48]
+ 781              		.loc 1 118 54 view .LVU207
+ 782 004c 2363     		str	r3, [r4, #48]
  119:modules/motor/DMmotor/dmmotor.c **** 
- 772              		.loc 1 119 5 is_stmt 1 view .LVU207
- 119:modules/motor/DMmotor/dmmotor.c **** 
- 773              		.loc 1 119 92 is_stmt 0 view .LVU208
- 774 004a 6B68     		ldr	r3, [r5, #4]
- 119:modules/motor/DMmotor/dmmotor.c **** 
- 775              		.loc 1 119 54 view .LVU209
- 776 004c 6363     		str	r3, [r4, #52]
- 121:modules/motor/DMmotor/dmmotor.c ****     config->can_init_config.id = motor;
- 777              		.loc 1 121 5 is_stmt 1 view .LVU210
- 121:modules/motor/DMmotor/dmmotor.c ****     config->can_init_config.id = motor;
- 778              		.loc 1 121 49 is_stmt 0 view .LVU211
- 779 004e 194B     		ldr	r3, .L39
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 19
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 19
 
 
- 780 0050 C5F8A830 		str	r3, [r5, #168]
+ 783              		.loc 1 119 5 is_stmt 1 view .LVU208
+ 119:modules/motor/DMmotor/dmmotor.c **** 
+ 784              		.loc 1 119 92 is_stmt 0 view .LVU209
+ 785 004e 6B68     		ldr	r3, [r5, #4]
+ 119:modules/motor/DMmotor/dmmotor.c **** 
+ 786              		.loc 1 119 54 view .LVU210
+ 787 0050 6363     		str	r3, [r4, #52]
+ 121:modules/motor/DMmotor/dmmotor.c ****     config->can_init_config.id = motor;
+ 788              		.loc 1 121 5 is_stmt 1 view .LVU211
+ 121:modules/motor/DMmotor/dmmotor.c ****     config->can_init_config.id = motor;
+ 789              		.loc 1 121 49 is_stmt 0 view .LVU212
+ 790 0052 1E4B     		ldr	r3, .L39
+ 791 0054 C5F8A830 		str	r3, [r5, #168]
  122:modules/motor/DMmotor/dmmotor.c ****     motor->motor_can_instace = CANRegister(&config->can_init_config);
- 781              		.loc 1 122 5 is_stmt 1 view .LVU212
+ 792              		.loc 1 122 5 is_stmt 1 view .LVU213
  122:modules/motor/DMmotor/dmmotor.c ****     motor->motor_can_instace = CANRegister(&config->can_init_config);
- 782              		.loc 1 122 32 is_stmt 0 view .LVU213
- 783 0054 C5F8AC40 		str	r4, [r5, #172]
+ 793              		.loc 1 122 32 is_stmt 0 view .LVU214
+ 794 0058 C5F8AC40 		str	r4, [r5, #172]
  123:modules/motor/DMmotor/dmmotor.c **** 
- 784              		.loc 1 123 5 is_stmt 1 view .LVU214
+ 795              		.loc 1 123 5 is_stmt 1 view .LVU215
  123:modules/motor/DMmotor/dmmotor.c **** 
- 785              		.loc 1 123 32 is_stmt 0 view .LVU215
- 786 0058 05F19C00 		add	r0, r5, #156
- 787 005c FFF7FEFF 		bl	CANRegister
- 788              	.LVL61:
+ 796              		.loc 1 123 32 is_stmt 0 view .LVU216
+ 797 005c 05F19C00 		add	r0, r5, #156
+ 798 0060 FFF7FEFF 		bl	CANRegister
+ 799              	.LVL61:
  123:modules/motor/DMmotor/dmmotor.c **** 
- 789              		.loc 1 123 30 discriminator 1 view .LVU216
- 790 0060 C4F8F401 		str	r0, [r4, #500]
+ 800              		.loc 1 123 30 discriminator 1 view .LVU217
+ 801 0064 C4F8F401 		str	r0, [r4, #500]
  125:modules/motor/DMmotor/dmmotor.c ****         .callback = DMMotorLostCallback,
- 791              		.loc 1 125 5 is_stmt 1 view .LVU217
+ 802              		.loc 1 125 5 is_stmt 1 view .LVU218
  125:modules/motor/DMmotor/dmmotor.c ****         .callback = DMMotorLostCallback,
- 792              		.loc 1 125 26 is_stmt 0 view .LVU218
- 793 0064 0023     		movs	r3, #0
- 794 0066 0193     		str	r3, [sp, #4]
- 795 0068 0293     		str	r3, [sp, #8]
- 796 006a 0393     		str	r3, [sp, #12]
- 797 006c 0A23     		movs	r3, #10
- 798 006e ADF80430 		strh	r3, [sp, #4]	@ movhi
- 799 0072 114B     		ldr	r3, .L39+4
- 800 0074 0293     		str	r3, [sp, #8]
- 801 0076 0394     		str	r4, [sp, #12]
+ 803              		.loc 1 125 26 is_stmt 0 view .LVU219
+ 804 0068 0023     		movs	r3, #0
+ 805 006a 0193     		str	r3, [sp, #4]
+ 806 006c 0293     		str	r3, [sp, #8]
+ 807 006e 0393     		str	r3, [sp, #12]
+ 808 0070 0A23     		movs	r3, #10
+ 809 0072 ADF80430 		strh	r3, [sp, #4]	@ movhi
+ 810 0076 164B     		ldr	r3, .L39+4
+ 811 0078 0293     		str	r3, [sp, #8]
+ 812 007a 0394     		str	r4, [sp, #12]
  130:modules/motor/DMmotor/dmmotor.c ****     motor->feedforward = 0;
- 802              		.loc 1 130 5 is_stmt 1 view .LVU219
+ 813              		.loc 1 130 5 is_stmt 1 view .LVU220
  130:modules/motor/DMmotor/dmmotor.c ****     motor->feedforward = 0;
- 803              		.loc 1 130 27 is_stmt 0 view .LVU220
- 804 0078 01A8     		add	r0, sp, #4
- 805 007a FFF7FEFF 		bl	DaemonRegister
- 806              	.LVL62:
+ 814              		.loc 1 130 27 is_stmt 0 view .LVU221
+ 815 007c 01A8     		add	r0, sp, #4
+ 816 007e FFF7FEFF 		bl	DaemonRegister
+ 817              	.LVL62:
  130:modules/motor/DMmotor/dmmotor.c ****     motor->feedforward = 0;
- 807              		.loc 1 130 25 discriminator 1 view .LVU221
- 808 007e C4F8F801 		str	r0, [r4, #504]
+ 818              		.loc 1 130 25 discriminator 1 view .LVU222
+ 819 0082 C4F8F801 		str	r0, [r4, #504]
  131:modules/motor/DMmotor/dmmotor.c ****     DMMotorEnable(motor);
- 809              		.loc 1 131 5 is_stmt 1 view .LVU222
+ 820              		.loc 1 131 5 is_stmt 1 view .LVU223
  131:modules/motor/DMmotor/dmmotor.c ****     DMMotorEnable(motor);
- 810              		.loc 1 131 24 is_stmt 0 view .LVU223
- 811 0082 0023     		movs	r3, #0
- 812 0084 C4F8E031 		str	r3, [r4, #480]	@ float
+ 821              		.loc 1 131 24 is_stmt 0 view .LVU224
+ 822 0086 0023     		movs	r3, #0
+ 823 0088 C4F8E031 		str	r3, [r4, #480]	@ float
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 20
+
+
  132:modules/motor/DMmotor/dmmotor.c ****     DMMotorSetMode(DM_CMD_MOTOR_MODE, motor);
- 813              		.loc 1 132 5 is_stmt 1 view .LVU224
- 814 0088 2046     		mov	r0, r4
- 815 008a FFF7FEFF 		bl	DMMotorEnable
- 816              	.LVL63:
+ 824              		.loc 1 132 5 is_stmt 1 view .LVU225
+ 825 008c 2046     		mov	r0, r4
+ 826 008e FFF7FEFF 		bl	DMMotorEnable
+ 827              	.LVL63:
  133:modules/motor/DMmotor/dmmotor.c ****     DWT_Delay(0.1);
- 817              		.loc 1 133 5 view .LVU225
- 818 008e 2146     		mov	r1, r4
- 819 0090 FC20     		movs	r0, #252
- 820 0092 FFF7FEFF 		bl	DMMotorSetMode
- 821              	.LVL64:
- 134:modules/motor/DMmotor/dmmotor.c ****     // DMMotorCaliEncoder(motor);
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 20
-
-
- 822              		.loc 1 134 5 view .LVU226
- 823 0096 9FED090A 		vldr.32	s0, .L39+8
- 824 009a FFF7FEFF 		bl	DWT_Delay
- 825              	.LVL65:
+ 828              		.loc 1 133 5 view .LVU226
+ 829 0092 2146     		mov	r1, r4
+ 830 0094 FC20     		movs	r0, #252
+ 831 0096 FFF7FEFF 		bl	DMMotorSetMode
+ 832              	.LVL64:
+ 134:modules/motor/DMmotor/dmmotor.c ****     DMMotorCaliEncoder(motor);
+ 833              		.loc 1 134 5 view .LVU227
+ 834 009a 9FED0E8A 		vldr.32	s16, .L39+8
+ 835 009e B0EE480A 		vmov.f32	s0, s16
+ 836 00a2 FFF7FEFF 		bl	DWT_Delay
+ 837              	.LVL65:
+ 135:modules/motor/DMmotor/dmmotor.c ****     DWT_Delay(0.1);
+ 838              		.loc 1 135 5 view .LVU228
+ 839 00a6 2046     		mov	r0, r4
+ 840 00a8 FFF7FEFF 		bl	DMMotorCaliEncoder
+ 841              	.LVL66:
+ 136:modules/motor/DMmotor/dmmotor.c ****     dm_motor_instance[idx++] = motor;
+ 842              		.loc 1 136 5 view .LVU229
+ 843 00ac B0EE480A 		vmov.f32	s0, s16
+ 844 00b0 FFF7FEFF 		bl	DWT_Delay
+ 845              	.LVL67:
  137:modules/motor/DMmotor/dmmotor.c ****     return motor;
- 826              		.loc 1 137 5 view .LVU227
+ 846              		.loc 1 137 5 view .LVU230
  137:modules/motor/DMmotor/dmmotor.c ****     return motor;
- 827              		.loc 1 137 26 is_stmt 0 view .LVU228
- 828 009e 084A     		ldr	r2, .L39+12
- 829 00a0 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
- 830 00a2 591C     		adds	r1, r3, #1
- 831 00a4 1170     		strb	r1, [r2]
+ 847              		.loc 1 137 26 is_stmt 0 view .LVU231
+ 848 00b4 084A     		ldr	r2, .L39+12
+ 849 00b6 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+ 850 00b8 591C     		adds	r1, r3, #1
+ 851 00ba 1170     		strb	r1, [r2]
  137:modules/motor/DMmotor/dmmotor.c ****     return motor;
- 832              		.loc 1 137 30 view .LVU229
- 833 00a6 074A     		ldr	r2, .L39+16
- 834 00a8 42F82340 		str	r4, [r2, r3, lsl #2]
+ 852              		.loc 1 137 30 view .LVU232
+ 853 00bc 074A     		ldr	r2, .L39+16
+ 854 00be 42F82340 		str	r4, [r2, r3, lsl #2]
  138:modules/motor/DMmotor/dmmotor.c **** }
- 835              		.loc 1 138 5 is_stmt 1 view .LVU230
+ 855              		.loc 1 138 5 is_stmt 1 view .LVU233
  139:modules/motor/DMmotor/dmmotor.c **** 
- 836              		.loc 1 139 1 is_stmt 0 view .LVU231
- 837 00ac 2046     		mov	r0, r4
- 838 00ae 05B0     		add	sp, sp, #20
- 839              	.LCFI11:
- 840              		.cfi_def_cfa_offset 12
- 841              		@ sp needed
- 842 00b0 30BD     		pop	{r4, r5, pc}
- 843              	.LVL66:
- 844              	.L40:
+ 856              		.loc 1 139 1 is_stmt 0 view .LVU234
+ 857 00c2 2046     		mov	r0, r4
+ 858 00c4 05B0     		add	sp, sp, #20
+ 859              	.LCFI12:
+ 860              		.cfi_def_cfa_offset 20
+ 861              		@ sp needed
+ 862 00c6 BDEC028B 		vldm	sp!, {d8}
+ 863              	.LCFI13:
+ 864              		.cfi_restore 80
+ 865              		.cfi_restore 81
+ 866              		.cfi_def_cfa_offset 12
+ 867 00ca 30BD     		pop	{r4, r5, pc}
+ 868              	.LVL68:
+ 869              	.L40:
  139:modules/motor/DMmotor/dmmotor.c **** 
- 845              		.loc 1 139 1 view .LVU232
- 846 00b2 00BF     		.align	2
- 847              	.L39:
- 848 00b4 00000000 		.word	DMMotorDecode
- 849 00b8 00000000 		.word	DMMotorLostCallback
- 850 00bc CDCCCC3D 		.word	1036831949
- 851 00c0 00000000 		.word	idx
- 852 00c4 00000000 		.word	dm_motor_instance
- 853              		.cfi_endproc
- 854              	.LFE286:
- 856              		.section	.text.DMMotorStop,"ax",%progbits
- 857              		.align	1
- 858              		.global	DMMotorStop
- 859              		.syntax unified
- 860              		.thumb
- 861              		.thumb_func
- 863              	DMMotorStop:
- 864              	.LVL67:
- 865              	.LFB292:
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 21
+
+
+ 870              		.loc 1 139 1 view .LVU235
+ 871              		.align	2
+ 872              	.L39:
+ 873 00cc 00000000 		.word	DMMotorDecode
+ 874 00d0 00000000 		.word	DMMotorLostCallback
+ 875 00d4 CDCCCC3D 		.word	1036831949
+ 876 00d8 00000000 		.word	idx
+ 877 00dc 00000000 		.word	dm_motor_instance
+ 878              		.cfi_endproc
+ 879              	.LFE286:
+ 881              		.section	.text.DMMotorStop,"ax",%progbits
+ 882              		.align	1
+ 883              		.global	DMMotorStop
+ 884              		.syntax unified
+ 885              		.thumb
+ 886              		.thumb_func
+ 888              	DMMotorStop:
+ 889              	.LVL69:
+ 890              	.LFB292:
  179:modules/motor/DMmotor/dmmotor.c **** 
  180:modules/motor/DMmotor/dmmotor.c **** void DMMotorStop(DMMotorInstance *motor)//不使用使能模式是因为需要收到反馈
  181:modules/motor/DMmotor/dmmotor.c **** {
- 866              		.loc 1 181 1 is_stmt 1 view -0
- 867              		.cfi_startproc
- 868              		@ args = 0, pretend = 0, frame = 0
- 869              		@ frame_needed = 0, uses_anonymous_args = 0
- 870              		@ link register save eliminated.
+ 891              		.loc 1 181 1 is_stmt 1 view -0
+ 892              		.cfi_startproc
+ 893              		@ args = 0, pretend = 0, frame = 0
+ 894              		@ frame_needed = 0, uses_anonymous_args = 0
+ 895              		@ link register save eliminated.
  182:modules/motor/DMmotor/dmmotor.c ****     motor->stop_flag = MOTOR_STOP;
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 21
-
-
- 871              		.loc 1 182 5 view .LVU234
- 872              		.loc 1 182 22 is_stmt 0 view .LVU235
- 873 0000 0023     		movs	r3, #0
- 874 0002 80F8F031 		strb	r3, [r0, #496]
+ 896              		.loc 1 182 5 view .LVU237
+ 897              		.loc 1 182 22 is_stmt 0 view .LVU238
+ 898 0000 0023     		movs	r3, #0
+ 899 0002 80F8F031 		strb	r3, [r0, #496]
  183:modules/motor/DMmotor/dmmotor.c **** }
- 875              		.loc 1 183 1 view .LVU236
- 876 0006 7047     		bx	lr
- 877              		.cfi_endproc
- 878              	.LFE292:
- 880              		.section	.text.DMMotorOuterLoop,"ax",%progbits
- 881              		.align	1
- 882              		.global	DMMotorOuterLoop
- 883              		.syntax unified
- 884              		.thumb
- 885              		.thumb_func
- 887              	DMMotorOuterLoop:
- 888              	.LVL68:
- 889              	.LFB293:
+ 900              		.loc 1 183 1 view .LVU239
+ 901 0006 7047     		bx	lr
+ 902              		.cfi_endproc
+ 903              	.LFE292:
+ 905              		.section	.text.DMMotorOuterLoop,"ax",%progbits
+ 906              		.align	1
+ 907              		.global	DMMotorOuterLoop
+ 908              		.syntax unified
+ 909              		.thumb
+ 910              		.thumb_func
+ 912              	DMMotorOuterLoop:
+ 913              	.LVL70:
+ 914              	.LFB293:
  184:modules/motor/DMmotor/dmmotor.c **** // 设外环
  185:modules/motor/DMmotor/dmmotor.c **** void DMMotorOuterLoop(DMMotorInstance *motor, Closeloop_Type_e type)
  186:modules/motor/DMmotor/dmmotor.c **** {
- 890              		.loc 1 186 1 is_stmt 1 view -0
- 891              		.cfi_startproc
- 892              		@ args = 0, pretend = 0, frame = 0
- 893              		@ frame_needed = 0, uses_anonymous_args = 0
- 894              		@ link register save eliminated.
+ 915              		.loc 1 186 1 is_stmt 1 view -0
+ 916              		.cfi_startproc
+ 917              		@ args = 0, pretend = 0, frame = 0
+ 918              		@ frame_needed = 0, uses_anonymous_args = 0
+ 919              		@ link register save eliminated.
  187:modules/motor/DMmotor/dmmotor.c ****     motor->motor_settings.outer_loop_type = type;
- 895              		.loc 1 187 5 view .LVU238
- 896              		.loc 1 187 43 is_stmt 0 view .LVU239
- 897 0000 80F82410 		strb	r1, [r0, #36]
+ 920              		.loc 1 187 5 view .LVU241
+ 921              		.loc 1 187 43 is_stmt 0 view .LVU242
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 22
+
+
+ 922 0000 80F82410 		strb	r1, [r0, #36]
  188:modules/motor/DMmotor/dmmotor.c **** }
- 898              		.loc 1 188 1 view .LVU240
- 899 0004 7047     		bx	lr
- 900              		.cfi_endproc
- 901              	.LFE293:
- 903              		.global	__aeabi_f2d
- 904              		.global	__aeabi_dadd
- 905              		.global	__aeabi_dcmplt
- 906              		.global	__aeabi_d2f
- 907              		.global	__aeabi_dsub
- 908              		.global	__aeabi_dcmpge
- 909              		.section	.text.DMMotorTask,"ax",%progbits
- 910              		.align	1
- 911              		.global	DMMotorTask
- 912              		.syntax unified
- 913              		.thumb
- 914              		.thumb_func
- 916              	DMMotorTask:
- 917              	.LFB294:
+ 923              		.loc 1 188 1 view .LVU243
+ 924 0004 7047     		bx	lr
+ 925              		.cfi_endproc
+ 926              	.LFE293:
+ 928              		.global	__aeabi_f2d
+ 929              		.global	__aeabi_dadd
+ 930              		.global	__aeabi_dcmplt
+ 931              		.global	__aeabi_d2f
+ 932              		.global	__aeabi_dsub
+ 933              		.global	__aeabi_dcmpge
+ 934              		.section	.text.DMMotorTask,"ax",%progbits
+ 935              		.align	1
+ 936              		.global	DMMotorTask
+ 937              		.syntax unified
+ 938              		.thumb
+ 939              		.thumb_func
+ 941              	DMMotorTask:
+ 942              	.LFB294:
  189:modules/motor/DMmotor/dmmotor.c **** 
  190:modules/motor/DMmotor/dmmotor.c **** DMMotor_Send_s motor_send_mai[2];
  191:modules/motor/DMmotor/dmmotor.c **** //@Todo: 目前只实现了力控，更多位控PID等请自行添加
  192:modules/motor/DMmotor/dmmotor.c **** void DMMotorTask(void)
  193:modules/motor/DMmotor/dmmotor.c **** {
- 918              		.loc 1 193 1 is_stmt 1 view -0
- 919              		.cfi_startproc
- 920              		@ args = 0, pretend = 0, frame = 16
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 22
-
-
- 921              		@ frame_needed = 0, uses_anonymous_args = 0
- 922 0000 2DE9F04F 		push	{r4, r5, r6, r7, r8, r9, r10, fp, lr}
- 923              	.LCFI12:
- 924              		.cfi_def_cfa_offset 36
- 925              		.cfi_offset 4, -36
- 926              		.cfi_offset 5, -32
- 927              		.cfi_offset 6, -28
- 928              		.cfi_offset 7, -24
- 929              		.cfi_offset 8, -20
- 930              		.cfi_offset 9, -16
- 931              		.cfi_offset 10, -12
- 932              		.cfi_offset 11, -8
- 933              		.cfi_offset 14, -4
- 934 0004 2DED028B 		vpush.64	{d8}
- 935              	.LCFI13:
- 936              		.cfi_def_cfa_offset 44
- 937              		.cfi_offset 80, -44
- 938              		.cfi_offset 81, -40
- 939 0008 85B0     		sub	sp, sp, #20
- 940              	.LCFI14:
- 941              		.cfi_def_cfa_offset 64
+ 943              		.loc 1 193 1 is_stmt 1 view -0
+ 944              		.cfi_startproc
+ 945              		@ args = 0, pretend = 0, frame = 16
+ 946              		@ frame_needed = 0, uses_anonymous_args = 0
+ 947 0000 2DE9F04F 		push	{r4, r5, r6, r7, r8, r9, r10, fp, lr}
+ 948              	.LCFI14:
+ 949              		.cfi_def_cfa_offset 36
+ 950              		.cfi_offset 4, -36
+ 951              		.cfi_offset 5, -32
+ 952              		.cfi_offset 6, -28
+ 953              		.cfi_offset 7, -24
+ 954              		.cfi_offset 8, -20
+ 955              		.cfi_offset 9, -16
+ 956              		.cfi_offset 10, -12
+ 957              		.cfi_offset 11, -8
+ 958              		.cfi_offset 14, -4
+ 959 0004 2DED028B 		vpush.64	{d8}
+ 960              	.LCFI15:
+ 961              		.cfi_def_cfa_offset 44
+ 962              		.cfi_offset 80, -44
+ 963              		.cfi_offset 81, -40
+ 964 0008 85B0     		sub	sp, sp, #20
+ 965              	.LCFI16:
+ 966              		.cfi_def_cfa_offset 64
  194:modules/motor/DMmotor/dmmotor.c ****     float set, pid_measure, pid_ref;
- 942              		.loc 1 194 5 view .LVU242
+ 967              		.loc 1 194 5 view .LVU245
  195:modules/motor/DMmotor/dmmotor.c ****     DMMotorInstance *motor;
- 943              		.loc 1 195 5 view .LVU243
+ 968              		.loc 1 195 5 view .LVU246
  196:modules/motor/DMmotor/dmmotor.c ****     Motor_Control_Setting_s *setting;
- 944              		.loc 1 196 5 view .LVU244
+ 969              		.loc 1 196 5 view .LVU247
  197:modules/motor/DMmotor/dmmotor.c ****     Motor_Controller_s *motor_controller;   // 电机控制器
- 945              		.loc 1 197 5 view .LVU245
+ 970              		.loc 1 197 5 view .LVU248
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 23
+
+
  198:modules/motor/DMmotor/dmmotor.c ****     DM_Motor_Measure_s *measure;           // 电机测量值
- 946              		.loc 1 198 5 view .LVU246
+ 971              		.loc 1 198 5 view .LVU249
  199:modules/motor/DMmotor/dmmotor.c ****     DMMotor_Send_s motor_send_mailbox;
- 947              		.loc 1 199 5 view .LVU247
+ 972              		.loc 1 199 5 view .LVU250
  200:modules/motor/DMmotor/dmmotor.c ****     CANInstance *motor_can;
- 948              		.loc 1 200 5 view .LVU248
+ 973              		.loc 1 200 5 view .LVU251
  201:modules/motor/DMmotor/dmmotor.c ****     uint16_t tmp;
- 949              		.loc 1 201 5 view .LVU249
+ 974              		.loc 1 201 5 view .LVU252
  202:modules/motor/DMmotor/dmmotor.c **** 
  203:modules/motor/DMmotor/dmmotor.c ****     for(size_t i = 0; i < idx; ++i)
- 950              		.loc 1 203 5 view .LVU250
- 951              	.LBB2:
- 952              		.loc 1 203 9 view .LVU251
- 953              	.LVL69:
- 954              		.loc 1 203 16 is_stmt 0 view .LVU252
- 955 000a 4FF0000A 		mov	r10, #0
- 956              		.loc 1 203 5 view .LVU253
- 957 000e CDE0     		b	.L44
- 958              	.LVL70:
- 959              	.L74:
- 960              	.LBB3:
+ 975              		.loc 1 203 5 view .LVU253
+ 976              	.LBB2:
+ 977              		.loc 1 203 9 view .LVU254
+ 978              	.LVL71:
+ 979              		.loc 1 203 16 is_stmt 0 view .LVU255
+ 980 000a 4FF0000A 		mov	r10, #0
+ 981              		.loc 1 203 5 view .LVU256
+ 982 000e D8E0     		b	.L44
+ 983              	.LVL72:
+ 984              	.L75:
+ 985              	.LBB3:
  204:modules/motor/DMmotor/dmmotor.c ****     {
  205:modules/motor/DMmotor/dmmotor.c ****         motor = dm_motor_instance[i];
  206:modules/motor/DMmotor/dmmotor.c ****         setting = &motor->motor_settings;
@@ -1318,69 +1349,66 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 1
  208:modules/motor/DMmotor/dmmotor.c ****         measure = &motor->measure;
  209:modules/motor/DMmotor/dmmotor.c ****         motor_can = motor->motor_can_instace;
  210:modules/motor/DMmotor/dmmotor.c ****         pid_ref = motor_controller->pid_ref;
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 23
-
-
  211:modules/motor/DMmotor/dmmotor.c **** 
  212:modules/motor/DMmotor/dmmotor.c ****         if (setting->motor_reverse_flag == MOTOR_DIRECTION_REVERSE)
  213:modules/motor/DMmotor/dmmotor.c ****             pid_ref *= -1;
- 961              		.loc 1 213 13 is_stmt 1 view .LVU254
- 962              		.loc 1 213 21 is_stmt 0 view .LVU255
- 963 0010 F1EE600A 		vneg.f32	s1, s1
- 964              	.LVL71:
- 965              		.loc 1 213 21 view .LVU256
- 966 0014 DBE0     		b	.L45
- 967              	.L75:
+ 986              		.loc 1 213 13 is_stmt 1 view .LVU257
+ 987              		.loc 1 213 21 is_stmt 0 view .LVU258
+ 988 0010 F1EE600A 		vneg.f32	s1, s1
+ 989              	.LVL73:
+ 990              		.loc 1 213 21 view .LVU259
+ 991 0014 E6E0     		b	.L45
+ 992              	.L76:
  214:modules/motor/DMmotor/dmmotor.c ****         
  215:modules/motor/DMmotor/dmmotor.c ****         if ((setting->close_loop_type & ANGLE_LOOP) && setting->outer_loop_type == ANGLE_LOOP)
  216:modules/motor/DMmotor/dmmotor.c ****         {
  217:modules/motor/DMmotor/dmmotor.c ****             if (setting->angle_feedback_source == OTHER_FEED)
- 968              		.loc 1 217 13 is_stmt 1 view .LVU257
- 969              		.loc 1 217 24 is_stmt 0 view .LVU258
- 970 0016 94F82830 		ldrb	r3, [r4, #40]	@ zero_extendqisi2
- 971              		.loc 1 217 16 view .LVU259
- 972 001a 012B     		cmp	r3, #1
- 973 001c 08D0     		beq	.L72
+ 993              		.loc 1 217 13 is_stmt 1 view .LVU260
+ 994              		.loc 1 217 24 is_stmt 0 view .LVU261
+ 995 0016 94F82830 		ldrb	r3, [r4, #40]	@ zero_extendqisi2
+ 996              		.loc 1 217 16 view .LVU262
+ 997 001a 012B     		cmp	r3, #1
+ 998 001c 08D0     		beq	.L73
  218:modules/motor/DMmotor/dmmotor.c ****                 pid_measure = *motor->motor_controller.other_angle_feedback_ptr;
  219:modules/motor/DMmotor/dmmotor.c ****             else
  220:modules/motor/DMmotor/dmmotor.c ****                 pid_measure = measure->total_angle;
- 974              		.loc 1 220 17 is_stmt 1 view .LVU260
- 975              		.loc 1 220 29 is_stmt 0 view .LVU261
- 976 001e 94ED070A 		vldr.32	s0, [r4, #28]
- 977              	.LVL72:
- 978              	.L48:
+ 999              		.loc 1 220 17 is_stmt 1 view .LVU263
+ 1000              		.loc 1 220 29 is_stmt 0 view .LVU264
+ 1001 001e 94ED070A 		vldr.32	s0, [r4, #28]
+ 1002              	.LVL74:
+ 1003              	.L48:
  221:modules/motor/DMmotor/dmmotor.c ****             // measure单位是rad,ref是角度,统一到angle下计算,方便建模
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 24
+
+
  222:modules/motor/DMmotor/dmmotor.c ****             pid_ref = PIDCalculate(&motor_controller->angle_PID, pid_measure, pid_ref);
- 979              		.loc 1 222 13 is_stmt 1 view .LVU262
- 980              		.loc 1 222 23 is_stmt 0 view .LVU263
- 981 0022 04F5A870 		add	r0, r4, #336
- 982 0026 FFF7FEFF 		bl	PIDCalculate
- 983              	.LVL73:
- 984              		.loc 1 222 23 view .LVU264
- 985 002a F0EE400A 		vmov.f32	s1, s0
- 986              	.LVL74:
- 987              		.loc 1 222 23 view .LVU265
- 988 002e D8E0     		b	.L46
- 989              	.LVL75:
- 990              	.L72:
+ 1004              		.loc 1 222 13 is_stmt 1 view .LVU265
+ 1005              		.loc 1 222 23 is_stmt 0 view .LVU266
+ 1006 0022 04F5A870 		add	r0, r4, #336
+ 1007 0026 FFF7FEFF 		bl	PIDCalculate
+ 1008              	.LVL75:
+ 1009              		.loc 1 222 23 view .LVU267
+ 1010 002a F0EE400A 		vmov.f32	s1, s0
+ 1011              	.LVL76:
+ 1012              		.loc 1 222 23 view .LVU268
+ 1013 002e E3E0     		b	.L46
+ 1014              	.LVL77:
+ 1015              	.L73:
  218:modules/motor/DMmotor/dmmotor.c ****                 pid_measure = *motor->motor_controller.other_angle_feedback_ptr;
- 991              		.loc 1 218 17 is_stmt 1 view .LVU266
+ 1016              		.loc 1 218 17 is_stmt 1 view .LVU269
  218:modules/motor/DMmotor/dmmotor.c ****                 pid_measure = *motor->motor_controller.other_angle_feedback_ptr;
- 992              		.loc 1 218 55 is_stmt 0 view .LVU267
- 993 0030 236B     		ldr	r3, [r4, #48]
+ 1017              		.loc 1 218 55 is_stmt 0 view .LVU270
+ 1018 0030 236B     		ldr	r3, [r4, #48]
  218:modules/motor/DMmotor/dmmotor.c ****                 pid_measure = *motor->motor_controller.other_angle_feedback_ptr;
- 994              		.loc 1 218 29 view .LVU268
- 995 0032 93ED000A 		vldr.32	s0, [r3]
- 996              	.LVL76:
+ 1019              		.loc 1 218 29 view .LVU271
+ 1020 0032 93ED000A 		vldr.32	s0, [r3]
+ 1021              	.LVL78:
  218:modules/motor/DMmotor/dmmotor.c ****                 pid_measure = *motor->motor_controller.other_angle_feedback_ptr;
- 997              		.loc 1 218 29 view .LVU269
- 998 0036 F4E7     		b	.L48
- 999              	.LVL77:
- 1000              	.L76:
+ 1022              		.loc 1 218 29 view .LVU272
+ 1023 0036 F4E7     		b	.L48
+ 1024              	.LVL79:
+ 1025              	.L77:
  223:modules/motor/DMmotor/dmmotor.c ****         }
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 24
-
-
  224:modules/motor/DMmotor/dmmotor.c **** 
  225:modules/motor/DMmotor/dmmotor.c ****         if ((setting->close_loop_type & SPEED_LOOP) && setting->outer_loop_type & (ANGLE_LOOP | SPE
  226:modules/motor/DMmotor/dmmotor.c ****         {
@@ -1389,16 +1417,16 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 1
  229:modules/motor/DMmotor/dmmotor.c **** 
  230:modules/motor/DMmotor/dmmotor.c ****             if (setting->speed_feedback_source == OTHER_FEED)
  231:modules/motor/DMmotor/dmmotor.c ****                 pid_measure = *motor_controller->other_speed_feedback_ptr;
- 1001              		.loc 1 231 17 is_stmt 1 view .LVU270
- 1002              		.loc 1 231 48 is_stmt 0 view .LVU271
- 1003 0038 636B     		ldr	r3, [r4, #52]
- 1004              		.loc 1 231 29 view .LVU272
- 1005 003a 93ED000A 		vldr.32	s0, [r3]
- 1006              	.LVL78:
- 1007              		.loc 1 231 29 view .LVU273
- 1008 003e EBE0     		b	.L52
- 1009              	.LVL79:
- 1010              	.L77:
+ 1026              		.loc 1 231 17 is_stmt 1 view .LVU273
+ 1027              		.loc 1 231 48 is_stmt 0 view .LVU274
+ 1028 0038 636B     		ldr	r3, [r4, #52]
+ 1029              		.loc 1 231 29 view .LVU275
+ 1030 003a 93ED000A 		vldr.32	s0, [r3]
+ 1031              	.LVL80:
+ 1032              		.loc 1 231 29 view .LVU276
+ 1033 003e F6E0     		b	.L52
+ 1034              	.LVL81:
+ 1035              	.L78:
  232:modules/motor/DMmotor/dmmotor.c ****             else
  233:modules/motor/DMmotor/dmmotor.c ****                 pid_measure = measure->velocity;
  234:modules/motor/DMmotor/dmmotor.c ****             // measure单位是rad / s ,ref是angle per sec,统一到angle下计算
@@ -1410,166 +1438,166 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 1
  240:modules/motor/DMmotor/dmmotor.c ****         if (setting->close_loop_type & CURRENT_LOOP)
  241:modules/motor/DMmotor/dmmotor.c ****         {
  242:modules/motor/DMmotor/dmmotor.c ****             pid_ref = PIDCalculate(&motor_controller->current_PID, measure->torque, pid_ref);
- 1011              		.loc 1 242 13 is_stmt 1 view .LVU274
- 1012              		.loc 1 242 23 is_stmt 0 view .LVU275
- 1013 0040 94ED040A 		vldr.32	s0, [r4, #16]
- 1014 0044 04F14000 		add	r0, r4, #64
- 1015 0048 FFF7FEFF 		bl	PIDCalculate
- 1016              	.LVL80:
- 1017              		.loc 1 242 23 view .LVU276
- 1018 004c F0EE400A 		vmov.f32	s1, s0
- 1019              	.LVL81:
- 1020              		.loc 1 242 23 view .LVU277
- 1021 0050 F8E0     		b	.L54
- 1022              	.LVL82:
- 1023              	.L78:
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 25
+
+
+ 1036              		.loc 1 242 13 is_stmt 1 view .LVU277
+ 1037              		.loc 1 242 23 is_stmt 0 view .LVU278
+ 1038 0040 94ED040A 		vldr.32	s0, [r4, #16]
+ 1039 0044 04F14000 		add	r0, r4, #64
+ 1040 0048 FFF7FEFF 		bl	PIDCalculate
+ 1041              	.LVL82:
+ 1042              		.loc 1 242 23 view .LVU279
+ 1043 004c F0EE400A 		vmov.f32	s1, s0
+ 1044              	.LVL83:
+ 1045              		.loc 1 242 23 view .LVU280
+ 1046 0050 03E1     		b	.L54
+ 1047              	.LVL84:
+ 1048              	.L79:
  243:modules/motor/DMmotor/dmmotor.c ****         }
  244:modules/motor/DMmotor/dmmotor.c **** 
  245:modules/motor/DMmotor/dmmotor.c ****         if (setting->feedback_reverse_flag == FEEDBACK_DIRECTION_REVERSE)
  246:modules/motor/DMmotor/dmmotor.c ****             pid_ref *= -1;
- 1024              		.loc 1 246 13 is_stmt 1 view .LVU278
- 1025              		.loc 1 246 21 is_stmt 0 view .LVU279
- 1026 0052 F1EE600A 		vneg.f32	s1, s1
- 1027              	.LVL83:
- 1028              		.loc 1 246 21 view .LVU280
- 1029 0056 FAE0     		b	.L55
- 1030              	.LVL84:
- 1031              	.L65:
+ 1049              		.loc 1 246 13 is_stmt 1 view .LVU281
+ 1050              		.loc 1 246 21 is_stmt 0 view .LVU282
+ 1051 0052 F1EE600A 		vneg.f32	s1, s1
+ 1052              	.LVL85:
+ 1053              		.loc 1 246 21 view .LVU283
+ 1054 0056 05E1     		b	.L55
+ 1055              	.LVL86:
+ 1056              	.L66:
  247:modules/motor/DMmotor/dmmotor.c **** 
  248:modules/motor/DMmotor/dmmotor.c ****         set = pid_ref + motor->feedforward;
  249:modules/motor/DMmotor/dmmotor.c ****         LIMIT_MIN_MAX(set, DM_T_MIN, DM_T_MAX);
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 25
-
-
- 1032              		.loc 1 249 9 discriminator 1 view .LVU281
- 1033 0058 BBEE028A 		vmov.f32	s16, #-1.8e+1
- 1034              	.LVL85:
- 1035              	.L56:
+ 1057              		.loc 1 249 9 discriminator 1 view .LVU284
+ 1058 0058 BAEE098A 		vmov.f32	s16, #-1.25e+1
+ 1059              	.LVL87:
+ 1060              	.L56:
  250:modules/motor/DMmotor/dmmotor.c **** 
  251:modules/motor/DMmotor/dmmotor.c ****         motor_send_mailbox.position_des = float_to_uint(0, DM_P_MIN, DM_P_MAX, 16);
- 1036              		.loc 1 251 9 is_stmt 1 view .LVU282
- 1037              		.loc 1 251 43 is_stmt 0 view .LVU283
- 1038 005c DFEDA08A 		vldr.32	s17, .L79+8
- 1039 0060 1020     		movs	r0, #16
- 1040 0062 B2EE091A 		vmov.f32	s2, #1.25e+1
- 1041 0066 FAEE090A 		vmov.f32	s1, #-1.25e+1
- 1042              	.LVL86:
- 1043              		.loc 1 251 43 view .LVU284
- 1044 006a B0EE680A 		vmov.f32	s0, s17
- 1045 006e FFF7FEFF 		bl	float_to_uint
- 1046              	.LVL87:
- 1047 0072 8346     		mov	fp, r0
- 1048              		.loc 1 251 41 discriminator 1 view .LVU285
- 1049 0074 ADF80400 		strh	r0, [sp, #4]	@ movhi
+ 1061              		.loc 1 251 9 is_stmt 1 view .LVU285
+ 1062              		.loc 1 251 43 is_stmt 0 view .LVU286
+ 1063 005c DFEDA68A 		vldr.32	s17, .L80+8
+ 1064 0060 1020     		movs	r0, #16
+ 1065 0062 9FEDA61A 		vldr.32	s2, .L80+12
+ 1066 0066 DFEDA60A 		vldr.32	s1, .L80+16
+ 1067              	.LVL88:
+ 1068              		.loc 1 251 43 view .LVU287
+ 1069 006a B0EE680A 		vmov.f32	s0, s17
+ 1070 006e FFF7FEFF 		bl	float_to_uint
+ 1071              	.LVL89:
+ 1072 0072 8346     		mov	fp, r0
+ 1073              		.loc 1 251 41 discriminator 1 view .LVU288
+ 1074 0074 ADF80400 		strh	r0, [sp, #4]	@ movhi
  252:modules/motor/DMmotor/dmmotor.c ****         motor_send_mailbox.velocity_des = float_to_uint(0, DM_V_MIN, DM_V_MAX, 12);
- 1050              		.loc 1 252 9 is_stmt 1 view .LVU286
- 1051              		.loc 1 252 43 is_stmt 0 view .LVU287
- 1052 0078 0C20     		movs	r0, #12
- 1053 007a 9FED9A1A 		vldr.32	s2, .L79+12
- 1054 007e DFED9A0A 		vldr.32	s1, .L79+16
- 1055 0082 B0EE680A 		vmov.f32	s0, s17
- 1056 0086 FFF7FEFF 		bl	float_to_uint
- 1057              	.LVL88:
- 1058              		.loc 1 252 41 discriminator 1 view .LVU288
- 1059 008a ADF80600 		strh	r0, [sp, #6]	@ movhi
+ 1075              		.loc 1 252 9 is_stmt 1 view .LVU289
+ 1076              		.loc 1 252 43 is_stmt 0 view .LVU290
+ 1077 0078 0C20     		movs	r0, #12
+ 1078 007a B3EE051A 		vmov.f32	s2, #2.1e+1
+ 1079 007e FBEE050A 		vmov.f32	s1, #-2.1e+1
+ 1080 0082 B0EE680A 		vmov.f32	s0, s17
+ 1081 0086 FFF7FEFF 		bl	float_to_uint
+ 1082              	.LVL90:
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 26
+
+
+ 1083              		.loc 1 252 41 discriminator 1 view .LVU291
+ 1084 008a ADF80600 		strh	r0, [sp, #6]	@ movhi
  253:modules/motor/DMmotor/dmmotor.c ****         motor_send_mailbox.torque_des = float_to_uint(set, DM_T_MIN, DM_T_MAX, 12);
- 1060              		.loc 1 253 9 is_stmt 1 view .LVU289
- 1061              		.loc 1 253 41 is_stmt 0 view .LVU290
- 1062 008e 0C20     		movs	r0, #12
- 1063 0090 B3EE021A 		vmov.f32	s2, #1.8e+1
- 1064 0094 FBEE020A 		vmov.f32	s1, #-1.8e+1
- 1065 0098 B0EE480A 		vmov.f32	s0, s16
- 1066 009c FFF7FEFF 		bl	float_to_uint
- 1067              	.LVL89:
- 1068              		.loc 1 253 39 discriminator 1 view .LVU291
- 1069 00a0 ADF80800 		strh	r0, [sp, #8]	@ movhi
+ 1085              		.loc 1 253 9 is_stmt 1 view .LVU292
+ 1086              		.loc 1 253 41 is_stmt 0 view .LVU293
+ 1087 008e 0C20     		movs	r0, #12
+ 1088 0090 B2EE091A 		vmov.f32	s2, #1.25e+1
+ 1089 0094 FAEE090A 		vmov.f32	s1, #-1.25e+1
+ 1090 0098 B0EE480A 		vmov.f32	s0, s16
+ 1091 009c FFF7FEFF 		bl	float_to_uint
+ 1092              	.LVL91:
+ 1093              		.loc 1 253 39 discriminator 1 view .LVU294
+ 1094 00a0 ADF80800 		strh	r0, [sp, #8]	@ movhi
  254:modules/motor/DMmotor/dmmotor.c ****         motor_send_mailbox.Kp = 0;
- 1070              		.loc 1 254 9 is_stmt 1 view .LVU292
- 1071              		.loc 1 254 31 is_stmt 0 view .LVU293
- 1072 00a4 0023     		movs	r3, #0
- 1073 00a6 ADF80A30 		strh	r3, [sp, #10]	@ movhi
+ 1095              		.loc 1 254 9 is_stmt 1 view .LVU295
+ 1096              		.loc 1 254 31 is_stmt 0 view .LVU296
+ 1097 00a4 0023     		movs	r3, #0
+ 1098 00a6 ADF80A30 		strh	r3, [sp, #10]	@ movhi
  255:modules/motor/DMmotor/dmmotor.c ****         motor_send_mailbox.Kd = 0;
- 1074              		.loc 1 255 9 is_stmt 1 view .LVU294
- 1075              		.loc 1 255 31 is_stmt 0 view .LVU295
- 1076 00aa ADF80C30 		strh	r3, [sp, #12]	@ movhi
+ 1099              		.loc 1 255 9 is_stmt 1 view .LVU297
+ 1100              		.loc 1 255 31 is_stmt 0 view .LVU298
+ 1101 00aa ADF80C30 		strh	r3, [sp, #12]	@ movhi
  256:modules/motor/DMmotor/dmmotor.c **** 
  257:modules/motor/DMmotor/dmmotor.c ****         float tar_p;
- 1077              		.loc 1 257 9 is_stmt 1 view .LVU296
+ 1102              		.loc 1 257 9 is_stmt 1 view .LVU299
  258:modules/motor/DMmotor/dmmotor.c ****         if(motor->pos_limit_enable)
- 1078              		.loc 1 258 9 view .LVU297
- 1079              		.loc 1 258 17 is_stmt 0 view .LVU298
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 26
-
-
- 1080 00ae 94F8E431 		ldrb	r3, [r4, #484]	@ zero_extendqisi2
- 1081              		.loc 1 258 11 view .LVU299
- 1082 00b2 6BB3     		cbz	r3, .L58
+ 1103              		.loc 1 258 9 view .LVU300
+ 1104              		.loc 1 258 17 is_stmt 0 view .LVU301
+ 1105 00ae 94F8E431 		ldrb	r3, [r4, #484]	@ zero_extendqisi2
+ 1106              		.loc 1 258 11 view .LVU302
+ 1107 00b2 C3B3     		cbz	r3, .L58
  259:modules/motor/DMmotor/dmmotor.c ****         {
  260:modules/motor/DMmotor/dmmotor.c ****             motor_send_mailbox.Kp = 40;
- 1083              		.loc 1 260 13 is_stmt 1 view .LVU300
- 1084              		.loc 1 260 35 is_stmt 0 view .LVU301
- 1085 00b4 2823     		movs	r3, #40
- 1086 00b6 ADF80A30 		strh	r3, [sp, #10]	@ movhi
+ 1108              		.loc 1 260 13 is_stmt 1 view .LVU303
+ 1109              		.loc 1 260 35 is_stmt 0 view .LVU304
+ 1110 00b4 2823     		movs	r3, #40
+ 1111 00b6 ADF80A30 		strh	r3, [sp, #10]	@ movhi
  261:modules/motor/DMmotor/dmmotor.c ****             motor_send_mailbox.Kd = 2;
- 1087              		.loc 1 261 13 is_stmt 1 view .LVU302
- 1088              		.loc 1 261 35 is_stmt 0 view .LVU303
- 1089 00ba 0223     		movs	r3, #2
- 1090 00bc ADF80C30 		strh	r3, [sp, #12]	@ movhi
- 262:modules/motor/DMmotor/dmmotor.c ****             if (measure->total_angle < motor->pos_limit_min + 0.05)
- 1091              		.loc 1 262 13 is_stmt 1 view .LVU304
- 1092              		.loc 1 262 24 is_stmt 0 view .LVU305
- 1093 00c0 E069     		ldr	r0, [r4, #28]	@ float
- 1094 00c2 FFF7FEFF 		bl	__aeabi_f2d
- 1095              	.LVL90:
- 1096 00c6 0646     		mov	r6, r0
- 1097 00c8 0F46     		mov	r7, r1
- 1098              		.loc 1 262 45 view .LVU306
- 1099 00ca D4F8E801 		ldr	r0, [r4, #488]	@ float
- 1100 00ce FFF7FEFF 		bl	__aeabi_f2d
- 1101              	.LVL91:
- 1102              		.loc 1 262 61 view .LVU307
- 1103 00d2 81A3     		adr	r3, .L79
- 1104 00d4 D3E90023 		ldrd	r2, [r3]
- 1105 00d8 FFF7FEFF 		bl	__aeabi_dadd
- 1106              	.LVL92:
- 1107 00dc 8046     		mov	r8, r0
- 1108 00de 8946     		mov	r9, r1
- 1109              		.loc 1 262 16 view .LVU308
- 1110 00e0 0246     		mov	r2, r0
- 1111 00e2 0B46     		mov	r3, r1
- 1112 00e4 3046     		mov	r0, r6
- 1113 00e6 3946     		mov	r1, r7
- 1114 00e8 FFF7FEFF 		bl	__aeabi_dcmplt
- 1115              	.LVL93:
- 1116 00ec 0028     		cmp	r0, #0
- 1117 00ee 00F0C580 		beq	.L69
+ 1112              		.loc 1 261 13 is_stmt 1 view .LVU305
+ 1113              		.loc 1 261 35 is_stmt 0 view .LVU306
+ 1114 00ba 0223     		movs	r3, #2
+ 1115 00bc ADF80C30 		strh	r3, [sp, #12]	@ movhi
+ 262:modules/motor/DMmotor/dmmotor.c ****             if (measure->total_angle < motor->pos_limit_min + 0.05) //0.05度
+ 1116              		.loc 1 262 13 is_stmt 1 view .LVU307
+ 1117              		.loc 1 262 24 is_stmt 0 view .LVU308
+ 1118 00c0 E069     		ldr	r0, [r4, #28]	@ float
+ 1119 00c2 FFF7FEFF 		bl	__aeabi_f2d
+ 1120              	.LVL92:
+ 1121 00c6 0646     		mov	r6, r0
+ 1122 00c8 0F46     		mov	r7, r1
+ 1123              		.loc 1 262 45 view .LVU309
+ 1124 00ca D4F8E801 		ldr	r0, [r4, #488]	@ float
+ 1125 00ce FFF7FEFF 		bl	__aeabi_f2d
+ 1126              	.LVL93:
+ 1127              		.loc 1 262 61 view .LVU310
+ 1128 00d2 87A3     		adr	r3, .L80
+ 1129 00d4 D3E90023 		ldrd	r2, [r3]
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 27
+
+
+ 1130 00d8 FFF7FEFF 		bl	__aeabi_dadd
+ 1131              	.LVL94:
+ 1132 00dc 8046     		mov	r8, r0
+ 1133 00de 8946     		mov	r9, r1
+ 1134              		.loc 1 262 16 view .LVU311
+ 1135 00e0 0246     		mov	r2, r0
+ 1136 00e2 0B46     		mov	r3, r1
+ 1137 00e4 3046     		mov	r0, r6
+ 1138 00e6 3946     		mov	r1, r7
+ 1139 00e8 FFF7FEFF 		bl	__aeabi_dcmplt
+ 1140              	.LVL95:
+ 1141 00ec 0028     		cmp	r0, #0
+ 1142 00ee 00F0D080 		beq	.L70
  263:modules/motor/DMmotor/dmmotor.c ****             {
  264:modules/motor/DMmotor/dmmotor.c ****                 tar_p = motor->pos_limit_min + 0.05;
- 1118              		.loc 1 264 17 is_stmt 1 view .LVU309
- 1119              		.loc 1 264 23 is_stmt 0 view .LVU310
- 1120 00f2 4046     		mov	r0, r8
- 1121 00f4 4946     		mov	r1, r9
- 1122 00f6 FFF7FEFF 		bl	__aeabi_d2f
- 1123              	.LVL94:
- 1124 00fa 00EE100A 		vmov	s0, r0
- 1125              	.LVL95:
+ 1143              		.loc 1 264 17 is_stmt 1 view .LVU312
+ 1144              		.loc 1 264 23 is_stmt 0 view .LVU313
+ 1145 00f2 4046     		mov	r0, r8
+ 1146 00f4 4946     		mov	r1, r9
+ 1147 00f6 FFF7FEFF 		bl	__aeabi_d2f
+ 1148              	.LVL96:
+ 1149 00fa 00EE100A 		vmov	s0, r0
+ 1150              	.LVL97:
  265:modules/motor/DMmotor/dmmotor.c ****                 motor_send_mailbox.position_des = float_to_uint(tar_p, DM_P_MIN, DM_P_MAX, 16);
- 1126              		.loc 1 265 17 is_stmt 1 view .LVU311
- 1127              		.loc 1 265 51 is_stmt 0 view .LVU312
- 1128 00fe 1020     		movs	r0, #16
- 1129              	.LVL96:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 27
-
-
- 1130              		.loc 1 265 51 view .LVU313
- 1131 0100 B2EE091A 		vmov.f32	s2, #1.25e+1
- 1132 0104 FAEE090A 		vmov.f32	s1, #-1.25e+1
- 1133 0108 FFF7FEFF 		bl	float_to_uint
- 1134              	.LVL97:
- 1135              		.loc 1 265 49 discriminator 1 view .LVU314
- 1136 010c ADF80400 		strh	r0, [sp, #4]	@ movhi
- 1137              	.LVL98:
- 1138              	.L58:
+ 1151              		.loc 1 265 17 is_stmt 1 view .LVU314
+ 1152              		.loc 1 265 51 is_stmt 0 view .LVU315
+ 1153 00fe 1020     		movs	r0, #16
+ 1154              	.LVL98:
+ 1155              		.loc 1 265 51 view .LVU316
+ 1156 0100 9FED7E1A 		vldr.32	s2, .L80+12
+ 1157 0104 DFED7E0A 		vldr.32	s1, .L80+16
+ 1158 0108 FFF7FEFF 		bl	float_to_uint
+ 1159              	.LVL99:
+ 1160              		.loc 1 265 49 discriminator 1 view .LVU317
+ 1161 010c ADF80400 		strh	r0, [sp, #4]	@ movhi
+ 1162              	.LVL100:
+ 1163              	.L61:
  266:modules/motor/DMmotor/dmmotor.c ****             }
  267:modules/motor/DMmotor/dmmotor.c ****             else if (measure->total_angle >= motor->pos_limit_max - 0.05)
  268:modules/motor/DMmotor/dmmotor.c ****             {
@@ -1581,546 +1609,561 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 1
  274:modules/motor/DMmotor/dmmotor.c ****                 motor_send_mailbox.Kp = 0;
  275:modules/motor/DMmotor/dmmotor.c ****                 motor_send_mailbox.Kd = 0;
  276:modules/motor/DMmotor/dmmotor.c ****             }
- 277:modules/motor/DMmotor/dmmotor.c ****         }
- 278:modules/motor/DMmotor/dmmotor.c **** 
- 279:modules/motor/DMmotor/dmmotor.c ****         if(motor->stop_flag == MOTOR_STOP)
- 1139              		.loc 1 279 9 is_stmt 1 view .LVU315
- 1140              		.loc 1 279 17 is_stmt 0 view .LVU316
- 1141 0110 94F8F031 		ldrb	r3, [r4, #496]	@ zero_extendqisi2
- 1142              		.loc 1 279 11 view .LVU317
- 1143 0114 8BB9     		cbnz	r3, .L63
- 280:modules/motor/DMmotor/dmmotor.c ****         {
- 281:modules/motor/DMmotor/dmmotor.c ****             motor_send_mailbox.position_des = float_to_uint(0, DM_P_MIN, DM_P_MAX, 16);
- 1144              		.loc 1 281 13 is_stmt 1 view .LVU318
- 1145              		.loc 1 281 45 is_stmt 0 discriminator 1 view .LVU319
- 1146 0116 ADF804B0 		strh	fp, [sp, #4]	@ movhi
- 282:modules/motor/DMmotor/dmmotor.c ****             motor_send_mailbox.velocity_des = float_to_uint(0, DM_V_MIN, DM_V_MAX, 12);
- 1147              		.loc 1 282 13 is_stmt 1 view .LVU320
- 283:modules/motor/DMmotor/dmmotor.c ****             motor_send_mailbox.torque_des = float_to_uint(0, DM_T_MIN, DM_T_MAX, 12);
- 1148              		.loc 1 283 13 view .LVU321
- 1149              		.loc 1 283 45 is_stmt 0 view .LVU322
- 1150 011a 0C20     		movs	r0, #12
- 1151 011c B3EE021A 		vmov.f32	s2, #1.8e+1
- 1152 0120 FBEE020A 		vmov.f32	s1, #-1.8e+1
- 1153 0124 9FED6E0A 		vldr.32	s0, .L79+8
- 1154 0128 FFF7FEFF 		bl	float_to_uint
- 1155              	.LVL99:
- 1156              		.loc 1 283 43 discriminator 1 view .LVU323
- 1157 012c ADF80800 		strh	r0, [sp, #8]	@ movhi
- 284:modules/motor/DMmotor/dmmotor.c ****             motor_send_mailbox.Kp = 0;
- 1158              		.loc 1 284 13 is_stmt 1 view .LVU324
- 1159              		.loc 1 284 35 is_stmt 0 view .LVU325
- 1160 0130 0023     		movs	r3, #0
- 1161 0132 ADF80A30 		strh	r3, [sp, #10]	@ movhi
- 285:modules/motor/DMmotor/dmmotor.c ****             motor_send_mailbox.Kd = 0;
- 1162              		.loc 1 285 13 is_stmt 1 view .LVU326
- 1163              		.loc 1 285 35 is_stmt 0 view .LVU327
- 1164 0136 ADF80C30 		strh	r3, [sp, #12]	@ movhi
- 1165              	.L63:
- 286:modules/motor/DMmotor/dmmotor.c ****         }
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 28
+ 277:modules/motor/DMmotor/dmmotor.c ****             motor_send_mailbox.torque_des = float_to_uint(0, DM_T_MIN, DM_T_MAX, 12);
+ 1164              		.loc 1 277 13 is_stmt 1 view .LVU318
+ 1165              		.loc 1 277 45 is_stmt 0 view .LVU319
+ 1166 0110 0C20     		movs	r0, #12
+ 1167 0112 B2EE091A 		vmov.f32	s2, #1.25e+1
+ 1168 0116 FAEE090A 		vmov.f32	s1, #-1.25e+1
+ 1169 011a 9FED770A 		vldr.32	s0, .L80+8
+ 1170 011e FFF7FEFF 		bl	float_to_uint
+ 1171              	.LVL101:
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 28
 
 
- 287:modules/motor/DMmotor/dmmotor.c ****         motor_send_mai[i] = motor_send_mailbox;
- 1166              		.loc 1 287 9 is_stmt 1 view .LVU328
- 1167              		.loc 1 287 27 is_stmt 0 view .LVU329
- 1168 013a 6C4E     		ldr	r6, .L79+20
- 1169 013c 0AEB8A07 		add	r7, r10, r10, lsl #2
- 1170 0140 06EB4702 		add	r2, r6, r7, lsl #1
- 1171 0144 01AB     		add	r3, sp, #4
- 1172 0146 03CB     		ldmia	r3!, {r0, r1}
- 1173 0148 46F81700 		str	r0, [r6, r7, lsl #1]	@ unaligned
- 1174 014c 5160     		str	r1, [r2, #4]	@ unaligned
- 1175 014e 1B88     		ldrh	r3, [r3]	@ unaligned
- 1176 0150 1381     		strh	r3, [r2, #8]	@ unaligned
- 288:modules/motor/DMmotor/dmmotor.c ****         motor_can->tx_buff[0] = (uint8_t)(motor_send_mailbox.position_des >> 8);
- 1177              		.loc 1 288 9 is_stmt 1 view .LVU330
- 1178              		.loc 1 288 61 is_stmt 0 view .LVU331
- 1179 0152 BDF80430 		ldrh	r3, [sp, #4]
- 1180              		.loc 1 288 33 view .LVU332
- 1181 0156 1A0A     		lsrs	r2, r3, #8
- 1182              		.loc 1 288 31 view .LVU333
- 1183 0158 85F82420 		strb	r2, [r5, #36]
- 289:modules/motor/DMmotor/dmmotor.c ****         motor_can->tx_buff[1] = (uint8_t)(motor_send_mailbox.position_des);
- 1184              		.loc 1 289 9 is_stmt 1 view .LVU334
- 1185              		.loc 1 289 31 is_stmt 0 view .LVU335
- 1186 015c 85F82530 		strb	r3, [r5, #37]
- 290:modules/motor/DMmotor/dmmotor.c ****         motor_can->tx_buff[2] = (uint8_t)(motor_send_mailbox.velocity_des >> 4);
- 1187              		.loc 1 290 9 is_stmt 1 view .LVU336
- 1188              		.loc 1 290 61 is_stmt 0 view .LVU337
- 1189 0160 BDF80610 		ldrh	r1, [sp, #6]
- 1190              		.loc 1 290 33 view .LVU338
- 1191 0164 C1F30713 		ubfx	r3, r1, #4, #8
- 1192              		.loc 1 290 31 view .LVU339
- 1193 0168 85F82630 		strb	r3, [r5, #38]
- 291:modules/motor/DMmotor/dmmotor.c ****         motor_can->tx_buff[3] = (uint8_t)(((motor_send_mailbox.velocity_des & 0xF) << 4) | (motor_s
- 1194              		.loc 1 291 9 is_stmt 1 view .LVU340
- 1195              		.loc 1 291 111 is_stmt 0 view .LVU341
- 1196 016c BDF80A20 		ldrh	r2, [sp, #10]
- 1197              		.loc 1 291 90 view .LVU342
- 1198 0170 130A     		lsrs	r3, r2, #8
- 1199 0172 43EA0113 		orr	r3, r3, r1, lsl #4
- 1200              		.loc 1 291 31 view .LVU343
- 1201 0176 85F82730 		strb	r3, [r5, #39]
- 292:modules/motor/DMmotor/dmmotor.c ****         motor_can->tx_buff[4] = (uint8_t)(motor_send_mailbox.Kp);
- 1202              		.loc 1 292 9 is_stmt 1 view .LVU344
- 1203              		.loc 1 292 31 is_stmt 0 view .LVU345
- 1204 017a 85F82820 		strb	r2, [r5, #40]
- 293:modules/motor/DMmotor/dmmotor.c ****         motor_can->tx_buff[5] = (uint8_t)(motor_send_mailbox.Kd >> 4);
- 1205              		.loc 1 293 9 is_stmt 1 view .LVU346
- 1206              		.loc 1 293 61 is_stmt 0 view .LVU347
- 1207 017e BDF80C10 		ldrh	r1, [sp, #12]
- 1208              		.loc 1 293 33 view .LVU348
- 1209 0182 C1F30713 		ubfx	r3, r1, #4, #8
- 1210              		.loc 1 293 31 view .LVU349
- 1211 0186 85F82930 		strb	r3, [r5, #41]
- 294:modules/motor/DMmotor/dmmotor.c ****         motor_can->tx_buff[6] = (uint8_t)(((motor_send_mailbox.Kd & 0xF) << 4) | (motor_send_mailbo
- 1212              		.loc 1 294 9 is_stmt 1 view .LVU350
- 1213              		.loc 1 294 101 is_stmt 0 view .LVU351
- 1214 018a BDF80820 		ldrh	r2, [sp, #8]
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 29
+ 1172              		.loc 1 277 43 discriminator 1 view .LVU320
+ 1173 0122 ADF80800 		strh	r0, [sp, #8]	@ movhi
+ 1174              	.L58:
+ 278:modules/motor/DMmotor/dmmotor.c ****         }
+ 279:modules/motor/DMmotor/dmmotor.c **** 
+ 280:modules/motor/DMmotor/dmmotor.c ****         if(motor->stop_flag == MOTOR_STOP)
+ 1175              		.loc 1 280 9 is_stmt 1 view .LVU321
+ 1176              		.loc 1 280 17 is_stmt 0 view .LVU322
+ 1177 0126 94F8F031 		ldrb	r3, [r4, #496]	@ zero_extendqisi2
+ 1178              		.loc 1 280 11 view .LVU323
+ 1179 012a 8BB9     		cbnz	r3, .L64
+ 281:modules/motor/DMmotor/dmmotor.c ****         {
+ 282:modules/motor/DMmotor/dmmotor.c ****             motor_send_mailbox.position_des = float_to_uint(0, DM_P_MIN, DM_P_MAX, 16);
+ 1180              		.loc 1 282 13 is_stmt 1 view .LVU324
+ 1181              		.loc 1 282 45 is_stmt 0 discriminator 1 view .LVU325
+ 1182 012c ADF804B0 		strh	fp, [sp, #4]	@ movhi
+ 283:modules/motor/DMmotor/dmmotor.c ****             motor_send_mailbox.velocity_des = float_to_uint(0, DM_V_MIN, DM_V_MAX, 12);
+ 1183              		.loc 1 283 13 is_stmt 1 view .LVU326
+ 284:modules/motor/DMmotor/dmmotor.c ****             motor_send_mailbox.torque_des = float_to_uint(0, DM_T_MIN, DM_T_MAX, 12);
+ 1184              		.loc 1 284 13 view .LVU327
+ 1185              		.loc 1 284 45 is_stmt 0 view .LVU328
+ 1186 0130 0C20     		movs	r0, #12
+ 1187 0132 B2EE091A 		vmov.f32	s2, #1.25e+1
+ 1188 0136 FAEE090A 		vmov.f32	s1, #-1.25e+1
+ 1189 013a 9FED6F0A 		vldr.32	s0, .L80+8
+ 1190 013e FFF7FEFF 		bl	float_to_uint
+ 1191              	.LVL102:
+ 1192              		.loc 1 284 43 discriminator 1 view .LVU329
+ 1193 0142 ADF80800 		strh	r0, [sp, #8]	@ movhi
+ 285:modules/motor/DMmotor/dmmotor.c ****             motor_send_mailbox.Kp = 0;
+ 1194              		.loc 1 285 13 is_stmt 1 view .LVU330
+ 1195              		.loc 1 285 35 is_stmt 0 view .LVU331
+ 1196 0146 0023     		movs	r3, #0
+ 1197 0148 ADF80A30 		strh	r3, [sp, #10]	@ movhi
+ 286:modules/motor/DMmotor/dmmotor.c ****             motor_send_mailbox.Kd = 0;
+ 1198              		.loc 1 286 13 is_stmt 1 view .LVU332
+ 1199              		.loc 1 286 35 is_stmt 0 view .LVU333
+ 1200 014c ADF80C30 		strh	r3, [sp, #12]	@ movhi
+ 1201              	.L64:
+ 287:modules/motor/DMmotor/dmmotor.c ****         }
+ 288:modules/motor/DMmotor/dmmotor.c ****         motor_send_mai[i] = motor_send_mailbox;
+ 1202              		.loc 1 288 9 is_stmt 1 view .LVU334
+ 1203              		.loc 1 288 27 is_stmt 0 view .LVU335
+ 1204 0150 6C4E     		ldr	r6, .L80+20
+ 1205 0152 0AEB8A07 		add	r7, r10, r10, lsl #2
+ 1206 0156 06EB4702 		add	r2, r6, r7, lsl #1
+ 1207 015a 01AB     		add	r3, sp, #4
+ 1208 015c 03CB     		ldmia	r3!, {r0, r1}
+ 1209 015e 46F81700 		str	r0, [r6, r7, lsl #1]	@ unaligned
+ 1210 0162 5160     		str	r1, [r2, #4]	@ unaligned
+ 1211 0164 1B88     		ldrh	r3, [r3]	@ unaligned
+ 1212 0166 1381     		strh	r3, [r2, #8]	@ unaligned
+ 289:modules/motor/DMmotor/dmmotor.c ****         motor_can->tx_buff[0] = (uint8_t)(motor_send_mailbox.position_des >> 8);
+ 1213              		.loc 1 289 9 is_stmt 1 view .LVU336
+ 1214              		.loc 1 289 61 is_stmt 0 view .LVU337
+ 1215 0168 BDF80430 		ldrh	r3, [sp, #4]
+ 1216              		.loc 1 289 33 view .LVU338
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 29
 
 
- 1215              		.loc 1 294 80 view .LVU352
- 1216 018e 130A     		lsrs	r3, r2, #8
- 1217 0190 43EA0113 		orr	r3, r3, r1, lsl #4
- 1218              		.loc 1 294 31 view .LVU353
- 1219 0194 85F82A30 		strb	r3, [r5, #42]
- 295:modules/motor/DMmotor/dmmotor.c ****         motor_can->tx_buff[7] = (uint8_t)(motor_send_mailbox.torque_des);
- 1220              		.loc 1 295 9 is_stmt 1 view .LVU354
- 1221              		.loc 1 295 31 is_stmt 0 view .LVU355
- 1222 0198 85F82B20 		strb	r2, [r5, #43]
- 296:modules/motor/DMmotor/dmmotor.c **** 
- 297:modules/motor/DMmotor/dmmotor.c ****         CANTransmit(motor->motor_can_instace, 1);
- 1223              		.loc 1 297 9 is_stmt 1 view .LVU356
- 1224 019c B7EE000A 		vmov.f32	s0, #1.0e+0
- 1225 01a0 D4F8F401 		ldr	r0, [r4, #500]
- 1226 01a4 FFF7FEFF 		bl	CANTransmit
- 1227              	.LVL100:
- 1228              	.LBE3:
+ 1217 016c 1A0A     		lsrs	r2, r3, #8
+ 1218              		.loc 1 289 31 view .LVU339
+ 1219 016e 85F82420 		strb	r2, [r5, #36]
+ 290:modules/motor/DMmotor/dmmotor.c ****         motor_can->tx_buff[1] = (uint8_t)(motor_send_mailbox.position_des);
+ 1220              		.loc 1 290 9 is_stmt 1 view .LVU340
+ 1221              		.loc 1 290 31 is_stmt 0 view .LVU341
+ 1222 0172 85F82530 		strb	r3, [r5, #37]
+ 291:modules/motor/DMmotor/dmmotor.c ****         motor_can->tx_buff[2] = (uint8_t)(motor_send_mailbox.velocity_des >> 4);
+ 1223              		.loc 1 291 9 is_stmt 1 view .LVU342
+ 1224              		.loc 1 291 61 is_stmt 0 view .LVU343
+ 1225 0176 BDF80610 		ldrh	r1, [sp, #6]
+ 1226              		.loc 1 291 33 view .LVU344
+ 1227 017a C1F30713 		ubfx	r3, r1, #4, #8
+ 1228              		.loc 1 291 31 view .LVU345
+ 1229 017e 85F82630 		strb	r3, [r5, #38]
+ 292:modules/motor/DMmotor/dmmotor.c ****         motor_can->tx_buff[3] = (uint8_t)(((motor_send_mailbox.velocity_des & 0xF) << 4) | (motor_s
+ 1230              		.loc 1 292 9 is_stmt 1 view .LVU346
+ 1231              		.loc 1 292 111 is_stmt 0 view .LVU347
+ 1232 0182 BDF80A20 		ldrh	r2, [sp, #10]
+ 1233              		.loc 1 292 90 view .LVU348
+ 1234 0186 130A     		lsrs	r3, r2, #8
+ 1235 0188 43EA0113 		orr	r3, r3, r1, lsl #4
+ 1236              		.loc 1 292 31 view .LVU349
+ 1237 018c 85F82730 		strb	r3, [r5, #39]
+ 293:modules/motor/DMmotor/dmmotor.c ****         motor_can->tx_buff[4] = (uint8_t)(motor_send_mailbox.Kp);
+ 1238              		.loc 1 293 9 is_stmt 1 view .LVU350
+ 1239              		.loc 1 293 31 is_stmt 0 view .LVU351
+ 1240 0190 85F82820 		strb	r2, [r5, #40]
+ 294:modules/motor/DMmotor/dmmotor.c ****         motor_can->tx_buff[5] = (uint8_t)(motor_send_mailbox.Kd >> 4);
+ 1241              		.loc 1 294 9 is_stmt 1 view .LVU352
+ 1242              		.loc 1 294 61 is_stmt 0 view .LVU353
+ 1243 0194 BDF80C10 		ldrh	r1, [sp, #12]
+ 1244              		.loc 1 294 33 view .LVU354
+ 1245 0198 C1F30713 		ubfx	r3, r1, #4, #8
+ 1246              		.loc 1 294 31 view .LVU355
+ 1247 019c 85F82930 		strb	r3, [r5, #41]
+ 295:modules/motor/DMmotor/dmmotor.c ****         motor_can->tx_buff[6] = (uint8_t)(((motor_send_mailbox.Kd & 0xF) << 4) | (motor_send_mailbo
+ 1248              		.loc 1 295 9 is_stmt 1 view .LVU356
+ 1249              		.loc 1 295 101 is_stmt 0 view .LVU357
+ 1250 01a0 BDF80820 		ldrh	r2, [sp, #8]
+ 1251              		.loc 1 295 80 view .LVU358
+ 1252 01a4 130A     		lsrs	r3, r2, #8
+ 1253 01a6 43EA0113 		orr	r3, r3, r1, lsl #4
+ 1254              		.loc 1 295 31 view .LVU359
+ 1255 01aa 85F82A30 		strb	r3, [r5, #42]
+ 296:modules/motor/DMmotor/dmmotor.c ****         motor_can->tx_buff[7] = (uint8_t)(motor_send_mailbox.torque_des);
+ 1256              		.loc 1 296 9 is_stmt 1 view .LVU360
+ 1257              		.loc 1 296 31 is_stmt 0 view .LVU361
+ 1258 01ae 85F82B20 		strb	r2, [r5, #43]
+ 297:modules/motor/DMmotor/dmmotor.c **** 
+ 298:modules/motor/DMmotor/dmmotor.c ****         CANTransmit(motor->motor_can_instace, 1);
+ 1259              		.loc 1 298 9 is_stmt 1 view .LVU362
+ 1260 01b2 B7EE000A 		vmov.f32	s0, #1.0e+0
+ 1261 01b6 D4F8F401 		ldr	r0, [r4, #500]
+ 1262 01ba FFF7FEFF 		bl	CANTransmit
+ 1263              	.LVL103:
+ 1264              	.LBE3:
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 30
+
+
  203:modules/motor/DMmotor/dmmotor.c ****     {
- 1229              		.loc 1 203 32 discriminator 2 view .LVU357
- 1230 01a8 0AF1010A 		add	r10, r10, #1
- 1231              	.LVL101:
- 1232              	.L44:
+ 1265              		.loc 1 203 32 discriminator 2 view .LVU363
+ 1266 01be 0AF1010A 		add	r10, r10, #1
+ 1267              	.LVL104:
+ 1268              	.L44:
  203:modules/motor/DMmotor/dmmotor.c ****     {
- 1233              		.loc 1 203 25 discriminator 1 view .LVU358
- 1234 01ac 504B     		ldr	r3, .L79+24
- 1235 01ae 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
- 1236 01b0 5345     		cmp	r3, r10
- 1237 01b2 40F28B80 		bls	.L73
- 1238              	.LBB4:
+ 1269              		.loc 1 203 25 discriminator 1 view .LVU364
+ 1270 01c2 514B     		ldr	r3, .L80+24
+ 1271 01c4 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 1272 01c6 5345     		cmp	r3, r10
+ 1273 01c8 40F28B80 		bls	.L74
+ 1274              	.LBB4:
  205:modules/motor/DMmotor/dmmotor.c ****         setting = &motor->motor_settings;
- 1239              		.loc 1 205 9 view .LVU359
+ 1275              		.loc 1 205 9 view .LVU365
  205:modules/motor/DMmotor/dmmotor.c ****         setting = &motor->motor_settings;
- 1240              		.loc 1 205 15 is_stmt 0 view .LVU360
- 1241 01b6 4F4B     		ldr	r3, .L79+28
- 1242 01b8 53F82A40 		ldr	r4, [r3, r10, lsl #2]
- 1243              	.LVL102:
+ 1276              		.loc 1 205 15 is_stmt 0 view .LVU366
+ 1277 01cc 4F4B     		ldr	r3, .L80+28
+ 1278 01ce 53F82A40 		ldr	r4, [r3, r10, lsl #2]
+ 1279              	.LVL105:
  206:modules/motor/DMmotor/dmmotor.c ****         motor_controller = &motor->motor_controller;
- 1244              		.loc 1 206 9 is_stmt 1 view .LVU361
+ 1280              		.loc 1 206 9 is_stmt 1 view .LVU367
  207:modules/motor/DMmotor/dmmotor.c ****         measure = &motor->measure;
- 1245              		.loc 1 207 9 view .LVU362
+ 1281              		.loc 1 207 9 view .LVU368
  208:modules/motor/DMmotor/dmmotor.c ****         motor_can = motor->motor_can_instace;
- 1246              		.loc 1 208 9 view .LVU363
+ 1282              		.loc 1 208 9 view .LVU369
  209:modules/motor/DMmotor/dmmotor.c ****         pid_ref = motor_controller->pid_ref;
- 1247              		.loc 1 209 9 view .LVU364
+ 1283              		.loc 1 209 9 view .LVU370
  209:modules/motor/DMmotor/dmmotor.c ****         pid_ref = motor_controller->pid_ref;
- 1248              		.loc 1 209 19 is_stmt 0 view .LVU365
- 1249 01bc D4F8F451 		ldr	r5, [r4, #500]
- 1250              	.LVL103:
+ 1284              		.loc 1 209 19 is_stmt 0 view .LVU371
+ 1285 01d2 D4F8F451 		ldr	r5, [r4, #500]
+ 1286              	.LVL106:
  210:modules/motor/DMmotor/dmmotor.c **** 
- 1251              		.loc 1 210 9 is_stmt 1 view .LVU366
+ 1287              		.loc 1 210 9 is_stmt 1 view .LVU372
  210:modules/motor/DMmotor/dmmotor.c **** 
- 1252              		.loc 1 210 17 is_stmt 0 view .LVU367
- 1253 01c0 D4ED760A 		vldr.32	s1, [r4, #472]
- 1254              	.LVL104:
+ 1288              		.loc 1 210 17 is_stmt 0 view .LVU373
+ 1289 01d6 D4ED760A 		vldr.32	s1, [r4, #472]
+ 1290              	.LVL107:
  212:modules/motor/DMmotor/dmmotor.c ****             pid_ref *= -1;
- 1255              		.loc 1 212 9 is_stmt 1 view .LVU368
+ 1291              		.loc 1 212 9 is_stmt 1 view .LVU374
  212:modules/motor/DMmotor/dmmotor.c ****             pid_ref *= -1;
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 30
-
-
- 1256              		.loc 1 212 20 is_stmt 0 view .LVU369
- 1257 01c4 94F82630 		ldrb	r3, [r4, #38]	@ zero_extendqisi2
+ 1292              		.loc 1 212 20 is_stmt 0 view .LVU375
+ 1293 01da 94F82630 		ldrb	r3, [r4, #38]	@ zero_extendqisi2
  212:modules/motor/DMmotor/dmmotor.c ****             pid_ref *= -1;
- 1258              		.loc 1 212 12 view .LVU370
- 1259 01c8 012B     		cmp	r3, #1
- 1260 01ca 3FF421AF 		beq	.L74
- 1261              	.L45:
+ 1294              		.loc 1 212 12 view .LVU376
+ 1295 01de 012B     		cmp	r3, #1
+ 1296 01e0 3FF416AF 		beq	.L75
+ 1297              	.L45:
  215:modules/motor/DMmotor/dmmotor.c ****         {
- 1262              		.loc 1 215 9 is_stmt 1 view .LVU371
+ 1298              		.loc 1 215 9 is_stmt 1 view .LVU377
  215:modules/motor/DMmotor/dmmotor.c ****         {
- 1263              		.loc 1 215 21 is_stmt 0 view .LVU372
- 1264 01ce 94F82530 		ldrb	r3, [r4, #37]	@ zero_extendqisi2
+ 1299              		.loc 1 215 21 is_stmt 0 view .LVU378
+ 1300 01e4 94F82530 		ldrb	r3, [r4, #37]	@ zero_extendqisi2
  215:modules/motor/DMmotor/dmmotor.c ****         {
- 1265              		.loc 1 215 12 view .LVU373
- 1266 01d2 13F0040F 		tst	r3, #4
- 1267 01d6 04D0     		beq	.L46
+ 1301              		.loc 1 215 12 view .LVU379
+ 1302 01e8 13F0040F 		tst	r3, #4
+ 1303 01ec 04D0     		beq	.L46
  215:modules/motor/DMmotor/dmmotor.c ****         {
- 1268              		.loc 1 215 63 discriminator 1 view .LVU374
- 1269 01d8 94F82430 		ldrb	r3, [r4, #36]	@ zero_extendqisi2
- 215:modules/motor/DMmotor/dmmotor.c ****         {
- 1270              		.loc 1 215 53 discriminator 1 view .LVU375
- 1271 01dc 042B     		cmp	r3, #4
- 1272 01de 3FF41AAF 		beq	.L75
- 1273              	.L46:
- 225:modules/motor/DMmotor/dmmotor.c ****         {
- 1274              		.loc 1 225 9 is_stmt 1 view .LVU376
- 225:modules/motor/DMmotor/dmmotor.c ****         {
- 1275              		.loc 1 225 21 is_stmt 0 view .LVU377
- 1276 01e2 94F82530 		ldrb	r3, [r4, #37]	@ zero_extendqisi2
- 225:modules/motor/DMmotor/dmmotor.c ****         {
- 1277              		.loc 1 225 12 view .LVU378
- 1278 01e6 13F0020F 		tst	r3, #2
- 1279 01ea 1BD0     		beq	.L49
- 225:modules/motor/DMmotor/dmmotor.c ****         {
- 1280              		.loc 1 225 63 discriminator 1 view .LVU379
- 1281 01ec 94F82430 		ldrb	r3, [r4, #36]	@ zero_extendqisi2
- 225:modules/motor/DMmotor/dmmotor.c ****         {
- 1282              		.loc 1 225 53 discriminator 1 view .LVU380
- 1283 01f0 13F0060F 		tst	r3, #6
- 1284 01f4 16D0     		beq	.L49
- 227:modules/motor/DMmotor/dmmotor.c ****                 pid_ref += *motor_controller->speed_feedforward_ptr;
- 1285              		.loc 1 227 13 is_stmt 1 view .LVU381
- 227:modules/motor/DMmotor/dmmotor.c ****                 pid_ref += *motor_controller->speed_feedforward_ptr;
- 1286              		.loc 1 227 24 is_stmt 0 view .LVU382
- 1287 01f6 94F82A30 		ldrb	r3, [r4, #42]	@ zero_extendqisi2
- 227:modules/motor/DMmotor/dmmotor.c ****                 pid_ref += *motor_controller->speed_feedforward_ptr;
- 1288              		.loc 1 227 16 view .LVU383
- 1289 01fa 13F0020F 		tst	r3, #2
- 1290 01fe 04D0     		beq	.L50
- 228:modules/motor/DMmotor/dmmotor.c **** 
- 1291              		.loc 1 228 17 is_stmt 1 view .LVU384
- 228:modules/motor/DMmotor/dmmotor.c **** 
- 1292              		.loc 1 228 45 is_stmt 0 view .LVU385
- 1293 0200 A36B     		ldr	r3, [r4, #56]
- 228:modules/motor/DMmotor/dmmotor.c **** 
- 1294              		.loc 1 228 28 view .LVU386
- 1295 0202 D3ED007A 		vldr.32	s15, [r3]
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 31
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 31
 
 
+ 1304              		.loc 1 215 63 discriminator 1 view .LVU380
+ 1305 01ee 94F82430 		ldrb	r3, [r4, #36]	@ zero_extendqisi2
+ 215:modules/motor/DMmotor/dmmotor.c ****         {
+ 1306              		.loc 1 215 53 discriminator 1 view .LVU381
+ 1307 01f2 042B     		cmp	r3, #4
+ 1308 01f4 3FF40FAF 		beq	.L76
+ 1309              	.L46:
+ 225:modules/motor/DMmotor/dmmotor.c ****         {
+ 1310              		.loc 1 225 9 is_stmt 1 view .LVU382
+ 225:modules/motor/DMmotor/dmmotor.c ****         {
+ 1311              		.loc 1 225 21 is_stmt 0 view .LVU383
+ 1312 01f8 94F82530 		ldrb	r3, [r4, #37]	@ zero_extendqisi2
+ 225:modules/motor/DMmotor/dmmotor.c ****         {
+ 1313              		.loc 1 225 12 view .LVU384
+ 1314 01fc 13F0020F 		tst	r3, #2
+ 1315 0200 1BD0     		beq	.L49
+ 225:modules/motor/DMmotor/dmmotor.c ****         {
+ 1316              		.loc 1 225 63 discriminator 1 view .LVU385
+ 1317 0202 94F82430 		ldrb	r3, [r4, #36]	@ zero_extendqisi2
+ 225:modules/motor/DMmotor/dmmotor.c ****         {
+ 1318              		.loc 1 225 53 discriminator 1 view .LVU386
+ 1319 0206 13F0060F 		tst	r3, #6
+ 1320 020a 16D0     		beq	.L49
+ 227:modules/motor/DMmotor/dmmotor.c ****                 pid_ref += *motor_controller->speed_feedforward_ptr;
+ 1321              		.loc 1 227 13 is_stmt 1 view .LVU387
+ 227:modules/motor/DMmotor/dmmotor.c ****                 pid_ref += *motor_controller->speed_feedforward_ptr;
+ 1322              		.loc 1 227 24 is_stmt 0 view .LVU388
+ 1323 020c 94F82A30 		ldrb	r3, [r4, #42]	@ zero_extendqisi2
+ 227:modules/motor/DMmotor/dmmotor.c ****                 pid_ref += *motor_controller->speed_feedforward_ptr;
+ 1324              		.loc 1 227 16 view .LVU389
+ 1325 0210 13F0020F 		tst	r3, #2
+ 1326 0214 04D0     		beq	.L50
  228:modules/motor/DMmotor/dmmotor.c **** 
- 1296              		.loc 1 228 25 view .LVU387
- 1297 0206 70EEA70A 		vadd.f32	s1, s1, s15
- 1298              	.LVL105:
- 1299              	.L50:
+ 1327              		.loc 1 228 17 is_stmt 1 view .LVU390
+ 228:modules/motor/DMmotor/dmmotor.c **** 
+ 1328              		.loc 1 228 45 is_stmt 0 view .LVU391
+ 1329 0216 A36B     		ldr	r3, [r4, #56]
+ 228:modules/motor/DMmotor/dmmotor.c **** 
+ 1330              		.loc 1 228 28 view .LVU392
+ 1331 0218 D3ED007A 		vldr.32	s15, [r3]
+ 228:modules/motor/DMmotor/dmmotor.c **** 
+ 1332              		.loc 1 228 25 view .LVU393
+ 1333 021c 70EEA70A 		vadd.f32	s1, s1, s15
+ 1334              	.LVL108:
+ 1335              	.L50:
  230:modules/motor/DMmotor/dmmotor.c ****                 pid_measure = *motor_controller->other_speed_feedback_ptr;
- 1300              		.loc 1 230 13 is_stmt 1 view .LVU388
+ 1336              		.loc 1 230 13 is_stmt 1 view .LVU394
  230:modules/motor/DMmotor/dmmotor.c ****                 pid_measure = *motor_controller->other_speed_feedback_ptr;
- 1301              		.loc 1 230 24 is_stmt 0 view .LVU389
- 1302 020a 94F82930 		ldrb	r3, [r4, #41]	@ zero_extendqisi2
+ 1337              		.loc 1 230 24 is_stmt 0 view .LVU395
+ 1338 0220 94F82930 		ldrb	r3, [r4, #41]	@ zero_extendqisi2
  230:modules/motor/DMmotor/dmmotor.c ****                 pid_measure = *motor_controller->other_speed_feedback_ptr;
- 1303              		.loc 1 230 16 view .LVU390
- 1304 020e 012B     		cmp	r3, #1
- 1305 0210 3FF412AF 		beq	.L76
+ 1339              		.loc 1 230 16 view .LVU396
+ 1340 0224 012B     		cmp	r3, #1
+ 1341 0226 3FF407AF 		beq	.L77
  233:modules/motor/DMmotor/dmmotor.c ****             // measure单位是rad / s ,ref是angle per sec,统一到angle下计算
- 1306              		.loc 1 233 17 is_stmt 1 view .LVU391
+ 1342              		.loc 1 233 17 is_stmt 1 view .LVU397
  233:modules/motor/DMmotor/dmmotor.c ****             // measure单位是rad / s ,ref是angle per sec,统一到angle下计算
- 1307              		.loc 1 233 29 is_stmt 0 view .LVU392
- 1308 0214 94ED010A 		vldr.32	s0, [r4, #4]
- 1309              	.LVL106:
- 1310              	.L52:
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 32
+
+
+ 1343              		.loc 1 233 29 is_stmt 0 view .LVU398
+ 1344 022a 94ED010A 		vldr.32	s0, [r4, #4]
+ 1345              	.LVL109:
+ 1346              	.L52:
  235:modules/motor/DMmotor/dmmotor.c ****         }
- 1311              		.loc 1 235 13 is_stmt 1 view .LVU393
+ 1347              		.loc 1 235 13 is_stmt 1 view .LVU399
  235:modules/motor/DMmotor/dmmotor.c ****         }
- 1312              		.loc 1 235 23 is_stmt 0 view .LVU394
- 1313 0218 04F1C800 		add	r0, r4, #200
- 1314 021c FFF7FEFF 		bl	PIDCalculate
- 1315              	.LVL107:
+ 1348              		.loc 1 235 23 is_stmt 0 view .LVU400
+ 1349 022e 04F1C800 		add	r0, r4, #200
+ 1350 0232 FFF7FEFF 		bl	PIDCalculate
+ 1351              	.LVL110:
  235:modules/motor/DMmotor/dmmotor.c ****         }
- 1316              		.loc 1 235 23 view .LVU395
- 1317 0220 F0EE400A 		vmov.f32	s1, s0
- 1318              	.LVL108:
- 1319              	.L49:
+ 1352              		.loc 1 235 23 view .LVU401
+ 1353 0236 F0EE400A 		vmov.f32	s1, s0
+ 1354              	.LVL111:
+ 1355              	.L49:
  238:modules/motor/DMmotor/dmmotor.c ****             pid_ref += *motor_controller->current_feedforward_ptr;
- 1320              		.loc 1 238 9 is_stmt 1 view .LVU396
+ 1356              		.loc 1 238 9 is_stmt 1 view .LVU402
  238:modules/motor/DMmotor/dmmotor.c ****             pid_ref += *motor_controller->current_feedforward_ptr;
- 1321              		.loc 1 238 20 is_stmt 0 view .LVU397
- 1322 0224 94F82A30 		ldrb	r3, [r4, #42]	@ zero_extendqisi2
+ 1357              		.loc 1 238 20 is_stmt 0 view .LVU403
+ 1358 023a 94F82A30 		ldrb	r3, [r4, #42]	@ zero_extendqisi2
  238:modules/motor/DMmotor/dmmotor.c ****             pid_ref += *motor_controller->current_feedforward_ptr;
- 1323              		.loc 1 238 12 view .LVU398
- 1324 0228 13F0010F 		tst	r3, #1
- 1325 022c 04D0     		beq	.L53
+ 1359              		.loc 1 238 12 view .LVU404
+ 1360 023e 13F0010F 		tst	r3, #1
+ 1361 0242 04D0     		beq	.L53
  239:modules/motor/DMmotor/dmmotor.c ****         if (setting->close_loop_type & CURRENT_LOOP)
- 1326              		.loc 1 239 13 is_stmt 1 view .LVU399
+ 1362              		.loc 1 239 13 is_stmt 1 view .LVU405
  239:modules/motor/DMmotor/dmmotor.c ****         if (setting->close_loop_type & CURRENT_LOOP)
- 1327              		.loc 1 239 41 is_stmt 0 view .LVU400
- 1328 022e E36B     		ldr	r3, [r4, #60]
+ 1363              		.loc 1 239 41 is_stmt 0 view .LVU406
+ 1364 0244 E36B     		ldr	r3, [r4, #60]
  239:modules/motor/DMmotor/dmmotor.c ****         if (setting->close_loop_type & CURRENT_LOOP)
- 1329              		.loc 1 239 24 view .LVU401
- 1330 0230 D3ED007A 		vldr.32	s15, [r3]
+ 1365              		.loc 1 239 24 view .LVU407
+ 1366 0246 D3ED007A 		vldr.32	s15, [r3]
  239:modules/motor/DMmotor/dmmotor.c ****         if (setting->close_loop_type & CURRENT_LOOP)
- 1331              		.loc 1 239 21 view .LVU402
- 1332 0234 70EEA70A 		vadd.f32	s1, s1, s15
- 1333              	.LVL109:
- 1334              	.L53:
+ 1367              		.loc 1 239 21 view .LVU408
+ 1368 024a 70EEA70A 		vadd.f32	s1, s1, s15
+ 1369              	.LVL112:
+ 1370              	.L53:
  240:modules/motor/DMmotor/dmmotor.c ****         {
- 1335              		.loc 1 240 9 is_stmt 1 view .LVU403
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 32
-
-
+ 1371              		.loc 1 240 9 is_stmt 1 view .LVU409
  240:modules/motor/DMmotor/dmmotor.c ****         {
- 1336              		.loc 1 240 20 is_stmt 0 view .LVU404
- 1337 0238 94F82530 		ldrb	r3, [r4, #37]	@ zero_extendqisi2
+ 1372              		.loc 1 240 20 is_stmt 0 view .LVU410
+ 1373 024e 94F82530 		ldrb	r3, [r4, #37]	@ zero_extendqisi2
  240:modules/motor/DMmotor/dmmotor.c ****         {
- 1338              		.loc 1 240 12 view .LVU405
- 1339 023c 13F0010F 		tst	r3, #1
- 1340 0240 7FF4FEAE 		bne	.L77
- 1341              	.L54:
+ 1374              		.loc 1 240 12 view .LVU411
+ 1375 0252 13F0010F 		tst	r3, #1
+ 1376 0256 7FF4F3AE 		bne	.L78
+ 1377              	.L54:
  245:modules/motor/DMmotor/dmmotor.c ****             pid_ref *= -1;
- 1342              		.loc 1 245 9 is_stmt 1 view .LVU406
+ 1378              		.loc 1 245 9 is_stmt 1 view .LVU412
  245:modules/motor/DMmotor/dmmotor.c ****             pid_ref *= -1;
- 1343              		.loc 1 245 20 is_stmt 0 view .LVU407
- 1344 0244 94F82730 		ldrb	r3, [r4, #39]	@ zero_extendqisi2
+ 1379              		.loc 1 245 20 is_stmt 0 view .LVU413
+ 1380 025a 94F82730 		ldrb	r3, [r4, #39]	@ zero_extendqisi2
  245:modules/motor/DMmotor/dmmotor.c ****             pid_ref *= -1;
- 1345              		.loc 1 245 12 view .LVU408
- 1346 0248 012B     		cmp	r3, #1
- 1347 024a 3FF402AF 		beq	.L78
- 1348              	.L55:
- 248:modules/motor/DMmotor/dmmotor.c ****         LIMIT_MIN_MAX(set, DM_T_MIN, DM_T_MAX);
- 1349              		.loc 1 248 9 is_stmt 1 view .LVU409
- 248:modules/motor/DMmotor/dmmotor.c ****         LIMIT_MIN_MAX(set, DM_T_MIN, DM_T_MAX);
- 1350              		.loc 1 248 30 is_stmt 0 view .LVU410
- 1351 024e 94ED788A 		vldr.32	s16, [r4, #480]
- 248:modules/motor/DMmotor/dmmotor.c ****         LIMIT_MIN_MAX(set, DM_T_MIN, DM_T_MAX);
- 1352              		.loc 1 248 13 view .LVU411
- 1353 0252 38EE208A 		vadd.f32	s16, s16, s1
- 1354              	.LVL110:
- 249:modules/motor/DMmotor/dmmotor.c **** 
- 1355              		.loc 1 249 9 is_stmt 1 view .LVU412
- 1356 0256 FBEE027A 		vmov.f32	s15, #-1.8e+1
- 1357 025a B4EEE78A 		vcmpe.f32	s16, s15
- 1358 025e F1EE10FA 		vmrs	APSR_nzcv, FPSCR
- 1359 0262 7FF6F9AE 		bls	.L65
- 249:modules/motor/DMmotor/dmmotor.c **** 
- 1360              		.loc 1 249 9 is_stmt 0 discriminator 2 view .LVU413
- 1361 0266 F3EE027A 		vmov.f32	s15, #1.8e+1
- 1362 026a B4EEE78A 		vcmpe.f32	s16, s15
- 1363 026e F1EE10FA 		vmrs	APSR_nzcv, FPSCR
- 1364 0272 FFF6F3AE 		blt	.L56
- 249:modules/motor/DMmotor/dmmotor.c **** 
- 1365              		.loc 1 249 9 discriminator 4 view .LVU414
- 1366 0276 B0EE678A 		vmov.f32	s16, s15
- 1367              	.LVL111:
- 249:modules/motor/DMmotor/dmmotor.c **** 
- 1368              		.loc 1 249 9 discriminator 4 view .LVU415
- 1369 027a EFE6     		b	.L56
- 1370              	.LVL112:
- 1371              	.L69:
- 267:modules/motor/DMmotor/dmmotor.c ****             {
- 1372              		.loc 1 267 18 is_stmt 1 view .LVU416
- 267:modules/motor/DMmotor/dmmotor.c ****             {
- 1373              		.loc 1 267 51 is_stmt 0 view .LVU417
- 1374 027c D4F8EC01 		ldr	r0, [r4, #492]	@ float
- 1375 0280 FFF7FEFF 		bl	__aeabi_f2d
- 1376              	.LVL113:
- 267:modules/motor/DMmotor/dmmotor.c ****             {
- 1377              		.loc 1 267 67 view .LVU418
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 33
+ 1381              		.loc 1 245 12 view .LVU414
+ 1382 025e 012B     		cmp	r3, #1
+ 1383 0260 3FF4F7AE 		beq	.L79
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 33
 
 
- 1378 0284 14A3     		adr	r3, .L79
- 1379 0286 D3E90023 		ldrd	r2, [r3]
- 1380 028a FFF7FEFF 		bl	__aeabi_dsub
- 1381              	.LVL114:
- 1382 028e 8046     		mov	r8, r0
- 1383 0290 8946     		mov	r9, r1
+ 1384              	.L55:
+ 248:modules/motor/DMmotor/dmmotor.c ****         LIMIT_MIN_MAX(set, DM_T_MIN, DM_T_MAX);
+ 1385              		.loc 1 248 9 is_stmt 1 view .LVU415
+ 248:modules/motor/DMmotor/dmmotor.c ****         LIMIT_MIN_MAX(set, DM_T_MIN, DM_T_MAX);
+ 1386              		.loc 1 248 30 is_stmt 0 view .LVU416
+ 1387 0264 94ED788A 		vldr.32	s16, [r4, #480]
+ 248:modules/motor/DMmotor/dmmotor.c ****         LIMIT_MIN_MAX(set, DM_T_MIN, DM_T_MAX);
+ 1388              		.loc 1 248 13 view .LVU417
+ 1389 0268 38EE208A 		vadd.f32	s16, s16, s1
+ 1390              	.LVL113:
+ 249:modules/motor/DMmotor/dmmotor.c **** 
+ 1391              		.loc 1 249 9 is_stmt 1 view .LVU418
+ 1392 026c FAEE097A 		vmov.f32	s15, #-1.25e+1
+ 1393 0270 B4EEE78A 		vcmpe.f32	s16, s15
+ 1394 0274 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 1395 0278 7FF6EEAE 		bls	.L66
+ 249:modules/motor/DMmotor/dmmotor.c **** 
+ 1396              		.loc 1 249 9 is_stmt 0 discriminator 2 view .LVU419
+ 1397 027c F2EE097A 		vmov.f32	s15, #1.25e+1
+ 1398 0280 B4EEE78A 		vcmpe.f32	s16, s15
+ 1399 0284 F1EE10FA 		vmrs	APSR_nzcv, FPSCR
+ 1400 0288 FFF6E8AE 		blt	.L56
+ 249:modules/motor/DMmotor/dmmotor.c **** 
+ 1401              		.loc 1 249 9 discriminator 4 view .LVU420
+ 1402 028c B0EE678A 		vmov.f32	s16, s15
+ 1403              	.LVL114:
+ 249:modules/motor/DMmotor/dmmotor.c **** 
+ 1404              		.loc 1 249 9 discriminator 4 view .LVU421
+ 1405 0290 E4E6     		b	.L56
+ 1406              	.LVL115:
+ 1407              	.L70:
  267:modules/motor/DMmotor/dmmotor.c ****             {
- 1384              		.loc 1 267 21 view .LVU419
- 1385 0292 0246     		mov	r2, r0
- 1386 0294 0B46     		mov	r3, r1
- 1387 0296 3046     		mov	r0, r6
- 1388 0298 3946     		mov	r1, r7
- 1389 029a FFF7FEFF 		bl	__aeabi_dcmpge
- 1390              	.LVL115:
- 1391 029e 78B1     		cbz	r0, .L70
+ 1408              		.loc 1 267 18 is_stmt 1 view .LVU422
+ 267:modules/motor/DMmotor/dmmotor.c ****             {
+ 1409              		.loc 1 267 51 is_stmt 0 view .LVU423
+ 1410 0292 D4F8EC01 		ldr	r0, [r4, #492]	@ float
+ 1411 0296 FFF7FEFF 		bl	__aeabi_f2d
+ 1412              	.LVL116:
+ 267:modules/motor/DMmotor/dmmotor.c ****             {
+ 1413              		.loc 1 267 67 view .LVU424
+ 1414 029a 15A3     		adr	r3, .L80
+ 1415 029c D3E90023 		ldrd	r2, [r3]
+ 1416 02a0 FFF7FEFF 		bl	__aeabi_dsub
+ 1417              	.LVL117:
+ 1418 02a4 8046     		mov	r8, r0
+ 1419 02a6 8946     		mov	r9, r1
+ 267:modules/motor/DMmotor/dmmotor.c ****             {
+ 1420              		.loc 1 267 21 view .LVU425
+ 1421 02a8 0246     		mov	r2, r0
+ 1422 02aa 0B46     		mov	r3, r1
+ 1423 02ac 3046     		mov	r0, r6
+ 1424 02ae 3946     		mov	r1, r7
+ 1425 02b0 FFF7FEFF 		bl	__aeabi_dcmpge
+ 1426              	.LVL118:
+ 1427 02b4 78B1     		cbz	r0, .L71
  269:modules/motor/DMmotor/dmmotor.c ****                 motor_send_mailbox.position_des = float_to_uint(tar_p, DM_P_MIN, DM_P_MAX, 16);
- 1392              		.loc 1 269 17 is_stmt 1 view .LVU420
+ 1428              		.loc 1 269 17 is_stmt 1 view .LVU426
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 34
+
+
  269:modules/motor/DMmotor/dmmotor.c ****                 motor_send_mailbox.position_des = float_to_uint(tar_p, DM_P_MIN, DM_P_MAX, 16);
- 1393              		.loc 1 269 23 is_stmt 0 view .LVU421
- 1394 02a0 4046     		mov	r0, r8
- 1395 02a2 4946     		mov	r1, r9
- 1396 02a4 FFF7FEFF 		bl	__aeabi_d2f
- 1397              	.LVL116:
- 1398 02a8 00EE100A 		vmov	s0, r0
- 1399              	.LVL117:
+ 1429              		.loc 1 269 23 is_stmt 0 view .LVU427
+ 1430 02b6 4046     		mov	r0, r8
+ 1431 02b8 4946     		mov	r1, r9
+ 1432 02ba FFF7FEFF 		bl	__aeabi_d2f
+ 1433              	.LVL119:
+ 1434 02be 00EE100A 		vmov	s0, r0
+ 1435              	.LVL120:
  270:modules/motor/DMmotor/dmmotor.c ****             }
- 1400              		.loc 1 270 17 is_stmt 1 view .LVU422
+ 1436              		.loc 1 270 17 is_stmt 1 view .LVU428
  270:modules/motor/DMmotor/dmmotor.c ****             }
- 1401              		.loc 1 270 51 is_stmt 0 view .LVU423
- 1402 02ac 1020     		movs	r0, #16
- 1403              	.LVL118:
+ 1437              		.loc 1 270 51 is_stmt 0 view .LVU429
+ 1438 02c2 1020     		movs	r0, #16
+ 1439              	.LVL121:
  270:modules/motor/DMmotor/dmmotor.c ****             }
- 1404              		.loc 1 270 51 view .LVU424
- 1405 02ae B2EE091A 		vmov.f32	s2, #1.25e+1
- 1406 02b2 FAEE090A 		vmov.f32	s1, #-1.25e+1
- 1407 02b6 FFF7FEFF 		bl	float_to_uint
- 1408              	.LVL119:
+ 1440              		.loc 1 270 51 view .LVU430
+ 1441 02c4 9FED0D1A 		vldr.32	s2, .L80+12
+ 1442 02c8 DFED0D0A 		vldr.32	s1, .L80+16
+ 1443 02cc FFF7FEFF 		bl	float_to_uint
+ 1444              	.LVL122:
  270:modules/motor/DMmotor/dmmotor.c ****             }
- 1409              		.loc 1 270 49 discriminator 1 view .LVU425
- 1410 02ba ADF80400 		strh	r0, [sp, #4]	@ movhi
- 1411 02be 27E7     		b	.L58
- 1412              	.LVL120:
- 1413              	.L70:
+ 1445              		.loc 1 270 49 discriminator 1 view .LVU431
+ 1446 02d0 ADF80400 		strh	r0, [sp, #4]	@ movhi
+ 1447 02d4 1CE7     		b	.L61
+ 1448              	.LVL123:
+ 1449              	.L71:
  274:modules/motor/DMmotor/dmmotor.c ****                 motor_send_mailbox.Kd = 0;
- 1414              		.loc 1 274 17 is_stmt 1 view .LVU426
+ 1450              		.loc 1 274 17 is_stmt 1 view .LVU432
  274:modules/motor/DMmotor/dmmotor.c ****                 motor_send_mailbox.Kd = 0;
- 1415              		.loc 1 274 39 is_stmt 0 view .LVU427
- 1416 02c0 0023     		movs	r3, #0
- 1417 02c2 ADF80A30 		strh	r3, [sp, #10]	@ movhi
+ 1451              		.loc 1 274 39 is_stmt 0 view .LVU433
+ 1452 02d6 0023     		movs	r3, #0
+ 1453 02d8 ADF80A30 		strh	r3, [sp, #10]	@ movhi
  275:modules/motor/DMmotor/dmmotor.c ****             }
- 1418              		.loc 1 275 17 is_stmt 1 view .LVU428
+ 1454              		.loc 1 275 17 is_stmt 1 view .LVU434
  275:modules/motor/DMmotor/dmmotor.c ****             }
- 1419              		.loc 1 275 39 is_stmt 0 view .LVU429
- 1420 02c6 ADF80C30 		strh	r3, [sp, #12]	@ movhi
- 1421 02ca 21E7     		b	.L58
- 1422              	.LVL121:
- 1423              	.L73:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 34
-
-
+ 1455              		.loc 1 275 39 is_stmt 0 view .LVU435
+ 1456 02dc ADF80C30 		strh	r3, [sp, #12]	@ movhi
+ 1457 02e0 16E7     		b	.L61
+ 1458              	.LVL124:
+ 1459              	.L74:
  275:modules/motor/DMmotor/dmmotor.c ****             }
- 1424              		.loc 1 275 39 view .LVU430
- 1425              	.LBE4:
- 1426              	.LBE2:
- 298:modules/motor/DMmotor/dmmotor.c ****     }
- 299:modules/motor/DMmotor/dmmotor.c **** }...
- 1427              		.loc 1 299 1 view .LVU431
- 1428 02cc 05B0     		add	sp, sp, #20
- 1429              	.LCFI15:
- 1430              		.cfi_def_cfa_offset 44
- 1431              		@ sp needed
- 1432 02ce BDEC028B 		vldm	sp!, {d8}
- 1433              	.LCFI16:
- 1434              		.cfi_restore 80
- 1435              		.cfi_restore 81
- 1436              		.cfi_def_cfa_offset 36
- 1437 02d2 BDE8F08F 		pop	{r4, r5, r6, r7, r8, r9, r10, fp, pc}
- 1438              	.LVL122:
- 1439              	.L80:
- 1440              		.loc 1 299 1 view .LVU432
- 1441 02d6 00BF     		.align	3
- 1442              	.L79:
- 1443 02d8 9A999999 		.word	-1717986918
- 1444 02dc 9999A93F 		.word	1068079513
- 1445 02e0 00000000 		.word	0
- 1446 02e4 00003442 		.word	1110704128
- 1447 02e8 000034C2 		.word	-1036779520
- 1448 02ec 00000000 		.word	motor_send_mai
- 1449 02f0 00000000 		.word	idx
- 1450 02f4 00000000 		.word	dm_motor_instance
- 1451              		.cfi_endproc
- 1452              	.LFE294:
- 1454              		.global	motor_send_mai
- 1455              		.section	.bss.motor_send_mai,"aw",%nobits
- 1456              		.align	2
- 1459              	motor_send_mai:
- 1460 0000 00000000 		.space	20
- 1460      00000000 
- 1460      00000000 
- 1460      00000000 
- 1460      00000000 
- 1461              		.section	.bss.zero_buff,"aw",%nobits
- 1462              		.align	2
- 1465              	zero_buff:
- 1466 0000 00000000 		.space	6
- 1466      0000
- 1467              		.section	.bss.dm_motor_instance,"aw",%nobits
- 1468              		.align	2
- 1471              	dm_motor_instance:
- 1472 0000 00000000 		.space	16
- 1472      00000000 
- 1472      00000000 
- 1472      00000000 
- 1473              		.section	.bss.idx,"aw",%nobits
- 1476              	idx:
- 1477 0000 00       		.space	1
- 1478              		.global	a22
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 35
+ 1460              		.loc 1 275 39 view .LVU436
+ 1461              	.LBE4:
+ 1462              	.LBE2:
+ 299:modules/motor/DMmotor/dmmotor.c ****     }
+ 300:modules/motor/DMmotor/dmmotor.c **** }...
+ 1463              		.loc 1 300 1 view .LVU437
+ 1464 02e2 05B0     		add	sp, sp, #20
+ 1465              	.LCFI17:
+ 1466              		.cfi_def_cfa_offset 44
+ 1467              		@ sp needed
+ 1468 02e4 BDEC028B 		vldm	sp!, {d8}
+ 1469              	.LCFI18:
+ 1470              		.cfi_restore 80
+ 1471              		.cfi_restore 81
+ 1472              		.cfi_def_cfa_offset 36
+ 1473 02e8 BDE8F08F 		pop	{r4, r5, r6, r7, r8, r9, r10, fp, pc}
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 35
 
 
- 1479              		.section	.bss.a22,"aw",%nobits
- 1480              		.align	2
- 1483              	a22:
- 1484 0000 00000000 		.space	4
- 1485              		.global	a11
- 1486              		.section	.bss.a11,"aw",%nobits
- 1487              		.align	2
- 1490              	a11:
- 1491 0000 00000000 		.space	4
- 1492              		.text
- 1493              	.Letext0:
- 1494              		.file 2 "C:/msys64/mingw64/arm-none-eabi/include/machine/_default_types.h"
- 1495              		.file 3 "C:/msys64/mingw64/arm-none-eabi/include/sys/_stdint.h"
- 1496              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
- 1497              		.file 5 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h"
- 1498              		.file 6 "C:/msys64/mingw64/lib/gcc/arm-none-eabi/13.3.0/include/stddef.h"
- 1499              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_can.h"
- 1500              		.file 8 "bsp/can/bsp_can.h"
- 1501              		.file 9 "modules/algorithm/controller.h"
- 1502              		.file 10 "modules/motor/motor_def.h"
- 1503              		.file 11 "modules/daemon/daemon.h"
- 1504              		.file 12 "modules/motor/DMmotor/dmmotor.h"
- 1505              		.file 13 "Middlewares/Third_Party/FreeRTOS/Source/include/task.h"
- 1506              		.file 14 "Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h"
- 1507              		.file 15 "modules/algorithm/user_lib.h"
- 1508              		.file 16 "C:/msys64/mingw64/arm-none-eabi/include/string.h"
- 1509              		.file 17 "bsp/dwt/bsp_dwt.h"
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 36
+ 1474              	.LVL125:
+ 1475              	.L81:
+ 1476              		.loc 1 300 1 view .LVU438
+ 1477 02ec AFF30080 		.align	3
+ 1478              	.L80:
+ 1479 02f0 9A999999 		.word	-1717986918
+ 1480 02f4 9999A93F 		.word	1068079513
+ 1481 02f8 00000000 		.word	0
+ 1482 02fc B81E4941 		.word	1095311032
+ 1483 0300 B81E49C1 		.word	-1052172616
+ 1484 0304 00000000 		.word	motor_send_mai
+ 1485 0308 00000000 		.word	idx
+ 1486 030c 00000000 		.word	dm_motor_instance
+ 1487              		.cfi_endproc
+ 1488              	.LFE294:
+ 1490              		.global	motor_send_mai
+ 1491              		.section	.bss.motor_send_mai,"aw",%nobits
+ 1492              		.align	2
+ 1495              	motor_send_mai:
+ 1496 0000 00000000 		.space	20
+ 1496      00000000 
+ 1496      00000000 
+ 1496      00000000 
+ 1496      00000000 
+ 1497              		.section	.bss.zero_buff,"aw",%nobits
+ 1498              		.align	2
+ 1501              	zero_buff:
+ 1502 0000 00000000 		.space	6
+ 1502      0000
+ 1503              		.section	.bss.dm_motor_instance,"aw",%nobits
+ 1504              		.align	2
+ 1507              	dm_motor_instance:
+ 1508 0000 00000000 		.space	16
+ 1508      00000000 
+ 1508      00000000 
+ 1508      00000000 
+ 1509              		.section	.bss.idx,"aw",%nobits
+ 1512              	idx:
+ 1513 0000 00       		.space	1
+ 1514              		.global	a22
+ 1515              		.section	.bss.a22,"aw",%nobits
+ 1516              		.align	2
+ 1519              	a22:
+ 1520 0000 00000000 		.space	4
+ 1521              		.global	a11
+ 1522              		.section	.bss.a11,"aw",%nobits
+ 1523              		.align	2
+ 1526              	a11:
+ 1527 0000 00000000 		.space	4
+ 1528              		.text
+ 1529              	.Letext0:
+ 1530              		.file 2 "C:/msys64/mingw64/arm-none-eabi/include/machine/_default_types.h"
+ 1531              		.file 3 "C:/msys64/mingw64/arm-none-eabi/include/sys/_stdint.h"
+ 1532              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 1533              		.file 5 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h"
+ 1534              		.file 6 "C:/msys64/mingw64/lib/gcc/arm-none-eabi/13.3.0/include/stddef.h"
+ 1535              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_can.h"
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 36
+
+
+ 1536              		.file 8 "bsp/can/bsp_can.h"
+ 1537              		.file 9 "modules/algorithm/controller.h"
+ 1538              		.file 10 "modules/motor/motor_def.h"
+ 1539              		.file 11 "modules/daemon/daemon.h"
+ 1540              		.file 12 "modules/motor/DMmotor/dmmotor.h"
+ 1541              		.file 13 "Middlewares/Third_Party/FreeRTOS/Source/include/task.h"
+ 1542              		.file 14 "Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h"
+ 1543              		.file 15 "modules/algorithm/user_lib.h"
+ 1544              		.file 16 "C:/msys64/mingw64/arm-none-eabi/include/string.h"
+ 1545              		.file 17 "bsp/dwt/bsp_dwt.h"
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 37
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 dmmotor.c
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:21     .text.float_to_uint:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:26     .text.float_to_uint:00000000 float_to_uint
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:67     .text.uint_to_float:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:72     .text.uint_to_float:00000000 uint_to_float
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:111    .text.DMMotorSetMode:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:116    .text.DMMotorSetMode:00000000 DMMotorSetMode
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:165    .text.DMMotorSetMode:00000038 $d
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:1465   .bss.zero_buff:00000000 zero_buff
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:170    .text.DMMotorLostCallback:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:175    .text.DMMotorLostCallback:00000000 DMMotorLostCallback
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:224    .text.DMMotorLostCallback:0000002c $d
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:229    .text.DMMotorDecode:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:234    .text.DMMotorDecode:00000000 DMMotorDecode
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:420    .text.DMMotorDecode:00000104 $d
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:429    .text.DMMotorCaliEncoder:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:435    .text.DMMotorCaliEncoder:00000000 DMMotorCaliEncoder
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:567    .text.DMMotorCaliEncoder:000000b0 $d
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:576    .text.DMMotorChangeFeed:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:582    .text.DMMotorChangeFeed:00000000 DMMotorChangeFeed
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:616    .text.DMMotorSetRef:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:622    .text.DMMotorSetRef:00000000 DMMotorSetRef
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:639    .text.DMMotorSetReverse:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:645    .text.DMMotorSetReverse:00000000 DMMotorSetReverse
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:662    .text.DMMotorSetFed:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:668    .text.DMMotorSetFed:00000000 DMMotorSetFed
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:685    .text.DMMotorEnable:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:691    .text.DMMotorEnable:00000000 DMMotorEnable
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:709    .text.DMMotorInit:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:715    .text.DMMotorInit:00000000 DMMotorInit
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:848    .text.DMMotorInit:000000b4 $d
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:1476   .bss.idx:00000000 idx
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:1471   .bss.dm_motor_instance:00000000 dm_motor_instance
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:857    .text.DMMotorStop:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:863    .text.DMMotorStop:00000000 DMMotorStop
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:881    .text.DMMotorOuterLoop:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:887    .text.DMMotorOuterLoop:00000000 DMMotorOuterLoop
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:910    .text.DMMotorTask:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:916    .text.DMMotorTask:00000000 DMMotorTask
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:1443   .text.DMMotorTask:000002d8 $d
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:1459   .bss.motor_send_mai:00000000 motor_send_mai
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:1456   .bss.motor_send_mai:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:1462   .bss.zero_buff:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:1468   .bss.dm_motor_instance:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:1477   .bss.idx:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:1483   .bss.a22:00000000 a22
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:1480   .bss.a22:00000000 $d
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:1490   .bss.a11:00000000 a11
-C:\Users\yjf\AppData\Local\Temp\cco88KBh.s:1487   .bss.a11:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:21     .text.float_to_uint:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:26     .text.float_to_uint:00000000 float_to_uint
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:67     .text.uint_to_float:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:72     .text.uint_to_float:00000000 uint_to_float
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:111    .text.DMMotorSetMode:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:116    .text.DMMotorSetMode:00000000 DMMotorSetMode
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:165    .text.DMMotorSetMode:00000038 $d
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:1501   .bss.zero_buff:00000000 zero_buff
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:170    .text.DMMotorLostCallback:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:175    .text.DMMotorLostCallback:00000000 DMMotorLostCallback
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:224    .text.DMMotorLostCallback:0000002c $d
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:229    .text.DMMotorDecode:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:234    .text.DMMotorDecode:00000000 DMMotorDecode
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:426    .text.DMMotorDecode:00000108 $d
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:435    .text.DMMotorCaliEncoder:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:441    .text.DMMotorCaliEncoder:00000000 DMMotorCaliEncoder
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:573    .text.DMMotorCaliEncoder:000000b0 $d
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:582    .text.DMMotorChangeFeed:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:588    .text.DMMotorChangeFeed:00000000 DMMotorChangeFeed
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:622    .text.DMMotorSetRef:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:628    .text.DMMotorSetRef:00000000 DMMotorSetRef
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:645    .text.DMMotorSetReverse:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:651    .text.DMMotorSetReverse:00000000 DMMotorSetReverse
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:668    .text.DMMotorSetFed:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:674    .text.DMMotorSetFed:00000000 DMMotorSetFed
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:691    .text.DMMotorEnable:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:697    .text.DMMotorEnable:00000000 DMMotorEnable
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:715    .text.DMMotorInit:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:721    .text.DMMotorInit:00000000 DMMotorInit
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:873    .text.DMMotorInit:000000cc $d
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:1512   .bss.idx:00000000 idx
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:1507   .bss.dm_motor_instance:00000000 dm_motor_instance
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:882    .text.DMMotorStop:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:888    .text.DMMotorStop:00000000 DMMotorStop
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:906    .text.DMMotorOuterLoop:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:912    .text.DMMotorOuterLoop:00000000 DMMotorOuterLoop
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:935    .text.DMMotorTask:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:941    .text.DMMotorTask:00000000 DMMotorTask
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:1479   .text.DMMotorTask:000002f0 $d
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:1495   .bss.motor_send_mai:00000000 motor_send_mai
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:1492   .bss.motor_send_mai:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:1498   .bss.zero_buff:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:1504   .bss.dm_motor_instance:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:1513   .bss.idx:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:1519   .bss.a22:00000000 a22
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:1516   .bss.a22:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:1526   .bss.a11:00000000 a11
+C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s:1523   .bss.a11:00000000 $d
 
 UNDEFINED SYMBOLS
 CANTransmit
@@ -2128,7 +2171,7 @@ DaemonReload
 DWT_Delay
 zmalloc
 PIDInit
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\cco88KBh.s 			page 37
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccObsQ4N.s 			page 38
 
 
 CANRegister

@@ -69,7 +69,7 @@ void GimbalInit()
         .can_init_config = {
             .can_handle = &hcan2,
             .tx_id = 1,
-            .rx_id = 1,
+            .rx_id = 0x11,
         },
         .controller_param_init_config = {
             .angle_PID = {
@@ -81,9 +81,9 @@ void GimbalInit()
                 .MaxOut = 500,
             },
             .speed_PID = {
-                .Kp = 50,  // 50  50  
-                .Ki = 50, // 350  170    初始为50，350，0
-                .Kd = 1,   // 0  0
+                .Kp = 0.005,  // 50  50  
+                .Ki = 0.005, // 350  170    初始为50，350，0
+                .Kd = 0,   // 0  0
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 3000,
                 .MaxOut = 20000,
@@ -95,10 +95,10 @@ void GimbalInit()
         .controller_setting_init_config = {
             .angle_feedback_source = MOTOR_FEED,
             .speed_feedback_source = MOTOR_FEED,
-            .outer_loop_type = ANGLE_LOOP,
-            .close_loop_type = SPEED_LOOP | ANGLE_LOOP,
-            .motor_reverse_flag = MOTOR_DIRECTION_REVERSE,//MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_NORMAL,
-            .feedback_reverse_flag=FEEDBACK_DIRECTION_REVERSE,//FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_REVERSE,  //FEEDBACK_DIRECTION_REVERSE
+            .outer_loop_type = SPEED_LOOP,
+            .close_loop_type = SPEED_LOOP,
+            .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_REVERSE,
+            .feedback_reverse_flag=FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_REVERSE,  //FEEDBACK_DIRECTION_REVERSE
            
         },
         .motor_type = DM4310P,
@@ -109,7 +109,7 @@ void GimbalInit()
         .can_init_config = {
             .can_handle = &hcan2,
             .tx_id = 2,
-            .rx_id = 2,
+            .rx_id = 0x12,
         },
         .controller_param_init_config = {
             .angle_PID = {
@@ -137,9 +137,8 @@ void GimbalInit()
             .speed_feedback_source = MOTOR_FEED,
             .outer_loop_type = ANGLE_LOOP,
             .close_loop_type = SPEED_LOOP | ANGLE_LOOP,
-            .motor_reverse_flag = MOTOR_DIRECTION_REVERSE,//MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_NORMAL,
-            .feedback_reverse_flag=FEEDBACK_DIRECTION_REVERSE,//FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_REVERSE,  //FEEDBACK_DIRECTION_REVERSE
-           
+            .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_NORMAL,
+            .feedback_reverse_flag=FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_REVERSE,  //FEEDBACK_DIRECTION_REVERSE
         },
         .motor_type = DM4310,
     };
@@ -147,6 +146,9 @@ void GimbalInit()
     // 电机对total_angle闭环,上电时为零,会保持静止,收到遥控器数据再动
     yaw_motor = RSMotorInit(&yaw_config);
     pitch_down_motor = DMMotorInit(&pitch_down_config);
+    pitch_down_motor->pos_limit_enable = 1;
+    pitch_down_motor->pos_limit_min = -10.0f; // 下限,单位度
+    pitch_down_motor->pos_limit_max = 30.0f;  // 上限,单位度
     pitch_up_motor = DMMotorInit(&pitch_up_config);
     //vision_to_init();
     gimbal_pub = PubRegister("gimbal_feed", sizeof(Gimbal_Upload_Data_s));
@@ -163,7 +165,10 @@ void GimbalTask()
     zf_abs_encoder_Acquire();
     RSMotorEnable(yaw_motor);
     RSMotorSetRef(yaw_motor, 180);
-
+    DMMotorEnable(pitch_down_motor);
+    DMMotorSetRef(pitch_down_motor, 360);
+    DMMotorEnable(pitch_up_motor);
+    DMMotorSetRef(pitch_up_motor, 360);
     // // @todo:现在已不再需要电机反馈,实际上可以始终使用IMU的姿态数据来作为云台的反馈,yaw电机的offset只是用来跟随底盘
     // // 根据控制模式进行电机反馈切换和过渡,视觉模式在robot_cmd模块就已经设置好,gimbal只看yaw_ref和pitch_ref
     // switch (gimbal_cmd_recv.gimbal_mode)

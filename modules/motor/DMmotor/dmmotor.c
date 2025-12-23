@@ -57,7 +57,7 @@ static void DMMotorDecode(CANInstance *motor_can)
     measure->position = uint_to_float(tmp, DM_P_MIN, DM_P_MAX, 16) * RAD_2_DEGREE;
 
     tmp = (uint16_t)((rxbuff[3] << 4) | rxbuff[4] >> 4);
-    measure->velocity = uint_to_float(tmp, DM_V_MIN, DM_V_MAX, 12);
+    measure->velocity = uint_to_float(tmp, DM_V_MIN, DM_V_MAX, 12) * RAD_2_DEGREE;
 
     tmp = (uint16_t)(((rxbuff[4] & 0x0f) << 8) | rxbuff[5]);
     measure->torque = uint_to_float(tmp, DM_T_MIN, DM_T_MAX, 12);
@@ -132,8 +132,8 @@ DMMotorInstance *DMMotorInit(Motor_Init_Config_s *config)
     DMMotorEnable(motor);
     DMMotorSetMode(DM_CMD_MOTOR_MODE, motor);
     DWT_Delay(0.1);
-    // DMMotorCaliEncoder(motor);
-    // DWT_Delay(0.1);
+    DMMotorCaliEncoder(motor);
+    DWT_Delay(0.1);
     dm_motor_instance[idx++] = motor;
     return motor;
 }
@@ -259,7 +259,7 @@ void DMMotorTask(void)
         {
             motor_send_mailbox.Kp = 40;
             motor_send_mailbox.Kd = 2;
-            if (measure->total_angle < motor->pos_limit_min + 0.05) //2.86度
+            if (measure->total_angle < motor->pos_limit_min + 0.05) //0.05度
             {
                 tar_p = motor->pos_limit_min + 0.05;
                 motor_send_mailbox.position_des = float_to_uint(tar_p, DM_P_MIN, DM_P_MAX, 16);
@@ -274,6 +274,7 @@ void DMMotorTask(void)
                 motor_send_mailbox.Kp = 0;
                 motor_send_mailbox.Kd = 0;
             }
+            // motor_send_mailbox.torque_des = float_to_uint(0, DM_T_MIN, DM_T_MAX, 12);
         }
 
         if(motor->stop_flag == MOTOR_STOP)
