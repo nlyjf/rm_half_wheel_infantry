@@ -1,4 +1,4 @@
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s 			page 1
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s 			page 1
   47 000e 00BF     		.align	2
   48              	.L3:
   49 0010 00000240 		.word	1073872896
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s 			page 2
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s 			page 2
 
 
   50              		.cfi_endproc
@@ -118,7 +118,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s 			page 1
  101              		.cfi_def_cfa_offset 8
  102              		.cfi_offset 3, -8
  103              		.cfi_offset 14, -4
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s 			page 3
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s 			page 3
 
 
   17:modules/imu/BMI088Middleware.c ****     HAL_GPIO_WritePin(CS1_GYRO_GPIO_Port, CS1_GYRO_Pin, GPIO_PIN_RESET);
@@ -178,7 +178,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s 			page 1
  155              		.syntax unified
  156              		.thumb
  157              		.thumb_func
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s 			page 4
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s 			page 4
 
 
  159              	BMI088_read_write_byte:
@@ -238,7 +238,7 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s 			page 1
  209 0000 00000000 		.space	4
  210              		.text
  211              	.Letext0:
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s 			page 5
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s 			page 5
 
 
  212              		.file 2 "C:/msys64/mingw64/arm-none-eabi/include/machine/_default_types.h"
@@ -249,28 +249,28 @@ ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s 			page 1
  217              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
  218              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_spi.h"
  219              		.file 9 "modules/imu/BMI088Middleware.h"
-ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s 			page 6
+ARM GAS  C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s 			page 6
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 BMI088Middleware.c
-C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s:21     .text.BMI088_ACCEL_NS_L:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s:27     .text.BMI088_ACCEL_NS_L:00000000 BMI088_ACCEL_NS_L
-C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s:49     .text.BMI088_ACCEL_NS_L:00000010 $d
-C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s:54     .text.BMI088_ACCEL_NS_H:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s:60     .text.BMI088_ACCEL_NS_H:00000000 BMI088_ACCEL_NS_H
-C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s:82     .text.BMI088_ACCEL_NS_H:00000010 $d
-C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s:87     .text.BMI088_GYRO_NS_L:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s:93     .text.BMI088_GYRO_NS_L:00000000 BMI088_GYRO_NS_L
-C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s:115    .text.BMI088_GYRO_NS_L:00000010 $d
-C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s:120    .text.BMI088_GYRO_NS_H:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s:126    .text.BMI088_GYRO_NS_H:00000000 BMI088_GYRO_NS_H
-C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s:148    .text.BMI088_GYRO_NS_H:00000010 $d
-C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s:153    .text.BMI088_read_write_byte:00000000 $t
-C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s:159    .text.BMI088_read_write_byte:00000000 BMI088_read_write_byte
-C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s:199    .text.BMI088_read_write_byte:0000002c $d
-C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s:208    .bss.BMI088_SPI:00000000 BMI088_SPI
-C:\Users\yjf\AppData\Local\Temp\ccCSUmMW.s:205    .bss.BMI088_SPI:00000000 $d
+C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s:21     .text.BMI088_ACCEL_NS_L:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s:27     .text.BMI088_ACCEL_NS_L:00000000 BMI088_ACCEL_NS_L
+C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s:49     .text.BMI088_ACCEL_NS_L:00000010 $d
+C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s:54     .text.BMI088_ACCEL_NS_H:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s:60     .text.BMI088_ACCEL_NS_H:00000000 BMI088_ACCEL_NS_H
+C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s:82     .text.BMI088_ACCEL_NS_H:00000010 $d
+C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s:87     .text.BMI088_GYRO_NS_L:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s:93     .text.BMI088_GYRO_NS_L:00000000 BMI088_GYRO_NS_L
+C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s:115    .text.BMI088_GYRO_NS_L:00000010 $d
+C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s:120    .text.BMI088_GYRO_NS_H:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s:126    .text.BMI088_GYRO_NS_H:00000000 BMI088_GYRO_NS_H
+C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s:148    .text.BMI088_GYRO_NS_H:00000010 $d
+C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s:153    .text.BMI088_read_write_byte:00000000 $t
+C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s:159    .text.BMI088_read_write_byte:00000000 BMI088_read_write_byte
+C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s:199    .text.BMI088_read_write_byte:0000002c $d
+C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s:208    .bss.BMI088_SPI:00000000 BMI088_SPI
+C:\Users\yjf\AppData\Local\Temp\ccAsyxPU.s:205    .bss.BMI088_SPI:00000000 $d
 
 UNDEFINED SYMBOLS
 HAL_GPIO_WritePin
