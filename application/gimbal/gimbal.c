@@ -73,12 +73,12 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 30, // 50
+                .Kp = 10, // 50
                 .Ki = 10, //130
-                .Kd = 0.05, //0.05
+                .Kd = 1, //0.05
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-                .IntegralLimit = 400,
-                .MaxOut = 500,
+                .IntegralLimit = 500,
+                .MaxOut = 700,
             },
             .speed_PID = {
                 .Kp = 0.005,  // 50  50  
@@ -95,8 +95,8 @@ void GimbalInit()
         .controller_setting_init_config = {
             .angle_feedback_source = MOTOR_FEED,
             .speed_feedback_source = MOTOR_FEED,
-            .outer_loop_type = SPEED_LOOP,
-            .close_loop_type = SPEED_LOOP,
+            .outer_loop_type = ANGLE_LOOP,
+            .close_loop_type = SPEED_LOOP | ANGLE_LOOP,
             .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_REVERSE,
             .feedback_reverse_flag=FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_REVERSE,  //FEEDBACK_DIRECTION_REVERSE
            
@@ -146,9 +146,10 @@ void GimbalInit()
     // 电机对total_angle闭环,上电时为零,会保持静止,收到遥控器数据再动
     yaw_motor = RSMotorInit(&yaw_config);
     pitch_down_motor = DMMotorInit(&pitch_down_config);
-    pitch_down_motor->pos_limit_enable = 1;
-    pitch_down_motor->pos_limit_min = -10.0f; // 下限,单位度
-    pitch_down_motor->pos_limit_max = 30.0f;  // 上限,单位度
+
+    // pitch_down_motor->pos_limit_enable = 1;
+    pitch_down_motor->pos_limit_min = -30.0f; // 下限,单位度
+    pitch_down_motor->pos_limit_max = 100.0f;  // 上限,单位度
     pitch_up_motor = DMMotorInit(&pitch_up_config);
     //vision_to_init();
     gimbal_pub = PubRegister("gimbal_feed", sizeof(Gimbal_Upload_Data_s));
@@ -165,8 +166,24 @@ void GimbalTask()
     zf_abs_encoder_Acquire();
     RSMotorEnable(yaw_motor);
     RSMotorSetRef(yaw_motor, 180);
+
     DMMotorEnable(pitch_down_motor);
-    DMMotorSetRef(pitch_down_motor, 360);
+    if (pitch_down_motor->measure.total_angle < pitch_down_motor->pos_limit_min + 5)
+    {
+        DMMotorOuterLoop(pitch_down_motor, ANGLE_LOOP);
+        DMMotorSetRef(pitch_down_motor, pitch_down_motor->pos_limit_min);
+    }
+    else if (pitch_down_motor->measure.total_angle > pitch_down_motor->pos_limit_max - 5)
+    {
+        DMMotorOuterLoop(pitch_down_motor, ANGLE_LOOP);
+        DMMotorSetRef(pitch_down_motor, pitch_down_motor->pos_limit_max);
+    }
+    else
+    {
+        DMMotorOuterLoop(pitch_down_motor, SPEED_LOOP);
+        DMMotorSetRef(pitch_down_motor, 360);
+    }
+
     DMMotorEnable(pitch_up_motor);
     DMMotorSetRef(pitch_up_motor, 360);
     // // @todo:现在已不再需要电机反馈,实际上可以始终使用IMU的姿态数据来作为云台的反馈,yaw电机的offset只是用来跟随底盘

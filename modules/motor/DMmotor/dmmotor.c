@@ -76,8 +76,8 @@ static void DMMotorLostCallback(void *motor_ptr)
 {
     DMMotorInstance *motor = (DMMotorInstance *)motor_ptr;
     LOGWARNING("[dm_motor] motor %d lost\n", motor->motor_can_instace->tx_id);
-    if (++motor->lost_cnt % 10 != 0)
-        DMMotorSetMode(DM_CMD_MOTOR_MODE, motor); // 尝试重新让电机进入控制模式
+    // if (++motor->lost_cnt % 10 != 0)
+    //     DMMotorSetMode(DM_CMD_MOTOR_MODE, motor); // 尝试重新让电机进入控制模式
 }
 void DMMotorCaliEncoder(DMMotorInstance *motor)
 {
@@ -257,24 +257,27 @@ void DMMotorTask(void)
         float tar_p;
         if(motor->pos_limit_enable)
         {
-            motor_send_mailbox.Kp = 40;
-            motor_send_mailbox.Kd = 2;
-            if (measure->total_angle < motor->pos_limit_min + 0.05) //0.05度
+            if (measure->total_angle <= motor->pos_limit_min + 1) //1度
             {
-                tar_p = motor->pos_limit_min + 0.05;
+                tar_p = motor->pos_limit_min + 1;
+                motor_send_mailbox.Kp = 40;
+                motor_send_mailbox.Kd = 2;
                 motor_send_mailbox.position_des = float_to_uint(tar_p, DM_P_MIN, DM_P_MAX, 16);
+                motor_send_mailbox.torque_des = float_to_uint(0, DM_T_MIN, DM_T_MAX, 12);
             }
-            else if (measure->total_angle >= motor->pos_limit_max - 0.05)
+            else if (measure->total_angle >= motor->pos_limit_max - 1)
             {
-                tar_p = motor->pos_limit_max - 0.05;
-                motor_send_mailbox.position_des = float_to_uint(tar_p, DM_P_MIN, DM_P_MAX, 16);
+                tar_p = motor->pos_limit_max - 1;
+                motor_send_mailbox.Kp = 40;
+                motor_send_mailbox.Kd = 2;
+                motor_send_mailbox.position_des = float_to_uint(0, DM_P_MIN, DM_P_MAX, 16);
+                motor_send_mailbox.torque_des = float_to_uint(0, DM_T_MIN, DM_T_MAX, 12);
             }
             else
             {
                 motor_send_mailbox.Kp = 0;
                 motor_send_mailbox.Kd = 0;
             }
-            // motor_send_mailbox.torque_des = float_to_uint(0, DM_T_MIN, DM_T_MAX, 12);
         }
 
         if(motor->stop_flag == MOTOR_STOP)

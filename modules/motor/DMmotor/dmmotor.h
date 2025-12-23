@@ -13,8 +13,8 @@
 
 #define DM_P_MIN  (-12.57f)
 #define DM_P_MAX  12.57f
-#define DM_V_MIN  (-21.0f)
-#define DM_V_MAX  21.0f
+#define DM_V_MIN  (-22.0f)
+#define DM_V_MAX  22.0f
 #define DM_T_MIN  (-12.5f)
 #define DM_T_MAX   12.5f
 
@@ -57,7 +57,6 @@ typedef struct
     CANInstance *motor_can_instace;
     DaemonInstance* motor_daemon;
     uint32_t lost_cnt;
-    uint16_t trget_t;
 }DMMotorInstance;
 
 typedef enum
