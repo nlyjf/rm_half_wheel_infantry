@@ -73,20 +73,18 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 10, // 50
-                .Ki = 10, //130
-                .Kd = 0.1, //0.05
+                .Kp = 5, // 50
+                .Ki = 2, //130
+                .Kd = 0.5, //0.05
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 500,
                 .MaxOut = 700,
             },
             .speed_PID = {
-                .Kp = 0.01,  // 50  50  
+                .Kp = 0.005,  // 50  50  
                 .Ki = 0.1, // 350  170    初始为50，350，0
-                .Kd = 0,   // 0  0
-                .CoefB = 1,
-                .CoefA = 40,
-                .Improve = PID_Trapezoid_Intergral | PID_ChangingIntegrationRate | PID_Integral_Limit | PID_Derivative_On_Measurement,
+                .Kd = 0.00001,   // 0  0
+                .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 3000,
                 .MaxOut = 20000,
             },
@@ -171,20 +169,17 @@ void GimbalTask()
     RSMotorSetRef(yaw_motor, 180);
 
     DMMotorEnable(pitch_down_motor);
-    // if (pitch_down_motor->measure.total_angle < pitch_down_motor->pos_limit_min + 5)
+    // if (pitch_down_motor->measure.total_angle <= pitch_down_motor->pos_limit_min + 2)
     // {
-    //     DMMotorOuterLoop(pitch_down_motor, ANGLE_LOOP);
-    //     DMMotorSetRef(pitch_down_motor, pitch_down_motor->pos_limit_min);
+    //     DMMotorSetRef(pitch_down_motor, pitch_down_motor->measure.total_angle);
     // }
-    if (pitch_down_motor->measure.total_angle > pitch_down_motor->pos_limit_max - 5)
+    if (pitch_down_motor->measure.total_angle >= pitch_down_motor->pos_limit_max - 2)
     {
-        DMMotorOuterLoop(pitch_down_motor, ANGLE_LOOP);
-        DMMotorSetRef(pitch_down_motor, pitch_down_motor->pos_limit_max);
+        DMMotorSetRef(pitch_down_motor, pitch_down_motor->measure.total_angle);
     }
     else
     {
-        DMMotorOuterLoop(pitch_down_motor, SPEED_LOOP);
-        DMMotorSetRef(pitch_down_motor, 10);
+        DMMotorSetRef(pitch_down_motor, 30);
     }
 
     // DMMotorEnable(pitch_up_motor);
