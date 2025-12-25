@@ -58,7 +58,7 @@ void ShootInit()
             .motor_reverse_flag = MOTOR_DIRECTION_REVERSE,
         },
         .motor_type = M3508};
-    friction_config.can_init_config.tx_id = 2;
+    friction_config.can_init_config.tx_id = 3;
 
     friction_l = DJIMotorInit(&friction_config);
 
@@ -69,7 +69,7 @@ void ShootInit()
     // 拨盘电机
     Motor_Init_Config_s loader_config = {
         .can_init_config = {
-            .can_handle = &hcan2,
+            .can_handle = &hcan1,
             .tx_id = 7,
         },
         .controller_param_init_config = {
