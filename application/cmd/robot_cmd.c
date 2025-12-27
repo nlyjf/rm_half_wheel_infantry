@@ -245,8 +245,8 @@ static void RemoteControlSet()
         // 按照摇杆的输出大小进行角度增量,增益系数需调整
         gimbal_cmd_send.yaw += 0.001f * (float)rc_data[TEMP].rc.rocker_l_;
         gimbal_cmd_send.pitch += 0.001f * (float)rc_data[TEMP].rc.rocker_l1;
-        if(gimbal_cmd_send.pitch>85){
-            gimbal_cmd_send.pitch=85;
+        if(gimbal_cmd_send.pitch>90){
+            gimbal_cmd_send.pitch=90;
         }
         else if (gimbal_cmd_send.pitch<5){
             gimbal_cmd_send.pitch=5;

@@ -20,11 +20,13 @@ static Gimbal_Upload_Data_s gimbal_feedback_data; // 回传给cmd的云台状态
 static Gimbal_Ctrl_Cmd_s gimbal_cmd_recv;         // 来自cmd的控制信息
 
 static BMI088Instance *bmi088; // 云台IMU
+
+static float pitch_down_gravity_feedforward; // 用于存储重力补偿前馈值
 void GimbalInit()
 {   
     gimba_IMU_data = INS_Init();                  // IMU先初始化,获取姿态数据指针赋给yaw电机的其他数据来源
     zf_abs_encoder = zf_abs_encoder_Init(&hspi2); // 逐飞编码器先初始化,获取编码器数据指针赋给yaw电机的其他数据来源
-
+    // pitch_down_gravity_feedforward = *(float*)malloc(sizeof(float));
     // YAW,can1,RS05
     Motor_Init_Config_s yaw_config = {
         .can_init_config = {
@@ -73,24 +75,25 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 3, // 50
-                .Ki = 2.5, //130
-                .Kd = 0.05, //0.05
+                .Kp = 2.5, // 2    2  2.5
+                .Ki = 0.25, //0.5  0.25
+                .Kd = 0.1, //0.05 0.1 0.15
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 400,
                 .MaxOut = 500,
             },
             .speed_PID = {
-                .Kp = 0.005,  // 50  50  
-                .Ki = 0.1, // 350  170    初始为50，350，0
-                .Kd = 0.00005,   // 0  0
+                .Kp = 0.005,  //0.005  0.01 0.005
+                .Ki = 0.1, // 0.1   0.1   0.005 初始为0.005，0.005，0
+                .Kd = 0,   // 0  0
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-                .IntegralLimit = 3000,
-                .MaxOut = 20000,
+                .IntegralLimit = 10,
+                .MaxOut = 10,
             },
             // .other_angle_feedback_ptr = &pitch_re,//&gimba_IMU_data->Pitch,//&pitch_re,
             // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
             .other_speed_feedback_ptr =&gy_re,//(&gimba_IMU_data->Gyro[0]),//&gy_re,
+            .current_feedforward_ptr = &pitch_down_gravity_feedforward, // 重力补偿前馈
         },
         .controller_setting_init_config = {
             .angle_feedback_source = MOTOR_FEED,
@@ -99,7 +102,7 @@ void GimbalInit()
             .close_loop_type = SPEED_LOOP | ANGLE_LOOP,
             .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_REVERSE,
             .feedback_reverse_flag=FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_REVERSE,  //FEEDBACK_DIRECTION_REVERSE
-           
+            .feedforward_flag = CURRENT_FEEDFORWARD,
         },
         .motor_type = DM4310P,
     };
@@ -149,8 +152,8 @@ void GimbalInit()
     // pitch_up_motor = DMMotorInit(&pitch_up_config);
 
     // pitch_down_motor->pos_limit_enable = 1;
-    pitch_down_motor->pos_limit_min = 5.0f; // 下限,单位度
-    pitch_down_motor->pos_limit_max = 85.0f;  // 上限,单位度
+    pitch_down_motor->pos_limit_min = 35.0f; // 下限,单位度    机械限位0度 25度
+    pitch_down_motor->pos_limit_max = 85.0f;  // 上限,单位度   机械限位95度
 
     pitch_up_motor = DMMotorInit(&pitch_up_config);
     //vision_to_init();
@@ -165,23 +168,28 @@ void GimbalTask()
     // 后续增加未收到数据的处理
     SubGetMessage(gimbal_sub, &gimbal_cmd_recv);
 
+    // 更新重力补偿前馈值
+    pitch_down_gravity_feedforward = 1.0f*cosf(pitch_down_motor->measure.position * DEGREE_2_RAD);
+
     zf_abs_encoder_Acquire();
     RSMotorEnable(yaw_motor);
     RSMotorSetRef(yaw_motor, 180);
 
+    // DMMotorStop(pitch_down_motor);
     DMMotorEnable(pitch_down_motor);
-    if (pitch_down_motor->measure.total_angle <= pitch_down_motor->pos_limit_min)
-    {
-        DMMotorSetRef(pitch_down_motor, pitch_down_motor->pos_limit_min);
-    }
-    else if (pitch_down_motor->measure.total_angle >= pitch_down_motor->pos_limit_max)
-    {
-        DMMotorSetRef(pitch_down_motor, pitch_down_motor->pos_limit_max);
-    }
-    else
-    {
-        DMMotorSetRef(pitch_down_motor, 15);
-    }
+    // if (pitch_down_motor->measure.total_angle <= pitch_down_motor->pos_limit_min)
+    // {
+    //     DMMotorSetRef(pitch_down_motor, pitch_down_motor->pos_limit_min);
+    // }
+    // else if (pitch_down_motor->measure.total_angle >= pitch_down_motor->pos_limit_max)
+    // {
+    //     DMMotorSetRef(pitch_down_motor, pitch_down_motor->pos_limit_max);
+    // }
+    // else
+    // {
+    //     DMMotorSetRef(pitch_down_motor, 50);
+    // }
+    DMMotorSetRef(pitch_down_motor, 60);
 
     // DMMotorEnable(pitch_up_motor);
     // DMMotorSetRef(pitch_up_motor, 20);
