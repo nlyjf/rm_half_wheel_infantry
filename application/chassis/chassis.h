@@ -32,6 +32,7 @@ typedef struct
     DJIMotorInstance *motor;    //目前舵向电机我们只选了DJI电机
     float zero_angle;           //零点角度
     float Target_Steer_Angle;   //目标舵的角度
+    float Target_Steer_Rad;     //目标舵的弧度
     float Now_Total_Steer_Angle;      //当前舵的总角度
     float Now_Total_Steer_Rad;        //当前舵的总弧度
     float Now_Single_Steer_Angle;     //当前舵的单圈角度
