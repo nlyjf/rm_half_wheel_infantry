@@ -137,7 +137,7 @@ void ChassisInit()
                 .Kd = 0, // 0
                 .IntegralLimit = 700,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-                .MaxOut = 1500,
+                .MaxOut = 4000,
             },
             .current_PID = {
                 .Kp = 0.5, // 0.4
@@ -145,7 +145,7 @@ void ChassisInit()
                 .Kd = 0,
                 .IntegralLimit = 0,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-                .MaxOut = 800,
+                .MaxOut = 10000,
             },
         },
         .controller_setting_init_config = {
@@ -228,7 +228,6 @@ static void SteerFindZero()
             motor_steer[1]->motor->motor_settings.outer_loop_type=ANGLE_LOOP;
             DJIMotorStop(motor_steer[1]->motor);
             DJIMotorSetRef(motor_steer[1]->motor, 0);
-            // motor_wheel[1]->motor->motor_settings.motor_reverse_flag=MOTOR_DIRECTION_REVERSE;
             motor_steer[1]->find_zero_flag=1;
         }
         else if(motor_steer[1]->find_zero_flag==1)
@@ -285,6 +284,15 @@ static void SteerAngleFeedUpdate()
  */
 static void Kinematics_Inverse_Calculate()
 {
+    if(chassis_cmd_recv.vx==0&&chassis_cmd_recv.vy==0&&chassis_cmd_recv.wz==0)
+    {
+        chassis_velocity.Taget_chassis_vx=0.0f;
+        chassis_velocity.Taget_chassis_vy=0.0f;
+        chassis_velocity.Taget_chassis_wz=0.0f;
+        chassis_pid_x.Iout=0.0f;
+        chassis_pid_y.Iout=0.0f;
+        chassis_pid_wz.Iout=0.0f;
+    }
     for(int i=0;i<2;i++)
     {
         //目标x,y，总，三个速度
@@ -471,23 +479,17 @@ void ChassisTask()
         // chassis_velocity.Taget_chassis_vy  = -chassis_cmd_recv.vx * sin_theta + chassis_cmd_recv.vy * cos_theta;
         //无头的情况
         EstimateSpeed();
-        chassis_velocity.Taget_chassis_vx = chassis_cmd_recv.vx;
-        chassis_velocity.Taget_chassis_vy = chassis_cmd_recv.vy;
-        chassis_velocity.Taget_chassis_vx=PIDCalculate(&chassis_pid_x,chassis_velocity.Now_chassis_vx, chassis_velocity.Taget_chassis_vx);
-        chassis_velocity.Taget_chassis_vy=PIDCalculate(&chassis_pid_y,chassis_velocity.Now_chassis_vy, chassis_velocity.Taget_chassis_vy);
-        chassis_velocity.Taget_chassis_wz=PIDCalculate(&chassis_pid_wz,chassis_velocity.Now_chassis_wz, chassis_wz_ref);
+        // chassis_velocity.Taget_chassis_vx = chassis_cmd_recv.vx;
+        // chassis_velocity.Taget_chassis_vy = chassis_cmd_recv.vy;
+        chassis_velocity.Taget_chassis_vx=PIDCalculate(&chassis_pid_x,chassis_velocity.Now_chassis_vx, chassis_cmd_recv.vx);
+        chassis_velocity.Taget_chassis_vy=PIDCalculate(&chassis_pid_y,chassis_velocity.Now_chassis_vy, chassis_cmd_recv.vy);
+        chassis_velocity.Taget_chassis_wz=PIDCalculate(&chassis_pid_wz,chassis_velocity.Now_chassis_wz, chassis_cmd_recv.wz);
         //计算底盘输出
         Kinematics_Inverse_Calculate();
 
         // 根据裁判系统的反馈数据和电容数据对输出限幅并设定闭环参考值
         LimitChassisOutput();
         // PowerSamplingTask(power_sampling);
-        // 根据电机的反馈速度和IMU(如果有)计算真实速度
-        
-       
-
-        // PowerSamplingTask(power_sampling);
-        // 根据电机的反馈速度和IMU(如果有)计算真实速度
         // EstimateSpeed();
         // // 获取裁判系统数据   建议将裁判系统与底盘分离，所以此处数据应使用消息中心发送
         // // 我方颜色id小于7是红色,大于7是蓝色,注意这里发送的是对方的颜色, 0:blue , 1:red

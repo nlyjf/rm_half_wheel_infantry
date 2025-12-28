@@ -228,8 +228,8 @@ static void RemoteControlSet()
     }
 
     // 底盘参数,目前没有加入小陀螺(调试似乎暂时没有必要),系数需要调整
-    chassis_cmd_send.vy = 0.005f * (float)rc_data[TEMP].rc.rocker_r1; // _水平方向
-    chassis_cmd_send.vx = 0.005f * (float)rc_data[TEMP].rc.rocker_r_; // 1竖直方向
+    chassis_cmd_send.vy = 0.01f * (float)rc_data[TEMP].rc.rocker_r1; // _水平方向
+    chassis_cmd_send.vx = 0.01f * (float)rc_data[TEMP].rc.rocker_r_; // 1竖直方向
     
 
     // 云台参数,确定云台控制数据
