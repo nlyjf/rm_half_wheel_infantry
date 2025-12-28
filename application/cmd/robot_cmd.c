@@ -244,12 +244,12 @@ static void RemoteControlSet()
         // 待添加,视觉会发来和目标的误差,同样将其转化为total angle的增量进行控制
         // 按照摇杆的输出大小进行角度增量,增益系数需调整
         gimbal_cmd_send.yaw += 0.001f * (float)rc_data[TEMP].rc.rocker_l_;
-        gimbal_cmd_send.pitch += 0.001f * (float)rc_data[TEMP].rc.rocker_l1;
-        if(gimbal_cmd_send.pitch>90){
-            gimbal_cmd_send.pitch=90;
+        gimbal_cmd_send.pitch -= 0.001f * (float)rc_data[TEMP].rc.rocker_l1;
+        if(gimbal_cmd_send.pitch>85){
+            gimbal_cmd_send.pitch=85;
         }
-        else if (gimbal_cmd_send.pitch<5){
-            gimbal_cmd_send.pitch=5;
+        else if (gimbal_cmd_send.pitch<35){
+            gimbal_cmd_send.pitch=35;
         }
 
     }

@@ -124,12 +124,12 @@ void GimbalInit()
                 .MaxOut = 500,
             },
             .speed_PID = {
-                .Kp = 50,  // 50  50  
-                .Ki = 50, // 350  170    初始为50，350，0
-                .Kd = 1,   // 0  0
+                .Kp = 0.005,  // 50  50  
+                .Ki = 0.1, // 350  170    初始为50，350，0
+                .Kd = 0,   // 0  0
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-                .IntegralLimit = 3000,
-                .MaxOut = 20000,
+                .IntegralLimit = 10,
+                .MaxOut = 10,
             },
             // .other_angle_feedback_ptr = &pitch_re,//&gimba_IMU_data->Pitch,//&pitch_re,
             // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
@@ -175,56 +175,55 @@ void GimbalTask()
     RSMotorEnable(yaw_motor);
     RSMotorSetRef(yaw_motor, 180);
 
-    // DMMotorStop(pitch_down_motor);
-    DMMotorEnable(pitch_down_motor);
-    // if (pitch_down_motor->measure.total_angle <= pitch_down_motor->pos_limit_min)
-    // {
-    //     DMMotorSetRef(pitch_down_motor, pitch_down_motor->pos_limit_min);
-    // }
-    // else if (pitch_down_motor->measure.total_angle >= pitch_down_motor->pos_limit_max)
-    // {
-    //     DMMotorSetRef(pitch_down_motor, pitch_down_motor->pos_limit_max);
-    // }
-    // else
-    // {
-    //     DMMotorSetRef(pitch_down_motor, 50);
-    // }
-    DMMotorSetRef(pitch_down_motor, 60);
+    // DMMotorEnable(pitch_down_motor);
+    // // if (pitch_down_motor->measure.total_angle <= pitch_down_motor->pos_limit_min)
+    // // {
+    // //     DMMotorSetRef(pitch_down_motor, pitch_down_motor->pos_limit_min);
+    // // }
+    // // else if (pitch_down_motor->measure.total_angle >= pitch_down_motor->pos_limit_max)
+    // // {
+    // //     DMMotorSetRef(pitch_down_motor, pitch_down_motor->pos_limit_max);
+    // // }
+    // // else
+    // // {
+    // //     DMMotorSetRef(pitch_down_motor, 50);
+    // // }
+    // DMMotorSetRef(pitch_down_motor, 60);
 
     // DMMotorEnable(pitch_up_motor);
     // DMMotorSetRef(pitch_up_motor, 20);
 
-    // // @todo:现在已不再需要电机反馈,实际上可以始终使用IMU的姿态数据来作为云台的反馈,yaw电机的offset只是用来跟随底盘
-    // // 根据控制模式进行电机反馈切换和过渡,视觉模式在robot_cmd模块就已经设置好,gimbal只看yaw_ref和pitch_ref
-    // switch (gimbal_cmd_recv.gimbal_mode)
-    // {
-    // // 停止
-    // case GIMBAL_ZERO_FORCE:
-    //     RSMotorStop(yaw_motor);
-    //     DMMotorStop(pitch_down_motor);
-    //     DMMotorStop(pitch_up_motor);
-    //     break;
-    // // 使用陀螺仪的反馈,底盘根据yaw电机的offset跟随云台或视觉模式采用
-    // case GIMBAL_GYRO_MODE: // 后续只保留此模式
-    //     RSMotorEnable(yaw_motor);
-    //     DMMotorEnable(pitch_down_motor);
-    //     // DJIMotorChangeFeed(yaw_motor, ANGLE_LOOP, OTHER_FEED);
-    //     // DJIMotorChangeFeed(yaw_motor, SPEED_LOOP, OTHER_FEED);
-    //     RSMotorSetRef(yaw_motor, gimbal_cmd_recv.yaw); // yaw和pitch会在robot_cmd中处理好多圈和单圈
-    //     DMMotorSetRef(pitch_down_motor, gimbal_cmd_recv.pitch);
-    //     break;
-    // // 云台自由模式,使用编码器反馈,底盘和云台分离,仅云台旋转,一般用于调整云台姿态(英雄吊射等)/能量机关
-    // case GIMBAL_FREE_MODE: // 后续删除,或加入云台追地盘的跟随模式(响应速度更快)
-    //     RSMotorEnable(yaw_motor);
-    //     DMMotorEnable(pitch_down_motor);
-    //     // DJIMotorChangeFeed(yaw_motor, ANGLE_LOOP, OTHER_FEED);
-    //     // DJIMotorChangeFeed(yaw_motor, SPEED_LOOP, OTHER_FEED);
-    //     RSMotorSetRef(yaw_motor, gimbal_cmd_recv.yaw); // yaw和pitch会在robot_cmd中处理好多圈和单圈
-    //     DMMotorSetRef(pitch_down_motor,0.0f);
-    //     break;
-    // default:
-    //     break;
-    // }
+    // @todo:现在已不再需要电机反馈,实际上可以始终使用IMU的姿态数据来作为云台的反馈,yaw电机的offset只是用来跟随底盘
+    // 根据控制模式进行电机反馈切换和过渡,视觉模式在robot_cmd模块就已经设置好,gimbal只看yaw_ref和pitch_ref
+    switch (gimbal_cmd_recv.gimbal_mode)
+    {
+    // 停止
+    case GIMBAL_ZERO_FORCE:
+        RSMotorStop(yaw_motor);
+        DMMotorStop(pitch_down_motor);
+        DMMotorStop(pitch_up_motor);
+        break;
+    // 使用陀螺仪的反馈,底盘根据yaw电机的offset跟随云台或视觉模式采用
+    case GIMBAL_GYRO_MODE: // 后续只保留此模式
+        RSMotorEnable(yaw_motor);
+        DMMotorEnable(pitch_down_motor);
+        // DJIMotorChangeFeed(yaw_motor, ANGLE_LOOP, OTHER_FEED);
+        // DJIMotorChangeFeed(yaw_motor, SPEED_LOOP, OTHER_FEED);
+        RSMotorSetRef(yaw_motor, gimbal_cmd_recv.yaw); // yaw和pitch会在robot_cmd中处理好多圈和单圈
+        DMMotorSetRef(pitch_down_motor, gimbal_cmd_recv.pitch);
+        break;
+    // 云台自由模式,使用编码器反馈,底盘和云台分离,仅云台旋转,一般用于调整云台姿态(英雄吊射等)/能量机关
+    case GIMBAL_FREE_MODE: // 后续删除,或加入云台追地盘的跟随模式(响应速度更快)
+        RSMotorEnable(yaw_motor);
+        DMMotorEnable(pitch_down_motor);
+        // DJIMotorChangeFeed(yaw_motor, ANGLE_LOOP, OTHER_FEED);
+        // DJIMotorChangeFeed(yaw_motor, SPEED_LOOP, OTHER_FEED);
+        RSMotorSetRef(yaw_motor, gimbal_cmd_recv.yaw); 
+        DMMotorSetRef(pitch_down_motor,gimbal_cmd_recv.pitch);
+        break;
+    default:
+        break;
+    }
 
     // 在合适的地方添加pitch重力补偿前馈力矩
     // 根据IMU姿态/pitch电机角度反馈计算出当前配重下的重力矩
