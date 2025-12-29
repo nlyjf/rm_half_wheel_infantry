@@ -3,9 +3,9 @@
  * @author NeoZeng neozng1@hnu.edu.cn
  * @brief 底盘应用,负责接收robot_cmd的控制命令并根据命令进行运动学解算,得到输出
  *        注意底盘采取右手系,对于平面视图,底盘纵向运动的正前方为y正方向;横向运动的左侧为x正方向
- *
+ * @keeper: scj
  * @version 0.1
- * @date 2022-12-04
+ * @date 2025-12-29
  *
  * @copyright Copyright (c) 2022
  *
@@ -169,7 +169,6 @@ void ChassisInit()
         motor_wheel[i]->motor = LKMotorInit(&motor_wheel_config);
         motor_wheel[i]->motor->motor_settings.motor_reverse_flag = MOTOR_DIRECTION_NORMAL; // 强制初始化
     }
-    //  @todo: 当前还没有设置电机的正反转,仍然需要手动添加reference的正负号,需要电机module的支持,待修改.
     
     // referee_data = UITaskInit(&huart6,&ui_data); // 裁判系统初始化,会同时初始化UI
 
@@ -302,7 +301,6 @@ static void Kinematics_Inverse_Calculate()
         tmp_velocity_x=chassis_velocity.Taget_chassis_vx;
         arm_sqrt_f32( tmp_velocity_x*tmp_velocity_x+tmp_velocity_y*tmp_velocity_y, &tmp_velocity_modulus);    
         motor_wheel[i]->Target_Wheel_Omega = tmp_velocity_modulus / RADIUS_WHEEL*1000.0f*RAD_2_DEGREE;//单位为国际单位制，rad/s
-        // -arm_cos_f32(Wheel_Azimuth[i])*
         if (tmp_velocity_modulus == 0.0f)
         {
             // 排除除零问题
@@ -312,7 +310,6 @@ static void Kinematics_Inverse_Calculate()
         {
             // 没有除零问题
             motor_steer[i]->Target_Steer_Rad = Math_Modulus_Normalization(-atan2f(tmp_velocity_y, tmp_velocity_x)+PI/2,2*PI);//目标舵向角度归一化到-PI到PI
-
         }
     }
     Steer_Motor_Kinematics_Nearest_Transposition();
@@ -379,7 +376,6 @@ static void EstimateSpeed()
 
     for(int i=0 ; i<2 ;i++)
     {
-        
         float tmp_angle=0;
         float tmp_velocity=0;
         if(motor_wheel[i]->motor->motor_settings.motor_reverse_flag==MOTOR_DIRECTION_NORMAL)
