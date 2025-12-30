@@ -82,11 +82,11 @@ void ChassisInit()
         .Kp = 0.8, // 0.5
         .Ki = 2,   // 0.1
         .Kd = 0,
-        .IntegralLimit = 2,
-        .MaxOut = 5*PI,
+        .IntegralLimit = 3*PI,
+        .MaxOut = 10*PI,
     };
-    PIDInit(&chassis_pid_x, &chassis_vx_pid_config);
-    PIDInit(&chassis_pid_y, &chassis_vy_pid_config);
+    PIDInit(&chassis_pid_x , &chassis_vx_pid_config);
+    PIDInit(&chassis_pid_y , &chassis_vy_pid_config);
     PIDInit(&chassis_pid_wz, &chassis_vz_pid_config);
     Motor_Init_Config_s motor_steer_config = {
         .can_init_config.can_handle = &hcan1,
@@ -454,7 +454,7 @@ void ChassisTask()
         break;
     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规则的变速策略
         // int get_wz =get();
-        chassis_wz_ref = 4*PI;
+        chassis_cmd_recv.wz = 6*PI;
         ui_data.chassis_mode = CHASSIS_ROTATE;
         break;
     default:
