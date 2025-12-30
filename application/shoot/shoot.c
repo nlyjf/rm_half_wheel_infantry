@@ -8,7 +8,8 @@
 #include "rm_referee.h"
 #include "referee_task.h"
 /* 对于双发射机构的机器人,将下面的数据封装成结构体即可,生成两份shoot应用实例 */
-static DJIMotorInstance *friction_l, *friction_r, *loader; // 拨盘电机
+static DJIMotorInstance *friction; // 摩擦轮电机
+static DJIMotorInstance *loader; // 拨盘电机
 // static servo_instance *lid; 需要增加弹舱盖
 
 static Publisher_t *shoot_pub;
@@ -60,11 +61,7 @@ void ShootInit()
         .motor_type = M3508};
     friction_config.can_init_config.tx_id = 3;
 
-    friction_l = DJIMotorInit(&friction_config);
-
-    friction_config.can_init_config.tx_id = 4; // 右摩擦轮,改txid和方向就行
-    friction_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_NORMAL;
-    friction_r = DJIMotorInit(&friction_config);
+    friction = DJIMotorInit(&friction_config);
 
     // 拨盘电机
     Motor_Init_Config_s loader_config = {
@@ -120,15 +117,13 @@ void ShootTask()
     // 对shoot mode等于SHOOT_STOP的情况特殊处理,直接停止所有电机(紧急停止)
     if (shoot_cmd_recv.shoot_mode == SHOOT_OFF)
     {
-        DJIMotorStop(friction_l);
-        DJIMotorStop(friction_r);
+        DJIMotorStop(friction);
         DJIMotorStop(loader);
         ui_data.shoot_mode = SHOOT_OFF;
     }
     else // 恢复运行
     {
-        DJIMotorEnable(friction_l);
-        DJIMotorEnable(friction_r);
+        DJIMotorEnable(friction);
         DJIMotorEnable(loader);
         ui_data.shoot_mode = SHOOT_ON;
     }
@@ -185,30 +180,25 @@ void ShootTask()
         switch (shoot_cmd_recv.bullet_speed)
         {
         case SMALL_AMU_15:
-            DJIMotorSetRef(friction_l, 38000); //15000
-            DJIMotorSetRef(friction_r, 38000); //15000
+            DJIMotorSetRef(friction, 38000); //15000
             // ui_data.bullet_speed = SMALL_AMU_15;
             break;
         case SMALL_AMU_18:
-            DJIMotorSetRef(friction_l, 40000);
-            DJIMotorSetRef(friction_r, 40000);
+            DJIMotorSetRef(friction, 40000);
             // ui_data.bullet_speed = SMALL_AMU_18;
             break;
         case SMALL_AMU_30:
-            DJIMotorSetRef(friction_l, 42000);
-            DJIMotorSetRef(friction_r, 42000);
+            DJIMotorSetRef(friction, 42000);
             // ui_data.bullet_speed = SMALL_AMU_30;
             break;
         default: // 当前为了调试设定的默认值4000,因为还没有加入裁判系统无法读取弹速.
-            DJIMotorSetRef(friction_l, 15000);
-            DJIMotorSetRef(friction_r, 15000);
+            DJIMotorSetRef(friction, 15000);
             break;
         }
     }
     else // 关闭摩擦轮
     {
-        DJIMotorSetRef(friction_l, 0);
-        DJIMotorSetRef(friction_r, 0);
+        DJIMotorSetRef(friction, 0);
         ui_data.friction_mode = FRICTION_OFF;
     }
     

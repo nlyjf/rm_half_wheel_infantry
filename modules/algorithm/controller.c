@@ -274,3 +274,32 @@ float PID_increment(PIDInstance *PID, float measure, float ref)
     f_Output_Limit(PID);
     return PID->Output;
 }
+
+void PIDReset(PIDInstance *pid)
+{
+    if (!pid)
+        return;
+
+    pid->Measure = 0.0f;
+    pid->Last_Measure = 0.0f;
+    pid->Err = 0.0f;
+    pid->Err1 = 0.0f;
+    pid->Err2 = 0.0f;
+    pid->Last_Err = 0.0f;
+    pid->Last_Last_Err = 0.0f;
+    pid->Last_ITerm = 0.0f;
+
+    pid->Pout = 0.0f;
+    pid->Iout = 0.0f;
+    pid->Dout = 0.0f;
+    pid->ITerm = 0.0f;
+
+    pid->Output = 0.0f;
+    pid->Last_Output = 0.0f;
+    pid->Last_Dout = 0.0f;
+
+    pid->Ref = 0.0f;
+
+    pid->ERRORHandler.ERRORCount = 0;
+    pid->ERRORHandler.ERRORType = PID_ERROR_NONE;
+}

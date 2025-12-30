@@ -210,8 +210,15 @@ void RSMotorTask(void const *argument)
 
         LIMIT_MIN_MAX(set, RS_T_MIN, RS_T_MAX);
         tmp = float_to_uint(set, RS_T_MIN, RS_T_MAX, 12);
+
         if (motor->stop_flag == MOTOR_STOP)
+        {
+            PIDReset(&motor->motor_controller.angle_PID);
+            PIDReset(&motor->motor_controller.speed_PID);
+            PIDReset(&motor->motor_controller.current_PID);
+
             tmp = float_to_uint(0, RS_T_MIN, RS_T_MAX, 12);
+        }
             
         // 打包数据
         memset(motor_can->tx_buff, 0, 8);

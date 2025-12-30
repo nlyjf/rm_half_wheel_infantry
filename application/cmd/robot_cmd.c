@@ -245,14 +245,29 @@ static void RemoteControlSet()
         // 按照摇杆的输出大小进行角度增量,增益系数需调整
         gimbal_cmd_send.yaw += 0.001f * (float)rc_data[TEMP].rc.rocker_l_;
         gimbal_cmd_send.pitch -= 0.001f * (float)rc_data[TEMP].rc.rocker_l1;
-        if(gimbal_cmd_send.pitch>85){
-            gimbal_cmd_send.pitch=85;
-        }
-        else if (gimbal_cmd_send.pitch<35){
-            gimbal_cmd_send.pitch=35;
-        }
 
     }
+    // 左侧开关状态为[下],或视觉未识别到目标,纯遥控器拨杆控制
+    else if (switch_is_down(rc_data[TEMP].rc.switch_left))// || vision_recv_data->target_state == NO_TARGET
+    { // 按照摇杆的输出大小进行角度增量,增益系数需调整
+        robot_state = ROBOT_STOP;
+        gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
+        chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
+        shoot_cmd_send.shoot_mode = SHOOT_OFF;
+        shoot_cmd_send.friction_mode = FRICTION_OFF;
+        shoot_cmd_send.load_mode = LOAD_STOP;
+        LOGERROR("[CMD] emergency stop!");   
+    }
+    // else if (switch_is_up(rc_data[TEMP].rc.switch_left)) // 左 侧开关状态[上],
+    // {
+    //     VisionControl();
+    //     // shoot_cmd_send.friction_mode = FRICTION_ON;
+    //     // shoot_cmd_send.shoot_mode = SHOOT_ON; 
+    //     // shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+    //     // shoot_cmd_send.shoot_rate = 16;
+    //     // shoot_cmd_send.bullet_speed = 15;
+    // }
+
     //摩擦轮控制,拨轮向上打为负,向下为正
     if (rc_data[TEMP].rc.dial < -100) // 向上超过100,打开摩擦轮
     {
@@ -683,13 +698,21 @@ void RobotCMDTask()
 
     // robot_state = ROBOT_READY;
     // chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
+    
+    //pitch软件限位
+    if(gimbal_cmd_send.pitch>85){
+        gimbal_cmd_send.pitch=85;
+    }
+    else if (gimbal_cmd_send.pitch<35){
+        gimbal_cmd_send.pitch=35;
+    }
 
     //左中 遥控器控制
     if (switch_is_mid(rc_data[TEMP].rc.switch_left)) 
     {
         RemoteControlSet();
     }
-    //左上 视觉
+    //左上 键鼠控制
     else if (switch_is_up(rc_data[TEMP].rc.switch_left)) 
     {
 
@@ -705,7 +728,7 @@ void RobotCMDTask()
         // }
     }
     // 左侧开关状态为[下],(@todo或视觉未识别到目标),急停
-    else
+    else if (switch_is_down(rc_data[TEMP].rc.switch_left))
     {
         robot_state = ROBOT_STOP;
         gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
@@ -715,7 +738,7 @@ void RobotCMDTask()
         shoot_cmd_send.load_mode = LOAD_STOP;
         LOGERROR("[CMD] emergency stop!");   
     }  
-    EmergencyHandler(); // 处理模块离线和遥控器急停等紧急情况
+    // EmergencyHandler(); // 处理模块离线和遥控器急停等紧急情况
 
     // 设置视觉发送数据,还需增加加速度和角速度数据
     // VisionSetFlag(chassis_fetch_data.enemy_color,,chassis_fetch_data.bullet_speed)
