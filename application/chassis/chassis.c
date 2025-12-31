@@ -40,6 +40,7 @@ static PIDInstance chassis_pid_x, chassis_pid_y, chassis_pid_wz; // 底盘速度
 static SuperCapInstance *cap;                                       // 超级电容
 static Motor_Wheel_s *motor_wheel[2];
 static Motor_Steer_s *motor_steer[2];
+attitude_t *Chassis_IMU_data;
 static float chassis_wz_ref=0.0f; //底盘角速度目标值
 static LightGateInstance *light_gate[2];
 static Power_Sampling_Instance *power_sampling;
@@ -47,8 +48,9 @@ static float dt = 0;
 /* 用于自旋变速策略的时间变量 */
 static float t=0.3;
 static const float find_zero_speed=2500.0f;
-static const float light_gate_error[2]={-47.0f,-69.0f}; //光电门误差值，单位为度
+static const float light_gate_error[2]={-47.0f,-69.0f}; //光电门安装误差值，单位为度
 static Chassis_Velocity_s chassis_velocity;
+
 /* 私有函数计算的中介变量,设为静态避免参数传递的开销 */
 
 static void Steer_Motor_Kinematics_Nearest_Transposition();
@@ -79,8 +81,8 @@ void ChassisInit()
         .MaxOut = 5,
     };
     PID_Init_Config_s chassis_vz_pid_config = {
-        .Kp = 0.8, // 0.5
-        .Ki = 2,   // 0.1
+        .Kp = 2, // 0.5
+        .Ki = 0,   // 0.1
         .Kd = 0,
         .IntegralLimit = 3*PI,
         .MaxOut = 10*PI,
@@ -93,7 +95,7 @@ void ChassisInit()
         
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 80, // 0.4
+                .Kp = 80, 
                 .Ki = 5.0, // 0
                 .Kd = 0,
                 .IntegralLimit = 6000,
@@ -167,7 +169,7 @@ void ChassisInit()
         motor_wheel_config.can_init_config.tx_id = i + 1;
         motor_wheel_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_NORMAL;
         motor_wheel[i]->motor = LKMotorInit(&motor_wheel_config);
-        motor_wheel[i]->motor->motor_settings.motor_reverse_flag = MOTOR_DIRECTION_NORMAL; // 强制初始化
+        motor_wheel[i]->motor->motor_settings.motor_reverse_flag = MOTOR_DIRECTION_NORMAL; 
     }
     
     // referee_data = UITaskInit(&huart6,&ui_data); // 裁判系统初始化,会同时初始化UI
@@ -179,7 +181,7 @@ void ChassisInit()
             .rx_id = 0x301, // 超级电容默认发送id,注意tx和rx在其他人看来是反的
         }};
     cap = SuperCapInit(&cap_conf); // 超级电容初始化
-    
+    Chassis_IMU_data = INS_Init(); // 底盘IMU初始化
     //这里需要读取光电门
 
     // 发布订阅初始化,如果为双板,则需要can comm来传递消息
@@ -396,7 +398,8 @@ static void EstimateSpeed()
         }
         chassis_velocity.Now_chassis_vx -=tmp_velocity*arm_cos_f32(tmp_angle)/2;
         chassis_velocity.Now_chassis_vy +=tmp_velocity*arm_sin_f32(tmp_angle)/2;
-        chassis_velocity.Now_chassis_wz +=tmp_velocity*arm_sin_f32(tmp_angle)/2*arm_cos_f32(Wheel_Azimuth[i])/Wheel_To_Core_Distance[i];//由电机反馈得到的底盘数据
+        chassis_velocity.Now_chassis_wz -=Chassis_IMU_data->Gyro[2]/2;
+        // chassis_velocity.Now_chassis_wz +=tmp_velocity*arm_sin_f32(tmp_angle)/2*arm_cos_f32(Wheel_Azimuth[i])/Wheel_To_Core_Distance[i];//由电机反馈得到的底盘数据
     }
 }
 
@@ -454,7 +457,7 @@ void ChassisTask()
         break;
     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规则的变速策略
         // int get_wz =get();
-        chassis_cmd_recv.wz = 6*PI;
+        chassis_cmd_recv.wz = 3*PI;
         ui_data.chassis_mode = CHASSIS_ROTATE;
         break;
     default:
