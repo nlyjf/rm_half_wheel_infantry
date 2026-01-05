@@ -45,7 +45,7 @@ static SuperCapInstance *cap;                                       // 超级电
 static Motor_Wheel_s *motor_wheel[2];
 static Motor_Steer_s *motor_steer[2];
 attitude_t *Chassis_IMU_data;
-static float chassis_wz_ref=0.0f; //底盘角速度目标值
+static float chassis_wz_ref,chassis_vx_ref,chassis_vy_ref; //底盘角速度目标值
 static LightGateInstance *light_gate[2];
 static Power_Sampling_Instance *power_sampling;
 static float dt = 0;
@@ -427,6 +427,7 @@ static void CalcOffsetAngle()
         offset_angle = angle - YAW_ALIGN_ANGLE + 360.0f;
 #endif
 }
+static float sin_theta, cos_theta;
 /* 机器人底盘控制核心任务 */
 void ChassisTask()
 {
@@ -473,15 +474,15 @@ void ChassisTask()
         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
         break;
     case CHASSIS_FOLLOW_GIMBAL_YAW: // 跟随云台,不单独设置pid,以误差角度平方为速度输出
-        chassis_velocity.Taget_chassis_wz = 5.0f * offset_angle * abs(offset_angle);
-        if(chassis_velocity.Taget_chassis_wz>=2500)chassis_velocity.Taget_chassis_wz=2500;
-        if(chassis_velocity.Taget_chassis_wz<=-2500)chassis_velocity.Taget_chassis_wz=-2500;
+        chassis_wz_ref = 0.1f * (offset_angle-180.0f)*DEGREE_2_RAD * abs(offset_angle-180.0f)*DEGREE_2_RAD; // 180度对应最大速度5rad/s
+        if(chassis_wz_ref>3*PI)chassis_wz_ref=3*PI;
+        if(chassis_wz_ref<=-3*PI)chassis_wz_ref=-3*PI;
         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
         // wz=0;
         break;
     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规则的变速策略
         // int get_wz =get();
-        chassis_cmd_recv.wz = 3*PI;
+        chassis_wz_ref = 3*PI;
         ui_data.chassis_mode = CHASSIS_ROTATE;
         break;
     default:
@@ -494,19 +495,19 @@ void ChassisTask()
     if(chassis_cmd_recv.chassis_mode==CHASSIS_FIND_ZERO){}
     else
     {
+        EstimateSpeed();
         //有头的情况
-        static float sin_theta, cos_theta;
+
         cos_theta = arm_cos_f32(offset_angle * DEGREE_2_RAD);
         sin_theta = arm_sin_f32(offset_angle * DEGREE_2_RAD);
-        chassis_velocity.Taget_chassis_vx = +chassis_cmd_recv.vx * cos_theta + chassis_cmd_recv.vy * sin_theta;
-        chassis_velocity.Taget_chassis_vy  = -chassis_cmd_recv.vx * sin_theta + chassis_cmd_recv.vy * cos_theta;
+        chassis_vx_ref = +chassis_cmd_recv.vx * cos_theta + chassis_cmd_recv.vy * sin_theta;
+        chassis_vy_ref  = -chassis_cmd_recv.vx * sin_theta + chassis_cmd_recv.vy * cos_theta;
         //无头的情况
-        EstimateSpeed();
         // chassis_velocity.Taget_chassis_vx = chassis_cmd_recv.vx;
         // chassis_velocity.Taget_chassis_vy = chassis_cmd_recv.vy;
-        chassis_velocity.Taget_chassis_vx=PIDCalculate(&chassis_pid_x,chassis_velocity.Now_chassis_vx, chassis_cmd_recv.vx);
-        chassis_velocity.Taget_chassis_vy=PIDCalculate(&chassis_pid_y,chassis_velocity.Now_chassis_vy, chassis_cmd_recv.vy);
-        chassis_velocity.Taget_chassis_wz=PIDCalculate(&chassis_pid_wz,chassis_velocity.Now_chassis_wz, chassis_cmd_recv.wz);
+        chassis_velocity.Taget_chassis_vx=PIDCalculate(&chassis_pid_x,chassis_velocity.Now_chassis_vx, chassis_vx_ref);
+        chassis_velocity.Taget_chassis_vy=PIDCalculate(&chassis_pid_y,chassis_velocity.Now_chassis_vy, chassis_vy_ref);
+        chassis_velocity.Taget_chassis_wz=PIDCalculate(&chassis_pid_wz,chassis_velocity.Now_chassis_wz, chassis_wz_ref);
         //计算底盘输出
         Kinematics_Inverse_Calculate();
 
@@ -522,6 +523,7 @@ void ChassisTask()
         // chassis_feedback_data.rest_heat = referee_data->PowerHeatData.shooter_heat0;
     }
     CalcOffsetAngle();
+    // chassis_feedback_data.offset_angle = offset_angle;
     chassis_feedback_data.yaw_total_angle = yaw_encoder->measure.total_angle;
     // 推送反馈消息
 #ifdef ONE_BOARD
