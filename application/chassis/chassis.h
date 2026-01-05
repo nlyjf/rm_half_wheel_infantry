@@ -15,7 +15,7 @@
 #include "drv_math.h"
 #include "light_gate.h"
 #include "energy_sampling.h"
-
+#include "zf_abs_encoder.h"
 enum
 {
     left=0,

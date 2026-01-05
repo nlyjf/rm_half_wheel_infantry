@@ -85,6 +85,8 @@ void Error_Handler(void);
 #define SERVO_GPIO_Port GPIOE
 #define light_gate_l_Pin GPIO_PIN_11
 #define light_gate_l_GPIO_Port GPIOE
+#define CS1_ZF_ABS_ENCODER_Pin GPIO_PIN_12
+#define CS1_ZF_ABS_ENCODER_GPIO_Port GPIOB
 #define CS1_GYRO_Pin GPIO_PIN_0
 #define CS1_GYRO_GPIO_Port GPIOB
 

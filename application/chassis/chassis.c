@@ -23,7 +23,8 @@
 #ifdef CHASSIS_BOARD // 如果是底盘板,使用板载IMU获取底盘转动角速度
 #include "can_comm.h"
 #include "ins_task.h"
-static CANCommInstance *chasiss_can_comm; // 双板通信CAN comm
+static CANCommInstance *chassis_can_comm; // 双板通信CAN comm
+ENCODERInstance *yaw_encoder;
 attitude_t *Chassis_IMU_data;
 #endif // CHASSIS_BOARD
 #ifdef ONE_BOARD
@@ -60,12 +61,12 @@ void ChassisInit()
 {
     light_gate[left] = LightGateInit(light_gate_l_Pin);
     light_gate[right] = LightGateInit(light_gate_r_Pin);
-    Power_Sampling_Init_Config_s power_sampling_config = {
-        .can_init_config.can_handle = &hcan1,
-        .can_init_config.tx_id = POWER_REPORT_ID,
-        .can_init_config.rx_id = POWER_REPORT_ID, 
-    };
-    power_sampling = PowerSamplingInit(&power_sampling_config);
+    // Power_Sampling_Init_Config_s power_sampling_config = {
+    //     .can_init_config.can_handle = &hcan2,
+    //     .can_init_config.tx_id = POWER_REPORT_ID,
+    //     .can_init_config.rx_id = POWER_REPORT_ID, 
+    // };
+    // power_sampling = PowerSamplingInit(&power_sampling_config);
     PID_Init_Config_s chassis_vx_pid_config = {
         .Kp = 0.8,// 0.5
         .Ki = 2,   // 0.1
@@ -91,7 +92,7 @@ void ChassisInit()
     PIDInit(&chassis_pid_y , &chassis_vy_pid_config);
     PIDInit(&chassis_pid_wz, &chassis_vz_pid_config);
     Motor_Init_Config_s motor_steer_config = {
-        .can_init_config.can_handle = &hcan1,
+        .can_init_config.can_handle = &hcan2,
         
         .controller_param_init_config = {
             .angle_PID = {
@@ -131,7 +132,7 @@ void ChassisInit()
         .motor_type = M3508,
     };
     Motor_Init_Config_s motor_wheel_config = {
-        .can_init_config.can_handle = &hcan1,
+        .can_init_config.can_handle = &hcan2,
         .controller_param_init_config = {
             .speed_PID = {
                 .Kp = 1, // 4.5
@@ -171,7 +172,7 @@ void ChassisInit()
         motor_wheel[i]->motor = LKMotorInit(&motor_wheel_config);
         motor_wheel[i]->motor->motor_settings.motor_reverse_flag = MOTOR_DIRECTION_NORMAL; 
     }
-    
+    yaw_encoder = zf_abs_encoder_Init(&hspi2);
     // referee_data = UITaskInit(&huart6,&ui_data); // 裁判系统初始化,会同时初始化UI
 
     SuperCap_Init_Config_s cap_conf = {
@@ -181,7 +182,6 @@ void ChassisInit()
             .rx_id = 0x301, // 超级电容默认发送id,注意tx和rx在其他人看来是反的
         }};
     cap = SuperCapInit(&cap_conf); // 超级电容初始化
-    Chassis_IMU_data = INS_Init(); // 底盘IMU初始化
     //这里需要读取光电门
 
     // 发布订阅初始化,如果为双板,则需要can comm来传递消息
@@ -190,14 +190,14 @@ void ChassisInit()
 
     CANComm_Init_Config_s comm_conf = {
         .can_config = {
-            .can_handle = &hcan2,
+            .can_handle = &hcan1,
             .tx_id = 0x311,
             .rx_id = 0x312,
         },
         .recv_data_len = sizeof(Chassis_Ctrl_Cmd_s),
         .send_data_len = sizeof(Chassis_Upload_Data_s),
     };
-    chasiss_can_comm = CANCommInit(&comm_conf); // can comm初始化
+    chassis_can_comm = CANCommInit(&comm_conf); // can comm初始化
 #endif                                          // CHASSIS_BOARD
 #ifdef ONE_BOARD // 单板控制整车,则通过pubsub来传递消息
     chassis_sub = SubRegister("chassis_cmd", sizeof(Chassis_Ctrl_Cmd_s));
@@ -412,7 +412,7 @@ void ChassisTask()
     SubGetMessage(chassis_sub, &chassis_cmd_recv);
 #endif
 #ifdef CHASSIS_BOARD
-    chassis_cmd_recv = *(Chassis_Ctrl_Cmd_s *)CANCommGet(chasiss_can_comm);
+    chassis_cmd_recv = *(Chassis_Ctrl_Cmd_s *)CANCommGet(chassis_can_comm);
 #endif // CHASSIS_BOARD
 
     if (chassis_cmd_recv.chassis_mode == CHASSIS_ZERO_FORCE)//失能且电机找到零点
@@ -497,11 +497,13 @@ void ChassisTask()
         // chassis_feedback_data.bullet_speed = referee_data->GameRobotState.shooter_id1_17mm_speed_limit;
         // chassis_feedback_data.rest_heat = referee_data->PowerHeatData.shooter_heat0;
     }
+    zf_abs_encoder_Acquire();
+    chassis_feedback_data.yaw_total_angle = yaw_encoder->measure.total_angle;
     // 推送反馈消息
 #ifdef ONE_BOARD
     PubPushMessage(chassis_pub, (void *)&chassis_feedback_data);
 #endif
 #ifdef CHASSIS_BOARD
-    CANCommSend(chasiss_can_comm, (void *)&chassis_feedback_data);
+    CANCommSend(chassis_can_comm, (void *)&chassis_feedback_data);
 #endif // CHASSIS_BOARD
 }

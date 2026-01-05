@@ -17,8 +17,8 @@
 #include "stdint.h"
 
 /* 开发板类型定义,烧录时注意不要弄错对应功能;修改定义后需要重新编译,只能存在一个定义! */
-#define ONE_BOARD // 单板控制整车
-// #define CHASSIS_BOARD //底盘板
+// #define ONE_BOARD // 单板控制整车
+#define CHASSIS_BOARD //底盘板
 // #define GIMBAL_BOARD  //云台板
 #define POWER_PRIORITY        // 功率优先
 // #define HEALTH_PRIORITY       // 血量优先
@@ -205,10 +205,10 @@ typedef struct
     // float real_vx;
     // float real_vy;
     // float real_wz;
-
-    uint8_t rest_heat;           // 剩余枪口热量
-    Bullet_Speed_e bullet_speed; // 弹速限制
-    Enemy_Color_e enemy_color;   // 0 for blue, 1 for red
+    float yaw_total_angle; // 云台yaw电机总角度
+    // uint8_t rest_heat;           // 剩余枪口热量
+    // Bullet_Speed_e bullet_speed; // 弹速限制
+    // Enemy_Color_e enemy_color;   // 0 for blue, 1 for red
 
 } Chassis_Upload_Data_s;
 
