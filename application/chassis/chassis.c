@@ -412,7 +412,7 @@ void ChassisTask()
         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
         break;
     case CHASSIS_FOLLOW_GIMBAL_YAW: // 跟随云台,不单独设置pid,以误差角度平方为速度输出
-        chassis_velocity.Taget_chassis_wz = 5.0f * chassis_cmd_recv.offset_angle * abs(chassis_cmd_recv.offset_angle);
+        // chassis_velocity.Taget_chassis_wz = 5.0f * chassis_cmd_recv.offset_angle * abs(chassis_cmd_recv.offset_angle);
         if(chassis_velocity.Taget_chassis_wz>=2500)chassis_velocity.Taget_chassis_wz=2500;
         if(chassis_velocity.Taget_chassis_wz<=-2500)chassis_velocity.Taget_chassis_wz=-2500;
         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
@@ -430,8 +430,8 @@ void ChassisTask()
     // 根据云台和底盘的角度offset将控制量映射到底盘坐标系上
     // 底盘逆时针旋转为角度正方向;云台命令的方向以云台指向的方向为x,采用右手系(x指向正北时y在正东)
     static float sin_theta, cos_theta;
-    cos_theta = arm_cos_f32(chassis_cmd_recv.offset_angle * DEGREE_2_RAD);
-    sin_theta = arm_sin_f32(chassis_cmd_recv.offset_angle * DEGREE_2_RAD);
+    // cos_theta = arm_cos_f32(chassis_cmd_recv.offset_angle * DEGREE_2_RAD);
+    // sin_theta = arm_sin_f32(chassis_cmd_recv.offset_angle * DEGREE_2_RAD);
     chassis_velocity.Taget_chassis_vx = +chassis_cmd_recv.vx * cos_theta + chassis_cmd_recv.vy * sin_theta;
     chassis_velocity.Taget_chassis_vy = -chassis_cmd_recv.vx * sin_theta + chassis_cmd_recv.vy * cos_theta;
     //计算底盘输出
