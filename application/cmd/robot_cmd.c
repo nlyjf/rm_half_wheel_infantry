@@ -248,7 +248,7 @@ static void RemoteControlSet()
         gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
         
         gimbal_cmd_send.yaw += 0.001f * (float)rc_data[TEMP].rc.rocker_l_;
-        gimbal_cmd_send.pitch_up -= 0.001f * (float)rc_data[TEMP].rc.rocker_l1;
+        gimbal_cmd_send.pitch_up += 0.001f * (float)rc_data[TEMP].rc.rocker_l1;
     }
     // // 左侧开关状态为[下],或视觉未识别到目标,纯遥控器拨杆控制
     // else if (switch_is_down(rc_data[TEMP].rc.switch_left))// || vision_recv_data->target_state == NO_TARGET
@@ -712,18 +712,19 @@ void RobotCMDTask()
     {
         if(gimbal_cmd_send.hole_passing_mode==HOLE_PASSING_ON)
         {
-            gimbal_cmd_send.pitch_up=90;
-            gimbal_cmd_send.pitch_down=90;
+            gimbal_cmd_send.pitch_up=0;
+            gimbal_cmd_send.pitch_down=0;
         }
         else if(gimbal_cmd_send.hole_passing_mode==HOLE_PASSING_OFF)
         {
+            gimbal_cmd_send.pitch_down = 75;
             if(gimbal_cmd_send.pitch_up>100)
             {
                 gimbal_cmd_send.pitch_up=100;
             }
-            else if (gimbal_cmd_send.pitch_up<25)
+            else if (gimbal_cmd_send.pitch_up<30)
             {
-                gimbal_cmd_send.pitch_up=25;
+                gimbal_cmd_send.pitch_up=30;
             }
         }
     }
