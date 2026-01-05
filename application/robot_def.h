@@ -88,6 +88,13 @@ typedef enum
     CHASSIS_FOLLOW_GIMBAL_YAW, // 跟随模式，底盘叠加角度环控制
 } chassis_mode_e;
 
+// 过洞模式设置
+typedef enum
+{
+    HOLE_PASSING_OFF = 0,  // 不在过洞模式
+    HOLE_PASSING_ON,       // 在过洞模式
+} hole_passing_mode_e;
+
 // 云台模式设置
 typedef enum
 {
@@ -166,9 +173,12 @@ typedef struct
 typedef struct
 { // 云台角度控制
     float yaw;
-    float pitch;
+    float pitch_up;
+    float pitch_down;
     float chassis_rotate_wz;
-
+    
+    float yaw_total_angle; // 云台的绝对yaw总角度,来自底盘反馈（逐飞编码器）
+    hole_passing_mode_e hole_passing_mode;
     gimbal_mode_e gimbal_mode;
 } Gimbal_Ctrl_Cmd_s;
 
@@ -200,8 +210,8 @@ typedef struct
     // float real_vy;
     // float real_wz;
 
-    Enemy_Color_e enemy_color;   // 0 for blue, 1 for red
-
+    // Enemy_Color_e enemy_color;   // 0 for blue, 1 for red
+    float yaw_total_angle; // 云台的yaw总角度反馈(逐飞编码器)
 } Chassis_Upload_Data_s;
 
 

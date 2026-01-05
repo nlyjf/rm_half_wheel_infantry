@@ -52,7 +52,7 @@ void GimbalInit()
                 .IntegralLimit = 5.5,
                 .MaxOut = 5.5,
             },
-            .other_angle_feedback_ptr = &zf_abs_encoder->measure.total_angle,
+            .other_angle_feedback_ptr = &gimbal_cmd_recv.yaw_total_angle,
             // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
             .other_speed_feedback_ptr = &gimba_IMU_data->Gyro[2],
         },
@@ -118,7 +118,7 @@ void GimbalInit()
             .angle_PID = {
                 .Kp = 2, // 
                 .Ki = 0.25, //
-                .Kd = 0.01, //
+                .Kd = 0.15, //
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 200,
                 .MaxOut = 500,
@@ -153,10 +153,10 @@ void GimbalInit()
 
     // pitch_down_motor->pos_limit_enable = 1;
     pitch_down_motor->pos_limit_min = 10.0f; // 下限,单位度    机械限位0度
-    pitch_down_motor->pos_limit_max = 82.0f;  // 上限,单位度   机械限位92度
+    pitch_down_motor->pos_limit_max = 65.0f;  // 上限,单位度   机械限位92度 70度
     // pitch_up_motor->pos_limit_enable = 1;
     pitch_up_motor->pos_limit_min = 10.0f; // 下限,单位度    机械限位0度 
-    pitch_up_motor->pos_limit_max = 94.0f;  // 上限,单位度   机械限位104度
+    pitch_up_motor->pos_limit_max = 55.0f;  // 上限,单位度   机械限位104度  65度
 
     //vision_to_init();
     gimbal_pub = PubRegister("gimbal_feed", sizeof(Gimbal_Upload_Data_s));
@@ -175,7 +175,7 @@ void GimbalTask()
     // RSMotorEnable(yaw_motor);
     RSMotorSetRef(yaw_motor, 180);
 
-    // DMMotorEnable(pitch_down_motor);
+    DMMotorEnable(pitch_down_motor);
     // if (pitch_down_motor->measure.total_angle <= pitch_down_motor->pos_limit_min)
     // {
     //     DMMotorSetRef(pitch_down_motor, pitch_down_motor->pos_limit_min);
@@ -186,11 +186,11 @@ void GimbalTask()
     // }
     // else
     // {
-    //     DMMotorSetRef(pitch_down_motor, 50);
+    //     DMMotorSetRef(pitch_down_motor, 20);
     // }
-    DMMotorSetRef(pitch_down_motor, 35);
+    // // DMMotorSetRef(pitch_down_motor, 35);
 
-    // DMMotorEnable(pitch_up_motor);
+    DMMotorEnable(pitch_up_motor);
     // if (pitch_up_motor->measure.total_angle <= pitch_up_motor->pos_limit_min)
     // {
     //     DMMotorSetRef(pitch_up_motor, pitch_up_motor->pos_limit_min);
@@ -201,12 +201,12 @@ void GimbalTask()
     // }
     // else
     // {
-    //     DMMotorSetRef(pitch_up_motor, 50);
+    //     DMMotorSetRef(pitch_up_motor, 40);
     // }
-    DMMotorSetRef(pitch_up_motor, 20);
+    // DMMotorSetRef(pitch_up_motor, 20);
 
     // DMMotorEnable(pitch_up_motor);
-    // DMMotorSetRef(pitch_up_motor, 20);
+    // // DMMotorSetRef(pitch_up_motor, 20);
 
     // // @todo:现在已不再需要电机反馈,实际上可以始终使用IMU的姿态数据来作为云台的反馈,yaw电机的offset只是用来跟随底盘
     // // 根据控制模式进行电机反馈切换和过渡,视觉模式在robot_cmd模块就已经设置好,gimbal只看yaw_ref和pitch_ref

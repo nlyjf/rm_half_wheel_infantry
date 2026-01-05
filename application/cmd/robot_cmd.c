@@ -128,9 +128,9 @@ void RobotCMDInit()
     };
     cmd_can_comm = CANCommInit(&comm_conf);
 #endif // GIMBAL_BOARD
-    gimbal_cmd_send.pitch = 0;
-    gimbal_cmd_send.yaw = 0;
-    robot_state = ROBOT_READY; // 启动时机器人进入工作模式,后续加入所有应用初始化完成之后再进入
+    // gimbal_cmd_send.pitch_down = 75;
+    // gimbal_cmd_send.yaw = 0;
+    // robot_state = ROBOT_READY; // 启动时机器人进入工作模式,后续加入所有应用初始化完成之后再进入
 }
 
 /**
@@ -174,7 +174,7 @@ static void VisionControl()
         if(rxpack->tracking && flag_vision_ ==1){
             GetVisionData(&Vision_angle);
             gimbal_cmd_send.yaw += PIDCalculate1(&Vision_PID_yaw,Vision_angle.yaw,0);
-            gimbal_cmd_send.pitch += PIDCalculate1(&Vision_PID_pitch, Vision_angle.pitch,0) - Vision_angle.pitch * fabs(Vision_angle.pitch) * 10;
+            gimbal_cmd_send.pitch_up += PIDCalculate1(&Vision_PID_pitch, Vision_angle.pitch,0) - Vision_angle.pitch * fabs(Vision_angle.pitch) * 10;
                 if(shoot_mode_vision == 1 ){
                     shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
                     shoot_cmd_send.shoot_rate = 9;
@@ -191,11 +191,11 @@ static void VisionControl()
             else{
                 shoot_cmd_send.load_mode = LOAD_STOP;
             }
-            if(gimbal_cmd_send.pitch > 30){
-                gimbal_cmd_send.pitch = 30;
+            if(gimbal_cmd_send.pitch_up > 30){
+                gimbal_cmd_send.pitch_up = 30;
              }
-            else if (gimbal_cmd_send.pitch < -30){
-                gimbal_cmd_send.pitch = -30;
+            else if (gimbal_cmd_send.pitch_up < -30){
+                gimbal_cmd_send.pitch_up = -30;
             }
 }
 
@@ -236,34 +236,31 @@ static void RemoteControlSet()
     
 
     // 云台参数,确定云台控制数据
-    if (switch_is_mid(rc_data[TEMP].rc.switch_left)) // 左侧开关状态为[中],视觉模式
+    if (switch_is_mid(rc_data[TEMP].rc.switch_left)) // 左侧开关状态为[中],遥控器控制云台
     {
         // if(referee_data->GameRobotState.power_management_chassis_output == 0){
         //     chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
         // }
         // 待添加,视觉会发来和目标的误差,同样将其转化为total angle的增量进行控制
         // 按照摇杆的输出大小进行角度增量,增益系数需调整
+
+        //非过洞模式
+        gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
+        
         gimbal_cmd_send.yaw += 0.001f * (float)rc_data[TEMP].rc.rocker_l_;
-        gimbal_cmd_send.pitch -= 0.001f * (float)rc_data[TEMP].rc.rocker_l1;
-
+        gimbal_cmd_send.pitch_up -= 0.001f * (float)rc_data[TEMP].rc.rocker_l1;
     }
-    // 左侧开关状态为[下],或视觉未识别到目标,纯遥控器拨杆控制
-    else if (switch_is_down(rc_data[TEMP].rc.switch_left))// || vision_recv_data->target_state == NO_TARGET
-    { // 按照摇杆的输出大小进行角度增量,增益系数需调整
-        robot_state = ROBOT_STOP;
-        gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
-        chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
-        shoot_cmd_send.shoot_mode = SHOOT_OFF;
-        shoot_cmd_send.friction_mode = FRICTION_OFF;
-        shoot_cmd_send.load_mode = LOAD_STOP;
-        LOGERROR("[CMD] emergency stop!");   
-    }
-    // shoot_cmd_send.shoot_mode = SHOOT_ON; 
-    shoot_cmd_send.friction_mode = FRICTION_ON;
-    shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-    shoot_cmd_send.shoot_rate = 10;
-    shoot_cmd_send.bullet_speed = 30;
-
+    // // 左侧开关状态为[下],或视觉未识别到目标,纯遥控器拨杆控制
+    // else if (switch_is_down(rc_data[TEMP].rc.switch_left))// || vision_recv_data->target_state == NO_TARGET
+    // { // 按照摇杆的输出大小进行角度增量,增益系数需调整
+    //     robot_state = ROBOT_STOP;
+    //     gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
+    //     chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
+    //     shoot_cmd_send.shoot_mode = SHOOT_OFF;
+    //     shoot_cmd_send.friction_mode = FRICTION_OFF;
+    //     shoot_cmd_send.load_mode = LOAD_STOP;
+    //     LOGERROR("[CMD] emergency stop!");   
+    // }
     // else if (switch_is_up(rc_data[TEMP].rc.switch_left)) // 左 侧开关状态[上],
     // {
     //     VisionControl();
@@ -273,6 +270,12 @@ static void RemoteControlSet()
     //     // shoot_cmd_send.shoot_rate = 16;
     //     // shoot_cmd_send.bullet_speed = 15;
     // }
+
+    // shoot_cmd_send.shoot_mode = SHOOT_ON; 
+    // shoot_cmd_send.friction_mode = FRICTION_ON;
+    // shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+    // shoot_cmd_send.shoot_rate = 10;
+    // shoot_cmd_send.bullet_speed = 30;
 
     // //摩擦轮控制,拨轮向上打为负,向下为正
     // if (rc_data[TEMP].rc.dial < -100) // 向上超过100,打开摩擦轮
@@ -307,7 +310,7 @@ static void Imageroadcontrol()
     chassis_cmd_send.vy = -30.0f * (float)imageRoad_rc[TEMP].rc.rocker_r_; // _水平方向
     chassis_cmd_send.vx = 30.0f * (float)imageRoad_rc[TEMP].rc.rocker_r1; // 1竖直方向
     gimbal_cmd_send.yaw += 0.001f * (float)imageRoad_rc[TEMP].rc.rocker_l1;
-    gimbal_cmd_send.pitch -= 0.001f * (float)imageRoad_rc[TEMP].rc.rocker_l_;
+    gimbal_cmd_send.pitch_up -= 0.001f * (float)imageRoad_rc[TEMP].rc.rocker_l_;
     
     if(imageRoad_rc[TEMP].rc.mode_sw==0){
         gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
@@ -328,7 +331,7 @@ static void imageMouseKeyset()
     chassis_cmd_send.vy =-(imageRoad_rc[TEMP].key[KEY_PRESS].d * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].a * 3000)* chassis_cmd_send.chassis_speed_buff;
     chassis_cmd_send.vx = (imageRoad_rc[TEMP].key[KEY_PRESS].w * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].s * 3000) * chassis_cmd_send.chassis_speed_buff;
     gimbal_cmd_send.yaw += (float)imageRoad_rc[TEMP].mouse.x / 660 * 1;
-    gimbal_cmd_send.pitch -= (float)imageRoad_rc[TEMP].mouse.y / 660 * 1;
+    gimbal_cmd_send.pitch_up -= (float)imageRoad_rc[TEMP].mouse.y / 660 * 1;
     switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_Z] % 3) // Z键设置弹速
     {
     case 0:
@@ -475,7 +478,7 @@ static void MouseKeySet()
     chassis_cmd_send.vy =  -(rc_data[TEMP].key[KEY_PRESS].d * 3000 - rc_data[TEMP].key[KEY_PRESS].a * 3000)* chassis_cmd_send.chassis_speed_buff; // 系数待测
     chassis_cmd_send.vx = (rc_data[TEMP].key[KEY_PRESS].w * 3000 - rc_data[TEMP].key[KEY_PRESS].s * 3000) * chassis_cmd_send.chassis_speed_buff;
     gimbal_cmd_send.yaw += (float)rc_data[TEMP].mouse.x / 660 * 1;
-    gimbal_cmd_send.pitch += (float)rc_data[TEMP].mouse.y / 660 * 1;
+    gimbal_cmd_send.pitch_up += (float)rc_data[TEMP].mouse.y / 660 * 1;
 
     
     switch (rc_data[TEMP].key_count[KEY_PRESS][Key_Z] % 3) // Z键设置弹速
@@ -688,9 +691,10 @@ void RobotCMDTask()
 #endif // GIMBAL_BOARD
     SubGetMessage(shoot_feed_sub, &shoot_fetch_data);
     SubGetMessage(gimbal_feed_sub, &gimbal_fetch_data);
+    gimbal_cmd_send.yaw_total_angle = chassis_fetch_data.yaw_total_angle;
     // 根据gimbal的反馈值计算云台和底盘正方向的夹角,不需要传参,通过static私有变量完成
     CalcOffsetAngle();
-//    // 更新底盘和云台控制模式
+    // 更新底盘和云台控制模式
     UpdateControlMode();
     // if(imageRoad_rc[TEMP].rc.mode_sw==1 ||imageRoad_rc[TEMP].rc.mode_sw==0)
     // {
@@ -704,25 +708,35 @@ void RobotCMDTask()
 
     // robot_state = ROBOT_READY;
     // chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
-    
-    //pitch软件限位
-    if(gimbal_cmd_send.pitch>85){
-        gimbal_cmd_send.pitch=85;
+    if(gimbal_cmd_send.gimbal_mode != GIMBAL_ZERO_FORCE)
+    {
+        if(gimbal_cmd_send.hole_passing_mode==HOLE_PASSING_ON)
+        {
+            gimbal_cmd_send.pitch_up=90;
+            gimbal_cmd_send.pitch_down=90;
+        }
+        else if(gimbal_cmd_send.hole_passing_mode==HOLE_PASSING_OFF)
+        {
+            if(gimbal_cmd_send.pitch_up>100)
+            {
+                gimbal_cmd_send.pitch_up=100;
+            }
+            else if (gimbal_cmd_send.pitch_up<25)
+            {
+                gimbal_cmd_send.pitch_up=25;
+            }
+        }
     }
-    else if (gimbal_cmd_send.pitch<35){
-        gimbal_cmd_send.pitch=35;
-    }
-
     //左中 遥控器控制
     if (switch_is_mid(rc_data[TEMP].rc.switch_left)) 
     {
         RemoteControlSet();
     }
-    //左上 键鼠控制
+    //左上 过洞模式
     else if (switch_is_up(rc_data[TEMP].rc.switch_left)) 
     {
-
-        MouseKeySet();
+        gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
+        //MouseKeySet();
         //VisionControl();
         // if(Vision_angle.shoot_mode_v==1)
         // {
