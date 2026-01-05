@@ -258,6 +258,12 @@ static void RemoteControlSet()
         shoot_cmd_send.load_mode = LOAD_STOP;
         LOGERROR("[CMD] emergency stop!");   
     }
+    // shoot_cmd_send.shoot_mode = SHOOT_ON; 
+    shoot_cmd_send.friction_mode = FRICTION_ON;
+    shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+    shoot_cmd_send.shoot_rate = 10;
+    shoot_cmd_send.bullet_speed = 30;
+
     // else if (switch_is_up(rc_data[TEMP].rc.switch_left)) // 左 侧开关状态[上],
     // {
     //     VisionControl();
@@ -268,28 +274,28 @@ static void RemoteControlSet()
     //     // shoot_cmd_send.bullet_speed = 15;
     // }
 
-    //摩擦轮控制,拨轮向上打为负,向下为正
-    if (rc_data[TEMP].rc.dial < -100) // 向上超过100,打开摩擦轮
-    {
-        shoot_cmd_send.shoot_mode = SHOOT_ON;
-        shoot_cmd_send.friction_mode = FRICTION_ON;
-        shoot_cmd_send.bullet_speed = 30;
-    }
-    else
-    {
-        shoot_cmd_send.friction_mode = FRICTION_OFF;
-        shoot_cmd_send.shoot_mode = SHOOT_OFF;
-    }
-    if (rc_data[TEMP].rc.dial < -500)
-    {
-        shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-        shoot_cmd_send.shoot_rate = 15;
-    }
-    else
-    {
-        shoot_cmd_send.load_mode = LOAD_STOP;
+    // //摩擦轮控制,拨轮向上打为负,向下为正
+    // if (rc_data[TEMP].rc.dial < -100) // 向上超过100,打开摩擦轮
+    // {
+    //     shoot_cmd_send.shoot_mode = SHOOT_ON;
+    //     shoot_cmd_send.friction_mode = FRICTION_ON;
+    //     shoot_cmd_send.bullet_speed = 30;
+    // }
+    // else
+    // {
+    //     shoot_cmd_send.friction_mode = FRICTION_OFF;
+    //     shoot_cmd_send.shoot_mode = SHOOT_OFF;
+    // }
+    // if (rc_data[TEMP].rc.dial < -500)
+    // {
+    //     shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+    //     shoot_cmd_send.shoot_rate = 15;
+    // }
+    // else
+    // {
+    //     shoot_cmd_send.load_mode = LOAD_STOP;
         
-    }
+    // }
     
 
     

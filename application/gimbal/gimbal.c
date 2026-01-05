@@ -69,7 +69,7 @@ void GimbalInit()
     // 下面的PITCH,can2,dm4310p
     Motor_Init_Config_s pitch_down_config = {
         .can_init_config = {
-            .can_handle = &hcan1, //can2
+            .can_handle = &hcan2, //can2
             .tx_id = 1,
             .rx_id = 0x11,
         },
@@ -104,7 +104,7 @@ void GimbalInit()
             .feedback_reverse_flag=FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_REVERSE,  //FEEDBACK_DIRECTION_REVERSE
             .feedforward_flag = CURRENT_FEEDFORWARD,
         },
-        .motor_type = DM4310P,
+        .motor_type = DM4310,
     };
 
     // 上面的PITCH,can2,dm4310
@@ -147,16 +147,16 @@ void GimbalInit()
     };
     
     // 电机对total_angle闭环,上电时为零,会保持静止,收到遥控器数据再动
-    // yaw_motor = RSMotorInit(&yaw_config);
+    yaw_motor = RSMotorInit(&yaw_config);
     pitch_down_motor = DMMotorInit(&pitch_down_config);
     pitch_up_motor = DMMotorInit(&pitch_up_config);
 
     // pitch_down_motor->pos_limit_enable = 1;
-    pitch_down_motor->pos_limit_min = 35.0f; // 下限,单位度    机械限位0度 25度
-    pitch_down_motor->pos_limit_max = 85.0f;  // 上限,单位度   机械限位95度
+    pitch_down_motor->pos_limit_min = 10.0f; // 下限,单位度    机械限位0度
+    pitch_down_motor->pos_limit_max = 82.0f;  // 上限,单位度   机械限位92度
     // pitch_up_motor->pos_limit_enable = 1;
     pitch_up_motor->pos_limit_min = 10.0f; // 下限,单位度    机械限位0度 
-    pitch_up_motor->pos_limit_max = 100.0f;  // 上限,单位度   机械限位110度
+    pitch_up_motor->pos_limit_max = 94.0f;  // 上限,单位度   机械限位104度
 
     //vision_to_init();
     gimbal_pub = PubRegister("gimbal_feed", sizeof(Gimbal_Upload_Data_s));
@@ -172,11 +172,10 @@ void GimbalTask()
     // 更新重力补偿前馈值
     pitch_down_gravity_feedforward = 1.0f*cosf(pitch_down_motor->measure.position * DEGREE_2_RAD);
 
-    zf_abs_encoder_Acquire();
-    RSMotorEnable(yaw_motor);
+    // RSMotorEnable(yaw_motor);
     RSMotorSetRef(yaw_motor, 180);
 
-    DMMotorEnable(pitch_down_motor);
+    // DMMotorEnable(pitch_down_motor);
     // if (pitch_down_motor->measure.total_angle <= pitch_down_motor->pos_limit_min)
     // {
     //     DMMotorSetRef(pitch_down_motor, pitch_down_motor->pos_limit_min);
@@ -191,7 +190,7 @@ void GimbalTask()
     // }
     DMMotorSetRef(pitch_down_motor, 35);
 
-    DMMotorEnable(pitch_up_motor);
+    // DMMotorEnable(pitch_up_motor);
     // if (pitch_up_motor->measure.total_angle <= pitch_up_motor->pos_limit_min)
     // {
     //     DMMotorSetRef(pitch_up_motor, pitch_up_motor->pos_limit_min);

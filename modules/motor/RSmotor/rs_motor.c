@@ -131,11 +131,11 @@ RSMotorInstance *RSMotorInit(Motor_Init_Config_s *config)
     };
     instance->daemon = DaemonRegister(&conf);
 
-    RSMotorEnable(instance);
+    // RSMotorEnable(instance);
     RSMotorSetMode(RS_CMD_MOTOR_MODE, instance);
     DWT_Delay(0.1);
-    RSMotorCaliEncoder(instance); // 将当前编码器位置作为零位
-    DWT_Delay(0.1);
+    // RSMotorCaliEncoder(instance); // 将当前编码器位置作为零位
+    // DWT_Delay(0.1);
 
     // 初始化完成后加入实例数组
     rs_motor_instance[idx++] = instance;

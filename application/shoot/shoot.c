@@ -27,10 +27,11 @@ float j= 0;
 void ShootInit()
 {
 
-    // 左摩擦轮
+    // 摩擦轮
     Motor_Init_Config_s friction_config = {
         .can_init_config = {
             .can_handle = &hcan2,
+            .tx_id = 7,
         },
         .controller_param_init_config = {
             .speed_PID = {
@@ -47,7 +48,7 @@ void ShootInit()
                 .Kd = 0,
                 .Improve = PID_Integral_Limit,
                 .IntegralLimit = 10000,
-                .MaxOut = 15000,
+                .MaxOut = 4096,//15000
             },
         },
         .controller_setting_init_config = {
@@ -59,7 +60,6 @@ void ShootInit()
             .motor_reverse_flag = MOTOR_DIRECTION_REVERSE,
         },
         .motor_type = M3508};
-    friction_config.can_init_config.tx_id = 3;
 
     friction = DJIMotorInit(&friction_config);
 
@@ -67,7 +67,7 @@ void ShootInit()
     Motor_Init_Config_s loader_config = {
         .can_init_config = {
             .can_handle = &hcan1,
-            .tx_id = 7,
+            .tx_id = 3,
         },
         .controller_param_init_config = {
             .angle_PID = {
@@ -78,9 +78,9 @@ void ShootInit()
                 .MaxOut = 200,
             },
             .speed_PID = {
-                .Kp = 100, // 10
-                .Ki = 100, // 1  20
-                .Kd =0.05,
+                .Kp = 10, // 100
+                .Ki = 0, // 100
+                .Kd = 0, //0.05
                 .Improve = PID_Integral_Limit,
                 .IntegralLimit = 30000,
                 .MaxOut = 30000,
@@ -90,8 +90,8 @@ void ShootInit()
                 .Ki = 0.1, // 0.1  0.5
                 .Kd = 0,
                 .Improve = PID_Integral_Limit,
-                .IntegralLimit = 15000,
-                .MaxOut = 15000,
+                .IntegralLimit = 10000,//15000
+                .MaxOut = 10000,//15000
             },
         },
         .controller_setting_init_config = {
@@ -158,14 +158,14 @@ void ShootTask()
     // 连发模式,对速度闭环,射频后续修改为可变,目前固定为1Hz
     case LOAD_BURSTFIRE:
         DJIMotorOuterLoop(loader, SPEED_LOOP);
-        DJIMotorSetRef(loader, shoot_cmd_recv.shoot_rate * 360 * REDUCTION_RATIO_LOADER / 8);
+        DJIMotorSetRef(loader, -shoot_cmd_recv.shoot_rate * 360 * REDUCTION_RATIO_LOADER / 12);
         // x颗/秒换算成速度: 已知一圈的载弹量,由此计算出1s需要转的角度,注意换算角速度(DJIMotor的速度单位是angle per second)
         break;
     // 拨盘反转,对速度闭环,后续增加卡弹检测(通过裁判系统剩余热量反馈和电机电流)
     // 也有可能需要从switch-case中独立出来
         case LOAD_REVERSE:
         DJIMotorOuterLoop(loader, SPEED_LOOP);
-        DJIMotorSetRef(loader, -shoot_cmd_recv.shoot_rate * 360 * REDUCTION_RATIO_LOADER / 8);
+        DJIMotorSetRef(loader, -shoot_cmd_recv.shoot_rate * 360 * REDUCTION_RATIO_LOADER / 12);
         break;
     default:
         while (1)
@@ -180,7 +180,7 @@ void ShootTask()
         switch (shoot_cmd_recv.bullet_speed)
         {
         case SMALL_AMU_15:
-            DJIMotorSetRef(friction, 38000); //15000
+            DJIMotorSetRef(friction, 38000); 
             // ui_data.bullet_speed = SMALL_AMU_15;
             break;
         case SMALL_AMU_18:
@@ -188,11 +188,11 @@ void ShootTask()
             // ui_data.bullet_speed = SMALL_AMU_18;
             break;
         case SMALL_AMU_30:
-            DJIMotorSetRef(friction, 42000);
+            DJIMotorSetRef(friction, 45000);//42000
             // ui_data.bullet_speed = SMALL_AMU_30;
             break;
         default: // 当前为了调试设定的默认值4000,因为还没有加入裁判系统无法读取弹速.
-            DJIMotorSetRef(friction, 15000);
+            DJIMotorSetRef(friction, 20000);
             break;
         }
     }
