@@ -52,7 +52,7 @@ static float dt = 0;
 /* 用于自旋变速策略的时间变量 */
 static float t=0.3;
 static const float find_zero_speed=2500.0f;
-static const float light_gate_error[2]={-47.0f,-69.0f}; //光电门安装误差值，单位为度
+static const float light_gate_error[2]={-51.58f,-72.2f}; //光电门安装误差值，单位为度-51.58f,-72.2f
 static Chassis_Velocity_s chassis_velocity;
 
 /* 私有函数计算的中介变量,设为静态避免参数传递的开销 */
@@ -99,7 +99,7 @@ void ChassisInit()
         
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 80, 
+                .Kp = 120, 
                 .Ki = 5.0, // 0
                 .Kd = 0,
                 .IntegralLimit = 6000,
@@ -107,10 +107,10 @@ void ChassisInit()
                 .MaxOut = 16384,
             },
             .speed_PID = {
-                .Kp = 6, 
-                .Ki = 2,   // 0
+                .Kp = 20, 
+                .Ki = 5,   // 0
                 .Kd = 0,  // 0
-                .IntegralLimit = 0,
+                .IntegralLimit = 4000,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .MaxOut = 5000,
             },
@@ -288,7 +288,7 @@ static void SteerAngleFeedUpdate()
  */
 static void Kinematics_Inverse_Calculate()
 {
-    if(chassis_cmd_recv.vx==0&&chassis_cmd_recv.vy==0&&chassis_cmd_recv.wz==0)
+    if(chassis_cmd_recv.vx==0&&chassis_cmd_recv.vy==0&&chassis_wz_ref==0)
     {
         chassis_velocity.Taget_chassis_vx=0.0f;
         chassis_velocity.Taget_chassis_vy=0.0f;
@@ -474,7 +474,7 @@ void ChassisTask()
         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
         break;
     case CHASSIS_FOLLOW_GIMBAL_YAW: // 跟随云台,不单独设置pid,以误差角度平方为速度输出
-        chassis_wz_ref = 0.1f * (offset_angle-180.0f)*DEGREE_2_RAD * abs(offset_angle-180.0f)*DEGREE_2_RAD; // 180度对应最大速度5rad/s
+        chassis_wz_ref = 0.1f * (offset_angle-180.0f)*DEGREE_2_RAD * abs(offset_angle-180.0f)*DEGREE_2_RAD;
         if(chassis_wz_ref>3*PI)chassis_wz_ref=3*PI;
         if(chassis_wz_ref<=-3*PI)chassis_wz_ref=-3*PI;
         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
