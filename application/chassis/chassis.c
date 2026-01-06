@@ -514,7 +514,6 @@ void ChassisTask()
         // 根据裁判系统的反馈数据和电容数据对输出限幅并设定闭环参考值
         LimitChassisOutput();
         // PowerSamplingTask(power_sampling);
-        // EstimateSpeed();
         // // 获取裁判系统数据   建议将裁判系统与底盘分离，所以此处数据应使用消息中心发送
         // // 我方颜色id小于7是红色,大于7是蓝色,注意这里发送的是对方的颜色, 0:blue , 1:red
         // chassis_feedback_data.enemy_color = referee_data->GameRobotState.robot_id > 7 ? 1 : 0;
