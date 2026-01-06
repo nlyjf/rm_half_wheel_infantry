@@ -231,9 +231,8 @@ static void RemoteControlSet()
     }
 
     // 底盘参数,目前没有加入小陀螺(调试似乎暂时没有必要),系数需要调整
-    chassis_cmd_send.vy = 0.01f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
-    chassis_cmd_send.vx = 0.01f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
-    chassis_cmd_send.wz = 0;
+    chassis_cmd_send.vy = 0.005f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
+    chassis_cmd_send.vx = 0.005f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
 
     // 云台参数,确定云台控制数据
     if (switch_is_mid(rc_data[TEMP].rc.switch_left)) // 左侧开关状态为[中],遥控器控制云台

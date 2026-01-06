@@ -182,7 +182,9 @@ void RSMotorTask(void const *argument)
                 pid_measure = *motor->motor_controller.other_angle_feedback_ptr;
             else
                 pid_measure = measure->position;
-            // measure单位是rad
+            if(setting->feedback_reverse_flag == FEEDBACK_DIRECTION_REVERSE)  //角度反馈取反！！！
+                pid_measure *= -1;
+            // measure单位是°
             pid_ref = PIDCalculate(&motor->motor_controller.angle_PID, pid_measure, pid_ref);
         }
 
@@ -194,9 +196,9 @@ void RSMotorTask(void const *argument)
             if (setting->speed_feedback_source == OTHER_FEED)
                 pid_measure = *motor->motor_controller.other_speed_feedback_ptr;
             else
-                pid_measure = measure->velocity;
-            // measure单位是rad / s
-            pid_ref = PIDCalculate(&motor->motor_controller.speed_PID, pid_measure , pid_ref);
+                pid_measure = measure->velocity;  
+            // measure单位是 °/ s
+            pid_ref = PIDCalculate(&motor->motor_controller.speed_PID, pid_measure, pid_ref);
         }
 
         if (setting->feedforward_flag & CURRENT_FEEDFORWARD)

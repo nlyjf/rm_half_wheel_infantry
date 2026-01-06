@@ -41,7 +41,7 @@ typedef struct
     uint8_t id;                 //电机id
     float last_position;
     float position;            //单圈角度 单位度
-    float velocity;            //角速度   单位rad/s
+    float velocity;            //角速度   单位°/s
     float torque;
     float temperature;
 

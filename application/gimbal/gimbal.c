@@ -20,7 +20,6 @@ static Gimbal_Upload_Data_s gimbal_feedback_data; // 回传给cmd的云台状态
 static Gimbal_Ctrl_Cmd_s gimbal_cmd_recv;         // 来自cmd的控制信息
 
 static BMI088Instance *bmi088; // 云台IMU
-
 static float pitch_down_gravity_feedforward; // 用于存储重力补偿前馈值
 void GimbalInit()
 {   
@@ -41,26 +40,27 @@ void GimbalInit()
                 .Kd = 0.01,  
                 .DeadBand = 0.1,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-                .IntegralLimit = 10000,
-                .MaxOut = 15000,
+                .IntegralLimit = 100,
+                .MaxOut = 500,
             },
             .speed_PID = {
-                .Kp = 0.01,  // 
+                .Kp = 0.03,  // 0.01
                 .Ki = 0, // 
-                .Kd = 0,
+                .Kd = 0.00001,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 5.5,
                 .MaxOut = 5.5,
             },
-            .other_angle_feedback_ptr = &gimbal_cmd_recv.yaw_total_angle,
+            .other_angle_feedback_ptr = &gimba_IMU_data->YawTotalAngle,//c板yaw逆时针为正//&gimbal_cmd_recv.yaw_total_angle
             // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
-            .other_speed_feedback_ptr = &gimba_IMU_data->Gyro[2],
+            // .other_speed_feedback_ptr = &gimba_IMU_data->Gyro[2], //c板yaw角速度单位为rad/s
         },
         .controller_setting_init_config = {
-            .angle_feedback_source = MOTOR_FEED,//OTHER_FEED
-            .speed_feedback_source = MOTOR_FEED,//OTHER_FEED
+            .angle_feedback_source = OTHER_FEED,//OTHER_FEED
+            .speed_feedback_source = MOTOR_FEED,//OTHER_FEED 
             .outer_loop_type = ANGLE_LOOP, //ANGLE_LOOP
             .close_loop_type = SPEED_LOOP | ANGLE_LOOP, //SPEED_LOOP | ANGLE_LOOP
+            .feedback_reverse_flag = FEEDBACK_DIRECTION_REVERSE, //角度反馈取反！！！
             .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_REVERSE 修改
         },
         .motor_type = RS05,
@@ -153,10 +153,10 @@ void GimbalInit()
 
     // pitch_down_motor->pos_limit_enable = 1;
     pitch_down_motor->pos_limit_min = 10.0f; // 下限,单位度    机械限位0度
-    pitch_down_motor->pos_limit_max = 65.0f;  // 上限,单位度   机械限位92度 70度
+    pitch_down_motor->pos_limit_max = 65.0f;  // 上限,单位度   机械限位81度 
     // pitch_up_motor->pos_limit_enable = 1;
     pitch_up_motor->pos_limit_min = 10.0f; // 下限,单位度    机械限位0度 
-    pitch_up_motor->pos_limit_max = 55.0f;  // 上限,单位度   机械限位104度  65度
+    pitch_up_motor->pos_limit_max = 55.0f;  // 上限,单位度   机械限位104度  29度
 
     //vision_to_init();
     gimbal_pub = PubRegister("gimbal_feed", sizeof(Gimbal_Upload_Data_s));
@@ -220,18 +220,18 @@ void GimbalTask()
         break;
     // 使用陀螺仪的反馈,底盘根据yaw电机的offset跟随云台或视觉模式采用
     case GIMBAL_GYRO_MODE: // 后续只保留此模式
-        // RSMotorEnable(yaw_motor);
+        RSMotorEnable(yaw_motor);
         DMMotorEnable(pitch_down_motor);
         DMMotorEnable(pitch_up_motor);
         // DJIMotorChangeFeed(yaw_motor, ANGLE_LOOP, OTHER_FEED);
         // DJIMotorChangeFeed(yaw_motor, SPEED_LOOP, OTHER_FEED);
-        RSMotorSetRef(yaw_motor, gimbal_cmd_recv.yaw); // yaw和pitch会在robot_cmd中处理好多圈和单圈
+        RSMotorSetRef(yaw_motor, gimbal_cmd_recv.yaw);
         DMMotorSetRef(pitch_down_motor, gimbal_cmd_recv.pitch_down);
         DMMotorSetRef(pitch_up_motor, gimbal_cmd_recv.pitch_up);
         break;
     // 云台自由模式,使用编码器反馈,底盘和云台分离,仅云台旋转,一般用于调整云台姿态(英雄吊射等)/能量机关
     case GIMBAL_FREE_MODE: // 后续删除,或加入云台追地盘的跟随模式(响应速度更快)
-        // RSMotorEnable(yaw_motor);
+        RSMotorEnable(yaw_motor);
         DMMotorEnable(pitch_down_motor);
         DMMotorEnable(pitch_up_motor);
         // DJIMotorChangeFeed(yaw_motor, ANGLE_LOOP, OTHER_FEED);
