@@ -16,5 +16,7 @@
         "stm32f4xx_hal.h": "c",
         "gpio.h": "c",
         "energy_sampling.h": "c"
-    }, 
+    },
+    "cortex-debug.variableUseNaturalFormat": true,
+    
 }

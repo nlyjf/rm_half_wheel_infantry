@@ -51,7 +51,7 @@ static Power_Sampling_Instance *power_sampling;
 static float dt = 0;
 /* 用于自旋变速策略的时间变量 */
 static float t=0.3;
-static const float find_zero_speed=2500.0f;
+static const float find_zero_speed=3500.0f;
 static const float light_gate_error[2]={-51.58f,-72.2f}; //光电门安装误差值，单位为度-51.58f,-72.2f
 static Chassis_Velocity_s chassis_velocity;
 
@@ -71,15 +71,15 @@ void ChassisInit()
     // };
     // power_sampling = PowerSamplingInit(&power_sampling_config);
     PID_Init_Config_s chassis_vx_pid_config = {
-        .Kp = 0.8,// 0.5
-        .Ki = 2,   // 0.1
+        .Kp = 1,// 0.5
+        .Ki = 0,   // 0.1
         .Kd = 0,
         .IntegralLimit = 0.5,
         .MaxOut = 5,
     };
     PID_Init_Config_s chassis_vy_pid_config = {
-        .Kp = 0.8, // 0.5
-        .Ki = 2,   // 0.1
+        .Kp = 1, // 0.5
+        .Ki = 0,   // 0.1
         .Kd = 0,
         .IntegralLimit = 0.5,
         .MaxOut = 5,
@@ -96,11 +96,10 @@ void ChassisInit()
     PIDInit(&chassis_pid_wz, &chassis_vz_pid_config);
     Motor_Init_Config_s motor_steer_config = {
         .can_init_config.can_handle = &hcan2,
-        
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 120, 
-                .Ki = 5.0, // 0
+                .Kp = 100, 
+                .Ki = 0.0, // 0
                 .Kd = 0,
                 .IntegralLimit = 6000,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
@@ -108,11 +107,11 @@ void ChassisInit()
             },
             .speed_PID = {
                 .Kp = 20, 
-                .Ki = 5,   // 0
+                .Ki = 1,   // 0
                 .Kd = 0,  // 0
                 .IntegralLimit = 4000,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-                .MaxOut = 5000,
+                .MaxOut = 10000,
             },
             .current_PID = {
                 .Kp = 0.5, // 0.4
@@ -138,8 +137,8 @@ void ChassisInit()
         .can_init_config.can_handle = &hcan2,
         .controller_param_init_config = {
             .speed_PID = {
-                .Kp = 1, // 4.5
-                .Ki = 0, // 0
+                .Kp = 2, // 4.5
+                .Ki = 0.1, // 0
                 .Kd = 0, // 0
                 .IntegralLimit = 700,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
@@ -283,12 +282,12 @@ static void SteerAngleFeedUpdate()
 
 
 /**
- * @brief 计算每个电机的输出,底盘逆解,统一认为舵向电机逆时针旋转时角度增加(但由于反转，所以反馈是反的)
+ * @brief 计算每个电机的输出,底盘逆解,统一认为舵向电机逆时针旋转时角度增加(但由于反转，反馈虽然是符合坐标系的，电机反转，这里要取反)
  *        用宏进行预替换减小开销,运动解算具体过程参考教程
  */
 static void Kinematics_Inverse_Calculate()
 {
-    if(chassis_cmd_recv.vx==0&&chassis_cmd_recv.vy==0&&chassis_wz_ref==0)
+    if(chassis_cmd_recv.vx==0&&chassis_cmd_recv.vy==0&&fabs(chassis_wz_ref)<=1e-1)
     {
         chassis_velocity.Taget_chassis_vx=0.0f;
         chassis_velocity.Taget_chassis_vy=0.0f;
@@ -305,7 +304,7 @@ static void Kinematics_Inverse_Calculate()
         tmp_velocity_y=(chassis_velocity.Taget_chassis_vy + Wheel_To_Core_Distance[i] * chassis_velocity.Taget_chassis_wz*arm_cos_f32(Wheel_Azimuth[i]));
         tmp_velocity_x=chassis_velocity.Taget_chassis_vx;
         arm_sqrt_f32( tmp_velocity_x*tmp_velocity_x+tmp_velocity_y*tmp_velocity_y, &tmp_velocity_modulus);    
-        motor_wheel[i]->Target_Wheel_Omega = tmp_velocity_modulus / RADIUS_WHEEL*1000.0f*RAD_2_DEGREE;//单位为国际单位制，rad/s
+        motor_wheel[i]->Target_Wheel_Omega = tmp_velocity_modulus / RADIUS_WHEEL*1000.0f*RAD_2_DEGREE;//单位为度/s
         if (tmp_velocity_modulus == 0.0f)
         {
             // 排除除零问题
@@ -413,11 +412,11 @@ static void CalcOffsetAngle()
     angle = yaw_encoder->measure.angle; // 从云台获取的当前yaw电机单圈角度
 #if YAW_ECD_GREATER_THAN_2048                               // 如果大于180度
     if (angle > YAW_ALIGN_ANGLE && angle <= 180.0f + YAW_ALIGN_ANGLE)
-        offset_angle = angle - YAW_ALIGN_ANGLE;
+        offset_angle = -angle + YAW_ALIGN_ANGLE;
     else if (angle > 180.0f + YAW_ALIGN_ANGLE)
-        offset_angle = angle - YAW_ALIGN_ANGLE - 360.0f;
+        offset_angle = -angle + YAW_ALIGN_ANGLE + 360.0f;
     else
-        offset_angle = angle - YAW_ALIGN_ANGLE;
+        offset_angle = -angle + YAW_ALIGN_ANGLE;
 #else // 小于180度
     if (angle > YAW_ALIGN_ANGLE)
         offset_angle = angle - YAW_ALIGN_ANGLE;
@@ -474,7 +473,7 @@ void ChassisTask()
         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
         break;
     case CHASSIS_FOLLOW_GIMBAL_YAW: // 跟随云台,不单独设置pid,以误差角度平方为速度输出
-        chassis_wz_ref = 0.1f * (offset_angle-180.0f)*DEGREE_2_RAD * abs(offset_angle-180.0f)*DEGREE_2_RAD;
+        chassis_wz_ref = 1.0f * (offset_angle-180.0f)*DEGREE_2_RAD * fabs(offset_angle-180.0f)*DEGREE_2_RAD;
         if(chassis_wz_ref>3*PI)chassis_wz_ref=3*PI;
         if(chassis_wz_ref<=-3*PI)chassis_wz_ref=-3*PI;
         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
@@ -497,7 +496,7 @@ void ChassisTask()
     {
         EstimateSpeed();
         //有头的情况
-
+        float sin_theta, cos_theta;
         cos_theta = arm_cos_f32(offset_angle * DEGREE_2_RAD);
         sin_theta = arm_sin_f32(offset_angle * DEGREE_2_RAD);
         chassis_vx_ref = +chassis_cmd_recv.vx * cos_theta + chassis_cmd_recv.vy * sin_theta;
@@ -505,9 +504,14 @@ void ChassisTask()
         //无头的情况
         // chassis_velocity.Taget_chassis_vx = chassis_cmd_recv.vx;
         // chassis_velocity.Taget_chassis_vy = chassis_cmd_recv.vy;
-        chassis_velocity.Taget_chassis_vx=PIDCalculate(&chassis_pid_x,chassis_velocity.Now_chassis_vx, chassis_vx_ref);
-        chassis_velocity.Taget_chassis_vy=PIDCalculate(&chassis_pid_y,chassis_velocity.Now_chassis_vy, chassis_vy_ref);
-        chassis_velocity.Taget_chassis_wz=PIDCalculate(&chassis_pid_wz,chassis_velocity.Now_chassis_wz, chassis_wz_ref);
+        //无正解参与
+        chassis_velocity.Taget_chassis_vx=chassis_vx_ref;
+        chassis_velocity.Taget_chassis_vy=chassis_vy_ref;
+        chassis_velocity.Taget_chassis_wz=chassis_wz_ref;
+        //有正解参与
+        // chassis_velocity.Taget_chassis_vx=PIDCalculate(&chassis_pid_x,chassis_velocity.Now_chassis_vx, chassis_vx_ref);
+        // chassis_velocity.Taget_chassis_vy=PIDCalculate(&chassis_pid_y,chassis_velocity.Now_chassis_vy, chassis_vy_ref);
+        // chassis_velocity.Taget_chassis_wz=PIDCalculate(&chassis_pid_wz,chassis_velocity.Now_chassis_wz, chassis_wz_ref);
         //计算底盘输出
         Kinematics_Inverse_Calculate();
 
