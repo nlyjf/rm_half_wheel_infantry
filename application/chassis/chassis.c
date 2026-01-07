@@ -44,6 +44,8 @@ static PIDInstance chassis_pid_x, chassis_pid_y, chassis_pid_wz; // 底盘速度
 static SuperCapInstance *cap;                                       // 超级电容
 static Motor_Wheel_s *motor_wheel[2];
 static Motor_Steer_s *motor_steer[2];
+static float ref;
+static float measure;
 attitude_t *Chassis_IMU_data;
 static float chassis_wz_ref,chassis_vx_ref,chassis_vy_ref; //底盘角速度目标值
 static LightGateInstance *light_gate[2];
@@ -98,7 +100,7 @@ void ChassisInit()
         .can_init_config.can_handle = &hcan2,
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 100, 
+                .Kp = 120, 
                 .Ki = 0.0, // 0
                 .Kd = 0,
                 .IntegralLimit = 6000,
@@ -106,18 +108,18 @@ void ChassisInit()
                 .MaxOut = 16384,
             },
             .speed_PID = {
-                .Kp = 20, 
+                .Kp = 5, 
                 .Ki = 1,   // 0
-                .Kd = 0,  // 0
-                .IntegralLimit = 4000,
+                .Kd = 0.0,  // 0
+                .IntegralLimit = 2000,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-                .MaxOut = 10000,
+                .MaxOut = 7600,
             },
             .current_PID = {
-                .Kp = 0.5, // 0.4
-                .Ki = 0.1,   // 0
-                .Kd = 0,
-                .IntegralLimit = 0,
+                .Kp = 1.8, // 0.4
+                .Ki = 0.2,   // 0
+                .Kd = 0.00001,
+                .IntegralLimit = 1000,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .MaxOut = 16384,
             },
@@ -428,6 +430,8 @@ static void CalcOffsetAngle()
 }
 static float sin_theta, cos_theta;
 /* 机器人底盘控制核心任务 */
+//&motor_steer[left] ->motor.motor_controller.speed_PID.Output=0x2000930c
+//&motor_steer[left] ->motor.measure.real_current=0x20009200
 void ChassisTask()
 {
     // 后续增加没收到消息的处理(双板的情况)
@@ -473,7 +477,7 @@ void ChassisTask()
         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
         break;
     case CHASSIS_FOLLOW_GIMBAL_YAW: // 跟随云台,不单独设置pid,以误差角度平方为速度输出
-        chassis_wz_ref = 1.0f * (offset_angle-180.0f)*DEGREE_2_RAD * fabs(offset_angle-180.0f)*DEGREE_2_RAD;
+        chassis_wz_ref = -6.0f * (offset_angle-180.0f)*DEGREE_2_RAD * fabs(offset_angle-180.0f)*DEGREE_2_RAD;
         if(chassis_wz_ref>3*PI)chassis_wz_ref=3*PI;
         if(chassis_wz_ref<=-3*PI)chassis_wz_ref=-3*PI;
         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
@@ -514,7 +518,8 @@ void ChassisTask()
         // chassis_velocity.Taget_chassis_wz=PIDCalculate(&chassis_pid_wz,chassis_velocity.Now_chassis_wz, chassis_wz_ref);
         //计算底盘输出
         Kinematics_Inverse_Calculate();
-
+        ref=motor_steer[left]->Target_Steer_Angle;
+        measure=-motor_steer[left]->Now_Total_Steer_Angle;
         // 根据裁判系统的反馈数据和电容数据对输出限幅并设定闭环参考值
         LimitChassisOutput();
         // PowerSamplingTask(power_sampling);
