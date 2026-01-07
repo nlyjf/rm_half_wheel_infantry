@@ -40,8 +40,8 @@ void GimbalInit()
                 .Kd = 0.01,  
                 .DeadBand = 0.1,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-                .IntegralLimit = 100,
-                .MaxOut = 500,
+                .IntegralLimit = 200,
+                .MaxOut = 700,
             },
             .speed_PID = {
                 .Kp = 0.03,  // 0.01
@@ -153,10 +153,10 @@ void GimbalInit()
 
     // pitch_down_motor->pos_limit_enable = 1;
     pitch_down_motor->pos_limit_min = 10.0f; // 下限,单位度    机械限位0度
-    pitch_down_motor->pos_limit_max = 65.0f;  // 上限,单位度   机械限位81度 
+    pitch_down_motor->pos_limit_max = 66.0f;  // 上限,单位度   机械限位70度 
     // pitch_up_motor->pos_limit_enable = 1;
     pitch_up_motor->pos_limit_min = 10.0f; // 下限,单位度    机械限位0度 
-    pitch_up_motor->pos_limit_max = 55.0f;  // 上限,单位度   机械限位104度  29度
+    pitch_up_motor->pos_limit_max = 55.0f;  // 上限,单位度   机械限位104度  30度
 
     //vision_to_init();
     gimbal_pub = PubRegister("gimbal_feed", sizeof(Gimbal_Upload_Data_s));
