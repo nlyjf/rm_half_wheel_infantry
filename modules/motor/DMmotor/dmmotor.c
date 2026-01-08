@@ -76,8 +76,8 @@ static void DMMotorLostCallback(void *motor_ptr)
 {
     DMMotorInstance *motor = (DMMotorInstance *)motor_ptr;
     LOGWARNING("[dm_motor] motor %d lost\n", motor->motor_can_instace->tx_id);
-    // if (++motor->lost_cnt % 10 != 0)
-    //     DMMotorSetMode(DM_CMD_MOTOR_MODE, motor); // 尝试重新让电机进入控制模式
+    if (++motor->lost_cnt % 10 != 0)
+        DMMotorSetMode(DM_CMD_MOTOR_MODE, motor); // 尝试重新让电机进入控制模式
 }
 void DMMotorCaliEncoder(DMMotorInstance *motor)
 {

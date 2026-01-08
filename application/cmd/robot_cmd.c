@@ -219,13 +219,13 @@ static void RemoteControlSet()
     //***************************************************************************
     //                上一个遥控器右侧拨杆上下颠倒
     //********************************************************************************
-    else if (switch_is_down(rc_data[TEMP].rc.switch_right)) // 右侧开关状态[下],底盘和云台分离,底盘保持不转动
+    else if (switch_is_up(rc_data[TEMP].rc.switch_right)) // 右侧开关状态[下],底盘和云台分离,底盘保持不转动
     {
         chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
         gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
     }
-    else if (switch_is_up(rc_data[TEMP].rc.switch_right)) // 右侧开关状态[上],底盘和云台分离,云台保持不转动
+    else if (switch_is_down(rc_data[TEMP].rc.switch_right)) // 右侧开关状态[上],底盘和云台分离,云台保持不转动
     {
          chassis_cmd_send.chassis_mode = CHASSIS_ROTATE;
          gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
@@ -233,8 +233,8 @@ static void RemoteControlSet()
     }
 
     // 底盘参数,目前没有加入小陀螺(调试似乎暂时没有必要),系数需要调整
-    chassis_cmd_send.vy = 0.005f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
-    chassis_cmd_send.vx = 0.005f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
+    chassis_cmd_send.vy = 0.003f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
+    chassis_cmd_send.vx = 0.003f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
 
     // 云台参数,确定云台控制数据
     if (switch_is_mid(rc_data[TEMP].rc.switch_left)) // 左侧开关状态为[中],遥控器控制云台
@@ -248,7 +248,7 @@ static void RemoteControlSet()
         //非过洞模式
         gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
         
-        gimbal_cmd_send.yaw += 0.001f * (float)rc_data[TEMP].rc.rocker_l_;
+        gimbal_cmd_send.yaw -= 0.001f * (float)rc_data[TEMP].rc.rocker_l_;
         gimbal_cmd_send.pitch_up += 0.001f * (float)rc_data[TEMP].rc.rocker_l1;
     }
     // // 左侧开关状态为[下],或视觉未识别到目标,纯遥控器拨杆控制
@@ -276,7 +276,7 @@ static void RemoteControlSet()
     // shoot_cmd_send.friction_mode = FRICTION_ON;
     // shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
     // shoot_cmd_send.shoot_rate = 10;
-    // shoot_cmd_send.bullet_speed = 30;
+    // shoot_cmd_send.bullet_speed = 18;
 
     // //摩擦轮控制,拨轮向上打为负,向下为正
     // if (rc_data[TEMP].rc.dial < -100) // 向上超过100,打开摩擦轮
@@ -720,17 +720,18 @@ void RobotCMDTask()
         {
             if(!first_non_hole_passing_set)
             {
-                gimbal_cmd_send.pitch_up = 70;
+                gimbal_cmd_send.pitch_up = 77;
                 first_non_hole_passing_set = 1;
+                DWT_Delay(0.001f);
             }
-            gimbal_cmd_send.pitch_down = 67;
+            gimbal_cmd_send.pitch_down = 77;
             if(gimbal_cmd_send.pitch_up>100)
             {
                 gimbal_cmd_send.pitch_up=100;
             }
-            else if (gimbal_cmd_send.pitch_up<35)
+            else if (gimbal_cmd_send.pitch_up<45)
             {
-                gimbal_cmd_send.pitch_up=35;
+                gimbal_cmd_send.pitch_up=45;
             }
         }
     }
@@ -742,16 +743,29 @@ void RobotCMDTask()
     //左上 过洞模式
     else if (switch_is_up(rc_data[TEMP].rc.switch_left)) 
     {
+        // //小陀螺
+        //  chassis_cmd_send.chassis_mode = CHASSIS_ROTATE;
+        //  gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
+        //  ui_data.chassis_mode = CHASSIS_ROTATE;
         //跟随模式
         chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
         gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
         chassis_cmd_send.vy = 0.005f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
         chassis_cmd_send.vx = 0.005f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
+        gimbal_cmd_send.yaw -= 0.001f * (float)rc_data[TEMP].rc.rocker_l_;
         if(switch_is_mid(rc_data[TEMP].rc.switch_right))   //右侧开关拨中，过洞模式
         {
             gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
         };
+        // if(switch_is_down(rc_data[TEMP].rc.switch_right))  //右侧开关拨上，打弹
+        // {
+        //     shoot_cmd_send.shoot_mode = SHOOT_ON; 
+        //     shoot_cmd_send.friction_mode = FRICTION_ON;
+        //     shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+        //     shoot_cmd_send.shoot_rate = 3;
+        //     shoot_cmd_send.bullet_speed = 18;            
+        // }
         //MouseKeySet();
         //VisionControl();
         // if(Vision_angle.shoot_mode_v==1)
@@ -766,6 +780,7 @@ void RobotCMDTask()
     // 左侧开关状态为[下],(@todo或视觉未识别到目标),急停
     else if (switch_is_down(rc_data[TEMP].rc.switch_left))
     {
+        first_non_hole_passing_set = 0; // 重置标志，方便下次退出过洞时预置俯仰角
         robot_state = ROBOT_STOP;
         gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
         chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
