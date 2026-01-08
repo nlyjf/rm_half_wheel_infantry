@@ -73,21 +73,21 @@ void ChassisInit()
     // };
     // power_sampling = PowerSamplingInit(&power_sampling_config);
     PID_Init_Config_s chassis_vx_pid_config = {
-        .Kp = 0.7,// 0.5
-        .Ki = 0.2,   // 0.1
+        .Kp = 0.2,// 0.5
+        .Ki = 0,   // 0.1
         .Kd = 0,
         .IntegralLimit = 4,
         .MaxOut = 10,
     };
     PID_Init_Config_s chassis_vy_pid_config = {
-        .Kp = 0.7, // 0.5
-        .Ki = 0.2,   // 0.1
+        .Kp = 0.2, // 0.5
+        .Ki = 0,   // 0.1
         .Kd = 0,
         .IntegralLimit = 4,
         .MaxOut = 10,
     };
     PID_Init_Config_s chassis_vz_pid_config = {
-        .Kp = 0.7, // 0.5
+        .Kp = 0.2, // 0.5
         .Ki = 0,   // 0.1
         .Kd = 0,
         .IntegralLimit = 3*PI,
@@ -100,8 +100,8 @@ void ChassisInit()
         .can_init_config.can_handle = &hcan2,
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 120, 
-                .Ki = 0.0, // 0
+                .Kp = 80, 
+                .Ki = 2.0, // 0
                 .Kd = 0,
                 .IntegralLimit = 6000,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
@@ -139,19 +139,19 @@ void ChassisInit()
         .can_init_config.can_handle = &hcan2,
         .controller_param_init_config = {
             .speed_PID = {
-                .Kp = 2.5, // 4.5
-                .Ki = 0, // 0
+                .Kp = 2.2, // 4.5
+                .Ki = 1.2, // 0
                 .Kd = 0, // 0
-                .IntegralLimit = 700,
-                .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-                .MaxOut = 4000,
+                .IntegralLimit = 2000,
+                .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement|PID_OutputFilter,
+                .MaxOut = 8000,
             },
             .current_PID = {
                 .Kp = 1.8, // 0.4
-                .Ki = 0, // 0
+                .Ki = 0.2, // 0
                 .Kd = 0,
-                .IntegralLimit = 0,
-                .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
+                .IntegralLimit = 2000,
+                .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement| PID_OutputFilter,
                 .MaxOut = 10000,
             },
         },
@@ -477,7 +477,7 @@ void ChassisTask()
         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
         break;
     case CHASSIS_FOLLOW_GIMBAL_YAW: // 跟随云台,不单独设置pid,以误差角度平方为速度输出
-        chassis_wz_ref = -6.0f * (offset_angle-180.0f)*DEGREE_2_RAD * fabs(offset_angle-180.0f)*DEGREE_2_RAD;
+        chassis_wz_ref = -10.0f * (offset_angle-180.0f)*DEGREE_2_RAD;
         if(chassis_wz_ref>3*PI)chassis_wz_ref=3*PI;
         if(chassis_wz_ref<=-3*PI)chassis_wz_ref=-3*PI;
         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
@@ -485,7 +485,7 @@ void ChassisTask()
         break;
     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规则的变速策略
         // int get_wz =get();
-        chassis_wz_ref = 5.0f*PI;
+        chassis_wz_ref = 2.0f*PI;
         ui_data.chassis_mode = CHASSIS_ROTATE;
         break;
     default:
@@ -509,17 +509,17 @@ void ChassisTask()
         // chassis_velocity.Taget_chassis_vx = chassis_cmd_recv.vx;
         // chassis_velocity.Taget_chassis_vy = chassis_cmd_recv.vy;
         //无正解参与
-        // chassis_velocity.Taget_chassis_vx=chassis_vx_ref;
-        // chassis_velocity.Taget_chassis_vy=chassis_vy_ref;
-        // chassis_velocity.Taget_chassis_wz=chassis_wz_ref;
+        chassis_velocity.Taget_chassis_vx=chassis_vx_ref;
+        chassis_velocity.Taget_chassis_vy=chassis_vy_ref;
+        chassis_velocity.Taget_chassis_wz=chassis_wz_ref;
         //有正解参与
-        chassis_velocity.Taget_chassis_vx=PIDCalculate(&chassis_pid_x,chassis_velocity.Now_chassis_vx, chassis_vx_ref);
-        chassis_velocity.Taget_chassis_vy=PIDCalculate(&chassis_pid_y,chassis_velocity.Now_chassis_vy, chassis_vy_ref);
-        chassis_velocity.Taget_chassis_wz=PIDCalculate(&chassis_pid_wz,chassis_velocity.Now_chassis_wz, chassis_wz_ref);
+        // chassis_velocity.Taget_chassis_vx=PIDCalculate(&chassis_pid_x,chassis_velocity.Now_chassis_vx, chassis_vx_ref);
+        // chassis_velocity.Taget_chassis_vy=PIDCalculate(&chassis_pid_y,chassis_velocity.Now_chassis_vy, chassis_vy_ref);
+        // chassis_velocity.Taget_chassis_wz=PIDCalculate(&chassis_pid_wz,chassis_velocity.Now_chassis_wz, chassis_wz_ref);
         //计算底盘输出
         Kinematics_Inverse_Calculate();
-        ref=100*chassis_vy_ref;
-        measure=100*chassis_velocity.Now_chassis_vy;
+        ref=motor_steer[left]->Target_Steer_Angle;
+        measure=motor_steer[left]->Now_Total_Steer_Angle;
         // 根据裁判系统的反馈数据和电容数据对输出限幅并设定闭环参考值
         LimitChassisOutput();
         // PowerSamplingTask(power_sampling);
