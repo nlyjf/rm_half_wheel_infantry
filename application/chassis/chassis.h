@@ -21,19 +21,7 @@ enum
     left=0,
     right=1,
 };
-// 功率
-float Now_Motor_Power = 0.0f;
-// 舵向电机功率
-float Now_Steer_Motor_Power = 0.0f;
-// 轮向电机功率
-float Now_Wheel_Motor_Power = 0.0f;
-// 底盘相对Odom角度
-float Angle_Pitch = 0.0f;
-float Angle_Roll = 0.0f;
-// 斜坡法向量在底盘方向向量
-float Slope_Direction_X = 0.0f;
-float Slope_Direction_Y = 0.0f;
-float Slope_Direction_Z = 1.0f;
+
 typedef struct
 {
     LKMotorInstance *motor;    //目前轮向电机我们只选了翎控

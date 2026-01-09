@@ -33,6 +33,19 @@ attitude_t *Chassis_IMU_data;
 static Publisher_t *chassis_pub;                    // 用于发布底盘的数据
 static Subscriber_t *chassis_sub;                   // 用于订阅底盘的控制命令
 #endif                                              // !ONE_BOARD
+// 功率
+static float Now_Motor_Power = 0.0f;
+// 舵向电机功率
+static float Now_Steer_Motor_Power = 0.0f;
+// 轮向电机功率
+static float Now_Wheel_Motor_Power = 0.0f;
+// 底盘相对Odom角度
+static float Angle_Pitch = 0.0f;
+static float Angle_Roll = 0.0f;
+// 斜坡法向量在底盘方向向量
+static float Slope_Direction_X = 0.0f;
+static float Slope_Direction_Y = 0.0f;
+static float Slope_Direction_Z = 1.0f;
 static float offset_angle;
 static Chassis_Ctrl_Cmd_s chassis_cmd_recv;         // 底盘接收到的控制命令
 static Chassis_Upload_Data_s chassis_feedback_data; // 底盘回传的反馈数据
