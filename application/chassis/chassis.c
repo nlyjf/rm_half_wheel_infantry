@@ -45,13 +45,6 @@ static SuperCapInstance *cap;                                       // 超级电
 static Motor_Wheel_s *motor_wheel[2];
 static Motor_Steer_s *motor_steer[2];
 static float ref,measure;//调试用的变量
-// 底盘相对Odom角度
-float Angle_Pitch = 0.0f;
-float Angle_Roll = 0.0f;
-// 斜坡法向量在底盘方向向量
-float Slope_Direction_X = 0.0f;
-float Slope_Direction_Y = 0.0f;
-float Slope_Direction_Z = 1.0f;
 attitude_t *Chassis_IMU_data;
 static float chassis_wz_ref,chassis_vx_ref,chassis_vy_ref; //底盘角速度目标值
 static LightGateInstance *light_gate[2];
@@ -427,7 +420,16 @@ static void EstimateSpeed()
     Slope_Direction_X = arm_sin_f32(pitch) * arm_cos_f32(roll);
     Slope_Direction_Y = -arm_sin_f32(roll);
     Slope_Direction_Z = arm_cos_f32(pitch) * arm_cos_f32(roll);
-    //todo:计算功率值
+    //计算功率值
+    Now_Motor_Power = 0.0f;
+    Now_Steer_Motor_Power = 0.0f;
+    Now_Wheel_Motor_Power = 0.0f;
+    for (int i = 0; i < 2; i++)
+    {
+        Now_Motor_Power += motor_steer[i]->Now_Power + motor_wheel[i]->Now_Power;
+        Now_Steer_Motor_Power += motor_steer[i]->Now_Power;
+        Now_Wheel_Motor_Power += motor_wheel[i]->Now_Power;
+    }
 }
 static void CalcOffsetAngle()
 {

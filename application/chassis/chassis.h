@@ -21,11 +21,24 @@ enum
     left=0,
     right=1,
 };
+// 功率
+float Now_Motor_Power = 0.0f;
+// 舵向电机功率
+float Now_Steer_Motor_Power = 0.0f;
+// 轮向电机功率
+float Now_Wheel_Motor_Power = 0.0f;
+// 底盘相对Odom角度
+float Angle_Pitch = 0.0f;
+float Angle_Roll = 0.0f;
+// 斜坡法向量在底盘方向向量
+float Slope_Direction_X = 0.0f;
+float Slope_Direction_Y = 0.0f;
+float Slope_Direction_Z = 1.0f;
 typedef struct
 {
     LKMotorInstance *motor;    //目前轮向电机我们只选了翎控
     float Target_Wheel_Omega;  //目标轮向电机的角速度
-
+    float Now_Power;           //当前轮的功率
 } Motor_Wheel_s;        //轮向电机类
 typedef struct
 {
@@ -37,6 +50,7 @@ typedef struct
     float Now_Total_Steer_Rad;        //当前舵的总弧度
     float Now_Single_Steer_Angle;     //当前舵的单圈角度
     float Now_Single_Steer_Rad;       //当前舵的单圈弧度
+    float Now_Power;                 //当前舵的功率
     uint8_t find_zero_flag;     //是否已经找到零点,初始为0，校准完成为1
 } Motor_Steer_s;        //舵向电机类
 typedef struct
