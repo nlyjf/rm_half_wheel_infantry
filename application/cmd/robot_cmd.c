@@ -747,25 +747,29 @@ void RobotCMDTask()
         //  chassis_cmd_send.chassis_mode = CHASSIS_ROTATE;
         //  gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
         //  ui_data.chassis_mode = CHASSIS_ROTATE;
-        //跟随模式
-        chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
-        gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
-        ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+        // //跟随模式
+        // chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+        // gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
+        // ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+        //自由模式
+        chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
+        gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
+        ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
         chassis_cmd_send.vy = 0.005f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
         chassis_cmd_send.vx = 0.005f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
         gimbal_cmd_send.yaw -= 0.001f * (float)rc_data[TEMP].rc.rocker_l_;
-        if(switch_is_mid(rc_data[TEMP].rc.switch_right))   //右侧开关拨中，过洞模式
-        {
-            gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
-        };
-        // if(switch_is_down(rc_data[TEMP].rc.switch_right))  //右侧开关拨上，打弹
+        // if(switch_is_mid(rc_data[TEMP].rc.switch_right))   //右侧开关拨中，过洞模式
         // {
-        //     shoot_cmd_send.shoot_mode = SHOOT_ON; 
-        //     shoot_cmd_send.friction_mode = FRICTION_ON;
-        //     shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-        //     shoot_cmd_send.shoot_rate = 3;
-        //     shoot_cmd_send.bullet_speed = 18;            
-        // }
+        //     gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
+        // };
+        if(switch_is_up(rc_data[TEMP].rc.switch_right))  //右侧开关拨上，打弹
+        {
+            shoot_cmd_send.shoot_mode = SHOOT_ON; 
+            shoot_cmd_send.friction_mode = FRICTION_ON;
+            shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+            shoot_cmd_send.shoot_rate = 3;
+            shoot_cmd_send.bullet_speed = 18;            
+        }
         //MouseKeySet();
         //VisionControl();
         // if(Vision_angle.shoot_mode_v==1)

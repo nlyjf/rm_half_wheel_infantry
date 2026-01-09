@@ -11,7 +11,7 @@
 static DJIMotorInstance *friction; // 摩擦轮电机
 static DJIMotorInstance *loader; // 拨盘电机
 // static servo_instance *lid; 需要增加弹舱盖
-
+static float ref,measure;
 static Publisher_t *shoot_pub;
 static Shoot_Ctrl_Cmd_s shoot_cmd_recv; // 来自cmd的发射控制信息
 static Subscriber_t *shoot_sub;
@@ -35,20 +35,20 @@ void ShootInit()
         },
         .controller_param_init_config = {
             .speed_PID = {
-                .Kp = 30, // 20
-                .Ki = 1, // 1  2
-                .Kd = 0,
+                .Kp = 1, // 30
+                .Ki = 1,  // 1 
+                .Kd = 0, //0.1
                 .Improve = PID_Integral_Limit,
                 .IntegralLimit = 10000,
                 .MaxOut = 15000,
             },
             .current_PID = {
-                .Kp = 0.5, // 0.7
-                .Ki = 0.1, // 0.1
+                .Kp = 1, // 0.7
+                .Ki = 0.4, // 0.1
                 .Kd = 0,
                 .Improve = PID_Integral_Limit,
                 .IntegralLimit = 10000,
-                .MaxOut = 4096,//15000
+                .MaxOut = 15000,//15000
             },
         },
         .controller_setting_init_config = {
@@ -80,7 +80,7 @@ void ShootInit()
             .speed_PID = {
                 .Kp = 10, // 100
                 .Ki = 0, // 100
-                .Kd = 0, //0.05
+                .Kd = 0.001, //0.05
                 .Improve = PID_Integral_Limit,
                 .IntegralLimit = 30000,
                 .MaxOut = 30000,
@@ -171,7 +171,7 @@ void ShootTask()
         while (1)
             ; // 未知模式,停止运行,检查指针越界,内存溢出等问题
     }
-
+    
     // 确定是否开启摩擦轮,后续可能修改为键鼠模式下始终开启摩擦轮(上场时建议一直开启)
     if (shoot_cmd_recv.friction_mode == FRICTION_ON)
     {
@@ -201,7 +201,8 @@ void ShootTask()
         DJIMotorSetRef(friction, 0);
         ui_data.friction_mode = FRICTION_OFF;
     }
-    
+    ref=friction->motor_controller.speed_PID.Ref;
+    measure=(float)friction->measure.speed_aps;
     // 反馈数据,后续可能增加应用离线监测以及卡弹反馈
     PubPushMessage(shoot_pub, (void *)&shoot_feedback_data);
 }
