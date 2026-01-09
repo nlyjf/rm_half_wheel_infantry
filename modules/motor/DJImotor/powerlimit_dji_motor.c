@@ -226,7 +226,7 @@ void PowerLimitDJIMotorOuterLoop(PowerLimitDJIMotorInstance *motor, Closeloop_Ty
 {
     motor->motor_settings.outer_loop_type = outer_loop;
 }
-Power_Limit_Control(PowerLimitDJIMotorInstance *motor)
+void Power_Limit_Control(PowerLimitDJIMotorInstance *motor,float ref)
 {
     // 若功率为正则考虑功率控制限制
     if (motor->Power_Estimate > 0.0f)
@@ -248,7 +248,7 @@ Power_Limit_Control(PowerLimitDJIMotorInstance *motor)
             if (delta < 0.0f)
             {
                 // 无解
-                motor->motor_controller.current_PID.Ref = 0.0f;
+                ref = 0.0f;
             }
             else
             {
@@ -260,24 +260,24 @@ Power_Limit_Control(PowerLimitDJIMotorInstance *motor)
                 // 两个潜在的可行电流值, 取绝对值最小的那个
                 if ((result_1 > 0.0f && result_2 < 0.0f) || (result_1 < 0.0f && result_2 > 0.0f))
                 {
-                    if ((motor->motor_controller.current_PID.Ref > 0.0f && result_1 > 0.0f) || (motor->motor_controller.current_PID.Ref < 0.0f && result_1 < 0.0f))
+                    if ((ref > 0.0f && result_1 > 0.0f) || (ref < 0.0f && result_1 < 0.0f))
                     {
-                        motor->motor_controller.current_PID.Ref = result_1;
+                        ref = result_1;
                     }
                     else
                     {
-                        motor->motor_controller.current_PID.Ref = result_2;
+                        ref = result_2;
                     }
                 }
                 else
                 {
                     if (Math_Abs(result_1) < Math_Abs(result_2))
                     {
-                        motor->motor_controller.current_PID.Ref = result_1;
+                        ref = result_1;
                     }
                     else
                     {
-                        motor->motor_controller.current_PID.Ref = result_2;
+                        ref = result_2;
                     }
                 }
             }
@@ -344,6 +344,7 @@ void DJIMotorControl()
             pid_ref += *motor_controller->current_feedforward_ptr;
         if (motor_setting->close_loop_type & CURRENT_LOOP)
         {
+            Power_Limit_Control(motor,pid_ref);
             pid_ref = PIDCalculate(&motor_controller->current_PID, measure->real_current, pid_ref);
         }
 
