@@ -44,8 +44,14 @@ static PIDInstance chassis_pid_x, chassis_pid_y, chassis_pid_wz; // 底盘速度
 static SuperCapInstance *cap;                                       // 超级电容
 static Motor_Wheel_s *motor_wheel[2];
 static Motor_Steer_s *motor_steer[2];
-static float ref;
-static float measure;
+static float ref,measure;//调试用的变量
+// 底盘相对Odom角度
+float Angle_Pitch = 0.0f;
+float Angle_Roll = 0.0f;
+// 斜坡法向量在底盘方向向量
+float Slope_Direction_X = 0.0f;
+float Slope_Direction_Y = 0.0f;
+float Slope_Direction_Z = 1.0f;
 attitude_t *Chassis_IMU_data;
 static float chassis_wz_ref,chassis_vx_ref,chassis_vy_ref; //底盘角速度目标值
 static LightGateInstance *light_gate[2];
@@ -372,7 +378,7 @@ static void LimitChassisOutput()
 /**
  * @brief 根据每个轮子的速度反馈,计算底盘的实际运动速度,逆运动解算
  *        对于双板的情况,考虑增加来自底盘板IMU的数据
- *@todo 目前解算有问题，待修改
+ *
  */
 static void EstimateSpeed()
 {
@@ -406,6 +412,22 @@ static void EstimateSpeed()
         chassis_velocity.Now_chassis_wz -=Chassis_IMU_data->Gyro[2]/2;
         // chassis_velocity.Now_chassis_wz +=tmp_velocity*arm_sin_f32(tmp_angle)/2*arm_cos_f32(Wheel_Azimuth[i])/Wheel_To_Core_Distance[i];//由电机反馈得到的底盘数据
     }
+    float pitch=-Chassis_IMU_data->Pitch*DEGREE_2_RAD;
+    float roll=-Chassis_IMU_data->Roll*DEGREE_2_RAD;
+    if(isnan(pitch)||isnan(roll))
+    {
+        Angle_Pitch=0.0f;
+        Angle_Roll=0.0f;
+    }
+    else
+    {
+        Angle_Pitch=pitch;
+        Angle_Roll=roll;
+    }
+    Slope_Direction_X = arm_sin_f32(pitch) * arm_cos_f32(roll);
+    Slope_Direction_Y = -arm_sin_f32(roll);
+    Slope_Direction_Z = arm_cos_f32(pitch) * arm_cos_f32(roll);
+    //todo:计算功率值
 }
 static void CalcOffsetAngle()
 {
