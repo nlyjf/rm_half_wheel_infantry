@@ -2,7 +2,7 @@
 #define CHASSIS_H
 #include "LK_motor.h"
 #include "robot_def.h"
-#include "dji_motor.h"
+#include "powerlimit_dji_motor.h"
 #include "super_cap.h"
 #include "message_center.h"
 #include "referee_task.h"
@@ -30,7 +30,7 @@ typedef struct
 } Motor_Wheel_s;        //轮向电机类
 typedef struct
 {
-    DJIMotorInstance *motor;    //目前舵向电机我们只选了DJI电机
+    PowerLimitDJIMotorInstance *motor;    //目前舵向电机我们只选了DJI电机
     float zero_angle;           //零点角度
     float Target_Steer_Angle;   //目标舵的角度
     float Target_Steer_Rad;     //目标舵的弧度

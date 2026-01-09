@@ -179,7 +179,7 @@ void ChassisInit()
         motor_steer[i] = (Motor_Steer_s *)malloc(sizeof(Motor_Steer_s));
         motor_steer_config.can_init_config.tx_id = i + 1;
         motor_steer_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE;
-        motor_steer[i]->motor = DJIMotorInit(&motor_steer_config);
+        motor_steer[i]->motor = PowerLimitDJIMotorInit(&motor_steer_config);
         motor_steer[i]->motor->motor_controller.other_angle_feedback_ptr=&(motor_steer[i]->Now_Total_Steer_Angle);
         motor_steer[i]->find_zero_flag = 0;
         motor_wheel[i] = (Motor_Wheel_s *)malloc(sizeof(Motor_Wheel_s));
