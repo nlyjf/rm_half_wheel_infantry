@@ -477,9 +477,23 @@ void ChassisTask()
         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
         break;
     case CHASSIS_FOLLOW_GIMBAL_YAW: // 跟随云台,不单独设置pid,以误差角度平方为速度输出
-        chassis_wz_ref = -10.0f * (offset_angle-180.0f)*DEGREE_2_RAD;
-        if(chassis_wz_ref>3*PI)chassis_wz_ref=3*PI;
-        if(chassis_wz_ref<=-3*PI)chassis_wz_ref=-3*PI;
+        // 目标为 180°，将误差归一化到 [-180°, 180°]，实现就近转向
+        float err_deg = offset_angle - 180.0f;
+        while (err_deg > 180.0f)  err_deg -= 360.0f;
+        while (err_deg < -180.0f) err_deg += 360.0f;
+
+        float err_rad = err_deg * DEGREE_2_RAD;
+
+        // 小误差死区，避免抖动
+        if (fabsf(err_rad) < 0.02f) err_rad = 0.0f;
+
+        const float k = 10.0f;
+        chassis_wz_ref = -k * err_rad;  // 保持原符号约定
+
+        // 速度限幅
+        if (chassis_wz_ref >  3*PI) chassis_wz_ref =  3*PI;
+        if (chassis_wz_ref < -3*PI) chassis_wz_ref = -3*PI;
+
         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
         // wz=0;
         break;
