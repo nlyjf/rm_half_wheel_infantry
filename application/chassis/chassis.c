@@ -100,7 +100,7 @@ void ChassisInit()
         .can_init_config.can_handle = &hcan2,
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 80, 
+                .Kp = 120, 
                 .Ki = 2.0, // 0
                 .Kd = 0,
                 .IntegralLimit = 6000,
@@ -182,8 +182,8 @@ void ChassisInit()
     SuperCap_Init_Config_s cap_conf = {
         .can_config = {
             .can_handle = &hcan2,
-            .tx_id = 0x302, // 超级电容默认接收id
-            .rx_id = 0x301, // 超级电容默认发送id,注意tx和rx在其他人看来是反的
+            .tx_id = 0x52, // 超级电容默认接收id
+            .rx_id = 0x52, // 超级电容默认发送id,注意tx和rx在其他人看来是反的
         }};
     cap = SuperCapInit(&cap_conf); // 超级电容初始化
     //这里需要读取光电门
@@ -469,15 +469,20 @@ void ChassisTask()
     // 根据控制模式设定旋转速度
     switch (chassis_cmd_recv.chassis_mode)
     {
+        case CHASSIS_ZERO_FORCE:
+        cap->cap_msg_tx.enableDCDC=0;
+        break;
     case CHASSIS_FIND_ZERO:// 寻找零点
           SteerFindZero();
         break;
     case CHASSIS_NO_FOLLOW: // 底盘不旋转,但维持全向机动,一般用于调整云台姿态
          chassis_wz_ref= 0;
+         cap->cap_msg_tx.enableDCDC=1;
         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
         break;
     case CHASSIS_FOLLOW_GIMBAL_YAW: // 跟随云台,不单独设置pid,以误差角度平方为速度输出
         // 目标为 180°，将误差归一化到 [-180°, 180°]，实现就近转向
+        cap->cap_msg_tx.enableDCDC=1;
         float err_deg = offset_angle - 180.0f;
         while (err_deg > 180.0f)  err_deg -= 360.0f;
         while (err_deg < -180.0f) err_deg += 360.0f;
@@ -499,7 +504,8 @@ void ChassisTask()
         break;
     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规则的变速策略
         // int get_wz =get();
-        chassis_wz_ref = 2.0f*PI;
+        cap->cap_msg_tx.enableDCDC=1;
+        chassis_wz_ref = 4.0f*PI;
         ui_data.chassis_mode = CHASSIS_ROTATE;
         break;
     default:
@@ -545,6 +551,11 @@ void ChassisTask()
         // chassis_feedback_data.rest_heat = referee_data->PowerHeatData.shooter_heat0;
     }
     CalcOffsetAngle();
+    cap->cap_msg_tx.refereePowerLimit=40; // 设置底盘功率限制为40W
+    cap->cap_msg_tx.useNewFeedbackMessage=1;
+    SuperCapSend(cap);
+    ref = motor_steer[left]->Target_Steer_Angle;
+    measure = motor_steer[left]->Now_Total_Steer_Angle;
     // chassis_feedback_data.offset_angle = offset_angle;
     chassis_feedback_data.yaw_total_angle = yaw_encoder->measure.total_angle;
     // 推送反馈消息
