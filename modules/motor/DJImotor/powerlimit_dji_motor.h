@@ -149,4 +149,5 @@ float PowerLimitDJIMotorGetPowerEstimate(PowerLimitDJIMotorInstance *motor);
  * 
  */
 void PowerLimitDJIMotorSetPowerFactor(PowerLimitDJIMotorInstance *motor, float factor);
+float PowerLimitDJIMotorPowerCalculate(PowerLimitDJIMotorInstance *motor,float Current);
 #endif // !DJI_MOTOR_H

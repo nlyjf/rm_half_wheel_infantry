@@ -73,7 +73,7 @@ static float dt = 0;
 
 /* 用于自旋变速策略的时间变量 */
 static float t=0.3;
-static const float find_zero_speed=3500.0f;
+static const float find_zero_speed=-3500.0f;
 static const float light_gate_error[2]={-51.58f,-72.2f}; //光电门安装误差值，单位为度-51.58f,-72.2f
 static Chassis_Velocity_s chassis_velocity;
 
@@ -186,7 +186,7 @@ void ChassisInit()
     {
         motor_steer[i] = (Motor_Steer_s *)malloc(sizeof(Motor_Steer_s));
         motor_steer_config.can_init_config.tx_id = i + 1;
-        motor_steer_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_REVERSE;
+        motor_steer_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_NORMAL;
         motor_steer[i]->motor = PowerLimitDJIMotorInit(&motor_steer_config);
         motor_steer[i]->motor->motor_controller.other_angle_feedback_ptr=&(motor_steer[i]->Now_Total_Steer_Angle);
         motor_steer[i]->find_zero_flag = 0;
@@ -626,7 +626,7 @@ void ChassisTask()
         // chassis_feedback_data.rest_heat = referee_data->PowerHeatData.shooter_heat0;
     }
     CalcOffsetAngle();
-    ref=
+    ref=motor_steer[left]->motor->Power_Estimate+motor_steer[right]->motor->Power_Estimate;;
     // chassis_feedback_data.offset_angle = offset_angle;
     chassis_feedback_data.yaw_total_angle = yaw_encoder->measure.total_angle;
     // 推送反馈消息
