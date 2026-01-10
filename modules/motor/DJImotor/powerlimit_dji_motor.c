@@ -132,7 +132,7 @@ static void DecodePowerLimitDJIMotor(CANInstance *_instance)
     // _instance指针指向的id是对应电机instance的地址,通过强制转换为电机instance的指针,再通过->运算符访问电机的成员motor_measure,最后取地址获得指针
     uint8_t *rxbuff = _instance->rx_buff;
     PowerLimitDJIMotorInstance *motor = (PowerLimitDJIMotorInstance *)_instance->id;
-    DJI_Motor_Measure_s *measure = &motor->measure; // measure要多次使用,保存指针减小访存开销
+    PowerLimitDJI_Motor_Measure_s *measure = &motor->measure; // measure要多次使用,保存指针减小访存开销
 
     DaemonReload(motor->daemon);
     motor->dt = DWT_GetDeltaT(&motor->feed_cnt);
@@ -296,6 +296,10 @@ void PowerLimitDJIMotorSetRef(PowerLimitDJIMotorInstance *motor, float ref)
 {
     motor->motor_controller.pid_ref = ref;
 }
+void PowerLimitDJIMotorSetPowerFactor(PowerLimitDJIMotorInstance *motor, float factor)
+{
+    motor->Power_Factor = factor;
+}
 /*
 * 电机功率计算公式:
 * P = K_0 * I * ω + K_1 * ω^2 + K_2 * I^2 + A
@@ -327,7 +331,7 @@ void PowerLimitDJIMotorControl()
     PowerLimitDJIMotorInstance *motor;
     Motor_Control_Setting_s *motor_setting; // 电机控制参数
     Motor_Controller_s *motor_controller;   // 电机控制器
-    DJI_Motor_Measure_s *measure;           // 电机测量值
+    PowerLimitDJI_Motor_Measure_s *measure;           // 电机测量值
     float pid_measure, pid_ref;             // 电机PID测量值和设定值
 
     // 遍历所有电机实例,进行串级PID的计算并设置发送报文的值

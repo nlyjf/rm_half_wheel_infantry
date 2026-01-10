@@ -33,12 +33,18 @@ attitude_t *Chassis_IMU_data;
 static Publisher_t *chassis_pub;                    // 用于发布底盘的数据
 static Subscriber_t *chassis_sub;                   // 用于订阅底盘的控制命令
 #endif                                              // !ONE_BOARD
-// 功率
-static float Now_Motor_Power = 0.0f;
+//@todo 目前实现太抽象了，后续增加底盘类来管理这些变量
+static power_level_e Power_Limit_Max=POWER_LEVEL_1;
 // 舵向电机功率
 static float Now_Steer_Motor_Power = 0.0f;
 // 轮向电机功率
 static float Now_Wheel_Motor_Power = 0.0f;
+// 舵向电机功率因数
+static float Steer_Factor = 0.0f;
+// 轮向电机功率因数
+static float Wheel_Factor = 0.0f;
+// 功率
+static float Now_Motor_Power = 0.0f;
 // 底盘相对Odom角度
 static float Angle_Pitch = 0.0f;
 static float Angle_Roll = 0.0f;
@@ -46,6 +52,8 @@ static float Angle_Roll = 0.0f;
 static float Slope_Direction_X = 0.0f;
 static float Slope_Direction_Y = 0.0f;
 static float Slope_Direction_Z = 1.0f;
+static PIDInstance chassis_pid_x, chassis_pid_y, chassis_pid_wz; // 底盘速度环PID
+//一直到这感觉都能封装成底盘类
 static float offset_angle;
 static Chassis_Ctrl_Cmd_s chassis_cmd_recv;         // 底盘接收到的控制命令
 static Chassis_Upload_Data_s chassis_feedback_data; // 底盘回传的反馈数据
@@ -53,7 +61,6 @@ static const float Wheel_To_Core_Distance[2]={L_CENTER,R_CENTER};
 static const float Wheel_Azimuth[2] = {PI, 0.0f};   // 舵轮轮组与y轴正方向夹角
 static referee_info_t* referee_data; // 用于获取裁判系统的数据
 static Referee_Interactive_info_t ui_data; // UI数据，将底盘中的数据传入此结构体的对应变量中，UI会自动检测是否变化，对应显示UI
-static PIDInstance chassis_pid_x, chassis_pid_y, chassis_pid_wz; // 底盘速度环PID
 static SuperCapInstance *cap;                                       // 超级电容
 static Motor_Wheel_s *motor_wheel[2];
 static Motor_Steer_s *motor_steer[2];
@@ -63,7 +70,7 @@ static float chassis_wz_ref,chassis_vx_ref,chassis_vy_ref; //底盘角速度目�
 static LightGateInstance *light_gate[2];
 static Power_Sampling_Instance *power_sampling;
 static float dt = 0;
-static power_level_e Power_Limit_Max=POWER_LEVEL_1;
+
 /* 用于自旋变速策略的时间变量 */
 static float t=0.3;
 static const float find_zero_speed=3500.0f;
@@ -380,10 +387,23 @@ static void LimitChassisOutput()
         PowerLimitDJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->Target_Steer_Angle);//motor_steer[i]->Target_Steer_Angle
     }
 }
+static float Steer_Power_Limit_Control(float steer_available_power, float steer_consume_power)
+{
+    if (steer_consume_power <= steer_available_power)
+    {
+        // 无需功率控制
+        return (1.0f);
+    }
+    else
+    {
+        // 功率分配因子计算
+        return (steer_available_power / steer_consume_power);
+    }
+}
 //功率限制函数
 static void Chassis_Power_Limit()
 {
-    float avilable_power=Power_Limit_Max;
+    float available_power=Power_Limit_Max;
     float consume_power = 0.0f;
     float steer_consume_power = 0.0f;
     float wheel_consume_power = 0.0f;
@@ -391,12 +411,32 @@ static void Chassis_Power_Limit()
      for(int i=0;i<2;i++)
      {
          steer_power_single[i]=PowerLimitDJIMotorGetPowerEstimate(motor_steer[i]->motor);
+         // 正功计入消耗, 负功计入补偿
          if (steer_power_single[i] > 0)
-        {
+         {
             consume_power += steer_power_single[i];
             steer_consume_power += steer_power_single[i];
+         }
+         else
+        {
+            available_power += -steer_power_single[i];
+        }
+        //todo 轮子功率估计函数待添加
+     }
+     //舵向电机功率限制
+     Steer_Factor =Steer_Power_Limit_Control(  available_power*0.6, steer_consume_power);
+     for(int i=0;i<2;i++)
+     {
+        if (steer_power_single[i] > 0)
+        {
+            PowerLimitDJIMotorSetPowerFactor(motor_steer[i]->motor, Steer_Factor);
+        }
+        else
+        {
+            PowerLimitDJIMotorSetPowerFactor(motor_steer[i]->motor, 1.0f);
         }
      }
+     //@todo 轮向电机功率限制待添加
 }
 /**
  * @brief 根据每个轮子的速度反馈,计算底盘的实际运动速度,逆运动解算

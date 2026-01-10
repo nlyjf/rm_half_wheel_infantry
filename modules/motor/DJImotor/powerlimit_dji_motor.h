@@ -42,7 +42,7 @@ typedef struct
 
     float total_angle;   // 总角度,注意方向
     int32_t total_round; // 总圈数,注意方向
-} DJI_Motor_Measure_s;
+} PowerLimitDJI_Motor_Measure_s;
 
 /**
  * @brief DJI intelligent motor typedef
@@ -50,7 +50,7 @@ typedef struct
  */
 typedef struct
 {
-    DJI_Motor_Measure_s measure;            // 电机测量值
+    PowerLimitDJI_Motor_Measure_s measure;            // 电机测量值
     Motor_Control_Setting_s motor_settings; // 电机设置
     Motor_Controller_s motor_controller;    // 电机控制器
 
@@ -133,5 +133,20 @@ void PowerLimitDJIMotorEnable(PowerLimitDJIMotorInstance *motor);
  * @param outer_loop 外层闭环类型
  */
 void PowerLimitDJIMotorOuterLoop(PowerLimitDJIMotorInstance *motor, Closeloop_Type_e outer_loop);
+/**
+ * @brief 获取电机功率估计值
+ *
+ * @param motor 电机实例指针
+ * @return float 电机的功率估计值
+ * @note  
+ */
+
 float PowerLimitDJIMotorGetPowerEstimate(PowerLimitDJIMotorInstance *motor);
+/**
+ * @brief 设定功率因数
+ * 
+ * @param motor 
+ * 
+ */
+void PowerLimitDJIMotorSetPowerFactor(PowerLimitDJIMotorInstance *motor, float factor);
 #endif // !DJI_MOTOR_H
