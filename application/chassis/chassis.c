@@ -477,11 +477,13 @@ void ChassisTask()
         break;
     case CHASSIS_NO_FOLLOW: // 底盘不旋转,但维持全向机动,一般用于调整云台姿态
          chassis_wz_ref= 0;
+         cap->cap_msg_tx.clearError =1;
          cap->cap_msg_tx.enableDCDC=1;
         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
         break;
     case CHASSIS_FOLLOW_GIMBAL_YAW: // 跟随云台,不单独设置pid,以误差角度平方为速度输出
         // 目标为 180°，将误差归一化到 [-180°, 180°]，实现就近转向
+        cap->cap_msg_tx.clearError =1;
         cap->cap_msg_tx.enableDCDC=1;
         float err_deg = offset_angle - 180.0f;
         while (err_deg > 180.0f)  err_deg -= 360.0f;
@@ -504,6 +506,7 @@ void ChassisTask()
         break;
     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规则的变速策略
         // int get_wz =get();
+        cap->cap_msg_tx.clearError =1;
         cap->cap_msg_tx.enableDCDC=1;
         chassis_wz_ref = 4.0f*PI;
         ui_data.chassis_mode = CHASSIS_ROTATE;
@@ -552,7 +555,9 @@ void ChassisTask()
     }
     CalcOffsetAngle();
     cap->cap_msg_tx.refereePowerLimit=40; // 设置底盘功率限制为40W
+    cap->cap_msg_tx.refereeEnergyBuffer=0;
     cap->cap_msg_tx.useNewFeedbackMessage=1;
+    cap->cap_msg_tx.enableActiveChargingLimit;
     SuperCapSend(cap);
     ref = motor_steer[left]->Target_Steer_Angle;
     measure = motor_steer[left]->Now_Total_Steer_Angle;
