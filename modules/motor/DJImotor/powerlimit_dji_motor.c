@@ -93,7 +93,10 @@ static void MotorSenderGrouping(PowerLimitDJIMotorInstance *motor, CAN_Init_Conf
             motor_send_num = motor_id - 4;
             motor_grouping = config->can_handle == &hcan1 ? 2 : 5;
         }
-
+        motor->Power_K_0 = 0.8130f;
+        motor->Power_K_1 = -0.0005f;
+        motor->Power_K_2 = 6.0021f;
+        motor->Power_A = 1.3715f;
         config->rx_id = 0x204 + motor_id + 1;   // 把ID+1,进行分组设置
         sender_enable_flag[motor_grouping] = 1; // 只要有电机注册到这个分组,置为1;在发送函数中会通过此标志判断是否有电机注册
         motor->message_num = motor_send_num;
@@ -195,7 +198,7 @@ PowerLimitDJIMotorInstance *PowerLimitDJIMotorInit(Motor_Init_Config_s *config)
     };
     instance->daemon = DaemonRegister(&daemon_config);
 
-    DJIMotorEnable(instance);
+    PowerLimitDJIMotorEnable(instance);
     dji_motor_instance[idx++] = instance;
     return instance;
 }
@@ -226,7 +229,11 @@ void PowerLimitDJIMotorOuterLoop(PowerLimitDJIMotorInstance *motor, Closeloop_Ty
 {
     motor->motor_settings.outer_loop_type = outer_loop;
 }
-void Power_Limit_Control(PowerLimitDJIMotorInstance *motor,float ref)
+float PowerLimitDJIMotorGetPowerEstimate(PowerLimitDJIMotorInstance *motor)
+{
+    return motor->Power_Estimate;
+}
+void Power_Limit_Control(PowerLimitDJIMotorInstance *motor,float* ref)
 {
     // 若功率为正则考虑功率控制限制
     if (motor->Power_Estimate > 0.0f)
@@ -248,7 +255,7 @@ void Power_Limit_Control(PowerLimitDJIMotorInstance *motor,float ref)
             if (delta < 0.0f)
             {
                 // 无解
-                ref = 0.0f;
+                *ref = 0.0f;
             }
             else
             {
@@ -260,24 +267,24 @@ void Power_Limit_Control(PowerLimitDJIMotorInstance *motor,float ref)
                 // 两个潜在的可行电流值, 取绝对值最小的那个
                 if ((result_1 > 0.0f && result_2 < 0.0f) || (result_1 < 0.0f && result_2 > 0.0f))
                 {
-                    if ((ref > 0.0f && result_1 > 0.0f) || (ref < 0.0f && result_1 < 0.0f))
+                    if ((*ref > 0.0f && result_1 > 0.0f) || (*ref < 0.0f && result_1 < 0.0f))
                     {
-                        ref = result_1;
+                        *ref = result_1;
                     }
                     else
                     {
-                        ref = result_2;
+                        *ref = result_2;
                     }
                 }
                 else
                 {
-                    if (Math_Abs(result_1) < Math_Abs(result_2))
+                    if (fabsf(result_1) < fabsf(result_2))
                     {
-                        ref = result_1;
+                        *ref = result_1;
                     }
                     else
                     {
-                        ref = result_2;
+                        *ref = result_2;
                     }
                 }
             }
@@ -289,9 +296,30 @@ void PowerLimitDJIMotorSetRef(PowerLimitDJIMotorInstance *motor, float ref)
 {
     motor->motor_controller.pid_ref = ref;
 }
-
+/*
+* 电机功率计算公式:
+* P = K_0 * I * ω + K_1 * ω^2 + K_2 * I^2 + A
+* @param motor 电机实例指针
+* @param Current 电机电流值,需要转换为A
+* @param Omega 电机角速度经过减速箱后,需要转换为rad/s(由于公式抄的中科大的，所以减速比是19）
+* @return 计算得到的功率值,单位W
+*/
+float PowerLimitDJIMotorPowerCalculate(PowerLimitDJIMotorInstance *motor,float Current)
+{   
+    switch (motor->motor_type)
+    {
+    case M3508:
+        return (motor->Power_K_0 * Current/16384.0f*20.0f * motor->measure.speed_aps*DEGREE_2_RAD/19.0f + motor->Power_K_1 * motor->measure.speed_aps *DEGREE_2_RAD/19.0f * motor->measure.speed_aps*DEGREE_2_RAD/19.0f + motor->Power_K_2 * Current/1 * Current + motor->Power_A);
+        break;
+    case GM6020:
+        break;
+    default:
+        break;
+    }
+    
+}
 // 为所有电机实例计算三环PID,发送控制报文
-void DJIMotorControl()
+void PowerLimitDJIMotorControl()
 {
     // 直接保存一次指针引用从而减小访存的开销,同样可以提高可读性
     uint8_t group, num; // 电机组号和组内编号
@@ -344,7 +372,8 @@ void DJIMotorControl()
             pid_ref += *motor_controller->current_feedforward_ptr;
         if (motor_setting->close_loop_type & CURRENT_LOOP)
         {
-            Power_Limit_Control(motor,pid_ref);
+            motor->Power_Estimate=PowerLimitDJIMotorPowerCalculate(motor,pid_ref);
+            Power_Limit_Control(motor,&pid_ref);
             pid_ref = PIDCalculate(&motor_controller->current_PID, measure->real_current, pid_ref);
         }
 

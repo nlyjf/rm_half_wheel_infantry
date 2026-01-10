@@ -26,7 +26,7 @@
 /* 滤波系数设置为1的时候即关闭滤波 */
 #define SPEED_SMOOTH_COEF 0.85f      // 最好大于0.85
 #define CURRENT_SMOOTH_COEF 0.9f     // 必须大于0.9
-
+#define C620_Steer_Gearbox_Rate 163/17
 #define ECD_ANGLE_COEF_DJI 0.043945f // (360/8192),将编码器值转化为角度制
 
 /* DJI电机CAN反馈信息*/
@@ -88,7 +88,7 @@ typedef struct
  *
  * @return DJIMotorInstance*
  */
-PowerLimitDJIMotorInstance *DJIMotorInit(Motor_Init_Config_s *config);
+PowerLimitDJIMotorInstance *PowerLimitDJIMotorInit(Motor_Init_Config_s *config);
 
 /**
  * @brief 被application层的应用调用,给电机设定参考值.
@@ -97,7 +97,7 @@ PowerLimitDJIMotorInstance *DJIMotorInit(Motor_Init_Config_s *config);
  * @param motor 要设置的电机
  * @param ref 设定参考值
  */
-void PowLimitDJIMotorSetRef(PowerLimitDJIMotorInstance *motor, float ref);
+void PowerLimitDJIMotorSetRef(PowerLimitDJIMotorInstance *motor, float ref);
 
 /**
  * @brief 切换反馈的目标来源,如将角速度和角度的来源换为IMU(小陀螺模式常用)
@@ -106,25 +106,25 @@ void PowLimitDJIMotorSetRef(PowerLimitDJIMotorInstance *motor, float ref);
  * @param loop  要切换反馈数据来源的控制闭环
  * @param type  目标反馈模式
  */
-void PowLimitDJIMotorChangeFeed(PowerLimitDJIMotorInstance *motor, Closeloop_Type_e loop, Feedback_Source_e type);
+void PowerLimitDJIMotorChangeFeed(PowerLimitDJIMotorInstance *motor, Closeloop_Type_e loop, Feedback_Source_e type);
 
 /**
  * @brief 该函数被motor_task调用运行在rtos上,motor_stask内通过osDelay()确定控制频率
  */
-void PowLimitDJIMotorControl();
+void PowerLimitDJIMotorControl();
 
 /**
  * @brief 停止电机,注意不是将设定值设为零,而是直接给电机发送的电流值置零
  *
  */
-void PowLimitDJIMotorStop(PowerLimitDJIMotorInstance *motor);
+void PowerLimitDJIMotorStop(PowerLimitDJIMotorInstance *motor);
 
 /**
  * @brief 启动电机,此时电机会响应设定值
  *        初始化时不需要此函数,因为stop_flag的默认值为0
  *
  */
-void PowLimitDJIMotorEnable(PowerLimitDJIMotorInstance *motor);
+void PowerLimitDJIMotorEnable(PowerLimitDJIMotorInstance *motor);
 
 /**
  * @brief 修改电机闭环目标(外层闭环)
@@ -132,6 +132,6 @@ void PowLimitDJIMotorEnable(PowerLimitDJIMotorInstance *motor);
  * @param motor  要修改的电机实例指针
  * @param outer_loop 外层闭环类型
  */
-void PowLimitDJIMotorOuterLoop(PowerLimitDJIMotorInstance *motor, Closeloop_Type_e outer_loop);
-
+void PowerLimitDJIMotorOuterLoop(PowerLimitDJIMotorInstance *motor, Closeloop_Type_e outer_loop);
+float PowerLimitDJIMotorGetPowerEstimate(PowerLimitDJIMotorInstance *motor);
 #endif // !DJI_MOTOR_H

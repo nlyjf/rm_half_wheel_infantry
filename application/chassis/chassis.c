@@ -63,6 +63,7 @@ static float chassis_wz_ref,chassis_vx_ref,chassis_vy_ref; //底盘角速度目�
 static LightGateInstance *light_gate[2];
 static Power_Sampling_Instance *power_sampling;
 static float dt = 0;
+static power_level_e Power_Limit_Max=POWER_LEVEL_1;
 /* 用于自旋变速策略的时间变量 */
 static float t=0.3;
 static const float find_zero_speed=3500.0f;
@@ -226,59 +227,58 @@ static void SteerFindZero()
     //假设舵一开始顺时针旋转，若不是，修改即可
         if(LightGateUpdate(light_gate[1])==0&&motor_steer[1]->find_zero_flag==0)
         {
-            DJIMotorSetRef(motor_steer[1]->motor, find_zero_speed);
+            PowerLimitDJIMotorSetRef(motor_steer[1]->motor, find_zero_speed);
         }
         else if(LightGateUpdate(light_gate[1])==1&&motor_steer[1]->find_zero_flag==0)//遮挡到未遮挡
         {
             motor_steer[1]->zero_angle=motor_steer[1]->motor->measure.total_angle;
-            DJIMotorStop(motor_steer[1]->motor);
+            PowerLimitDJIMotorStop(motor_steer[1]->motor);
             motor_wheel[1]->motor->motor_settings.motor_reverse_flag=MOTOR_DIRECTION_REVERSE;
 
             motor_steer[1]->motor->motor_settings.outer_loop_type=ANGLE_LOOP;
-            DJIMotorSetRef(motor_steer[1]->motor, 0);
-
+            PowerLimitDJIMotorSetRef(motor_steer[1]->motor, 0);
             motor_steer[1]->find_zero_flag=1;
         }
         else if(LightGateUpdate(light_gate[1])==2&&motor_steer[1]->find_zero_flag==0)
         {
             motor_steer[1]->zero_angle=motor_steer[1]->motor->measure.total_angle;
             motor_steer[1]->motor->motor_settings.outer_loop_type=ANGLE_LOOP;
-            DJIMotorStop(motor_steer[1]->motor);
-            DJIMotorSetRef(motor_steer[1]->motor, 0);
+            PowerLimitDJIMotorStop(motor_steer[1]->motor);
+            PowerLimitDJIMotorSetRef(motor_steer[1]->motor, 0);
             motor_steer[1]->find_zero_flag=1;
         }
         else if(motor_steer[1]->find_zero_flag==1)
         {
-            DJIMotorStop(motor_steer[1]->motor);
-            DJIMotorSetRef(motor_steer[1]->motor, 0);
+            PowerLimitDJIMotorStop(motor_steer[1]->motor);
+            PowerLimitDJIMotorSetRef(motor_steer[1]->motor, 0);
         }
 
         if(LightGateUpdate(light_gate[0])==0&&motor_steer[0]->find_zero_flag==0)
         {
-            DJIMotorSetRef(motor_steer[0]->motor, find_zero_speed);
+            PowerLimitDJIMotorSetRef(motor_steer[0]->motor, find_zero_speed);
         }
         else if(LightGateUpdate(light_gate[0])==1&&motor_steer[0]->find_zero_flag==0)//遮挡到未遮挡
         {
             motor_steer[0]->zero_angle=motor_steer[0]->motor->measure.total_angle;
             motor_steer[0]->motor->motor_settings.outer_loop_type=ANGLE_LOOP;
-            DJIMotorStop(motor_steer[0]->motor);
-            DJIMotorSetRef(motor_steer[0]->motor, 0);
+            PowerLimitDJIMotorStop(motor_steer[0]->motor);
+            PowerLimitDJIMotorSetRef(motor_steer[0]->motor, 0);
             motor_steer[0]->find_zero_flag=1;
         }
         else if(LightGateUpdate(light_gate[0])==2&&motor_steer[0]->find_zero_flag==0)
         {
             motor_steer[0]->zero_angle=motor_steer[0]->motor->measure.total_angle;
             motor_steer[0]->motor->motor_settings.outer_loop_type=ANGLE_LOOP;
-            DJIMotorStop(motor_steer[0]->motor);
+            PowerLimitDJIMotorStop(motor_steer[0]->motor);
             motor_wheel[0]->motor->motor_settings.motor_reverse_flag=MOTOR_DIRECTION_REVERSE;
-            DJIMotorSetRef(motor_steer[0]->motor, 0);
+            PowerLimitDJIMotorSetRef(motor_steer[0]->motor, 0);
             motor_steer[0]->find_zero_flag=1;
             
         }
         else if(motor_steer[0]->find_zero_flag==1)
         {
-            DJIMotorStop(motor_steer[0]->motor);
-            DJIMotorSetRef(motor_steer[0]->motor, 0);
+            PowerLimitDJIMotorStop(motor_steer[0]->motor);
+            PowerLimitDJIMotorSetRef(motor_steer[0]->motor, 0);
         }
 }
 
@@ -377,10 +377,27 @@ static void LimitChassisOutput()
     for(int i=0; i<2; i++)
     {
         LKMotorSetRef(motor_wheel[i]->motor, motor_wheel[i]->Target_Wheel_Omega);//motor_wheel[i]->Target_Wheel_Omega
-        DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->Target_Steer_Angle);//motor_steer[i]->Target_Steer_Angle
+        PowerLimitDJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->Target_Steer_Angle);//motor_steer[i]->Target_Steer_Angle
     }
 }
-
+//功率限制函数
+static void Chassis_Power_Limit()
+{
+    float avilable_power=Power_Limit_Max;
+    float consume_power = 0.0f;
+    float steer_consume_power = 0.0f;
+    float wheel_consume_power = 0.0f;
+     float steer_power_single[2], wheel_power_single[2];
+     for(int i=0;i<2;i++)
+     {
+         steer_power_single[i]=PowerLimitDJIMotorGetPowerEstimate(motor_steer[i]->motor);
+         if (steer_power_single[i] > 0)
+        {
+            consume_power += steer_power_single[i];
+            steer_consume_power += steer_power_single[i];
+        }
+     }
+}
 /**
  * @brief 根据每个轮子的速度反馈,计算底盘的实际运动速度,逆运动解算
  *        对于双板的情况,考虑增加来自底盘板IMU的数据
@@ -485,21 +502,21 @@ void ChassisTask()
         LKMotorStop(motor_wheel[left] -> motor);
         LKMotorStop(motor_wheel[right] ->motor);
     // chassis_cmd_recv.chassis_mode = CHASSIS_NO_FOLLOW;
-        DJIMotorStop(motor_steer[left] ->motor);
-        DJIMotorStop(motor_steer[right]->motor);
+        PowerLimitDJIMotorStop(motor_steer[left] ->motor);
+        PowerLimitDJIMotorStop(motor_steer[right]->motor);
         ui_data.chassis_mode = CHASSIS_ZERO_FORCE;
     }
     else
     { // 正常工作
         LKMotorEnable(motor_wheel[left] -> motor);
         LKMotorEnable(motor_wheel[right]-> motor);
-        DJIMotorEnable(motor_steer[left]-> motor);
-        DJIMotorEnable(motor_steer[right]->motor);
+        PowerLimitDJIMotorEnable(motor_steer[left]-> motor);
+        PowerLimitDJIMotorEnable(motor_steer[right]->motor);
     }
     if( motor_steer[left]->find_zero_flag==false || motor_steer[right]->find_zero_flag==false)//
     {
-        DJIMotorEnable(motor_steer[left]-> motor);
-        DJIMotorEnable(motor_steer[right]->motor);
+        PowerLimitDJIMotorEnable(motor_steer[left]-> motor);
+        PowerLimitDJIMotorEnable(motor_steer[right]->motor);
         chassis_cmd_recv.chassis_mode=CHASSIS_FIND_ZERO;
     }
     SteerAngleFeedUpdate();
