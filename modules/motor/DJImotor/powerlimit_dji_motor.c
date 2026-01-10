@@ -2,7 +2,7 @@
 #include "general_def.h"
 #include "bsp_dwt.h"
 #include "bsp_log.h"
-
+#include <math.h>
 static uint8_t idx = 0; // register idx,是该文件的全局电机索引,在注册时使用
 /* DJI电机的实例,此处仅保存指针,内存的分配将通过电机实例初始化时通过malloc()进行 */
 static PowerLimitDJIMotorInstance *dji_motor_instance[POWERLIMIT_DJI_MOTOR_CNT] = {NULL}; // 会在control任务中遍历该指针数组进行pid计算
@@ -181,7 +181,7 @@ PowerLimitDJIMotorInstance *PowerLimitDJIMotorInit(Motor_Init_Config_s *config)
     instance->motor_controller.current_feedforward_ptr = config->controller_param_init_config.current_feedforward_ptr;
     instance->motor_controller.speed_feedforward_ptr = config->controller_param_init_config.speed_feedforward_ptr;
     // 后续增加电机前馈控制器(速度和电流)
-
+    instance->Power_Factor=1.0f;
     // 电机分组,因为至多4个电机可以共用一帧CAN控制报文
     MotorSenderGrouping(instance, &config->can_init_config);
 
@@ -246,48 +246,47 @@ void Power_Limit_Control(PowerLimitDJIMotorInstance *motor,float* ref)
         {
             // 需要功率控制
 
-            // 根据功率估计公式解一元二次方程求电流值
-            float a = motor->Power_K_2;
-            float b = motor->Power_K_0 * motor->measure.speed_aps*DEGREE_2_RAD;
-            float c = motor->Power_A + motor->Power_K_1 * motor->measure.speed_aps*DEGREE_2_RAD * motor->measure.speed_aps*DEGREE_2_RAD - motor->Power_Factor * motor->Power_Estimate;
-            float delta, h;
-            delta = b * b - 4 * a * c;
-            if (delta < 0.0f)
+            float gear = (motor->motor_type == M3508) ? 19.0f : 1.0f;
+            const float w = motor->measure.speed_aps * DEGREE_2_RAD / gear; // rad/s 输出轴
+
+            // P_target = factor * P_estimate
+            const float a = motor->Power_K_2;
+            const float b = motor->Power_K_0 * w;
+            const float c = motor->Power_A + motor->Power_K_1 * w * w - motor->Power_Factor * motor->Power_Estimate;
+
+            float I_A = 0.0f; // 目标电流(A)
+           if (fabsf(a) < 1e-6f)
             {
-                // 无解
-                *ref = 0.0f;
+                // 退化为一次方程 b*I + c = 0
+                if (fabsf(b) > 1e-6f) I_A = -c / b; else I_A = 0.0f;
             }
             else
             {
-                arm_sqrt_f32(delta, &h);
-                float result_1, result_2;
-                result_1 = (-b + h) / (2.0f * a);
-                result_2 = (-b - h) / (2.0f * a);
-
-                // 两个潜在的可行电流值, 取绝对值最小的那个
-                if ((result_1 > 0.0f && result_2 < 0.0f) || (result_1 < 0.0f && result_2 > 0.0f))
+                float delta = b * b - 4.0f * a * c;
+                if (delta < 0.0f)
                 {
-                    if ((*ref > 0.0f && result_1 > 0.0f) || (*ref < 0.0f && result_1 < 0.0f))
-                    {
-                        *ref = result_1;
-                    }
-                    else
-                    {
-                        *ref = result_2;
-                    }
+                    I_A = 0.0f;
                 }
                 else
                 {
-                    if (fabsf(result_1) < fabsf(result_2))
-                    {
-                        *ref = result_1;
-                    }
+                    float h;
+                    arm_sqrt_f32(delta, &h);
+                    float r1 = (-b + h) / (2.0f * a);
+                    float r2 = (-b - h) / (2.0f * a);
+                    // 依据原参考的符号择优，否则取绝对值较小
+                    if (((*ref) > 0 && r1 > 0) || ((*ref) < 0 && r1 < 0))
+                        I_A = r1;
+                    else if (((*ref) > 0 && r2 > 0) || ((*ref) < 0 && r2 < 0))
+                        I_A = r2;
                     else
-                    {
-                        *ref = result_2;
-                    }
+                        I_A = (fabsf(r1) < fabsf(r2)) ? r1 : r2;
                 }
             }
+
+            // 将 A 转回电流指令计数（与 current_PID/real_current 一致）
+            float I_cmd = I_A / 20.0f * 16384.0f;
+
+            *ref = I_cmd;
         }
     }
 }
@@ -313,7 +312,7 @@ float PowerLimitDJIMotorPowerCalculate(PowerLimitDJIMotorInstance *motor,float C
     switch (motor->motor_type)
     {
     case M3508:
-        return (motor->Power_K_0 * Current/16384.0f*20.0f * motor->measure.speed_aps*DEGREE_2_RAD/19.0f + motor->Power_K_1 * motor->measure.speed_aps *DEGREE_2_RAD/19.0f * motor->measure.speed_aps*DEGREE_2_RAD/19.0f + motor->Power_K_2 * Current/1 * Current + motor->Power_A);
+        return (motor->Power_K_0 * Current/16384.0f*20.0f * motor->measure.speed_aps*DEGREE_2_RAD/19.0f + motor->Power_K_1 * motor->measure.speed_aps *DEGREE_2_RAD/19.0f * motor->measure.speed_aps*DEGREE_2_RAD/19.0f + motor->Power_K_2 * Current/16384.0f*20.0f * Current/16384.0f*20.0f + motor->Power_A);
         break;
     case GM6020:
         break;

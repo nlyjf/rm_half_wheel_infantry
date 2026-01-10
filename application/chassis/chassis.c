@@ -229,6 +229,7 @@ void ChassisInit()
 #endif // ONE_BOARD
 }
 static void SteerAngleFeedUpdate();
+static void Chassis_Power_Limit();
 static void SteerFindZero()
 {
     //假设舵一开始顺时针旋转，若不是，修改即可
@@ -379,7 +380,7 @@ static void LimitChassisOutput()
     // 功率限制待添加
     // referee_data->PowerHeatData.chassis_power;
     // referee_data->PowerHeatData.chassis_power_buffer;
-
+    Chassis_Power_Limit();
     // 完成功率限制，单位转换后进行电机参考输入设定
     for(int i=0; i<2; i++)
     {
@@ -403,7 +404,7 @@ static float Steer_Power_Limit_Control(float steer_available_power, float steer_
 //功率限制函数
 static void Chassis_Power_Limit()
 {
-    float available_power=Power_Limit_Max;
+    float available_power=Power_Limit_Max;//
     float consume_power = 0.0f;
     float steer_consume_power = 0.0f;
     float wheel_consume_power = 0.0f;
@@ -625,6 +626,7 @@ void ChassisTask()
         // chassis_feedback_data.rest_heat = referee_data->PowerHeatData.shooter_heat0;
     }
     CalcOffsetAngle();
+    ref=
     // chassis_feedback_data.offset_angle = offset_angle;
     chassis_feedback_data.yaw_total_angle = yaw_encoder->measure.total_angle;
     // 推送反馈消息
