@@ -44,7 +44,7 @@ static PIDInstance chassis_pid_x, chassis_pid_y, chassis_pid_wz; // 底盘速度
 static SuperCapInstance *cap;                                       // 超级电容
 static Motor_Wheel_s *motor_wheel[2];
 static Motor_Steer_s *motor_steer[2];
-static float ref;
+static uint16_t ref;
 static float measure;
 attitude_t *Chassis_IMU_data;
 static float chassis_wz_ref,chassis_vx_ref,chassis_vy_ref; //底盘角速度目标值
@@ -494,7 +494,7 @@ void ChassisTask()
         // 小误差死区，避免抖动
         if (fabsf(err_rad) < 0.02f) err_rad = 0.0f;
 
-        const float k = 10.0f;
+        const float k = 15.0f;
         chassis_wz_ref = -k * err_rad;  // 保持原符号约定
 
         // 速度限幅
@@ -554,12 +554,12 @@ void ChassisTask()
         // chassis_feedback_data.rest_heat = referee_data->PowerHeatData.shooter_heat0;
     }
     CalcOffsetAngle();
-    cap->cap_msg_tx.refereePowerLimit=40; // 设置底盘功率限制为40W
+    cap->cap_msg_tx.refereePowerLimit=25; // 设置底盘功率限制为40W
     cap->cap_msg_tx.refereeEnergyBuffer=0;
     cap->cap_msg_tx.useNewFeedbackMessage=1;
-    cap->cap_msg_tx.enableActiveChargingLimit;
+    // cap->cap_msg_tx.enableActiveChargingLimit=1;
     SuperCapSend(cap);
-    ref = motor_steer[left]->Target_Steer_Angle;
+    ref = cap->cap_msg_rx.chassisPower;
     measure = motor_steer[left]->Now_Total_Steer_Angle;
     // chassis_feedback_data.offset_angle = offset_angle;
     chassis_feedback_data.yaw_total_angle = yaw_encoder->measure.total_angle;
