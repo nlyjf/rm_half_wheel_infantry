@@ -122,12 +122,12 @@ void VisionSend()
 #include "bsp_usb.h"
 static uint8_t *vis_recv_buff;
 
+
 static void DecodeVision(uint16_t recv_len)
 {
     uint16_t flag_register;
-    get_protocol_info(vis_recv_buff, &flag_register, (uint8_t *)&recv_data.pitch);
     // TODO: code to resolve flag_register;
-    get_yaw_pitch(vis_recv_buff,(uint8_t *)&recv_data.pitch);
+    get_yaw_rawdata(vis_recv_buff);
 }
 
 /* 视觉通信初始化 */
@@ -147,25 +147,23 @@ Vision_Recv_s *VisionInit(UART_HandleTypeDef *_handle)
 
     return &recv_data;
 }
-
+static uint8_t send_buff[VISION_SEND_SIZE];
+//存储视觉发来的原始数据
+static uint8_t tmp_data[16] = {0};//定义为局部变量串口数据接收有误
 void VisionSend()
 {
-    static uint16_t flag_register;
-    static uint8_t send_buff[VISION_SEND_SIZE];
-    static uint16_t tx_len;
-    send_data.header = 0x5A;
-    send_data.detect_color = 0;
-    send_data.reset_tracker = 0;
-    send_data.reserved = 0;
-    send_data.speed = 15;
-    send_data.aim_x = 0;
-    send_data.aim_y = 0;
-    send_data.aim_z = 0;
-    // TODO: code to set flag_register
-    flag_register = 30 << 8 | 0b00000001;
-    // 将数据转化为seasky协议的数据包
-    get_protocol_send_data(0x02, flag_register, &send_data.roll, 4, send_buff, &tx_len);
-    USBTransmit(send_buff, tx_len);
+    /* 帧头帧尾 */
+    tmp_data[0] = 0xFF;
+    tmp_data[15] = 0x0D;
+
+    //视觉瞄准模式，和视觉协调
+    tmp_data[1] = 0x01; 
+
+    //roll,pitch,yaw，接收到的是绝对角度，不是偏差值
+    memcpy(&tmp_data[2], &send_data.roll, sizeof(send_data.roll));
+    memcpy(&tmp_data[6], &send_data.pitch, sizeof(send_data.pitch));
+    memcpy(&tmp_data[10], &send_data.yaw, sizeof(send_data.yaw));
+    USBTransmit(tmp_data, sizeof(tmp_data));
 }
 
 #endif // VISION_USE_VCP

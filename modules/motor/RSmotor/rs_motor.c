@@ -149,11 +149,18 @@ void RSMotorSetRef(RSMotorInstance *motor, float ref)
 void RSMotorEnable(RSMotorInstance *motor)
 {
     motor->stop_flag = MOTOR_ENALBED;
+    if(motor->last_stop_flag==MOTOR_STOP&&motor->stop_flag==MOTOR_ENALBED)
+    {
+        RSMotorSetMode(RS_CMD_MOTOR_MODE, motor);
+        // DWT_Delay(0.1);
+    }
+    motor->last_stop_flag=MOTOR_ENALBED;
 }
 
 void RSMotorStop(RSMotorInstance *motor)//不使用使能模式是因为需要收到反馈
 {
     motor->stop_flag = MOTOR_STOP;
+    motor->last_stop_flag=MOTOR_STOP;
 }
 
 void RSMotorOuterLoop(RSMotorInstance *motor, Closeloop_Type_e type)

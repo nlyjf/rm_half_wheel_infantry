@@ -72,6 +72,7 @@ typedef struct
 
     Motor_Type_e motor_type;        // 电机类型
     Motor_Working_Type_e stop_flag; // 启停标志
+    Motor_Working_Type_e last_stop_flag; // 上一次启停标志
 
     DaemonInstance* daemon;
     uint32_t feed_cnt;

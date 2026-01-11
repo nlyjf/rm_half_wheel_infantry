@@ -64,71 +64,7 @@ static uint8_t protocol_heade_Check(protocol_rm_struct *pro, uint8_t *rx_buf)
         }
     }
     return 0;
-}
-
-/*
-    此函数根据待发送的数据更新数据帧格式以及内容，实现数据的打包操作
-    后续调用通信接口的发送函数发送tx_buf中的对应数据
-*/
-void get_protocol_send_data(uint16_t send_id,        // 信号id
-                            uint16_t flags_register, // 16位寄存器
-                            float *tx_data,          // 待发送的float数据
-                            uint8_t float_length,    // float的数据长度
-                            uint8_t *tx_buf,         // 待发送的数据帧
-                            uint16_t *tx_buf_len)    // 待发送的数据帧长度
-{
-    // static uint16_t crc16;
-    // static uint16_t data_len;
-
-    // data_len = float_length * 4 + 2;
-    // /*帧头部分*/
-    // tx_buf[0] = 0x5A;
-    // tx_buf[1] = data_len & 0xff;        // 低位在前
-    // tx_buf[2] = (data_len >> 8) & 0xff; // 低位在前
-    // tx_buf[3] = crc_8(&tx_buf[0], 3);   // 获取CRC8校验位
-
-    // /*数据的信号id*/
-    // tx_buf[4] = send_id & 0xff;
-    // tx_buf[5] = (send_id >> 8) & 0xff;
-
-    // /*建立16位寄存器*/
-    // tx_buf[6] = flags_register & 0xff;
-    // tx_buf[7] = (flags_register >> 8) & 0xff;
-
-    // /*float数据段*/
-    // for (int i = 0; i < 4 * float_length; i++)
-    // {
-    //     tx_buf[i + 8] = ((uint8_t *)(&tx_data[i / 4]))[i % 4];
-    // }
-
-    // /*整包校验*/
-    // crc16 = crc_16(&tx_buf[0], data_len + 6);
-    // tx_buf[data_len + 6] = crc16 & 0xff;
-    // tx_buf[data_len + 7] = (crc16 >> 8) & 0xff;
-
-    // *tx_buf_len = data_len + 8;
-
-    static uint16_t crc16;
-    static uint16_t data_len;
-
-    data_len = float_length;
-    /*帧头部分*/
-    tx_buf[0] = 0x5A;
-    tx_buf[1] = 0;
-
-    /*float数据段*/
-    for (int i = 0; i < float_length; i++)
-    {
-        tx_buf[i + 2] = ((uint8_t *)(&tx_data[i / 4]))[i % 4];
-    }
-
-    /*整包校验*/
-    crc16 = crc_16(&tx_buf[0], data_len + 2);
-    tx_buf[data_len + 1] = crc16 & 0xff;
-    tx_buf[data_len + 2] = (crc16 >> 8) & 0xff;
-
-    *tx_buf_len = data_len + 2;
-}
+} 
 /*
     此函数用于处理接收数据，
     返回数据内容的id
@@ -230,110 +166,6 @@ uint32_t Verify_CRC16_Check_Sum1(const uint8_t *pchMessage, uint32_t dwLength)
 float pitch_turn = 0,yaw_turn = 0,speed = 0,chassis_vx = 0,chassis_vy = 0,v_yaw=0;
 int shoot_mode_v = 0;
 float flag_vision = 0;
-
-float Pitch_Yaw(float* pitch,float* yaw,float* dis){
-    // uint8_t *ptr_x, *ptr_y, *ptr_z;
-
-    // ptr_x = (uint8_t *)&px;
-    // ptr_x[0] = rx_packet.x1;
-    // ptr_x[1] = rx_packet.x2;
-
-    // ptr_y = (uint8_t *)&py;
-    // ptr_y[0] = rx_packet.y1;
-    // ptr_y[1] = rx_packet.y2;
-
-    // ptr_z = (uint8_t *)&pz;
-    // ptr_z[0] = rx_packet.z1;
-    // ptr_z[1] = rx_packet.z2;
-
-    // x = px / 1000.0;
-    // y = py / 1000.0;
-    // z = pz / 1000.0;
-    // if(x-3>0){
-    //     z+= (x-3)*0.05;
-    // }
-    // *yaw = y - 0.05f;  //减的越多越往右
-
-    // *pitch = z - 0.23f;  //减的越多越往下
-
-    // *dis = x;
-
-}
-
-float get_pitch_angle()
-{
-
-    // uint8_t *ptr_x, *ptr_y, *ptr_z;
-
-    // float temp_angle = 0.0f;
-
-    // static uint8_t positive_cnt = 0;
-
-    // ptr_x = (uint8_t *)&px;
-    // ptr_x[0] = rx_packet.x1;
-    // ptr_x[1] = rx_packet.x2;
-
-    // ptr_y = (uint8_t *)&py;
-    // ptr_y[0] = rx_packet.y1;
-    // ptr_y[1] = rx_packet.y2;
-
-    // ptr_z = (uint8_t *)&pz;
-    // ptr_z[0] = rx_packet.z1;
-    // ptr_z[1] = rx_packet.z2;
-
-    // x = px / 1000.0;
-    // y = py / 1000.0;
-    // z = pz / 1000.0;
-
-    // length = sqrt(pow(x, 2) + pow(z, 2));
-
-    // if(z + g * x * x / (initial_speed * initial_speed) <= length)
-    // {
-    //     alpha = asinf((z + g * x * x / (initial_speed * initial_speed)) / length);
-    //     theta = atanf(z / x);
-
-    //     if(alpha < PI / 2.0)
-    //     {
-    //         angle_pitch = (alpha + theta) / 2.0;
-    //     }
-
-    //     else if(alpha > PI / 2.0)
-    //     {
-    //         angle_pitch = (PI - alpha + theta) / 2.0;
-    //     }
-    // }
-
-    // temp_angle = angle_pitch;
-    // angle_pitch = 0.0f;
-
-    // return (temp_angle);
-}
-
-float get_yaw_angle()
-{
-    // float temp_angle;
-
-    // uint8_t *ptr_x, *ptr_y;
-    // ptr_x = (uint8_t *)&px;
-    // ptr_x[0] = rx_packet.x1;
-    // ptr_x[1] = rx_packet.x2;
-
-    // ptr_y = (uint8_t *)&py;
-    // ptr_y[0] = rx_packet.y1;
-    // ptr_y[1] = rx_packet.y2;
-
-    // x = px / 1000.0;
-    // y = py / 1000.0f;
-
-    // angle_yaw = atan((y) / x);
-
-    // temp_angle = angle_yaw;
-
-    // angle_yaw = 0.0f;
-
-    // return temp_angle;
-}
-
 void Get_angle(){
     uint8_t *ptr_x, *ptr_y, *ptr_z,*ptr_vx,*ptr_vy;
     ptr_x = (uint8_t *)&px;
@@ -350,49 +182,61 @@ void Get_angle(){
     shoot_mode_v = pz;// / 1000.0;
     v_yaw= pvx / 1000.0;
 }
-
-void get_yaw_pitch(uint8_t *rx_buf,          // 接收到的原始数据
-                           uint8_t *rx_data)         // 接收的float数据存储地址
+//全新的接收视觉发来的数据
+static uint8_t recive_message[16];
+static uint8_t firmode;
+static float vision_pitch,last_vision_pitch;
+static float vision_yaw,last_vision_yaw,Vision_TotalYaw;
+static float vision_distance;
+static float vision_yaw_rouad;//由于视觉发来的是单圈角度，需要转化为多圈角度，这个变量是圈数
+//解析视觉发来的原始数据
+void get_yaw_rawdata(uint8_t * rx_buf)
 {
-    uint8_t i = 0;
-    uint8_t pos = 0;
-    if(rx_buf[0]==PROTOCOL_CMD_ID){
-        // if(Verify_CRC16_Check_Sum1((const uint8_t *)&rx_buf, sizeof(rx_packet))){
-        //if(CRC16_Check_Sum((uint8_t *)&rx_packet, sizeof(rx_packet))){
-        // if(CRC16_Check_Sum(&rx_buf[0], sizeof(rx_packet))){
-            // for (i = 0; i < sizeof(rx_packet); i++)
-            // {
-            //     *((uint8_t *)&rx_packet + pos) = rx_buf[i];
-            //     pos++;
-            //     rx_buf[i] = 0;
-            // }
-            memcpy(&rx_packet,rx_buf,sizeof(rx_packet));
-        // }
-        // pitch_turn = get_pitch_angle();
-        // yaw_turn = get_yaw_angle();
-        //Pitch_Yaw(&pitch_turn,&yaw_turn,&distance);
-        Get_angle();
+    if(rx_buf[0]==0xff && rx_buf[15] == 0x0d){
+            memcpy(&recive_message,rx_buf,sizeof(recive_message));
+
+            memcpy(&firmode,&recive_message[1],sizeof(firmode));
+            memcpy(&vision_pitch,&recive_message[2],sizeof(vision_pitch));
+            memcpy(&vision_yaw,&recive_message[6],sizeof(vision_yaw));
+            memcpy(&vision_distance,&recive_message[10],sizeof(vision_distance));
+            if(vision_pitch == 0 && vision_yaw == 0)
+            {
+                vision_pitch = last_vision_pitch;
+                vision_yaw = last_vision_yaw;
+            }
+            else
+            {
+                last_vision_pitch = vision_pitch;
+                last_vision_yaw  = vision_yaw;
+            }
+            if(last_vision_yaw - vision_yaw < -180)
+                vision_yaw_rouad --;
+            if(last_vision_yaw - vision_yaw > 180)
+                vision_yaw_rouad ++;
+            Vision_TotalYaw = vision_yaw_rouad *360 + vision_yaw;
         flag_vision = 1;
     }
 }
+//将解析得到的值传给视觉结构体
 void GetVisionData(Vision_Data* vision_angle){
     vision_angle->flag = 1;
-    vision_angle->pitch = pitch_turn;
-    vision_angle->yaw = yaw_turn;
-    vision_angle->shoot_mode_v = shoot_mode_v;
+    vision_angle->pitch = vision_pitch;
+    vision_angle->yaw = Vision_TotalYaw;
+    vision_angle->shoot_mode_v = firmode;
     vision_angle->v_yaw=v_yaw;
     flag_vision = 0;
 }
+//一些外部接口
 float Get_yaw(void){
     flag_vision=0;
-    return yaw_turn;
+    return Vision_TotalYaw;
 }
 float Get_pitch(void){
     flag_vision=0;
-    return pitch_turn;
+    return vision_pitch;
 }
 int Get_shoot_mode(void){
-    return shoot_mode_v;
+    return firmode;
 }
 float Get_flag(void){
     return flag_vision;

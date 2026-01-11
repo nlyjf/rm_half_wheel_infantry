@@ -34,7 +34,7 @@ void GimbalInit()
             .angle_PID = {
                 .Kp = 5,  //5
                 .Ki = 0,  //0
-                .Kd = 0.15,  //0.15
+                .Kd = 0.001,  //0.15
                 .DeadBand = 0.1,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 100,
@@ -43,7 +43,7 @@ void GimbalInit()
             .speed_PID = {
                 .Kp = 0.03,  // 0.03
                 .Ki = 0, // 
-                .Kd = 0.00001,//0.00001
+                .Kd = 0,//0.00001
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 5.5,
                 .MaxOut = 5.5,
@@ -74,7 +74,7 @@ void GimbalInit()
             .angle_PID = {
                 .Kp = 8,   //8      2.5
                 .Ki = 0,    //0       0
-                .Kd = 0.15,  //0.15   0.15
+                .Kd = 0.01,  //0.15   0.15
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 100,
                 .MaxOut = 300,
@@ -116,6 +116,7 @@ void GimbalInit()
                 .Kp = 5,    //5       
                 .Ki = 0.15,    //0.15  
                 .Kd = 0.15, //0.15 0.01
+                .DeadBand = 0.1,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 200,
                 .MaxOut = 500,
@@ -250,7 +251,7 @@ void GimbalTask()
     gy_re = (gimba_IMU_data->Gyro[0]);
     gimbal_feedback_data.gimbal_imu_data = *gimba_IMU_data;
     gimbal_feedback_data.yaw_motor_single_round_angle = yaw_motor->measure.position;
-    VisionSetAltitude(yaw_motor->measure.total_angle,pitch_up_motor->measure.total_angle,0);
+    VisionSetAltitude(gimba_IMU_data->Yaw,pitch_up_motor->measure.position,0);
     // 推送消息
     PubPushMessage(gimbal_pub, (void *)&gimbal_feedback_data);
 }

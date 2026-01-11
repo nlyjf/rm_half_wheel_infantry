@@ -24,11 +24,14 @@
 #define YAW_ALIGN_ANGLE (YAW_CHASSIS_ALIGN_ECD * ECD_ANGLE_COEF_DJI) // 对齐时的角度,0-360
 #define PTICH_HORIZON_ANGLE (PITCH_HORIZON_ECD * ECD_ANGLE_COEF_DJI) // pitch水平时电机的角度,0-360
 
-//视觉控制云台限值
-#define MAX_PITCH 30
-#define MIN_PITCH -30
-#define MAX_YAW 20
-#define MIN_YAW -20
+// Pitch命令限位（单位度）
+#define PITCH_UP_CMD_MIN   55.0f     // 退出过洞后pitch_up最小命令角
+#define PITCH_UP_CMD_MAX   100.0f    // 退出过洞后pitch_up最大命令角
+#define PITCH_PRESET_UP_CMD   77.0f  // 退出过洞时的pitch_up预置角
+#define PITCH_PRESET_DOWN_CMD 77.0f  // 退出过洞时的pitch_down预置角
+// 视觉模式下pitch命令的限幅（单位度）
+#define VISION_PITCH_CMD_MIN  55.0f
+#define VISION_PITCH_CMD_MAX  100.0f
 
 /* cmd应用包含的模块实例指针和交互信息存储*/
 #ifdef GIMBAL_BOARD // 对双板的兼容,条件编译
@@ -69,8 +72,7 @@ int lost_time =0;
 RX_PACKET* rxpack;
 
 static uint8_t first_non_hole_passing_set = 0; // 首次退出过洞模式时的俯仰预置标志
-
-
+static uint8_t enable_flag = 0; // 云台控制使能标志
 PIDInstance Vision_PID_yaw = {
     .Kp = 6,  //2.5
     .Ki = 0.1,  //0.1
@@ -104,7 +106,7 @@ void RobotCMDInit()
     
 
     rc_data = RemoteControlInit(&huart3);   // 修改为对应串口,注意如果是自研板dbus协议串口需选用添加了反相器的那个
-    // vision_recv_data = VisionInit(&huart1); // 视觉通信串口
+    vision_recv_data = VisionInit(&huart1); // 视觉通信串口
     imageRoad_rc=ImageRoadTaskInit(&huart1);
     referee_data = UITaskInit(&huart6,&ui_data); // 裁判系统初始化,会同时初始化UI
 
@@ -172,14 +174,14 @@ static void VisionControl()
     shoot_cmd_send.bullet_speed = 15;
         rxpack =  Get_rxpack();
         flag_vision_ = Get_flag();
-        shoot_mode_vision = Get_shoot_mode();
-        if(rxpack->tracking && flag_vision_ ==1){
+        if(flag_vision_ ==1){
             GetVisionData(&Vision_angle);
-            gimbal_cmd_send.yaw += PIDCalculate1(&Vision_PID_yaw,Vision_angle.yaw,0);
-            gimbal_cmd_send.pitch_up += PIDCalculate1(&Vision_PID_pitch, Vision_angle.pitch,0) - Vision_angle.pitch * fabs(Vision_angle.pitch) * 10;
+            shoot_mode_vision = Vision_angle.shoot_mode_v;
+            gimbal_cmd_send.pitch_up = Vision_angle.pitch;
+            gimbal_cmd_send.yaw = Vision_angle.yaw;
                 if(shoot_mode_vision == 1 ){
                     shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-                    shoot_cmd_send.shoot_rate = 9;
+                    shoot_cmd_send.shoot_rate = 8;
                     lost_time = 0;
                     
                 }
@@ -193,11 +195,11 @@ static void VisionControl()
             else{
                 shoot_cmd_send.load_mode = LOAD_STOP;
             }
-            if(gimbal_cmd_send.pitch_up > 30){
-                gimbal_cmd_send.pitch_up = 30;
+            if(gimbal_cmd_send.pitch_up > VISION_PITCH_CMD_MAX){
+                gimbal_cmd_send.pitch_up = VISION_PITCH_CMD_MAX;
              }
-            else if (gimbal_cmd_send.pitch_up < -30){
-                gimbal_cmd_send.pitch_up = -30;
+            else if (gimbal_cmd_send.pitch_up < VISION_PITCH_CMD_MIN){
+                gimbal_cmd_send.pitch_up = VISION_PITCH_CMD_MIN;
             }
 }
 
@@ -233,8 +235,8 @@ static void RemoteControlSet()
     }
 
     // 底盘参数,目前没有加入小陀螺(调试似乎暂时没有必要),系数需要调整
-    chassis_cmd_send.vy = 0.003f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
-    chassis_cmd_send.vx = 0.003f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
+    chassis_cmd_send.vy = 0.006f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
+    chassis_cmd_send.vx = 0.006f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
 
     // 云台参数,确定云台控制数据
     if (switch_is_mid(rc_data[TEMP].rc.switch_left)) // 左侧开关状态为[中],遥控器控制云台
@@ -720,18 +722,18 @@ void RobotCMDTask()
         {
             if(!first_non_hole_passing_set)
             {
-                gimbal_cmd_send.pitch_up = 77;
+                gimbal_cmd_send.pitch_up = PITCH_PRESET_UP_CMD;
                 first_non_hole_passing_set = 1;
                 DWT_Delay(0.001f);
             }
-            gimbal_cmd_send.pitch_down = 77;
-            if(gimbal_cmd_send.pitch_up>100)
+            gimbal_cmd_send.pitch_down = PITCH_PRESET_DOWN_CMD;
+            if(gimbal_cmd_send.pitch_up > PITCH_UP_CMD_MAX)
             {
-                gimbal_cmd_send.pitch_up=100;
+                gimbal_cmd_send.pitch_up = PITCH_UP_CMD_MAX;
             }
-            else if (gimbal_cmd_send.pitch_up<45)
+            else if (gimbal_cmd_send.pitch_up < PITCH_UP_CMD_MIN)
             {
-                gimbal_cmd_send.pitch_up=45;
+                gimbal_cmd_send.pitch_up = PITCH_UP_CMD_MIN;
             }
         }
     }
@@ -743,35 +745,31 @@ void RobotCMDTask()
     //左上 过洞模式
     else if (switch_is_up(rc_data[TEMP].rc.switch_left)) 
     {
-        // //小陀螺
-        //  chassis_cmd_send.chassis_mode = CHASSIS_ROTATE;
-        //  gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
-        //  ui_data.chassis_mode = CHASSIS_ROTATE;
         // //跟随模式
         // chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
         // gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
         // ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
-        //自由模式
-        chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
-        gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
-        ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
-        chassis_cmd_send.vy = 0.005f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
-        chassis_cmd_send.vx = 0.005f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
-        gimbal_cmd_send.yaw -= 0.001f * (float)rc_data[TEMP].rc.rocker_l_;
+        // //自由模式
+        // chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
+        // gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
+        // ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
+        // chassis_cmd_send.vy = 0.005f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
+        // chassis_cmd_send.vx = 0.005f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
+        // gimbal_cmd_send.yaw -= 0.001f * (float)rc_data[TEMP].rc.rocker_l_;
         // if(switch_is_mid(rc_data[TEMP].rc.switch_right))   //右侧开关拨中，过洞模式
         // {
         //     gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
         // };
-        if(switch_is_up(rc_data[TEMP].rc.switch_right))  //右侧开关拨上，打弹
-        {
-            shoot_cmd_send.shoot_mode = SHOOT_ON; 
-            shoot_cmd_send.friction_mode = FRICTION_ON;
-            shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-            shoot_cmd_send.shoot_rate = 3;
-            shoot_cmd_send.bullet_speed = 18;            
-        }
+        // if(switch_is_up(rc_data[TEMP].rc.switch_right))  //右侧开关拨下，打弹
+        // {
+        //     shoot_cmd_send.shoot_mode = SHOOT_ON; 
+        //     shoot_cmd_send.friction_mode = FRICTION_ON;
+        //     shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+        //     shoot_cmd_send.shoot_rate = 3;
+        //     shoot_cmd_send.bullet_speed = 18;            
+        // }
         //MouseKeySet();
-        //VisionControl();
+        VisionControl();
         // if(Vision_angle.shoot_mode_v==1)
         // {
         // shoot_cmd_send.friction_mode = FRICTION_ON;

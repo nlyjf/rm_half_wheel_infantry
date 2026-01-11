@@ -132,6 +132,7 @@ DMMotorInstance *DMMotorInit(Motor_Init_Config_s *config)
     motor->motor_daemon = DaemonRegister(&conf);
     motor->feedforward = 0;
     // DMMotorEnable(motor);
+    DWT_Delay(0.1);
     DMMotorSetMode(DM_CMD_MOTOR_MODE, motor);
     DWT_Delay(0.1);
     // DMMotorCaliEncoder(motor);
@@ -177,11 +178,15 @@ void DMMotorSetFed(DMMotorInstance *motor, float fed)
 void DMMotorEnable(DMMotorInstance *motor)
 {
     motor->stop_flag = MOTOR_ENALBED;
+    if(motor->last_stop_flag==MOTOR_STOP&&motor->stop_flag==MOTOR_ENALBED)
+    DMMotorSetMode(DM_CMD_MOTOR_MODE, motor);
+    motor->last_stop_flag=MOTOR_ENALBED;
 }
 
 void DMMotorStop(DMMotorInstance *motor)//不使用使能模式是因为需要收到反馈
 {
     motor->stop_flag = MOTOR_STOP;
+    motor->last_stop_flag=MOTOR_STOP;
 }
 // 设外环
 void DMMotorOuterLoop(DMMotorInstance *motor, Closeloop_Type_e type)

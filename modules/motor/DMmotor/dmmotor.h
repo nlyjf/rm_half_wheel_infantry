@@ -54,6 +54,7 @@ typedef struct
     float pos_limit_max;    // 位置限位，点击反馈值
 
     Motor_Working_Type_e stop_flag;
+    Motor_Working_Type_e last_stop_flag;
     CANInstance *motor_can_instace;
     DaemonInstance* motor_daemon;
     uint32_t lost_cnt;

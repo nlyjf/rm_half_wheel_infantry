@@ -4,7 +4,7 @@
 #include "bsp_usart.h"
 #include "seasky_protocol.h"
 #define VISION_RECV_SIZE 28u // 当前为固定值,36字节
-#define VISION_SEND_SIZE 36u
+#define VISION_SEND_SIZE 32u
 
 #pragma pack(1)
 typedef enum
@@ -84,11 +84,11 @@ typedef struct
 	float roll;
 	float pitch;
 	float yaw;
-	float speed;
+	float speed;//弹速
 	float aim_x;
 	float aim_y;
 	float aim_z;
-	float check_sum;
+	uint16_t check_sum;
 } Vision_Send_s;
 
 extern RX_PACKET rx_packet;
