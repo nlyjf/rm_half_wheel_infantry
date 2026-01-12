@@ -300,7 +300,7 @@ void PowerLimitDJIMotorSetPowerFactor(PowerLimitDJIMotorInstance *motor, float f
     motor->Power_Factor = factor;
 }
 /*
-* 电机功率计算公式:
+* @note 电机功率计算公式:
 * P = K_0 * I * ω + K_1 * ω^2 + K_2 * I^2 + A
 * @param motor 电机实例指针
 * @param Current 电机电流值,需要转换为A
@@ -312,7 +312,7 @@ float PowerLimitDJIMotorPowerCalculate(PowerLimitDJIMotorInstance *motor,float C
     switch (motor->motor_type)
     {
     case M3508:
-        return (motor->Power_K_0 * Current/16384.0f*20.0f * motor->measure.speed_aps*DEGREE_2_RAD/19.0f + motor->Power_K_1 * motor->measure.speed_aps *DEGREE_2_RAD/19.0f * motor->measure.speed_aps*DEGREE_2_RAD/19.0f + motor->Power_K_2 * Current/16384.0f*20.0f * Current/16384.0f*20.0f + motor->Power_A);
+        return (motor->Power_K_0 * Current/16384.0f*20.0f * motor->measure.speed_aps*DEGREE_2_RAD/C620_Steer_Gearbox_Rate + motor->Power_K_1 * motor->measure.speed_aps *DEGREE_2_RAD/C620_Steer_Gearbox_Rate * motor->measure.speed_aps*DEGREE_2_RAD/C620_Steer_Gearbox_Rate + motor->Power_K_2 * Current/16384.0f*20.0f * Current/16384.0f*20.0f + motor->Power_A);
         break;
     case GM6020:
         break;
