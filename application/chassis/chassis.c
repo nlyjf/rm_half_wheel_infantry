@@ -317,6 +317,11 @@ static void Kinematics_Inverse_Calculate()
         chassis_pid_x.Iout=0.0f;
         chassis_pid_y.Iout=0.0f;
         chassis_pid_wz.Iout=0.0f;
+        for(int i=0;i<2;i++)
+        {
+            motor_wheel[i]->Target_Wheel_Omega=0.0f;
+            motor_steer[i]->Target_Steer_Rad=motor_steer[i]->Now_Single_Steer_Angle;
+        }
     }
     for(int i=0;i<2;i++)
     {
@@ -516,11 +521,11 @@ static void CalcOffsetAngle()
         offset_angle = -angle + YAW_ALIGN_ANGLE;
 #else // 小于180度
     if (angle > YAW_ALIGN_ANGLE)
-        offset_angle = angle - YAW_ALIGN_ANGLE;
+        offset_angle = -angle + YAW_ALIGN_ANGLE;
     else if (angle <= YAW_ALIGN_ANGLE && angle >= YAW_ALIGN_ANGLE - 180.0f)
-        offset_angle = angle - YAW_ALIGN_ANGLE;
+        offset_angle = -angle + YAW_ALIGN_ANGLE;
     else
-        offset_angle = angle - YAW_ALIGN_ANGLE + 360.0f;
+        offset_angle = -angle + YAW_ALIGN_ANGLE + 360.0f;
 #endif
 }
 static float sin_theta, cos_theta;
