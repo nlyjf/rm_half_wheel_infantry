@@ -521,6 +521,12 @@ void ChassisTask()
     if(chassis_cmd_recv.chassis_mode==CHASSIS_FIND_ZERO){}
     else
     {
+        if(motor_steer[left]->motor->daemon->temp_count==0||motor_steer[right]->motor->daemon->temp_count==0)
+        {
+            motor_steer[left]->find_zero_flag=false;
+            motor_steer[right]->find_zero_flag=false;
+            return;
+        }
         EstimateSpeed();
         //有头的情况
         float sin_theta, cos_theta;
