@@ -296,7 +296,7 @@ void PowerLimitDJIMotorSetPowerFactor(PowerLimitDJIMotorInstance *motor, float f
 * P = K_0 * I * ω + K_1 * ω^2 + K_2 * I^2 + A
 * @param motor 电机实例指针
 * @param Current 电机电流值,需要转换为A
-* @param Omega 电机角速度经过减速箱后,需要转换为rad/s(由于公式抄的中科大的，所以减速比是19）
+* @param Omega 电机角速度经过减速箱后,需要转换为rad/s
 * @return 计算得到的功率值,单位W
 */
 float PowerLimitDJIMotorPowerCalculate(PowerLimitDJIMotorInstance *motor,float Current)
