@@ -19,10 +19,12 @@ static Gimbal_Ctrl_Cmd_s gimbal_cmd_recv;         // 来自cmd的控制信息
 
 static BMI088Instance *bmi088; // 云台IMU
 static float pitch_down_gravity_feedforward; // 用于存储重力补偿前馈值
+
+static float P_ref,P_measure,V_pout,V_dout,V_out;
+static float V_ref,V_measure,T_pout,T_dout,T_out;
 void GimbalInit()
 {   
     gimba_IMU_data = INS_Init();                  // IMU先初始化,获取姿态数据指针赋给yaw电机的其他数据来源
-    // pitch_down_gravity_feedforward = *(float*)malloc(sizeof(float));
     // YAW,can1,RS05
     Motor_Init_Config_s yaw_config = {
         .can_init_config = {
@@ -32,7 +34,7 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 5,  //5
+                .Kp = 7,  //5
                 .Ki = 0,  //0
                 .Kd = 0.001,  //0.15
                 .DeadBand = 0.1,
@@ -43,7 +45,7 @@ void GimbalInit()
             .speed_PID = {
                 .Kp = 0.03,  // 0.03
                 .Ki = 0, // 
-                .Kd = 0,//0.00001
+                .Kd = 0, //0.00001
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 5.5,
                 .MaxOut = 5.5,
@@ -72,20 +74,20 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 8,   //8      2.5
+                .Kp = 50,   //16      2.5
                 .Ki = 0,    //0       0
-                .Kd = 0.01,  //0.15   0.15
+                .Kd = 0.05,  //0.05   0.15
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 100,
                 .MaxOut = 300,
             },
             .speed_PID = {
-                .Kp = 0.04,    //0.04 
+                .Kp = 0.02,    //0.04 0.02
                 .Ki = 0,       //0    
-                .Kd = 0.00005, //0.00005 
+                .Kd = 0,       //0.00005 
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 2,
-                .MaxOut = 10,
+                .MaxOut = 6,
             },
             // .other_angle_feedback_ptr = &pitch_re,//&gimba_IMU_data->Pitch,//&pitch_re,
             // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
@@ -119,7 +121,7 @@ void GimbalInit()
                 .DeadBand = 0.1,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 200,
-                .MaxOut = 500,
+                .MaxOut = 300,
             },
             .speed_PID = {
                 .Kp = 0.005,     // 0.005  
@@ -127,7 +129,7 @@ void GimbalInit()
                 .Kd = 0.0001,   // 0.0001  
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 2,
-                .MaxOut = 10,
+                .MaxOut = 6,
             },
             // .other_angle_feedback_ptr = &pitch_re,//&gimba_IMU_data->Pitch,//&pitch_re,
             // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
@@ -168,7 +170,10 @@ void GimbalTask()
     SubGetMessage(gimbal_sub, &gimbal_cmd_recv);
 
     // 更新重力补偿前馈值
-    pitch_down_gravity_feedforward = 1.0f*cosf(pitch_down_motor->measure.position * DEGREE_2_RAD);
+    if(pitch_down_motor->measure.position < 70.0f)
+    {
+        pitch_down_gravity_feedforward = 1.0f*cosf(pitch_down_motor->measure.position/70.0f*90.0f * DEGREE_2_RAD);
+    }
 
     // RSMotorEnable(yaw_motor);
     // RSMotorSetRef(yaw_motor, 180);
@@ -254,4 +259,16 @@ void GimbalTask()
     VisionSetAltitude(gimba_IMU_data->Yaw,pitch_up_motor->measure.position,0);
     // 推送消息
     PubPushMessage(gimbal_pub, (void *)&gimbal_feedback_data);
+
+    P_measure = pitch_down_motor->motor_controller.angle_PID.Measure;
+    P_ref = pitch_down_motor->motor_controller.angle_PID.Ref;
+    V_pout = pitch_down_motor->motor_controller.angle_PID.Pout;
+    V_dout = pitch_down_motor->motor_controller.angle_PID.Dout;
+    V_out = pitch_down_motor->motor_controller.angle_PID.Output;
+
+    V_measure = pitch_down_motor->motor_controller.speed_PID.Measure;
+    V_ref = pitch_down_motor->motor_controller.speed_PID.Ref;
+    T_pout = pitch_down_motor->motor_controller.speed_PID.Pout;
+    T_dout = pitch_down_motor->motor_controller.speed_PID.Dout;
+    T_out = pitch_down_motor->motor_controller.speed_PID.Output;
 }

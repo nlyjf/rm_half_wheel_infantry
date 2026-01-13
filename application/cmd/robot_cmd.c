@@ -25,13 +25,13 @@
 #define PTICH_HORIZON_ANGLE (PITCH_HORIZON_ECD * ECD_ANGLE_COEF_DJI) // pitch水平时电机的角度,0-360
 
 // Pitch命令限位（单位度）
-#define PITCH_UP_CMD_MIN   55.0f     // 退出过洞后pitch_up最小命令角
-#define PITCH_UP_CMD_MAX   100.0f    // 退出过洞后pitch_up最大命令角
-#define PITCH_PRESET_UP_CMD   77.0f  // 退出过洞时的pitch_up预置角
+#define PITCH_UP_CMD_MIN   70.0f     // 退出过洞后pitch_up最小命令角
+#define PITCH_UP_CMD_MAX   103.0f    // 退出过洞后pitch_up最大命令角
+#define PITCH_PRESET_UP_CMD   79.0f  // 退出过洞时的pitch_up预置角
 #define PITCH_PRESET_DOWN_CMD 77.0f  // 退出过洞时的pitch_down预置角
 // 视觉模式下pitch命令的限幅（单位度）
-#define VISION_PITCH_CMD_MIN  55.0f
-#define VISION_PITCH_CMD_MAX  100.0f
+#define VISION_PITCH_CMD_MIN  70.0f
+#define VISION_PITCH_CMD_MAX  103.0f
 
 /* cmd应用包含的模块实例指针和交互信息存储*/
 #ifdef GIMBAL_BOARD // 对双板的兼容,条件编译
@@ -745,21 +745,21 @@ void RobotCMDTask()
     //左上 过洞模式
     else if (switch_is_up(rc_data[TEMP].rc.switch_left)) 
     {
-        // //跟随模式
-        // chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
-        // gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
-        // ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+        //跟随模式
+        chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+        gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
+        ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
         // //自由模式
         // chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
         // gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
         // ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
-        // chassis_cmd_send.vy = 0.005f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
-        // chassis_cmd_send.vx = 0.005f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
-        // gimbal_cmd_send.yaw -= 0.001f * (float)rc_data[TEMP].rc.rocker_l_;
-        // if(switch_is_mid(rc_data[TEMP].rc.switch_right))   //右侧开关拨中，过洞模式
-        // {
-        //     gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
-        // };
+        chassis_cmd_send.vy = 0.005f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
+        chassis_cmd_send.vx = 0.005f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
+        gimbal_cmd_send.yaw -= 0.001f * (float)rc_data[TEMP].rc.rocker_l_;
+        if(switch_is_mid(rc_data[TEMP].rc.switch_right))   //右侧开关拨中，过洞模式
+        {
+            gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
+        };
         // if(switch_is_up(rc_data[TEMP].rc.switch_right))  //右侧开关拨下，打弹
         // {
         //     shoot_cmd_send.shoot_mode = SHOOT_ON; 
@@ -769,7 +769,7 @@ void RobotCMDTask()
         //     shoot_cmd_send.bullet_speed = 18;            
         // }
         //MouseKeySet();
-        VisionControl();
+        // VisionControl();
         // if(Vision_angle.shoot_mode_v==1)
         // {
         // shoot_cmd_send.friction_mode = FRICTION_ON;
