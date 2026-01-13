@@ -246,7 +246,7 @@ void Power_Limit_Control(PowerLimitDJIMotorInstance *motor,float* ref)
         {
             // 需要功率控制
 
-            float gear = (motor->motor_type == M3508) ? 19.0f : 1.0f;
+            float gear = (motor->motor_type == M3508) ? C620_Steer_Gearbox_Rate : 1.0f;
             const float w = motor->measure.speed_aps * DEGREE_2_RAD / gear; // rad/s 输出轴
 
             // P_target = factor * P_estimate
@@ -255,32 +255,24 @@ void Power_Limit_Control(PowerLimitDJIMotorInstance *motor,float* ref)
             const float c = motor->Power_A + motor->Power_K_1 * w * w - motor->Power_Factor * motor->Power_Estimate;
 
             float I_A = 0.0f; // 目标电流(A)
-           if (fabsf(a) < 1e-6f)
+            float delta = b * b - 4.0f * a * c;
+            if (delta < 0.0f)
             {
-                // 退化为一次方程 b*I + c = 0
-                if (fabsf(b) > 1e-6f) I_A = -c / b; else I_A = 0.0f;
+                I_A = 0.0f;
             }
             else
             {
-                float delta = b * b - 4.0f * a * c;
-                if (delta < 0.0f)
-                {
-                    I_A = 0.0f;
-                }
+                float h;
+                arm_sqrt_f32(delta, &h);
+                float r1 = (-b + h) / (2.0f * a);
+                float r2 = (-b - h) / (2.0f * a);
+                // 依据原参考的符号择优，否则取绝对值较小
+                if (((*ref) > 0 && r1 > 0) || ((*ref) < 0 && r1 < 0))
+                    I_A = r1;
+                else if (((*ref) > 0 && r2 > 0) || ((*ref) < 0 && r2 < 0))
+                    I_A = r2;
                 else
-                {
-                    float h;
-                    arm_sqrt_f32(delta, &h);
-                    float r1 = (-b + h) / (2.0f * a);
-                    float r2 = (-b - h) / (2.0f * a);
-                    // 依据原参考的符号择优，否则取绝对值较小
-                    if (((*ref) > 0 && r1 > 0) || ((*ref) < 0 && r1 < 0))
-                        I_A = r1;
-                    else if (((*ref) > 0 && r2 > 0) || ((*ref) < 0 && r2 < 0))
-                        I_A = r2;
-                    else
-                        I_A = (fabsf(r1) < fabsf(r2)) ? r1 : r2;
-                }
+                    I_A = (fabsf(r1) < fabsf(r2)) ? r1 : r2;
             }
 
             // 将 A 转回电流指令计数（与 current_PID/real_current 一致）

@@ -404,7 +404,7 @@ static float Steer_Power_Limit_Control(float steer_available_power, float steer_
 //功率限制函数
 static void Chassis_Power_Limit()
 {
-    float available_power=Power_Limit_Max;//
+    float available_power=Power_Limit_Max;//Power_Limit_Max
     float consume_power = 0.0f;
     float steer_consume_power = 0.0f;
     float wheel_consume_power = 0.0f;
