@@ -421,11 +421,11 @@ static void CalcOffsetAngle()
         offset_angle = -angle + YAW_ALIGN_ANGLE;
 #else // 小于180度
     if (angle > YAW_ALIGN_ANGLE)
-        offset_angle = angle - YAW_ALIGN_ANGLE;
+        offset_angle = -angle + YAW_ALIGN_ANGLE;
     else if (angle <= YAW_ALIGN_ANGLE && angle >= YAW_ALIGN_ANGLE - 180.0f)
-        offset_angle = angle - YAW_ALIGN_ANGLE;
+        offset_angle = -angle + YAW_ALIGN_ANGLE;
     else
-        offset_angle = angle - YAW_ALIGN_ANGLE + 360.0f;
+        offset_angle = -angle + YAW_ALIGN_ANGLE + 360.0f;
 #endif
 }
 static float sin_theta, cos_theta;
