@@ -99,7 +99,9 @@ static void JudgeReadData(uint8_t *buff)
 					memcpy(&referee_info.RFIDStatus, (buff + DATA_Offset), LEN_RFIDStatus);
 					break;
 				case ID_StudentInteractive: // 0x0301
-					memcpy(&referee_info.ReceiveData, (buff + DATA_Offset), LEN_StudentInteractive);
+					memcpy(&referee_info.ReceiveData,
+                           (buff + DATA_Offset),
+                           sizeof(referee_info.ReceiveData)); // 防止溢出
 					break;
 					//@todo 还要加入后面几个枚举，有时间再干
 				}

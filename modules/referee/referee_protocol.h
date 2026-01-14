@@ -181,9 +181,9 @@ typedef struct
 /* ID: 0X0202  Byte: 16    实时功率热量数据 */
 typedef struct
 {
-	uint16_t reserved; 						// 保留字段
-	uint16_t reserved; 						// 保留字段
-	float reserved; 						// 保留字段	
+	uint16_t reserved1; 						// 保留字段
+	uint16_t reserved2; 						// 保留字段
+	float reserved3; 						// 保留字段	
 	uint16_t buffer_energy; 				// 缓冲能量
 	uint16_t shooter_17mm_1_barrel_heat; 	// 17mm枪口热量
 	uint16_t shooter_42mm_barrel_heat; 		// 42mm枪口热量
