@@ -122,7 +122,7 @@ void GimbalInit()
             .angle_PID = {
                 .Kp = 5,    //5       
                 .Ki = 0.15,    //0.15  
-                .Kd = 0.15, //0.15 0.01
+                .Kd = 0.01, //0.15 0.01
                 .DeadBand = 0.1,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 200,
@@ -131,7 +131,7 @@ void GimbalInit()
             .speed_PID = {
                 .Kp = 0.005,     // 0.005  
                 .Ki = 0.1,        // 0.1   
-                .Kd = 0.0001,   // 0.0001  
+                .Kd = 0,   // 0.0001  
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 2,
                 .MaxOut = 6,
@@ -174,6 +174,7 @@ void GimbalTask()
     // 获取云台控制数据    // 后续增加未收到数据的处理
     SubGetMessage(gimbal_sub, &gimbal_cmd_recv);
 
+    IMU_Data_Request(dm_imu); // DM_IMU数据更新
     // 更新重力补偿前馈值
     if(pitch_down_motor->measure.position < 70.0f)
     {

@@ -131,7 +131,7 @@ DM_IMU_Instance_s *DM_IMU_Init(IMU_CAN_Init_Config_s *imu_config)
     Daemon_Init_Config_s daemon_config = {
         .callback = IMUCANLostCallback,
         .owner_id = IMU_Instance,
-        .reload_count = 20, // 20*10ms未收到数据则丢失
+        .reload_count = 200, // 200*10ms未收到数据则丢失
     };
     IMU_Instance->daemon = DaemonRegister(&daemon_config);
     // IMU_Instance->lost_flag = &imulostflag;// 丢失标志
