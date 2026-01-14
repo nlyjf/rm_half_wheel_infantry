@@ -502,6 +502,8 @@ static void EstimateSpeed()
     Now_Wheel_Motor_Power = 0.0f;
     for (int i = 0; i < 2; i++)
     {
+        motor_steer[i]->Now_Power = PowerLimitDJIMotorPowerCalculate(motor_steer[i]->motor, (float)motor_steer[i]->motor->measure.real_current);
+        //@todo 轮向电机功率计算待添加
         Now_Motor_Power += motor_steer[i]->Now_Power + motor_wheel[i]->Now_Power;
         Now_Steer_Motor_Power += motor_steer[i]->Now_Power;
         Now_Wheel_Motor_Power += motor_wheel[i]->Now_Power;
@@ -598,6 +600,11 @@ void ChassisTask()
     if(chassis_cmd_recv.chassis_mode==CHASSIS_FIND_ZERO){}
     else
     {
+        if(motor_steer[left]->motor->daemon->temp_count==0||motor_steer[right]->motor->daemon->temp_count==0)
+        {
+            motor_steer[left]->find_zero_flag=false;
+            motor_steer[right]->find_zero_flag=false;
+        }
         EstimateSpeed();
         //有头的情况
         float sin_theta, cos_theta;
