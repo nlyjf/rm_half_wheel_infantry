@@ -21,6 +21,7 @@
 #define R_CENTER ((HALF_TRACK_WIDTH + CENTER_GIMBAL_OFFSET_X) /1000.f)//转换为m
 #define ECD_ANGLE_COEF_ZF 0.08789f // (360/4096),将编码器值转化为角度制
 #define YAW_ALIGN_ANGLE (YAW_CHASSIS_ALIGN_ECD * ECD_ANGLE_COEF_ZF) // 对齐时的角度,0-360
+#define CHASSIS_VEL_LPF_ALPHA 0.3f  // 低通滤波系数，可根据实际调整
 /* 底盘应用包含的模块和信息存储,底盘是单例模式,因此不需要为底盘建立单独的结构体 */
 #ifdef CHASSIS_BOARD // 如果是底盘板,使用板载IMU获取底盘转动角速度
 #include "can_comm.h"
@@ -93,21 +94,21 @@ void ChassisInit()
     // };
     // power_sampling = PowerSamplingInit(&power_sampling_config);
     PID_Init_Config_s chassis_vx_pid_config = {
-        .Kp = 0.5,// 0.5
+        .Kp = 0.2,// 0.5
         .Ki = 0,   // 0.1
         .Kd = 0,
         .IntegralLimit = 4,
         .MaxOut = 10,
     };
     PID_Init_Config_s chassis_vy_pid_config = {
-        .Kp = 0.5, // 0.5
+        .Kp = 0.2, // 0.5
         .Ki = 0,   // 0.1
         .Kd = 0,
         .IntegralLimit = 4,
         .MaxOut = 10,
     };
     PID_Init_Config_s chassis_vz_pid_config = {
-        .Kp = 0.5, // 0.5
+        .Kp = 0.2, // 0.5
         .Ki = 0,   // 0.1
         .Kd = 0,
         .IntegralLimit = 3*PI,
@@ -311,18 +312,6 @@ static void Kinematics_Inverse_Calculate()
 {
     if(chassis_cmd_recv.vx==0&&chassis_cmd_recv.vy==0&&fabs(chassis_wz_ref)<=1e-1)
     {
-        // chassis_velocity.Taget_chassis_vx=-0.3*chassis_velocity.Now_chassis_vx;
-        // chassis_velocity.Taget_chassis_vy=-0.3*chassis_velocity.Now_chassis_vy;
-        // chassis_velocity.Taget_chassis_wz=-0.1*chassis_velocity.Now_chassis_wz;
-        // if(fabs(chassis_velocity.Now_chassis_vx)<0.1f&&fabs(chassis_velocity.Now_chassis_vy)<0.1f&&fabs(chassis_velocity.Now_chassis_wz)<0.1f)
-        // {
-        //     chassis_velocity.Taget_chassis_wz=0.0f;
-        //     chassis_velocity.Taget_chassis_vx=0.0f;
-        //     chassis_velocity.Taget_chassis_vy=0.0f;
-        // }
-        // chassis_pid_x.Iout=0.0f;
-        // chassis_pid_y.Iout=0.0f;
-        // chassis_pid_wz.Iout=0.0f;
         chassis_vx_ref=0.0f;
         chassis_vy_ref=0.0f;
         chassis_wz_ref=0.0f;
@@ -456,6 +445,7 @@ static void Chassis_Power_Limit()
 static void EstimateSpeed()
 {
     //清零速度变量，开始正解
+    float raw_vx=0,raw_vy=0,raw_wz=0;
     chassis_velocity.Now_chassis_vx = 0;
     chassis_velocity.Now_chassis_vy = 0;
     chassis_velocity.Now_chassis_wz = 0;
@@ -480,11 +470,21 @@ static void EstimateSpeed()
         {
             tmp_angle=motor_steer[i]->Now_Single_Steer_Rad+PI/2;
         }
-        chassis_velocity.Now_chassis_vx +=tmp_velocity*arm_cos_f32(tmp_angle)/2;
-        chassis_velocity.Now_chassis_vy +=tmp_velocity*arm_sin_f32(tmp_angle)/2;
-        chassis_velocity.Now_chassis_wz -=Chassis_IMU_data->Gyro[2]/2;
+        raw_vx += tmp_velocity * arm_cos_f32(tmp_angle) / 2;
+        raw_vy += tmp_velocity * arm_sin_f32(tmp_angle) / 2;
+        raw_wz += -Chassis_IMU_data->Gyro[2] / 2;
+        
+        // chassis_velocity.Now_chassis_vx +=tmp_velocity*arm_cos_f32(tmp_angle)/2;
+        // chassis_velocity.Now_chassis_vy +=tmp_velocity*arm_sin_f32(tmp_angle)/2;
+        // chassis_velocity.Now_chassis_wz -=Chassis_IMU_data->Gyro[2]/2;
         // chassis_velocity.Now_chassis_wz +=tmp_velocity*arm_sin_f32(tmp_angle)/2*arm_cos_f32(Wheel_Azimuth[i])/Wheel_To_Core_Distance[i];//由电机反馈得到的底盘数据
     }
+    chassis_velocity.Now_chassis_vx = CHASSIS_VEL_LPF_ALPHA * raw_vx + (1.0f - CHASSIS_VEL_LPF_ALPHA) * chassis_velocity.last_chassis_vx;
+    chassis_velocity.Now_chassis_vy = CHASSIS_VEL_LPF_ALPHA * raw_vy + (1.0f - CHASSIS_VEL_LPF_ALPHA) * chassis_velocity.last_chassis_vy;
+    chassis_velocity.Now_chassis_wz = CHASSIS_VEL_LPF_ALPHA * raw_wz + (1.0f - CHASSIS_VEL_LPF_ALPHA) * chassis_velocity.last_chassis_wz;
+    chassis_velocity.last_chassis_vx = chassis_velocity.Now_chassis_vx;
+    chassis_velocity.last_chassis_vy = chassis_velocity.Now_chassis_vy;
+    chassis_velocity.last_chassis_wz = chassis_velocity.Now_chassis_wz;
     float pitch=-Chassis_IMU_data->Pitch*DEGREE_2_RAD;
     float roll=-Chassis_IMU_data->Roll*DEGREE_2_RAD;
     if(isnan(pitch)||isnan(roll))
@@ -620,13 +620,13 @@ void ChassisTask()
         // chassis_velocity.Taget_chassis_vx = chassis_cmd_recv.vx;
         // chassis_velocity.Taget_chassis_vy = chassis_cmd_recv.vy;
         //无正解参与
-        // chassis_velocity.Taget_chassis_vx=chassis_vx_ref;
-        // chassis_velocity.Taget_chassis_vy=chassis_vy_ref;
-        // chassis_velocity.Taget_chassis_wz=chassis_wz_ref;
+        chassis_velocity.Taget_chassis_vx=chassis_vx_ref;
+        chassis_velocity.Taget_chassis_vy=chassis_vy_ref;
+        chassis_velocity.Taget_chassis_wz=chassis_wz_ref;
         //有正解参与
-        chassis_velocity.Taget_chassis_vx=PIDCalculate(&chassis_pid_x,chassis_velocity.Now_chassis_vx, chassis_vx_ref);
-        chassis_velocity.Taget_chassis_vy=PIDCalculate(&chassis_pid_y,chassis_velocity.Now_chassis_vy, chassis_vy_ref);
-        chassis_velocity.Taget_chassis_wz=PIDCalculate(&chassis_pid_wz,chassis_velocity.Now_chassis_wz, chassis_wz_ref);
+        // chassis_velocity.Taget_chassis_vx=PIDCalculate(&chassis_pid_x,chassis_velocity.Now_chassis_vx, chassis_vx_ref);
+        // chassis_velocity.Taget_chassis_vy=PIDCalculate(&chassis_pid_y,chassis_velocity.Now_chassis_vy, chassis_vy_ref);
+        // chassis_velocity.Taget_chassis_wz=PIDCalculate(&chassis_pid_wz,chassis_velocity.Now_chassis_wz, chassis_wz_ref);
         //计算底盘输出
         Kinematics_Inverse_Calculate();
         ref=motor_steer[left]->Target_Steer_Angle;

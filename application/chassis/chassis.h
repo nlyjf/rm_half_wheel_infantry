@@ -49,6 +49,9 @@ typedef struct
     float Now_chassis_vx;
     float Now_chassis_vy;
     float Now_chassis_wz;
+    float last_chassis_vx;
+    float last_chassis_vy;
+    float last_chassis_wz;
 } Chassis_Velocity_s;   //底盘速度类
 #ifdef  POWER_PRIORITY//功率优先
 typedef enum
