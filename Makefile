@@ -126,6 +126,8 @@ modules/algorithm/crc16.c \
 modules/algorithm/user_lib.c \
 modules/bluetooth/HC05.c \
 modules/BMI088/bmi088.c \
+modules/DM_IMU/dm_imu.c \
+modules/ex_imu/imu_can.c \
 modules/encoder/zf_abs_encoder.c \
 modules/imu/BMI088driver.c \
 modules/imu/BMI088Middleware.c \
@@ -259,6 +261,8 @@ C_INCLUDES =  \
 -Imodules/BMI088 \
 -Imodules/encoder \
 -Imodules/imu \
+-Imodules/DM_IMU \
+-Imodules/ex_imu \
 -Imodules/ist8310 \
 -Imodules/master_machine \
 -Imodules/motor/DJImotor \

@@ -7,6 +7,7 @@
 #include "general_def.h"
 #include "bmi088.h"
 #include "vision.h"
+#include "DM_IMU.h"
 
 static attitude_t *gimba_IMU_data; // 云台IMU数据
 static RSMotorInstance *yaw_motor;
@@ -18,6 +19,8 @@ static Gimbal_Upload_Data_s gimbal_feedback_data; // 回传给cmd的云台状态
 static Gimbal_Ctrl_Cmd_s gimbal_cmd_recv;         // 来自cmd的控制信息
 
 static BMI088Instance *bmi088; // 云台IMU
+static IMU_CAN_Init_Config_s dm_imu_config;
+static DM_IMU_Instance_s *dm_imu; // DM_IMU实例指针
 static float pitch_down_gravity_feedforward; // 用于存储重力补偿前馈值
 
 static float P_ref,P_measure,V_pout,V_dout,V_out;
@@ -25,6 +28,8 @@ static float V_ref,V_measure,T_pout,T_dout,T_out;
 void GimbalInit()
 {   
     gimba_IMU_data = INS_Init();                  // IMU先初始化,获取姿态数据指针赋给yaw电机的其他数据来源
+    dm_imu = DM_IMU_Init(&dm_imu_config);        // 初始化DM_IMU并获取实例指针
+    IMU_Mode_Set(dm_imu,DM_IMU_DataType_euler); // 设置IMU工作模式为欧拉角模式
     // YAW,can1,RS05
     Motor_Init_Config_s yaw_config = {
         .can_init_config = {
