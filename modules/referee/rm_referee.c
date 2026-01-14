@@ -56,45 +56,52 @@ static void JudgeReadData(uint8_t *buff)
 				// 第8个字节开始才是数据 data=7
 				switch (referee_info.CmdID)
 				{
-				case ID_game_state: // 0x0001
-					memcpy(&referee_info.GameState, (buff + DATA_Offset), LEN_game_state);
+				case ID_GameState: // 0x0001
+					memcpy(&referee_info.GameState, (buff + DATA_Offset), LEN_GameState);
 					break;
-				case ID_game_result: // 0x0002
-					memcpy(&referee_info.GameResult, (buff + DATA_Offset), LEN_game_result);
+				case ID_GameResult: // 0x0002
+					memcpy(&referee_info.GameResult, (buff + DATA_Offset), LEN_GameResult);
 					break;
-				case ID_game_robot_survivors: // 0x0003
-					memcpy(&referee_info.GameRobotHP, (buff + DATA_Offset), LEN_game_robot_HP);
+				case ID_RobotHP: // 0x0003
+					memcpy(&referee_info.GameRobotHP, (buff + DATA_Offset), LEN_RobotHP);
 					break;
-				case ID_event_data: // 0x0101
-					memcpy(&referee_info.EventData, (buff + DATA_Offset), LEN_event_data);
+				case ID_EventData: // 0x0101
+					memcpy(&referee_info.EventData, (buff + DATA_Offset), LEN_EventData);
 					break;
-				case ID_supply_projectile_action: // 0x0102
-					memcpy(&referee_info.SupplyProjectileAction, (buff + DATA_Offset), LEN_supply_projectile_action);
+				case ID_RefereeWarning: // 0x0104
+					memcpy(&referee_info.RefereeWarning, (buff + DATA_Offset), LEN_RefereeWarning);
 					break;
-				case ID_game_robot_state: // 0x0201
-					memcpy(&referee_info.GameRobotState, (buff + DATA_Offset), LEN_game_robot_state);
+				case ID_DartLaunchData: // 0x0105
+					memcpy(&referee_info.DartLaunchData, (buff + DATA_Offset), LEN_DartLaunchData);
 					break;
-				case ID_power_heat_data: // 0x0202
-					memcpy(&referee_info.PowerHeatData, (buff + DATA_Offset), LEN_power_heat_data);
+				case ID_RobotStatus: // 0x0201
+					memcpy(&referee_info.GameRobotState, (buff + DATA_Offset), LEN_RobotStatus);
 					break;
-				case ID_game_robot_pos: // 0x0203
-					memcpy(&referee_info.GameRobotPos, (buff + DATA_Offset), LEN_game_robot_pos);
+				case ID_PowerHeatData: // 0x0202
+					memcpy(&referee_info.PowerHeatData, (buff + DATA_Offset), LEN_PowerHeatData);
 					break;
-				case ID_buff_musk: // 0x0204
-					memcpy(&referee_info.BuffMusk, (buff + DATA_Offset), LEN_buff_musk);
+				case ID_RobotPosition: // 0x0203
+					memcpy(&referee_info.GameRobotPos, (buff + DATA_Offset), LEN_RobotPosition);
 					break;
-				case ID_aerial_robot_energy: // 0x0205
-					memcpy(&referee_info.AerialRobotEnergy, (buff + DATA_Offset), LEN_aerial_robot_energy);
+				case ID_BuffMask: // 0x0204
+					memcpy(&referee_info.BuffMusk, (buff + DATA_Offset), LEN_BuffMask);
 					break;
-				case ID_robot_hurt: // 0x0206
-					memcpy(&referee_info.RobotHurt, (buff + DATA_Offset), LEN_robot_hurt);
+				case ID_RobotHurt: // 0x0206
+					memcpy(&referee_info.RobotHurt, (buff + DATA_Offset), LEN_RobotHurt);
 					break;
-				case ID_shoot_data: // 0x0207
-					memcpy(&referee_info.ShootData, (buff + DATA_Offset), LEN_shoot_data);
+				case ID_ShootData: // 0x0207
+					memcpy(&referee_info.ShootData, (buff + DATA_Offset), LEN_ShootData);
 					break;
-				case ID_student_interactive: // 0x0301   syhtodo接收代码未测试
-					memcpy(&referee_info.ReceiveData, (buff + DATA_Offset), LEN_receive_data);
+				case ID_BulletAllowance: // 0x0208
+					memcpy(&referee_info.ProjectileAllowance, (buff + DATA_Offset), LEN_BulletAllowance);
 					break;
+				case ID_RFIDStatus: // 0x0209
+					memcpy(&referee_info.RFIDStatus, (buff + DATA_Offset), LEN_RFIDStatus);
+					break;
+				case ID_StudentInteractive: // 0x0301
+					memcpy(&referee_info.ReceiveData, (buff + DATA_Offset), LEN_StudentInteractive);
+					break;
+					//@todo 还要加入后面几个枚举，有时间再干
 				}
 				
 			}
