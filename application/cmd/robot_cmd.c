@@ -25,10 +25,10 @@
 #define PTICH_HORIZON_ANGLE (PITCH_HORIZON_ECD * ECD_ANGLE_COEF_DJI) // pitch水平时电机的角度,0-360
 
 // Pitch命令限位（单位度）
-#define PITCH_UP_CMD_MIN   50.0f     // 退出过洞后pitch_up最小命令角
-#define PITCH_UP_CMD_MAX   103.0f    // 退出过洞后pitch_up最大命令角
-#define PITCH_PRESET_UP_CMD   70.0f  // 退出过洞时的pitch_up预置角
-#define PITCH_PRESET_DOWN_CMD 60.0f  // 退出过洞时的pitch_down预置角
+#define PITCH_UP_CMD_MIN   50.0f     // 退出过洞后pitch_up最小命令角   -20 
+#define PITCH_UP_CMD_MAX   103.0f    // 退出过洞后pitch_up最大命令角    50
+#define PITCH_PRESET_UP_CMD   70.0f  // 退出过洞时的pitch_up预置角      0
+#define PITCH_PRESET_DOWN_CMD 55.0f  // 退出过洞时的pitch_down预置角
 // 视觉模式下pitch命令的限幅（单位度）
 #define VISION_PITCH_CMD_MIN  70.0f
 #define VISION_PITCH_CMD_MAX  103.0f

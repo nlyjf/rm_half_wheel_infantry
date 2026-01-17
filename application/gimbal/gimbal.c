@@ -12,14 +12,13 @@
 static attitude_t *gimba_IMU_data; // 云台IMU数据
 static RSMotorInstance *yaw_motor;
 static DMMotorInstance *pitch_down_motor,*pitch_up_motor;
-float pitch_re,gy_re;
+float pitch_angle,pitch_gy;
 static Publisher_t *gimbal_pub;                   // 云台应用消息发布者(云台反馈给cmd)
 static Subscriber_t *gimbal_sub;                  // cmd控制消息订阅者
 static Gimbal_Upload_Data_s gimbal_feedback_data; // 回传给cmd的云台状态信息
 static Gimbal_Ctrl_Cmd_s gimbal_cmd_recv;         // 来自cmd的控制信息
 
 static BMI088Instance *bmi088; // 云台IMU
-static IMU_CAN_Init_Config_s dm_imu_config;
 static DM_IMU_Instance_s *dm_imu; // DM_IMU实例指针
 static float pitch_down_gravity_feedforward; // 用于存储重力补偿前馈值
 
@@ -28,6 +27,17 @@ static float V_ref,V_measure,T_pout,T_dout,T_out;
 void GimbalInit()
 {   
     gimba_IMU_data = INS_Init();                  // IMU先初始化,获取姿态数据指针赋给yaw电机的其他数据来源
+
+    pitch_angle =dm_imu->IMU_Driver_Data.roll;
+    pitch_gy = dm_imu->IMU_Driver_Data.gyro[0];
+
+    IMU_CAN_Init_Config_s dm_imu_config = {
+        .can_config = {
+            .can_handle = &hcan2,
+            .tx_id = 3,
+            .rx_id = 0x13,
+        },
+    };
     dm_imu = DM_IMU_Init(&dm_imu_config);        // 初始化DM_IMU并获取实例指针
     IMU_Mode_Set(dm_imu,DM_IMU_DataType_euler); // 设置IMU工作模式为欧拉角模式
     // YAW,can1,RS05
@@ -84,7 +94,7 @@ void GimbalInit()
                 .Kd = 0.05,  //0.05   0.15
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 100,
-                .MaxOut = 300,
+                .MaxOut = 100,
             },
             .speed_PID = {
                 .Kp = 0.02,    //0.04 0.02
@@ -96,7 +106,7 @@ void GimbalInit()
             },
             // .other_angle_feedback_ptr = &pitch_re,//&gimba_IMU_data->Pitch,//&pitch_re,
             // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
-            .other_speed_feedback_ptr =&gy_re,//(&gimba_IMU_data->Gyro[0]),//&gy_re,
+            // .other_speed_feedback_ptr =&gy_re,//(&gimba_IMU_data->Gyro[0]),//&gy_re,
             .current_feedforward_ptr = &pitch_down_gravity_feedforward, // 重力补偿前馈
         },
         .controller_setting_init_config = {
@@ -136,13 +146,12 @@ void GimbalInit()
                 .IntegralLimit = 2,
                 .MaxOut = 6,
             },
-            // .other_angle_feedback_ptr = &pitch_re,//&gimba_IMU_data->Pitch,//&pitch_re,
-            // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
-            .other_speed_feedback_ptr =&gy_re,//(&gimba_IMU_data->Gyro[0]),//&gy_re,
+            .other_angle_feedback_ptr = &pitch_angle,//&gimba_IMU_data->Pitch,//&pitch_re,
+            .other_speed_feedback_ptr =&pitch_gy,//(&gimba_IMU_data->Gyro[0]),//&gy_re,
         },
         .controller_setting_init_config = {
-            .angle_feedback_source = MOTOR_FEED,
-            .speed_feedback_source = MOTOR_FEED,
+            .angle_feedback_source = OTHER_FEED,
+            .speed_feedback_source = OTHER_FEED,
             .outer_loop_type = ANGLE_LOOP,
             .close_loop_type = SPEED_LOOP | ANGLE_LOOP,
             .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_NORMAL,
@@ -173,8 +182,9 @@ void GimbalTask()
 {
     // 获取云台控制数据    // 后续增加未收到数据的处理
     SubGetMessage(gimbal_sub, &gimbal_cmd_recv);
-
-    IMU_Data_Request(dm_imu); // DM_IMU数据更新
+    
+    //现已切换为主动模式，不再需要发送请求
+    // IMU_Data_Request(dm_imu); // DM_IMU数据更新
     // 更新重力补偿前馈值
     if(pitch_down_motor->measure.position < 70.0f)
     {
@@ -259,10 +269,10 @@ void GimbalTask()
 
     // 设置反馈数据,主要是imu和yaw的ecd
 
-    gy_re = (gimba_IMU_data->Gyro[0]);
+    pitch_angle =dm_imu->IMU_Driver_Data.roll;
     gimbal_feedback_data.gimbal_imu_data = *gimba_IMU_data;
     gimbal_feedback_data.yaw_motor_single_round_angle = yaw_motor->measure.position;
-    VisionSetAltitude(gimba_IMU_data->Yaw,pitch_up_motor->measure.position,0);
+    VisionSetAltitude(gimba_IMU_data->Yaw,pitch_angle,0);
     // 推送消息
     PubPushMessage(gimbal_pub, (void *)&gimbal_feedback_data);
 
