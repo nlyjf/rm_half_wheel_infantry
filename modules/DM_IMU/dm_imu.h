@@ -32,12 +32,12 @@ enum Enum_DM_IMU_ControlModes
 typedef struct
 {
     float accel[3];
-    float gyro[3];
+    float gyro[3];  //单位rad/s
     float qua[4];
 
-    float roll;
-    float pitch;
-    float yaw;
+    float roll;     //单位度
+    float pitch;    //单位度
+    float yaw;      //单位度
 
 }Struct_DM_IMU_Data;
 

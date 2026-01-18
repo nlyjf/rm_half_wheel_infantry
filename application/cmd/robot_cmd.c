@@ -25,13 +25,13 @@
 #define PTICH_HORIZON_ANGLE (PITCH_HORIZON_ECD * ECD_ANGLE_COEF_DJI) // pitch水平时电机的角度,0-360
 
 // Pitch命令限位（单位度）
-#define PITCH_UP_CMD_MIN   50.0f     // 退出过洞后pitch_up最小命令角   -20 
-#define PITCH_UP_CMD_MAX   103.0f    // 退出过洞后pitch_up最大命令角    50
-#define PITCH_PRESET_UP_CMD   70.0f  // 退出过洞时的pitch_up预置角      0
-#define PITCH_PRESET_DOWN_CMD 55.0f  // 退出过洞时的pitch_down预置角
+#define PITCH_UP_CMD_MIN   -18.0f     // 退出过洞后pitch_up最小命令角    50
+#define PITCH_UP_CMD_MAX   50.0f      // 退出过洞后pitch_up最大命令角    103
+#define PITCH_PRESET_UP_CMD   0.0f    // 退出过洞时的pitch_up预置角      70
+#define PITCH_PRESET_DOWN_CMD 55.0f   // 退出过洞时的pitch_down预置角
 // 视觉模式下pitch命令的限幅（单位度）
-#define VISION_PITCH_CMD_MIN  70.0f
-#define VISION_PITCH_CMD_MAX  103.0f
+#define VISION_PITCH_CMD_MIN  -20.0f
+#define VISION_PITCH_CMD_MAX  50.0f
 
 /* cmd应用包含的模块实例指针和交互信息存储*/
 #ifdef GIMBAL_BOARD // 对双板的兼容,条件编译
@@ -714,8 +714,8 @@ void RobotCMDTask()
     {
         if(gimbal_cmd_send.hole_passing_mode==HOLE_PASSING_ON)
         {
-            gimbal_cmd_send.pitch_up=0;
-            gimbal_cmd_send.pitch_down=0;
+            gimbal_cmd_send.pitch_up=0.0f;
+            gimbal_cmd_send.pitch_down=0.0f;
             first_non_hole_passing_set = 0; // 重置标志，方便下次退出过洞时预置俯仰角
         }
         else if(gimbal_cmd_send.hole_passing_mode==HOLE_PASSING_OFF)
@@ -724,7 +724,7 @@ void RobotCMDTask()
             {
                 gimbal_cmd_send.pitch_up = PITCH_PRESET_UP_CMD;
                 first_non_hole_passing_set = 1;
-                DWT_Delay(0.001f);
+                // DWT_Delay(0.001f);
             }
             gimbal_cmd_send.pitch_down = PITCH_PRESET_DOWN_CMD;
             if(gimbal_cmd_send.pitch_up > PITCH_UP_CMD_MAX)

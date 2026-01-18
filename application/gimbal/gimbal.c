@@ -29,7 +29,7 @@ void GimbalInit()
     gimba_IMU_data = INS_Init();                  // IMU先初始化,获取姿态数据指针赋给yaw电机的其他数据来源
 
     pitch_angle =dm_imu->IMU_Driver_Data.roll;
-    pitch_gy = dm_imu->IMU_Driver_Data.gyro[0];
+    pitch_gy = (dm_imu->IMU_Driver_Data.gyro[0])*RAD_2_DEGREE;
 
     IMU_CAN_Init_Config_s dm_imu_config = {
         .can_config = {
@@ -94,7 +94,7 @@ void GimbalInit()
                 .Kd = 0.05,  //0.05   0.15
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 100,
-                .MaxOut = 100,
+                .MaxOut = 150,
             },
             .speed_PID = {
                 .Kp = 0.02,    //0.04 0.02
@@ -130,18 +130,18 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 5,    //5       
-                .Ki = 0.15,    //0.15  
-                .Kd = 0.01, //0.15 0.01
-                .DeadBand = 0.1,
+                .Kp = 30,    //5       
+                .Ki = 0,    //0.15  
+                .Kd = 0.05, //0.15 0.01
+                // .DeadBand = 0.1,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 200,
                 .MaxOut = 300,
             },
             .speed_PID = {
-                .Kp = 0.005,     // 0.005  
-                .Ki = 0.1,        // 0.1   
-                .Kd = 0,   // 0.0001  
+                .Kp = 0.02,     // 0.005  
+                .Ki = 0,        // 0.1   
+                .Kd = 0,   // 0
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 2,
                 .MaxOut = 6,
@@ -270,6 +270,7 @@ void GimbalTask()
     // 设置反馈数据,主要是imu和yaw的ecd
 
     pitch_angle =dm_imu->IMU_Driver_Data.roll;
+    pitch_gy = (dm_imu->IMU_Driver_Data.gyro[0])*RAD_2_DEGREE;
     gimbal_feedback_data.gimbal_imu_data = *gimba_IMU_data;
     gimbal_feedback_data.yaw_motor_single_round_angle = yaw_motor->measure.position;
     VisionSetAltitude(gimba_IMU_data->Yaw,pitch_angle,0);
