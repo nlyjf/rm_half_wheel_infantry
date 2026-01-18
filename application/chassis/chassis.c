@@ -357,11 +357,29 @@ static void Kinematics_Dynamics_Inverse_Calculate()
     float tmp_force[2];
     for(int i=0;i<2;i++)
     {
-        tmp_force[i] = force_x * arm_cos_f32(motor_steer[i]->Now_Single_Steer_Rad+PI/2) + force_y * arm_sin_f32(motor_steer[i]->Now_Single_Steer_Rad+PI/2) - torque_omega / Wheel_To_Core_Distance[i]* arm_sin_f32(Wheel_Azimuth[i]-motor_steer[i]->Now_Single_Steer_Rad-PI/2);
+        float tmp_velocity, tmp_angle;
+        if(motor_steer[i]->Now_Single_Steer_Rad+PI/2<0)//舵轮当前角度映射到坐标系上
+        {
+            tmp_angle=motor_steer[i]->Now_Single_Steer_Rad+PI/2+2*PI;
+        }
+        else
+        {
+            tmp_angle=motor_steer[i]->Now_Single_Steer_Rad+PI/2;
+        }
+        tmp_force[i] = force_x * arm_cos_f32(tmp_angle) + force_y * arm_sin_f32(tmp_angle) - torque_omega / Wheel_To_Core_Distance[i]* arm_cos_f32(Wheel_Azimuth[i]-tmp_angle);
+
+        // tmp_force[i] = force_x * arm_cos_f32(motor_steer[i]->Now_Single_Steer_Rad+PI/2) + force_y * arm_sin_f32(motor_steer[i]->Now_Single_Steer_Rad+PI/2) - torque_omega / Wheel_To_Core_Distance[i]* arm_cos_f32(Wheel_Azimuth[i]+motor_steer[i]->Now_Single_Steer_Rad-PI/2);
     }
     for(int i =0 ; i<2; i++)
     {
-        motor_wheel[i]->Target_Wheel_Current = tmp_force[i]*RADIUS_WHEEL/1000.0f+Wheel_Speed_Limit_Factor*(motor_wheel[i]->Target_Wheel_Omega-motor_wheel[i]->motor->measure.speed_rads*RAD_2_DEGREE); 
+        if(motor_wheel[i]->motor->motor_settings.motor_reverse_flag==MOTOR_DIRECTION_NORMAL)
+        {
+            motor_wheel[i]->Target_Wheel_Current = tmp_force[i]*RADIUS_WHEEL/1000.0f+Wheel_Speed_Limit_Factor*(motor_wheel[i]->Target_Wheel_Omega-motor_wheel[i]->motor->measure.speed_rads*RAD_2_DEGREE); 
+        }
+        else
+        {
+            motor_wheel[i]->Target_Wheel_Current = -tmp_force[i]*RADIUS_WHEEL/1000.0f+Wheel_Speed_Limit_Factor*(motor_wheel[i]->Target_Wheel_Omega+motor_wheel[i]->motor->measure.speed_rads*RAD_2_DEGREE);
+        }
         //@todo 后续加入前馈
     }
 }
