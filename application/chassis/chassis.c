@@ -161,14 +161,6 @@ void ChassisInit()
     Motor_Init_Config_s motor_wheel_config = {
         .can_init_config.can_handle = &hcan2,
         .controller_param_init_config = {
-            // .speed_PID = {
-            //     .Kp = 2.2, // 4.5
-            //     .Ki = 1.2, // 0
-            //     .Kd = 0, // 0
-            //     .IntegralLimit = 2000,
-            //     .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement|PID_OutputFilter,
-            //     .MaxOut = 8000,
-            // },
             .current_PID = {
                 .Kp = 1.8, // 0.4
                 .Ki = 0.2, // 0
@@ -319,6 +311,8 @@ static void Kinematics_Inverse_Calculate()
         chassis_vx_ref=0.0f;
         chassis_vy_ref=0.0f;
         chassis_wz_ref=0.0f;
+        motor_wheel[0]->Target_Wheel_Omega=0.0f;
+        motor_wheel[1]->Target_Wheel_Omega=0.0f;
     }
     for(int i=0;i<2;i++)
     {
@@ -378,7 +372,7 @@ static void Kinematics_Dynamics_Inverse_Calculate()
         }
         else
         {
-            motor_wheel[i]->Target_Wheel_Current = -tmp_force[i]*RADIUS_WHEEL/1000.0f+Wheel_Speed_Limit_Factor*(motor_wheel[i]->Target_Wheel_Omega+motor_wheel[i]->motor->measure.speed_rads*RAD_2_DEGREE);
+            motor_wheel[i]->Target_Wheel_Current = +tmp_force[i]*RADIUS_WHEEL/1000.0f+Wheel_Speed_Limit_Factor*(motor_wheel[i]->Target_Wheel_Omega-motor_wheel[i]->motor->measure.speed_rads*RAD_2_DEGREE);
         }
         //@todo 后续加入前馈
     }
@@ -491,6 +485,10 @@ static void EstimateSpeed()
     chassis_velocity.Now_chassis_wz = 0;
     // float velocity_y_single[2];
     // float velocity_x_single[2];
+    if(chassis_cmd_recv.vx==0&&chassis_cmd_recv.vy==0&&fabs(chassis_wz_ref)<=1e-1)
+    {
+
+    }
     for(int i=0 ; i<2 ;i++)
     {
         float tmp_angle=0;
@@ -666,8 +664,8 @@ void ChassisTask()
         //计算底盘输出
         Kinematics_Inverse_Calculate();
         Kinematics_Dynamics_Inverse_Calculate();
-        ref=motor_steer[left]->Target_Steer_Angle;
-        measure=motor_steer[left]->Now_Total_Steer_Angle;
+        ref=chassis_vy_ref;
+        measure=chassis_velocity.Now_chassis_vy;
         // 根据裁判系统的反馈数据和电容数据对输出限幅并设定闭环参考值
         LimitChassisOutput();
         // PowerSamplingTask(power_sampling);
