@@ -115,7 +115,7 @@ void ChassisInit()
     };
     PID_Init_Config_s chassis_vz_pid_config = {
         .Kp = 12, // 0.5
-        .Ki = 0,   // 0.1
+        .Ki = 1,   // 0.1
         .Kd = 0,
         .IntegralLimit = 3*PI,
         .MaxOut = 5000*PI,
