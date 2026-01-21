@@ -8,6 +8,9 @@
 #include "bmi088.h"
 #include "vision.h"
 #include "DM_IMU.h"
+#include "math.h"           // 添加math库支持sinf函数
+#include "FreeRTOS.h"      // 添加FreeRTOS头文件
+#include "task.h"          // 添加task头文件以使用xTaskGetTickCount和portTICK_PERIOD_MS
 
 static attitude_t *gimba_IMU_data; // 云台IMU数据
 static RSMotorInstance *yaw_motor;
@@ -20,7 +23,8 @@ static Gimbal_Ctrl_Cmd_s gimbal_cmd_recv;         // 来自cmd的控制信息
 
 static BMI088Instance *bmi088; // 云台IMU
 static DM_IMU_Instance_s *dm_imu; // DM_IMU实例指针
-static float pitch_down_gravity_feedforward; // 用于存储重力补偿前馈值
+static float pitch_down_gravity_feedforward; // 用于存储下pitch重力补偿前馈值
+static float pitch_up_gravity_feedforward;;  // 用于存储上pitch重力补偿前馈值
 
 static float P_ref,P_measure,V_pout,V_dout,V_out;
 static float V_ref,V_measure,T_pout,T_dout,T_out;
@@ -94,7 +98,7 @@ void GimbalInit()
                 .Kd = 0.05,  //0.05   0.15
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 100,
-                .MaxOut = 150,
+                .MaxOut = 300,
             },
             .speed_PID = {
                 .Kp = 0.02,    //0.04 0.02
@@ -130,13 +134,13 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 30,    //5       
-                .Ki = 0,    //0.15  
+                .Kp = 50,    //5       
+                .Ki = 10,    //0.15  
                 .Kd = 0.05, //0.15 0.01
-                // .DeadBand = 0.1,
+                .DeadBand = 0.01,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-                .IntegralLimit = 200,
-                .MaxOut = 300,
+                .IntegralLimit = 100,
+                .MaxOut = 200,
             },
             .speed_PID = {
                 .Kp = 0.02,     // 0.005  
@@ -148,14 +152,16 @@ void GimbalInit()
             },
             .other_angle_feedback_ptr = &pitch_angle,//&gimba_IMU_data->Pitch,//&pitch_re,
             .other_speed_feedback_ptr =&pitch_gy,//(&gimba_IMU_data->Gyro[0]),//&gy_re,
+            .current_feedforward_ptr = &pitch_up_gravity_feedforward, // 重力补偿前馈
         },
         .controller_setting_init_config = {
-            .angle_feedback_source = OTHER_FEED,
+            .angle_feedback_source = MOTOR_FEED,
             .speed_feedback_source = OTHER_FEED,
             .outer_loop_type = ANGLE_LOOP,
             .close_loop_type = SPEED_LOOP | ANGLE_LOOP,
             .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_NORMAL,
             .feedback_reverse_flag=FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_REVERSE,  //FEEDBACK_DIRECTION_REVERSE
+            .feedforward_flag = CURRENT_FEEDFORWARD,
         },
         .motor_type = DM4310,
     };
@@ -190,6 +196,8 @@ void GimbalTask()
     {
         pitch_down_gravity_feedforward = 1.0f*cosf(pitch_down_motor->measure.position/70.0f*90.0f * DEGREE_2_RAD);
     }
+    // pitch_up_gravity_feedforward = 0.3f*cosf(pitch_angle * DEGREE_2_RAD); // 上pitch重力补偿前馈
+    pitch_up_gravity_feedforward = 0.9f*cosf((pitch_up_motor->measure.position-53) * DEGREE_2_RAD); // 上pitch重力补偿前馈
 
     // RSMotorEnable(yaw_motor);
     // RSMotorSetRef(yaw_motor, 180);
@@ -246,6 +254,21 @@ void GimbalTask()
         // DJIMotorChangeFeed(yaw_motor, SPEED_LOOP, OTHER_FEED);
         RSMotorSetRef(yaw_motor, gimbal_cmd_recv.yaw);
         DMMotorSetRef(pitch_down_motor, gimbal_cmd_recv.pitch_down);
+        // // 使用高频正弦函数作为pitch_up设定值
+        // static uint32_t start_time = 0;
+        // if(start_time == 0) {
+        //     start_time = xTaskGetTickCount() * portTICK_PERIOD_MS;
+        // }
+        // uint32_t current_time = xTaskGetTickCount() * portTICK_PERIOD_MS;
+        // float elapsed_time = (float)(current_time - start_time) / 1000.0f; // 转换为秒
+        
+        // // 定义正弦波参数
+        // float frequency = 1.0f; // 频率，Hz
+        // float amplitude = 30.0f; // 幅度，度
+        // float offset = 35.0f;    // 偏移量，度
+        
+        // float sine_value = offset + amplitude * sinf(2.0f * PI * frequency * elapsed_time);
+        // DMMotorSetRef(pitch_up_motor, sine_value);        
         DMMotorSetRef(pitch_up_motor, gimbal_cmd_recv.pitch_up);
         break;
     // 云台自由模式,使用编码器反馈,底盘和云台分离,仅云台旋转,一般用于调整云台姿态(英雄吊射等)/能量机关
