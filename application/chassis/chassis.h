@@ -41,6 +41,7 @@ typedef struct
     float Now_Single_Steer_Rad;       //当前舵的单圈弧度
     float Now_Power;                 //当前舵的功率
     uint8_t find_zero_flag;     //是否已经找到零点,初始为0，校准完成为1
+    uint8_t zero_edge_type; // 0: 从未遮挡到遮挡, 1: 从遮挡到未遮挡
 } Motor_Steer_s;        //舵向电机类
 typedef struct
 {

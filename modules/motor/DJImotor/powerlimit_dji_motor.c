@@ -311,7 +311,6 @@ float PowerLimitDJIMotorPowerCalculate(PowerLimitDJIMotorInstance *motor,float C
     default:
         break;
     }
-    
 }
 // 为所有电机实例计算三环PID,发送控制报文
 void PowerLimitDJIMotorControl()
