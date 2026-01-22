@@ -33,3 +33,9 @@ uint8_t LightGateUpdate(LightGateInstance *instance)
     }
     return 0;
 }
+void LightGateReset(LightGateInstance *instance)
+{
+    if (instance == NULL || instance->gpio_instance == NULL) return;
+    instance->Init_state = GPIORead(instance->gpio_instance);
+    instance->now_state  = instance->Init_state;
+}

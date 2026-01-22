@@ -23,4 +23,5 @@ typedef struct {
 } LightGateInstance;
 LightGateInstance *LightGateInit(uint16_t GPIO_Pin);
 uint8_t LightGateUpdate(LightGateInstance *instance);
+void LightGateReset(LightGateInstance *instance);
 #endif

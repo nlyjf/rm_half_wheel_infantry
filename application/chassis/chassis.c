@@ -396,7 +396,6 @@ static void Steer_Motor_Kinematics_Nearest_Transposition()
     {
         // 1. 目标弧度与当前单圈弧度的差值(rad)
         float tmp_delta_rad = motor_steer[i]->Target_Steer_Rad -motor_steer[i]->Now_Single_Steer_Rad;
-        motor_wheel[i]->reverse_flag=false;
         // 2. 归一化到 [-PI, PI]
         while (tmp_delta_rad > PI)  tmp_delta_rad -= 2.0f * PI;
         while (tmp_delta_rad < -PI) tmp_delta_rad += 2.0f * PI;
@@ -405,13 +404,10 @@ static void Steer_Motor_Kinematics_Nearest_Transposition()
         if (tmp_delta_rad >  PI/2.0f) {
             tmp_delta_rad -= PI;
             motor_wheel[i]->Target_Wheel_Omega = -motor_wheel[i]->Target_Wheel_Omega;
-            motor_wheel[i]->reverse_flag=true;
         } else if (tmp_delta_rad < -PI/2.0f) {
             tmp_delta_rad += PI;  
             motor_wheel[i]->Target_Wheel_Omega = -motor_wheel[i]->Target_Wheel_Omega;
-            motor_wheel[i]->reverse_flag=true;
         }
-
         // 4. 目标舵向角设为多圈角度（度制）
         motor_steer[i]->Target_Steer_Angle = motor_steer[i]->Now_Total_Steer_Angle + tmp_delta_rad * RAD_2_DEGREE;
     }
@@ -607,8 +603,11 @@ void ChassisTask()
     }
     if( motor_steer[left]->find_zero_flag==false || motor_steer[right]->find_zero_flag==false)//
     {
+
         PowerLimitDJIMotorEnable(motor_steer[left]-> motor);
         PowerLimitDJIMotorEnable(motor_steer[right]->motor);
+        LKMotorStop(motor_wheel[left] -> motor);
+        LKMotorStop(motor_wheel[right] ->motor);
         chassis_cmd_recv.chassis_mode=CHASSIS_FIND_ZERO;
     }
     SteerAngleFeedUpdate();
@@ -635,7 +634,7 @@ void ChassisTask()
         // 小误差死区，避免抖动
         if (fabsf(err_rad) < 0.02f) err_rad = 0.0f;
 
-        const float k = 10.0f;
+        const float k = 7.0f;
         chassis_wz_ref = -k * err_rad;  // 保持原符号约定
 
         // 速度限幅
@@ -662,8 +661,16 @@ void ChassisTask()
     {
         if(motor_steer[left]->motor->daemon->temp_count==0||motor_steer[right]->motor->daemon->temp_count==0)
         {
-            motor_steer[left]->find_zero_flag=false;
-            motor_steer[right]->find_zero_flag=false;
+            for(int i =0;i<2;i++)
+            {
+                PowerLimitDJIMotorEnable(motor_steer[i]-> motor);
+                LightGateReset(light_gate[i]);
+                motor_steer[i]->find_zero_flag=false;
+                motor_wheel[i]->motor->motor_settings.motor_reverse_flag=MOTOR_DIRECTION_NORMAL;
+                motor_steer[i]->motor->motor_settings.outer_loop_type=SPEED_LOOP;
+                PowerLimitDJIMotorSetRef(motor_steer[i]->motor, 0);
+                LKMotorSetRef(motor_wheel[i]->motor, motor_wheel[i]->Target_Wheel_Current);
+            }
         }
         EstimateSpeed();
         //有头的情况
