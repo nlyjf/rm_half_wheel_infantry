@@ -72,7 +72,7 @@ int lost_time =0;
 RX_PACKET* rxpack;
 
 static uint8_t first_non_hole_passing_set = 0; // 首次退出过洞模式时的俯仰预置标志
-static uint8_t enable_flag = 0; // 云台控制使能标志
+static uint8_t non_hole_passing_ready = 0; // 非过洞模式完成标志
 PIDInstance Vision_PID_yaw = {
     .Kp = 6,  //2.5
     .Ki = 0.1,  //0.1
@@ -720,13 +720,25 @@ void RobotCMDTask()
         }
         else if(gimbal_cmd_send.hole_passing_mode==HOLE_PASSING_OFF)
         {
+            gimbal_cmd_send.pitch_down = PITCH_PRESET_DOWN_CMD;
             if(!first_non_hole_passing_set)
             {
-                gimbal_cmd_send.pitch_up = PITCH_PRESET_UP_CMD;
-                first_non_hole_passing_set = 1;
+                if(non_hole_passing_ready==0)
+                {
+                    gimbal_cmd_send.pitch_up = gimbal_fetch_data.pitch_down_angle;
+                }
+                else
+                {
+                    non_hole_passing_ready = 0;
+                    first_non_hole_passing_set = 1;
+                }
                 // DWT_Delay(0.001f);
             }
-            gimbal_cmd_send.pitch_down = PITCH_PRESET_DOWN_CMD;
+            if(fabsf(gimbal_fetch_data.pitch_down_angle  - PITCH_PRESET_DOWN_CMD) <= 1.0f)
+            {
+                non_hole_passing_ready = 1;
+            }
+            // 上pitch俯仰角限幅
             if(gimbal_cmd_send.pitch_up > PITCH_UP_CMD_MAX)
             {
                 gimbal_cmd_send.pitch_up = PITCH_UP_CMD_MAX;
@@ -737,60 +749,68 @@ void RobotCMDTask()
             }
         }
     }
-    //左中 遥控器控制
-    if (switch_is_mid(rc_data[TEMP].rc.switch_left)) 
+
+    if(gimbal_fetch_data.gimbal_state == GIMBAL_ALIVE)
     {
-        RemoteControlSet();
-    }
-    //左上 过洞模式
-    else if (switch_is_up(rc_data[TEMP].rc.switch_left)) 
-    {
-        //跟随模式
-        chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
-        gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
-        ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
-        // //自由模式
-        // chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
-        // gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
-        // ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
-        chassis_cmd_send.vy = 0.005f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
-        chassis_cmd_send.vx = 0.005f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
-        gimbal_cmd_send.yaw -= 0.001f * (float)rc_data[TEMP].rc.rocker_l_;
-        if(switch_is_mid(rc_data[TEMP].rc.switch_right))   //右侧开关拨中，过洞模式
+        //左中 遥控器控制
+        if (switch_is_mid(rc_data[TEMP].rc.switch_left)) 
         {
-            gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
-        };
-        // if(switch_is_up(rc_data[TEMP].rc.switch_right))  //右侧开关拨下，打弹
-        // {
-        //     shoot_cmd_send.shoot_mode = SHOOT_ON; 
-        //     shoot_cmd_send.friction_mode = FRICTION_ON;
-        //     shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-        //     shoot_cmd_send.shoot_rate = 3;
-        //     shoot_cmd_send.bullet_speed = 18;            
-        // }
-        //MouseKeySet();
-        // VisionControl();
-        // if(Vision_angle.shoot_mode_v==1)
-        // {
-        // shoot_cmd_send.friction_mode = FRICTION_ON;
-        // shoot_cmd_send.shoot_mode = SHOOT_ON; 
-        // shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-        // shoot_cmd_send.shoot_rate = 8;
-        // shoot_cmd_send.bullet_speed = 15;
-        // }
+            RemoteControlSet();
+        }
+        //左上 过洞模式
+        else if (switch_is_up(rc_data[TEMP].rc.switch_left)) 
+        {
+            //跟随模式
+            chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+            gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
+            ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+            // //自由模式
+            // chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
+            // gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
+            // ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
+            chassis_cmd_send.vy = 0.005f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
+            chassis_cmd_send.vx = 0.005f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
+            gimbal_cmd_send.yaw -= 0.001f * (float)rc_data[TEMP].rc.rocker_l_;
+            if(switch_is_mid(rc_data[TEMP].rc.switch_right))   //右侧开关拨中，过洞模式
+            {
+                gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
+            };
+            // if(switch_is_up(rc_data[TEMP].rc.switch_right))  //右侧开关拨下，打弹
+            // {
+            //     shoot_cmd_send.shoot_mode = SHOOT_ON; 
+            //     shoot_cmd_send.friction_mode = FRICTION_ON;
+            //     shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+            //     shoot_cmd_send.shoot_rate = 3;
+            //     shoot_cmd_send.bullet_speed = 18;            
+            // }
+            //MouseKeySet();
+            // VisionControl();
+            // if(Vision_angle.shoot_mode_v==1)
+            // {
+            // shoot_cmd_send.friction_mode = FRICTION_ON;
+            // shoot_cmd_send.shoot_mode = SHOOT_ON; 
+            // shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+            // shoot_cmd_send.shoot_rate = 8;
+            // shoot_cmd_send.bullet_speed = 15;
+            // }
+        }
+        // 左侧开关状态为[下],(@todo或视觉未识别到目标),急停
+        else if (switch_is_down(rc_data[TEMP].rc.switch_left))
+        {
+            first_non_hole_passing_set = 0; // 重置标志，方便下次退出过洞时预置俯仰角
+            robot_state = ROBOT_STOP;
+            gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
+            chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
+            shoot_cmd_send.shoot_mode = SHOOT_OFF;
+            shoot_cmd_send.friction_mode = FRICTION_OFF;
+            shoot_cmd_send.load_mode = LOAD_STOP;
+            LOGERROR("[CMD] emergency stop!");   
+        }  
     }
-    // 左侧开关状态为[下],(@todo或视觉未识别到目标),急停
-    else if (switch_is_down(rc_data[TEMP].rc.switch_left))
+    else if (gimbal_fetch_data.gimbal_state == GIMBAL_DEAD)
     {
-        first_non_hole_passing_set = 0; // 重置标志，方便下次退出过洞时预置俯仰角
-        robot_state = ROBOT_STOP;
-        gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
-        chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
-        shoot_cmd_send.shoot_mode = SHOOT_OFF;
-        shoot_cmd_send.friction_mode = FRICTION_OFF;
-        shoot_cmd_send.load_mode = LOAD_STOP;
-        LOGERROR("[CMD] emergency stop!");   
-    }  
+        gimbal_cmd_send.yaw = gimbal_fetch_data.gimbal_dead_yaw_angle;
+    }
     // EmergencyHandler(); // 处理模块离线和遥控器急停等紧急情况
 
     // 设置视觉发送数据,还需增加加速度和角速度数据

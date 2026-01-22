@@ -2,6 +2,7 @@
 #include "robot_def.h"
 #include "rs_motor.h"
 #include "dmmotor.h"
+#include "dji_motor.h"
 #include "ins_task.h"
 #include "message_center.h"
 #include "general_def.h"
@@ -11,6 +12,8 @@
 #include "math.h"           // 添加math库支持sinf函数
 #include "FreeRTOS.h"      // 添加FreeRTOS头文件
 #include "task.h"          // 添加task头文件以使用xTaskGetTickCount和portTICK_PERIOD_MS
+
+#define PITCH_UP_TO_DOWN_RATIO       2.0f  // 上pitch与下pitch传动比，即下pitch转1度时上pitch转2度
 
 static attitude_t *gimba_IMU_data; // 云台IMU数据
 static RSMotorInstance *yaw_motor;
@@ -76,8 +79,8 @@ void GimbalInit()
         .controller_setting_init_config = {
             .angle_feedback_source = OTHER_FEED,//OTHER_FEED
             .speed_feedback_source = OTHER_FEED,//OTHER_FEED 
-            .outer_loop_type = ANGLE_LOOP, //ANGLE_LOOP
-            .close_loop_type = SPEED_LOOP | ANGLE_LOOP, //SPEED_LOOP | ANGLE_LOOP
+            .outer_loop_type = SPEED_LOOP, //ANGLE_LOOP
+            .close_loop_type = SPEED_LOOP, //SPEED_LOOP | ANGLE_LOOP
             .feedback_reverse_flag = FEEDBACK_DIRECTION_REVERSE, //c板陀螺仪反馈方向与电机相反！！！
             .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_REVERSE 修改
         },
@@ -140,7 +143,7 @@ void GimbalInit()
                 .DeadBand = 0.01,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 100,
-                .MaxOut = 200,
+                .MaxOut = 300,
             },
             .speed_PID = {
                 .Kp = 0.02,     // 0.005  
@@ -196,7 +199,6 @@ void GimbalTask()
     {
         pitch_down_gravity_feedforward = 1.0f*cosf(pitch_down_motor->measure.position/70.0f*90.0f * DEGREE_2_RAD);
     }
-    // pitch_up_gravity_feedforward = 0.3f*cosf(pitch_angle * DEGREE_2_RAD); // 上pitch重力补偿前馈
     pitch_up_gravity_feedforward = 0.9f*cosf((pitch_up_motor->measure.position-53) * DEGREE_2_RAD); // 上pitch重力补偿前馈
 
     // RSMotorEnable(yaw_motor);
@@ -248,12 +250,12 @@ void GimbalTask()
     // 使用陀螺仪的反馈,底盘根据yaw电机的offset跟随云台或视觉模式采用
     case GIMBAL_GYRO_MODE: // 后续只保留此模式
         RSMotorEnable(yaw_motor);
+        RSMotorOuterLoop(yaw_motor, ANGLE_LOOP);
+        RSMotorSetRef(yaw_motor, gimbal_cmd_recv.yaw);
         DMMotorEnable(pitch_down_motor);
         DMMotorEnable(pitch_up_motor);
-        // DJIMotorChangeFeed(yaw_motor, ANGLE_LOOP, OTHER_FEED);
-        // DJIMotorChangeFeed(yaw_motor, SPEED_LOOP, OTHER_FEED);
-        RSMotorSetRef(yaw_motor, gimbal_cmd_recv.yaw);
         DMMotorSetRef(pitch_down_motor, gimbal_cmd_recv.pitch_down);
+        DMMotorSetRef(pitch_up_motor, gimbal_cmd_recv.pitch_up);
         // // 使用高频正弦函数作为pitch_up设定值
         // static uint32_t start_time = 0;
         // if(start_time == 0) {
@@ -269,16 +271,14 @@ void GimbalTask()
         
         // float sine_value = offset + amplitude * sinf(2.0f * PI * frequency * elapsed_time);
         // DMMotorSetRef(pitch_up_motor, sine_value);        
-        DMMotorSetRef(pitch_up_motor, gimbal_cmd_recv.pitch_up);
         break;
     // 云台自由模式,使用编码器反馈,底盘和云台分离,仅云台旋转,一般用于调整云台姿态(英雄吊射等)/能量机关
     case GIMBAL_FREE_MODE: // 后续删除,或加入云台追地盘的跟随模式(响应速度更快)
         RSMotorEnable(yaw_motor);
+        RSMotorOuterLoop(yaw_motor, ANGLE_LOOP);
+        RSMotorSetRef(yaw_motor, gimbal_cmd_recv.yaw);
         DMMotorEnable(pitch_down_motor);
         DMMotorEnable(pitch_up_motor);
-        // DJIMotorChangeFeed(yaw_motor, ANGLE_LOOP, OTHER_FEED);
-        // DJIMotorChangeFeed(yaw_motor, SPEED_LOOP, OTHER_FEED);
-        RSMotorSetRef(yaw_motor, gimbal_cmd_recv.yaw); 
         DMMotorSetRef(pitch_down_motor,gimbal_cmd_recv.pitch_down);
         DMMotorSetRef(pitch_up_motor,gimbal_cmd_recv.pitch_up);
         break;
@@ -286,18 +286,26 @@ void GimbalTask()
         break;
     }
 
-    // 在合适的地方添加pitch重力补偿前馈力矩
-    // 根据IMU姿态/pitch电机角度反馈计算出当前配重下的重力矩
-    // ...
-
-    // 设置反馈数据,主要是imu和yaw的ecd
+    if(yaw_motor->daemon->temp_count == 0&&pitch_down_motor->motor_daemon->temp_count == 0
+       &&pitch_up_motor->motor_daemon->temp_count == 0)
+    {
+        gimbal_feedback_data.gimbal_dead_yaw_angle = yaw_motor->measure.position;
+        gimbal_feedback_data.gimbal_state = GIMBAL_DEAD;
+    }
+    else
+    {
+        gimbal_feedback_data.gimbal_state = GIMBAL_ALIVE;
+    }
 
     pitch_angle =dm_imu->IMU_Driver_Data.roll;
     pitch_gy = (dm_imu->IMU_Driver_Data.gyro[0])*RAD_2_DEGREE;
     gimbal_feedback_data.gimbal_imu_data = *gimba_IMU_data;
     gimbal_feedback_data.yaw_motor_single_round_angle = yaw_motor->measure.position;
-    VisionSetAltitude(gimba_IMU_data->Yaw,pitch_angle,0);
-    // 推送消息
+    gimbal_feedback_data.pitch_up_angle = pitch_up_motor->measure.position;
+    gimbal_feedback_data.pitch_down_angle = pitch_down_motor->measure.position;
+    // 发给视觉的云台姿态数据
+    VisionSetAltitude(gimba_IMU_data->Yaw,pitch_up_motor->measure.position,0);
+    // 推送给application层的云台状态消息
     PubPushMessage(gimbal_pub, (void *)&gimbal_feedback_data);
 
     P_measure = pitch_down_motor->motor_controller.angle_PID.Measure;

@@ -76,6 +76,13 @@ typedef enum
     APP_ERROR,
 } App_Status_e;
 
+// 云台状态枚举
+typedef enum
+{
+    GIMBAL_ALIVE = 0,    // 云台正常
+    GIMBAL_DEAD,         // 云台死亡
+} Gimbal_State_e;
+
 // 底盘模式设置
 /**
  * @brief 后续考虑修改为云台跟随底盘,而不是让底盘去追云台,云台的惯量比底盘小.
@@ -220,7 +227,11 @@ typedef struct
 typedef struct
 {
     attitude_t gimbal_imu_data;
-    uint16_t yaw_motor_single_round_angle;
+    float yaw_motor_single_round_angle;
+    float gimbal_dead_yaw_angle;
+    float pitch_up_angle;
+    float pitch_down_angle;
+    Gimbal_State_e gimbal_state;   // 云台存活状态
 } Gimbal_Upload_Data_s;
 
 typedef struct
