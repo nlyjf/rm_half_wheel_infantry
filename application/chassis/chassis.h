@@ -26,6 +26,7 @@ typedef struct
 {
     LKMotorInstance *motor;    //目前轮向电机我们只选了翎控
     float Target_Wheel_Omega;  //目标轮向电机的角速度
+    uint8_t reverse_flag;//是否就近转向
     float Target_Wheel_Current; //目标轮向电机的电流
     float Now_Power;           //当前轮的功率
 } Motor_Wheel_s;        //轮向电机类

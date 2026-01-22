@@ -17,6 +17,7 @@
 #define ECD_ANGLE_COEF_LK (360.0f / 65536.0f)
 #define CURRENT_TORQUE_COEF_LK 0.00512f  // 电流设定值转换成扭矩的系数，这里对应的是16T
 
+#define TORQUE_CURRENT_COEF_LK7015 2000.0f/0.28f/33.0f // 扭矩转换成电流设定值的系数，这里对应的是7015 23T的电机，无减速比
 typedef struct // 9025
 {
     uint16_t last_ecd;        // 上一次读取的编码器值
