@@ -2,7 +2,7 @@
  * @file chassis.c
  * @author NeoZeng neozng1@hnu.edu.cn
  * @brief 底盘应用,负责接收robot_cmd的控制命令并根据命令进行运动学解算,得到输出
- *        注意底盘采取右手系,对于平面视图,底盘纵向运动的正前方为y正方向;横向运动的左侧为x正方向
+ *        注意底盘采取右手系,对于平面视图,底盘纵向运动的正前方为y正方向;横向运动的右侧为x正方向
  * @keeper: scj
  * @version 0.1
  * @date 2025-12-29
