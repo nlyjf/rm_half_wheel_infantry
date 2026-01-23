@@ -228,7 +228,6 @@ typedef struct
 {
     attitude_t gimbal_imu_data;
     float yaw_motor_single_round_angle;
-    float gimbal_dead_yaw_angle;
     float pitch_up_angle;
     float pitch_down_angle;
     Gimbal_State_e gimbal_state;   // 云台存活状态

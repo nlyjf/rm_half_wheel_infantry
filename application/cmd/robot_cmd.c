@@ -768,8 +768,8 @@ void RobotCMDTask()
             // chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
             // gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
             // ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
-            chassis_cmd_send.vy = 0.005f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
-            chassis_cmd_send.vx = 0.005f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
+            chassis_cmd_send.vy = 0.006f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
+            chassis_cmd_send.vx = 0.006f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
             gimbal_cmd_send.yaw -= 0.001f * (float)rc_data[TEMP].rc.rocker_l_;
             if(switch_is_mid(rc_data[TEMP].rc.switch_right))   //右侧开关拨中，过洞模式
             {
@@ -798,6 +798,8 @@ void RobotCMDTask()
         else if (switch_is_down(rc_data[TEMP].rc.switch_left))
         {
             first_non_hole_passing_set = 0; // 重置标志，方便下次退出过洞时预置俯仰角
+            gimbal_cmd_send.yaw = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
+
             robot_state = ROBOT_STOP;
             gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
             chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
@@ -809,7 +811,7 @@ void RobotCMDTask()
     }
     else if (gimbal_fetch_data.gimbal_state == GIMBAL_DEAD)
     {
-        gimbal_cmd_send.yaw = gimbal_fetch_data.gimbal_dead_yaw_angle;
+        gimbal_cmd_send.yaw = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
     }
     // EmergencyHandler(); // 处理模块离线和遥控器急停等紧急情况
 

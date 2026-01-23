@@ -289,7 +289,6 @@ void GimbalTask()
     if(yaw_motor->daemon->temp_count == 0&&pitch_down_motor->motor_daemon->temp_count == 0
        &&pitch_up_motor->motor_daemon->temp_count == 0)
     {
-        gimbal_feedback_data.gimbal_dead_yaw_angle = yaw_motor->measure.position;
         gimbal_feedback_data.gimbal_state = GIMBAL_DEAD;
     }
     else
@@ -300,7 +299,7 @@ void GimbalTask()
     pitch_angle =dm_imu->IMU_Driver_Data.roll;
     pitch_gy = (dm_imu->IMU_Driver_Data.gyro[0])*RAD_2_DEGREE;
     gimbal_feedback_data.gimbal_imu_data = *gimba_IMU_data;
-    gimbal_feedback_data.yaw_motor_single_round_angle = yaw_motor->measure.position;
+    gimbal_feedback_data.yaw_motor_single_round_angle = gimba_IMU_data->Yaw;
     gimbal_feedback_data.pitch_up_angle = pitch_up_motor->measure.position;
     gimbal_feedback_data.pitch_down_angle = pitch_down_motor->measure.position;
     // 发给视觉的云台姿态数据
