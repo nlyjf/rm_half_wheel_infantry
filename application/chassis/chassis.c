@@ -366,7 +366,7 @@ static void Kinematics_Dynamics_Inverse_Calculate()
         {
             tmp_angle=motor_steer[i]->Now_Single_Steer_Rad+PI/2;
         }
-        tmp_force[i] = force_x * arm_cos_f32(tmp_angle) + force_y * arm_sin_f32(tmp_angle) + torque_omega / Wheel_To_Core_Distance[i] * arm_sin_f32(Wheel_Azimuth[i]+tmp_angle);//
+        tmp_force[i] = force_x * arm_cos_f32(tmp_angle) + force_y * arm_sin_f32(tmp_angle) + torque_omega / Wheel_To_Core_Distance[i] * arm_sin_f32(tmp_angle+Wheel_Azimuth[i]);//
 
         // tmp_force[i] = force_x * arm_cos_f32(motor_steer[i]->Now_Single_Steer_Rad+PI/2) + force_y * arm_sin_f32(motor_steer[i]->Now_Single_Steer_Rad+PI/2) - torque_omega / Wheel_To_Core_Distance[i]* arm_cos_f32(Wheel_Azimuth[i]+motor_steer[i]->Now_Single_Steer_Rad-PI/2);
     }
@@ -646,7 +646,7 @@ void ChassisTask()
         break;
     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规则的变速策略
         // int get_wz =get();
-        chassis_wz_ref = 2.0f*PI;
+        chassis_wz_ref = 0.5f*PI;
         ui_data.chassis_mode = CHASSIS_ROTATE;
         break;
     default:
