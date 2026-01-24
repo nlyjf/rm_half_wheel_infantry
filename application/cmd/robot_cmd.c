@@ -775,14 +775,20 @@ void RobotCMDTask()
             {
                 gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
             };
+
             // if(switch_is_up(rc_data[TEMP].rc.switch_right))  //右侧开关拨下，打弹
             // {
             //     shoot_cmd_send.shoot_mode = SHOOT_ON; 
             //     shoot_cmd_send.friction_mode = FRICTION_ON;
             //     shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-            //     shoot_cmd_send.shoot_rate = 3;
+            //     shoot_cmd_send.shoot_rate = 6;
             //     shoot_cmd_send.bullet_speed = 18;            
             // }
+            // if(switch_is_down(rc_data[TEMP].rc.switch_right))  //右侧开关拨中，不打弹
+            // {
+            //     shoot_cmd_send.shoot_mode = SHOOT_OFF; 
+            // }
+
             //MouseKeySet();
             // VisionControl();
             // if(Vision_angle.shoot_mode_v==1)
@@ -809,7 +815,7 @@ void RobotCMDTask()
             LOGERROR("[CMD] emergency stop!");   
         }  
     }
-    else if (gimbal_fetch_data.gimbal_state == GIMBAL_DEAD)
+    else if (gimbal_fetch_data.gimbal_state == GIMBAL_DEAD) //云台死了，正常情况下是被断电或者被打死了
     {
         gimbal_cmd_send.yaw = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
     }

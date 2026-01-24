@@ -31,6 +31,8 @@ static float pitch_up_gravity_feedforward;;  // 用于存储上pitch重力补偿
 
 static float P_ref,P_measure,V_pout,V_dout,V_out;
 static float V_ref,V_measure,T_pout,T_dout,T_out;
+
+static float sine_value;
 void GimbalInit()
 {   
     gimba_IMU_data = INS_Init();                  // IMU先初始化,获取姿态数据指针赋给yaw电机的其他数据来源
@@ -56,10 +58,10 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 7,  //5
-                .Ki = 0,  //0
-                .Kd = 0.001,  //0.15
-                .DeadBand = 0.1,
+                .Kp = 40,  //5
+                .Ki = 0,   //0
+                .Kd = 0.3,  //0.15
+                .DeadBand = 0.01,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 100,
                 .MaxOut = 700,
@@ -197,7 +199,7 @@ void GimbalTask()
     // 更新重力补偿前馈值
     if(pitch_down_motor->measure.position < 70.0f)
     {
-        pitch_down_gravity_feedforward = 1.0f*cosf(pitch_down_motor->measure.position/70.0f*90.0f * DEGREE_2_RAD);
+        pitch_down_gravity_feedforward = 0.85f*cosf(pitch_down_motor->measure.position/70.0f*90.0f * DEGREE_2_RAD);
     }
     pitch_up_gravity_feedforward = 0.9f*cosf((pitch_up_motor->measure.position-53) * DEGREE_2_RAD); // 上pitch重力补偿前馈
 
@@ -267,10 +269,11 @@ void GimbalTask()
         // // 定义正弦波参数
         // float frequency = 1.0f; // 频率，Hz
         // float amplitude = 30.0f; // 幅度，度
-        // float offset = 35.0f;    // 偏移量，度
+        // float offset = 65.0f;    // 偏移量，度
         
         // float sine_value = offset + amplitude * sinf(2.0f * PI * frequency * elapsed_time);
-        // DMMotorSetRef(pitch_up_motor, sine_value);        
+        // DMMotorSetRef(pitch_up_motor, sine_value); 
+        // RSMotorSetRef(yaw_motor, sine_value*4.0f);       
         break;
     // 云台自由模式,使用编码器反馈,底盘和云台分离,仅云台旋转,一般用于调整云台姿态(英雄吊射等)/能量机关
     case GIMBAL_FREE_MODE: // 后续删除,或加入云台追地盘的跟随模式(响应速度更快)
@@ -281,6 +284,22 @@ void GimbalTask()
         DMMotorEnable(pitch_up_motor);
         DMMotorSetRef(pitch_down_motor,gimbal_cmd_recv.pitch_down);
         DMMotorSetRef(pitch_up_motor,gimbal_cmd_recv.pitch_up);
+        // // 使用高频正弦函数作为pitch_up设定值
+        // static uint32_t start_time = 0;
+        // if(start_time == 0) {
+        //     start_time = xTaskGetTickCount() * portTICK_PERIOD_MS;
+        // }
+        // uint32_t current_time = xTaskGetTickCount() * portTICK_PERIOD_MS;
+        // float elapsed_time = (float)(current_time - start_time) / 1000.0f; // 转换为秒
+        
+        // // 定义正弦波参数
+        // float frequency = 0.5f; // 频率，Hz
+        // float amplitude = 30.0f; // 幅度，度
+        // float offset = 0.0f;    // 偏移量，度
+        
+        // sine_value = offset + amplitude * sinf(2.0f * PI * frequency * elapsed_time);
+        // // DMMotorSetRef(pitch_up_motor, sine_value); 
+        // RSMotorSetRef(yaw_motor, sine_value);       
         break;
     default:
         break;
@@ -307,8 +326,8 @@ void GimbalTask()
     // 推送给application层的云台状态消息
     PubPushMessage(gimbal_pub, (void *)&gimbal_feedback_data);
 
-    P_measure = pitch_down_motor->motor_controller.angle_PID.Measure;
-    P_ref = pitch_down_motor->motor_controller.angle_PID.Ref;
+    P_measure = pitch_up_motor->motor_controller.angle_PID.Measure;
+    P_ref = pitch_up_motor->motor_controller.angle_PID.Ref;
     V_pout = pitch_down_motor->motor_controller.angle_PID.Pout;
     V_dout = pitch_down_motor->motor_controller.angle_PID.Dout;
     V_out = pitch_down_motor->motor_controller.angle_PID.Output;
