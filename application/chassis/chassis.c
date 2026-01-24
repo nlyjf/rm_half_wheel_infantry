@@ -353,10 +353,6 @@ static void Kinematics_Dynamics_Inverse_Calculate()
     force_x = chassis_pid_x.Output;
     force_y = chassis_pid_y.Output;
     torque_omega = chassis_pid_wz.Output;
-
-
-
-
     // 如果主要目标是旋转(平移速度小),则提高旋转的权重
     if (fabsf(chassis_vx_ref) < 0.1f && fabsf(chassis_vy_ref) < 0.1f && fabsf(chassis_wz_ref) > 0.5f)
     {
@@ -712,12 +708,27 @@ void ChassisTask()
             }
         }
         EstimateSpeed();
-        //有头的情况
+
+        // --- 坐标变换 ---
+        // 默认使用当前测量角度
+        float angle_for_transform = offset_angle;
+
+        // 在小陀螺模式下, 增加角度前馈来补偿系统延迟
+        if (chassis_cmd_recv.chassis_mode == CHASSIS_ROTATE)
+        {
+            // dt 是你的控制周期, 对于1kHz, dt = 0.001f
+            // 预测下一时刻的角度 = 当前角度 - 目标角速度 * 时间
+            // 这会补偿掉在高速旋转中因延迟产生的角度误差
+            angle_for_transform += 25*chassis_wz_ref * (1.0f / 1000.0f) * RAD_2_DEGREE;
+        }
+
+        // 使用计算出的角度进行坐标变换
         float sin_theta, cos_theta;
-        cos_theta = arm_cos_f32(offset_angle * DEGREE_2_RAD);
-        sin_theta = arm_sin_f32(offset_angle * DEGREE_2_RAD);
+        cos_theta = arm_cos_f32(angle_for_transform * DEGREE_2_RAD);
+        sin_theta = arm_sin_f32(angle_for_transform * DEGREE_2_RAD);
         chassis_vx_ref = +chassis_cmd_recv.vx * cos_theta + chassis_cmd_recv.vy * sin_theta;
         chassis_vy_ref  = -chassis_cmd_recv.vx * sin_theta + chassis_cmd_recv.vy * cos_theta;
+
         //无头的情况
         // chassis_velocity.Taget_chassis_vx = chassis_cmd_recv.vx;
         // chassis_velocity.Taget_chassis_vy = chassis_cmd_recv.vy;
@@ -732,8 +743,19 @@ void ChassisTask()
         //计算底盘输出
         Kinematics_Inverse_Calculate();
         Kinematics_Dynamics_Inverse_Calculate();
-        ref=chassis_wz_ref;
-        measure=chassis_velocity.Now_chassis_wz;
+        ref=chassis_cmd_recv.vx;
+        if(sin_theta==0)
+        {
+
+        }
+        else if(cos_theta==0)
+        {
+            
+        }
+        else
+        {
+            measure=chassis_velocity.Now_chassis_vx*cos_theta-chassis_velocity.Now_chassis_vy*sin_theta;
+        }
         // 根据裁判系统的反馈数据和电容数据对输出限幅并设定闭环参考值
         LimitChassisOutput();
         // PowerSamplingTask(power_sampling);
@@ -745,7 +767,7 @@ void ChassisTask()
         // chassis_feedback_data.rest_heat = referee_data->PowerHeatData.shooter_heat0;
     }
 
-    ref=motor_steer[left]->motor->Power_Estimate+motor_steer[right]->motor->Power_Estimate;
+
     // chassis_feedback_data.offset_angle = offset_angle;
     chassis_feedback_data.yaw_total_angle = yaw_encoder->measure.total_angle;
     // 推送反馈消息
