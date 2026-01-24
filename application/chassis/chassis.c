@@ -49,6 +49,8 @@ static float Now_Motor_Power = 0.0f;
 // 底盘相对Odom角度
 static float Angle_Pitch = 0.0f;
 static float Angle_Roll = 0.0f;
+static float w_force = 1.0f; // 平移力权重
+static float w_tau = 0.8f;   // 旋转力矩权重
 // 防单轮超速系数
 float Wheel_Speed_Limit_Factor = 0.5f;
 // 斜坡法向量在底盘方向向量
@@ -61,7 +63,7 @@ static float offset_angle;
 static Chassis_Ctrl_Cmd_s chassis_cmd_recv;         // 底盘接收到的控制命令
 static Chassis_Upload_Data_s chassis_feedback_data; // 底盘回传的反馈数据
 static const float Wheel_To_Core_Distance[2]={L_CENTER,R_CENTER};
-static const float Wheel_Azimuth[2] = {PI, 0.0f};  // 轮组方位角
+static const float Wheel_Azimuth[2] = {PI, 0.0f};  // 轮组方位
 static referee_info_t* referee_data; // 用于获取裁判系统的数据
 static Referee_Interactive_info_t ui_data; // UI数据，将底盘中的数据传入此结构体的对应变量中，UI会自动检测是否变化，对应显示UI
 static SuperCapInstance *cap;                                       // 超级电容
@@ -115,7 +117,7 @@ void ChassisInit()
     };
     PID_Init_Config_s chassis_vz_pid_config = {
         .Kp = 12, // 0.5
-        .Ki = 1,   // 0.1
+        .Ki = 0,   // 0.1
         .Kd = 0,
         .IntegralLimit = 3*PI,
         .MaxOut = 5000*PI,
@@ -319,6 +321,7 @@ static void Kinematics_Inverse_Calculate()
         chassis_vy_ref=0.0f;
         chassis_wz_ref=0.0f;
     }
+
     for(int i=0;i<2;i++)
     {
         //目标x,y，总，三个速度
@@ -343,49 +346,76 @@ static void Kinematics_Inverse_Calculate()
     Steer_Motor_Kinematics_Nearest_Transposition();
 }
 float tmp_force[2];
-/**
- * @brief 底盘动力学逆解,统一认为舵向电机逆时针旋转时角度增加
- *        用宏进行预替换减小开销,运动解算具体过程参考教程
- */
+
 static void Kinematics_Dynamics_Inverse_Calculate()
-{ 
+{
     float force_x, force_y, torque_omega;
     force_x = chassis_pid_x.Output;
     force_y = chassis_pid_y.Output;
     torque_omega = chassis_pid_wz.Output;
-    //每个轮的扭力
-    
-    for(int i=0;i<2;i++)
-    {
-        float tmp_angle;
-        if(motor_steer[i]->Now_Single_Steer_Rad+PI/2<0)//舵轮当前角度映射到坐标系上
-        {
-            tmp_angle=motor_steer[i]->Now_Single_Steer_Rad+PI/2+2*PI;
-        }
-        else
-        {
-            tmp_angle=motor_steer[i]->Now_Single_Steer_Rad+PI/2;
-        }
-        tmp_force[i] = force_x * arm_cos_f32(tmp_angle) + force_y * arm_sin_f32(tmp_angle) + torque_omega / Wheel_To_Core_Distance[i] * arm_sin_f32(tmp_angle+Wheel_Azimuth[i]);//
 
-        // tmp_force[i] = force_x * arm_cos_f32(motor_steer[i]->Now_Single_Steer_Rad+PI/2) + force_y * arm_sin_f32(motor_steer[i]->Now_Single_Steer_Rad+PI/2) - torque_omega / Wheel_To_Core_Distance[i]* arm_cos_f32(Wheel_Azimuth[i]+motor_steer[i]->Now_Single_Steer_Rad-PI/2);
-    }
-    for(int i =0 ; i<2; i++)
+
+
+
+    // 如果主要目标是旋转(平移速度小),则提高旋转的权重
+    if (fabsf(chassis_vx_ref) < 0.1f && fabsf(chassis_vy_ref) < 0.1f && fabsf(chassis_wz_ref) > 0.5f)
     {
-        // 根据就近转弯后的轮速方向，决定前馈力的符号
+        w_tau = 0.8f;
+    }
+
+    // --- 2. 构建力分配矩阵 A ---
+    // A * [f1; f2] = [Fx; Fy; τz]
+    float a11, a12, a21, a22, a31, a32;
+    float x1 = -L_CENTER, x2 = R_CENTER; // 轮组X坐标(左负右正)
+
+    float angle1, angle2; // 轮组实际力方向(映射到世界坐标系)
+    angle1 = Math_Modulus_Normalization(motor_steer[left]->Now_Single_Steer_Rad + PI / 2, 2 * PI);
+    angle2 = Math_Modulus_Normalization(motor_steer[right]->Now_Single_Steer_Rad + PI / 2, 2 * PI);
+
+    a11 = arm_cos_f32(angle1); a12 = arm_cos_f32(angle2); // Fx = f1*cos(a1) + f2*cos(a2)
+    a21 = arm_sin_f32(angle1); a22 = arm_sin_f32(angle2); // Fy = f1*sin(a1) + f2*sin(a2)
+    a31 = x1 * a21;            a32 = x2 * a22;            // τz = x1*f1*sin(a1) + x2*f2*sin(a2) (假设y=0)
+
+    // --- 3. 求解加权伪逆 f = (A^T * W^2 * A)^-1 * A^T * W^2 * b ---
+    float wf2 = w_force * w_force;
+    float wt2 = w_tau * w_tau;
+
+    // M = A^T * W^2 * A (2x2矩阵)
+    float m11 = wf2 * (a11 * a11 + a21 * a21) + wt2 * (a31 * a31);
+    float m12 = wf2 * (a11 * a12 + a21 * a22) + wt2 * (a31 * a32);
+    float m22 = wf2 * (a12 * a12 + a22 * a22) + wt2 * (a32 * a32);
+
+    // C = A^T * W^2 * b (2x1向量)
+    float c1 = wf2 * (a11 * force_x + a21 * force_y) + wt2 * (a31 * torque_omega);
+    float c2 = wf2 * (a12 * force_x + a22 * force_y) + wt2 * (a32 * torque_omega);
+
+    // f = M^-1 * C
+    float det = m11 * m22 - m12 * m12;
+    if (fabsf(det) > 1e-4f) // 避免奇异
+    {
+        tmp_force[0] = (m22 * c1 - m12 * c2) / det;
+        tmp_force[1] = (-m12 * c1 + m11 * c2) / det;
+    }
+    else // 如果矩阵奇异,则退化为不考虑力矩的分配
+    {
+        tmp_force[0] = 0;
+        tmp_force[1] = 0;
+    }
+
+    // --- 4. 应用计算出的力(前馈) ---
+    for (int i = 0; i < 2; i++)
+    {
         float feedforward_force = tmp_force[i];
-        if(motor_wheel[i]->motor->motor_settings.motor_reverse_flag==MOTOR_DIRECTION_NORMAL)
+        if (motor_wheel[i]->motor->motor_settings.motor_reverse_flag == MOTOR_DIRECTION_NORMAL)
         {
-            motor_wheel[i]->Target_Wheel_Current = Wheel_Speed_Limit_Factor*(motor_wheel[i]->Target_Wheel_Omega-motor_wheel[i]->motor->measure.speed_rads*RAD_2_DEGREE) + feedforward_force*RADIUS_WHEEL/1000.0f*TORQUE_CURRENT_COEF_LK7015; 
-        }//
+            motor_wheel[i]->Target_Wheel_Current = Wheel_Speed_Limit_Factor * (motor_wheel[i]->Target_Wheel_Omega - motor_wheel[i]->motor->measure.speed_rads * RAD_2_DEGREE) + feedforward_force * RADIUS_WHEEL / 1000.0f * TORQUE_CURRENT_COEF_LK7015;
+        }
         else
         {
-            motor_wheel[i]->Target_Wheel_Current = Wheel_Speed_Limit_Factor*(motor_wheel[i]->Target_Wheel_Omega+motor_wheel[i]->motor->measure.speed_rads*RAD_2_DEGREE) + feedforward_force*RADIUS_WHEEL/1000.0f*TORQUE_CURRENT_COEF_LK7015;
-        }//
-        //@todo 后续加入前馈
+            motor_wheel[i]->Target_Wheel_Current = Wheel_Speed_Limit_Factor * (motor_wheel[i]->Target_Wheel_Omega + motor_wheel[i]->motor->measure.speed_rads * RAD_2_DEGREE) + feedforward_force * RADIUS_WHEEL / 1000.0f * TORQUE_CURRENT_COEF_LK7015;
+        }
     }
 }
-
 /**
  * @brief 舵向电机依照轮向电机目标角速度就近转位
  *
@@ -400,14 +430,14 @@ static void Steer_Motor_Kinematics_Nearest_Transposition()
         while (tmp_delta_rad > PI)  tmp_delta_rad -= 2.0f * PI;
         while (tmp_delta_rad < -PI) tmp_delta_rad += 2.0f * PI;
 
-        // // 3. 就近转位：若超 ±90°，舵轮转补角，轮速反向
-        if (tmp_delta_rad >  PI/2.0f) {
-            tmp_delta_rad -= PI;
-            motor_wheel[i]->Target_Wheel_Omega = -motor_wheel[i]->Target_Wheel_Omega;
-        } else if (tmp_delta_rad < -PI/2.0f) {
-            tmp_delta_rad += PI;  
-            motor_wheel[i]->Target_Wheel_Omega = -motor_wheel[i]->Target_Wheel_Omega;
-        }
+        // 3. 就近转位：若超 ±90°，舵轮转补角，轮速反向
+            if (tmp_delta_rad >  PI/2.0f) {
+                tmp_delta_rad -= PI;
+                motor_wheel[i]->Target_Wheel_Omega = -motor_wheel[i]->Target_Wheel_Omega;
+            } else if (tmp_delta_rad < -PI/2.0f) {
+                tmp_delta_rad += PI;
+                motor_wheel[i]->Target_Wheel_Omega = -motor_wheel[i]->Target_Wheel_Omega;
+            }
         // 4. 目标舵向角设为多圈角度（度制）
         motor_steer[i]->Target_Steer_Angle = motor_steer[i]->Now_Total_Steer_Angle + tmp_delta_rad * RAD_2_DEGREE;
     }
@@ -583,8 +613,11 @@ void ChassisTask()
 #endif
 #ifdef CHASSIS_BOARD
     chassis_cmd_recv = *(Chassis_Ctrl_Cmd_s *)CANCommGet(chassis_can_comm);
-#endif // CHASSIS_BOARD
     zf_abs_encoder_Acquire();
+    CalcOffsetAngle();
+#endif // CHASSIS_BOARD
+
+
     if (chassis_cmd_recv.chassis_mode == CHASSIS_ZERO_FORCE)//失能且电机找到零点
     { // 如果出现重要模块离线或遥控器设置为急停,让电机停止
         LKMotorStop(motor_wheel[left] -> motor);
@@ -619,12 +652,16 @@ void ChassisTask()
         break;
     case CHASSIS_NO_FOLLOW: // 底盘不旋转,但维持全向机动,一般用于调整云台姿态
          chassis_wz_ref= 0;
+         w_tau=1.0f;
+         w_force=1.0f;
         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
         break;
     case CHASSIS_FOLLOW_GIMBAL_YAW: // 跟随云台,不单独设置pid,以误差角度平方为速度输出
         // 目标为 180°，将误差归一化到 [-180°, 180°]，实现就近转向
         // cap->cap_msg_tx.clearError =1;
         // cap->cap_msg_tx.enableDCDC=1;
+        w_tau=1.0f;
+        w_force=1.0f;
         float err_deg = offset_angle - 180.0f;
         while (err_deg > 180.0f)  err_deg -= 360.0f;
         while (err_deg < -180.0f) err_deg += 360.0f;
@@ -646,7 +683,9 @@ void ChassisTask()
         break;
     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规则的变速策略
         // int get_wz =get();
-        chassis_wz_ref = 0.5f*PI;
+        chassis_wz_ref = 2.0f*PI;
+        w_tau=0.0001f;
+        w_force=1.0f;
         ui_data.chassis_mode = CHASSIS_ROTATE;
         break;
     default:
@@ -705,7 +744,7 @@ void ChassisTask()
         // chassis_feedback_data.bullet_speed = referee_data->GameRobotState.shooter_id1_17mm_speed_limit;
         // chassis_feedback_data.rest_heat = referee_data->PowerHeatData.shooter_heat0;
     }
-    CalcOffsetAngle();
+
     ref=motor_steer[left]->motor->Power_Estimate+motor_steer[right]->motor->Power_Estimate;
     // chassis_feedback_data.offset_angle = offset_angle;
     chassis_feedback_data.yaw_total_angle = yaw_encoder->measure.total_angle;
