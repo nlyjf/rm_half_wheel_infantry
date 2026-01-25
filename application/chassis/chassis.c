@@ -370,7 +370,7 @@ static void Kinematics_Dynamics_Inverse_Calculate()
 
     a11 = arm_cos_f32(angle1); a12 = arm_cos_f32(angle2); // Fx = f1*cos(a1) + f2*cos(a2)
     a21 = arm_sin_f32(angle1); a22 = arm_sin_f32(angle2); // Fy = f1*sin(a1) + f2*sin(a2)
-    a31 = x1 * a21;            a32 = x2 * a22;            // τz = x1*f1*sin(a1) + x2*f2*sin(a2) (假设y=0)
+    a31 = x1 * a21;            a32 = x2 * a22;            // τz = x1*f1*sin(a1) + x2*f2*sin(a2)
 
     // --- 3. 求解加权伪逆 f = (A^T * W^2 * A)^-1 * A^T * W^2 * b ---
     float wf2 = w_force * w_force;
