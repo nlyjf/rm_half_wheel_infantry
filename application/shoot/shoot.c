@@ -24,6 +24,9 @@ static referee_info_t* referee_data;
 static float hibernate_time = 0, dead_time = 0;
 float i= 0.0;
 float j= 0;
+
+static float f_measure,f_ref,f_pout,f_dout,f_out;
+
 void ShootInit()
 {
 
@@ -184,7 +187,7 @@ void ShootTask()
             // ui_data.bullet_speed = SMALL_AMU_15;
             break;
         case SMALL_AMU_18:
-            DJIMotorSetRef(friction, 40000);
+            DJIMotorSetRef(friction, 40000);     //实际为21m/s
             // ui_data.bullet_speed = SMALL_AMU_18;
             break;
         case SMALL_AMU_30:
@@ -205,4 +208,10 @@ void ShootTask()
     measure=(float)friction->measure.speed_aps;
     // 反馈数据,后续可能增加应用离线监测以及卡弹反馈
     PubPushMessage(shoot_pub, (void *)&shoot_feedback_data);
+
+    f_measure=friction->motor_controller.current_PID.Measure;
+    f_ref=friction->motor_controller.current_PID.Ref;
+    f_pout=friction->motor_controller.current_PID.Pout;
+    f_dout=friction->motor_controller.current_PID.Dout;
+    f_out=friction->motor_controller.current_PID.Output;
 }

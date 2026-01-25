@@ -58,9 +58,9 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 40,  //5
+                .Kp = 15,  //15
                 .Ki = 0,   //0
-                .Kd = 0.3,  //0.15
+                .Kd = 0.01,  //0.01
                 .DeadBand = 0.01,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 100,
@@ -199,47 +199,10 @@ void GimbalTask()
     // 更新重力补偿前馈值
     if(pitch_down_motor->measure.position < 70.0f)
     {
-        pitch_down_gravity_feedforward = 0.85f*cosf(pitch_down_motor->measure.position/70.0f*90.0f * DEGREE_2_RAD);
+        pitch_down_gravity_feedforward = 1.0f*cosf(pitch_down_motor->measure.position/70.0f*90.0f * DEGREE_2_RAD);
     }
     pitch_up_gravity_feedforward = 0.9f*cosf((pitch_up_motor->measure.position-53) * DEGREE_2_RAD); // 上pitch重力补偿前馈
 
-    // RSMotorEnable(yaw_motor);
-    // RSMotorSetRef(yaw_motor, 180);
-
-    // DMMotorEnable(pitch_down_motor);
-    // if (pitch_down_motor->measure.total_angle <= pitch_down_motor->pos_limit_min)
-    // {
-    //     DMMotorSetRef(pitch_down_motor, pitch_down_motor->pos_limit_min);
-    // }
-    // else if (pitch_down_motor->measure.total_angle >= pitch_down_motor->pos_limit_max)
-    // {
-    //     DMMotorSetRef(pitch_down_motor, pitch_down_motor->pos_limit_max);
-    // }
-    // else
-    // {
-    //     DMMotorSetRef(pitch_down_motor, 20);
-    // }
-    // // DMMotorSetRef(pitch_down_motor, 35);
-
-    // DMMotorEnable(pitch_up_motor);
-    // if (pitch_up_motor->measure.total_angle <= pitch_up_motor->pos_limit_min)
-    // {
-    //     DMMotorSetRef(pitch_up_motor, pitch_up_motor->pos_limit_min);
-    // }
-    // else if (pitch_up_motor->measure.total_angle >= pitch_up_motor->pos_limit_max)
-    // {
-    //     DMMotorSetRef(pitch_up_motor, pitch_up_motor->pos_limit_max);
-    // }
-    // else
-    // {
-    //     DMMotorSetRef(pitch_up_motor, 40);
-    // }
-    // DMMotorSetRef(pitch_up_motor, 20);
-
-    // DMMotorEnable(pitch_up_motor);
-    // // DMMotorSetRef(pitch_up_motor, 20);
-
-    // @todo:现在已不再需要电机反馈,实际上可以始终使用IMU的姿态数据来作为云台的反馈,yaw电机的offset只是用来跟随底盘
     // 根据控制模式进行电机反馈切换和过渡,视觉模式在robot_cmd模块就已经设置好,gimbal只看yaw_ref和pitch_ref
     switch (gimbal_cmd_recv.gimbal_mode)
     {
@@ -293,8 +256,8 @@ void GimbalTask()
         // float elapsed_time = (float)(current_time - start_time) / 1000.0f; // 转换为秒
         
         // // 定义正弦波参数
-        // float frequency = 0.5f; // 频率，Hz
-        // float amplitude = 30.0f; // 幅度，度
+        // float frequency = 1.0f; // 频率，Hz
+        // float amplitude = 35.0f; // 幅度，度
         // float offset = 0.0f;    // 偏移量，度
         
         // sine_value = offset + amplitude * sinf(2.0f * PI * frequency * elapsed_time);
@@ -326,11 +289,11 @@ void GimbalTask()
     // 推送给application层的云台状态消息
     PubPushMessage(gimbal_pub, (void *)&gimbal_feedback_data);
 
-    P_measure = pitch_up_motor->motor_controller.angle_PID.Measure;
-    P_ref = pitch_up_motor->motor_controller.angle_PID.Ref;
-    V_pout = pitch_down_motor->motor_controller.angle_PID.Pout;
-    V_dout = pitch_down_motor->motor_controller.angle_PID.Dout;
-    V_out = pitch_down_motor->motor_controller.angle_PID.Output;
+    P_measure = yaw_motor->motor_controller.angle_PID.Measure;
+    P_ref = yaw_motor->motor_controller.angle_PID.Ref;
+    V_pout = yaw_motor->motor_controller.angle_PID.Pout;
+    V_dout = yaw_motor->motor_controller.angle_PID.Dout;
+    V_out = yaw_motor->motor_controller.angle_PID.Output;
 
     V_measure = pitch_down_motor->motor_controller.speed_PID.Measure;
     V_ref = pitch_down_motor->motor_controller.speed_PID.Ref;
