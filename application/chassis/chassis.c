@@ -716,8 +716,6 @@ void ChassisTask()
         // 在小陀螺模式下, 增加角度前馈来补偿系统延迟
         if (chassis_cmd_recv.chassis_mode == CHASSIS_ROTATE)
         {
-            // dt 是你的控制周期, 对于1kHz, dt = 0.001f
-            // 预测下一时刻的角度 = 当前角度 - 目标角速度 * 时间
             // 这会补偿掉在高速旋转中因延迟产生的角度误差
             angle_for_transform += 25*chassis_wz_ref * (1.0f / 1000.0f) * RAD_2_DEGREE;
         }
