@@ -88,6 +88,8 @@ typedef struct
 	float aim_x;
 	float aim_y;
 	float aim_z;
+
+	float pitch_down;
 	uint16_t check_sum;
 } Vision_Send_s;
 
@@ -123,7 +125,7 @@ void VisionSend();
  * @param yaw
  * @param pitch
  */
-void VisionSetAltitude(float yaw, float pitch, float roll);
+void VisionSetAltitude(float yaw, float pitch, float roll, float pitch_down);
 
 // /**
 //  * @brief 设置发送数据的速度和检测颜色部分

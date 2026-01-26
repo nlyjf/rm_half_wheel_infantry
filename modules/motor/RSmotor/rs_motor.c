@@ -237,7 +237,7 @@ void RSMotorTask(void const *argument)
 
         CANTransmit(motor_can, 1);
 
-        osDelay(2); // 500Hz
+        osDelay(1); // 1000Hz
     }
 }
 void RSMotorControlInit()

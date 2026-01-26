@@ -29,11 +29,12 @@ static uint8_t *vis_recv_buff;
 
 
 
-void VisionSetAltitude(float yaw, float pitch, float roll)
+void VisionSetAltitude(float yaw, float pitch, float roll, float pitch_down)
 {
     send_data.yaw = yaw;
     send_data.pitch = pitch;
     send_data.roll = roll;
+    send_data.pitch_down = pitch_down;
 }
 
 
@@ -149,12 +150,12 @@ Vision_Recv_s *VisionInit(UART_HandleTypeDef *_handle)
 }
 static uint8_t send_buff[VISION_SEND_SIZE];
 //存储视觉发来的原始数据
-static uint8_t tmp_data[16] = {0};//定义为局部变量串口数据接收有误
+static uint8_t tmp_data[20] = {0};//定义为局部变量串口数据接收有误
 void VisionSend()
 {
     /* 帧头帧尾 */
     tmp_data[0] = 0xFF;
-    tmp_data[15] = 0x0D;
+    tmp_data[19] = 0x0D;
 
     //视觉瞄准模式，和视觉协调
     tmp_data[1] = 0x01; 
@@ -163,6 +164,7 @@ void VisionSend()
     memcpy(&tmp_data[2], &send_data.roll, sizeof(send_data.roll));
     memcpy(&tmp_data[6], &send_data.pitch, sizeof(send_data.pitch));
     memcpy(&tmp_data[10], &send_data.yaw, sizeof(send_data.yaw));
+    memcpy(&tmp_data[14], &send_data.pitch_down, sizeof(send_data.pitch_down));
     USBTransmit(tmp_data, sizeof(tmp_data));
 }
 

@@ -25,8 +25,187 @@ static float hibernate_time = 0, dead_time = 0;
 float i= 0.0;
 float j= 0;
 
-static float f_measure,f_ref,f_pout,f_dout,f_out;
+static float f_measure,f_ref,f_pout,f_iout,f_dout,f_out;
 
+
+/* ----------------------------- heat control impl ----------------------------- */
+#if (SHOOT_HEAT_CTRL_ENABLE)
+static float shoot_heat_q1 = 0.0f;                 // Q1: 当前热量(内部用 float 以支持 burst 估算)
+static uint16_t shoot_heat_q0 = 0U;                // Q0: 热量上限
+static uint16_t shoot_heat_q2 = 0U;                // Q2: 二级阈值(Q0 + 100 for 17mm)
+static uint16_t shoot_heat_cool_rate = 0U;         // 每秒冷却值
+
+static ShootHeatState_e shoot_heat_state = SHOOT_HEAT_STATE_NORMAL;
+
+static uint32_t heat_last_ms = 0U;
+static float heat_cool_acc_ms = 0.0f;
+static uint32_t heat_burst_last_ms = 0U;
+static uint8_t last_load_mode = 0U;
+
+static inline uint8_t _ShootClampLevel(uint8_t level)
+{
+    if (level < 1U) return 1U;
+    if (level > 10U) return 10U;
+    return level;
+}
+
+static void _ShootHeatInitDefaultParams(void)
+{
+    /* 由 shoot.h 中的枚举值生成查表(与图片表格一致) */
+    static const uint16_t k_heat_max_table[10] = {
+        HEAT_MAX_1, HEAT_MAX_2, HEAT_MAX_3, HEAT_MAX_4, HEAT_MAX_5,
+        HEAT_MAX_6, HEAT_MAX_7, HEAT_MAX_8, HEAT_MAX_9, HEAT_MAX_10,
+    };
+    static const uint16_t k_cool_rate_table[10] = {
+        HEAT_COOL_RATE_1, HEAT_COOL_RATE_2, HEAT_COOL_RATE_3, HEAT_COOL_RATE_4, HEAT_COOL_RATE_5,
+        HEAT_COOL_RATE_6, HEAT_COOL_RATE_7, HEAT_COOL_RATE_8, HEAT_COOL_RATE_9, HEAT_COOL_RATE_10,
+    };
+
+    uint8_t level = _ShootClampLevel((uint8_t)SHOOT_HEAT_LEVEL_DEFAULT);
+    shoot_heat_q0 = k_heat_max_table[level - 1U];
+    shoot_heat_cool_rate = k_cool_rate_table[level - 1U];
+    shoot_heat_q2 = (uint16_t)(shoot_heat_q0 + (uint16_t)SHOOT_HEAT_Q2_DELTA);
+}
+
+static void _ShootHeatCoolingUpdate(uint32_t now_ms)
+{
+    if (heat_last_ms == 0U)
+    {
+        heat_last_ms = now_ms;
+        return;
+    }
+
+    uint32_t delta_ms = now_ms - heat_last_ms;
+    heat_last_ms = now_ms;
+
+    heat_cool_acc_ms += (float)delta_ms;
+
+    const float step_ms = 1000.0f / (float)SHOOT_HEAT_COOL_HZ; // 100ms
+    const float cool_per_step = ((float)shoot_heat_cool_rate) / (float)SHOOT_HEAT_COOL_HZ;
+
+    while (heat_cool_acc_ms >= step_ms)
+    {
+        shoot_heat_q1 -= cool_per_step;
+        if (shoot_heat_q1 < 0.0f)
+            shoot_heat_q1 = 0.0f;
+        heat_cool_acc_ms -= step_ms;
+    }
+}
+
+static void _ShootHeatUpdateState(void)
+{
+    /* 先判断永久锁定 */
+    if (shoot_heat_state != SHOOT_HEAT_STATE_PERM_LOCK)
+    {
+        if (shoot_heat_q1 > (float)shoot_heat_q2)
+        {
+            shoot_heat_state = SHOOT_HEAT_STATE_PERM_LOCK;
+            return;
+        }
+    }
+    else
+    {
+        return; // 已永久锁定
+    }
+
+    if (shoot_heat_state == SHOOT_HEAT_STATE_NORMAL)
+    {
+        if (shoot_heat_q1 > (float)shoot_heat_q0)
+            shoot_heat_state = SHOOT_HEAT_STATE_TEMP_LOCK;
+    }
+    else if (shoot_heat_state == SHOOT_HEAT_STATE_TEMP_LOCK)
+    {
+        /* 注意: 只在 Q1 == 0 时才解锁(即使 Q1 已经 < Q0 也保持锁定) */
+        if (shoot_heat_q1 <= 0.0f)
+            shoot_heat_state = SHOOT_HEAT_STATE_NORMAL;
+    }
+}
+
+static void _ShootHeatAccumulateFromCmd(const Shoot_Ctrl_Cmd_s *cmd, uint32_t now_ms)
+{
+    /* 仅在发射机构允许工作的情况下估算热量增加(用于无裁判系统时的本地保护) */
+    if (shoot_heat_state != SHOOT_HEAT_STATE_NORMAL)
+        return;
+
+    if (cmd->shoot_mode != SHOOT_ON)
+    {
+        last_load_mode = (uint8_t)cmd->load_mode;
+        heat_burst_last_ms = now_ms;
+        return;
+    }
+
+    if (cmd->friction_mode != FRICTION_ON)
+    {
+        last_load_mode = (uint8_t)cmd->load_mode;
+        heat_burst_last_ms = now_ms;
+        return;
+    }
+
+    uint8_t cur_mode = (uint8_t)cmd->load_mode;
+
+    /* 单发/三发：只在模式切换瞬间累加一次，避免上层保持同一指令时重复累加 */
+    if (cur_mode == (uint8_t)LOAD_1_BULLET)
+    {
+        if (last_load_mode != cur_mode)
+            shoot_heat_q1 += (float)SHOOT_HEAT_PER_BULLET;
+    }
+    else if (cur_mode == (uint8_t)LOAD_3_BULLET)
+    {
+        if (last_load_mode != cur_mode)
+            shoot_heat_q1 += 3.0f * (float)SHOOT_HEAT_PER_BULLET;
+    }
+    else if (cur_mode == (uint8_t)LOAD_BURSTFIRE)
+    {
+        /* 连发：按射频估算 */
+        if (last_load_mode != cur_mode)
+        {
+            heat_burst_last_ms = now_ms;
+        }
+        else
+        {
+            float dt_s = (float)(now_ms - heat_burst_last_ms) / 1000.0f;
+            heat_burst_last_ms = now_ms;
+
+            /* cmd->shoot_rate 通常是 “颗/秒” */
+            float rate = (float)cmd->shoot_rate;
+            shoot_heat_q1 += rate * dt_s * (float)SHOOT_HEAT_PER_BULLET;
+        }
+    }
+    else
+    {
+        heat_burst_last_ms = now_ms;
+    }
+
+    last_load_mode = cur_mode;
+
+    /* 累加后立即更新一次状态(锁定将在下一周期生效) */
+    _ShootHeatUpdateState();
+}
+
+/* ---- public getters / setters (declared in shoot.h) ---- */
+ShootHeatState_e ShootHeatGetState(void) { return shoot_heat_state; }
+float ShootHeatGetQ1(void) { return shoot_heat_q1; }
+uint16_t ShootHeatGetQ0(void) { return shoot_heat_q0; }
+uint16_t ShootHeatGetQ2(void) { return shoot_heat_q2; }
+
+void ShootHeatSetParams(uint16_t q0, uint16_t cool_rate_per_s)
+{
+    shoot_heat_q0 = q0;
+    shoot_heat_cool_rate = cool_rate_per_s;
+    shoot_heat_q2 = (uint16_t)(shoot_heat_q0 + (uint16_t)SHOOT_HEAT_Q2_DELTA);
+}
+
+void ShootHeatReset(void)
+{
+    shoot_heat_q1 = 0.0f;
+    shoot_heat_state = SHOOT_HEAT_STATE_NORMAL;
+    heat_last_ms = (uint32_t)DWT_GetTimeline_ms();
+    heat_cool_acc_ms = 0.0f;
+    heat_burst_last_ms = heat_last_ms;
+    last_load_mode = 0U;
+}
+#endif
+/* --------------------------------------------------------------------------- */
 void ShootInit()
 {
 
@@ -38,9 +217,9 @@ void ShootInit()
         },
         .controller_param_init_config = {
             .speed_PID = {
-                .Kp = 1, // 30
+                .Kp = 10, // 10
                 .Ki = 1,  // 1 
-                .Kd = 0, //0.1
+                .Kd = 0.001, //0.001
                 .Improve = PID_Integral_Limit,
                 .IntegralLimit = 10000,
                 .MaxOut = 15000,
@@ -204,14 +383,19 @@ void ShootTask()
         DJIMotorSetRef(friction, 0);
         ui_data.friction_mode = FRICTION_OFF;
     }
-    ref=friction->motor_controller.speed_PID.Ref;
-    measure=(float)friction->measure.speed_aps;
+
+
     // 反馈数据,后续可能增加应用离线监测以及卡弹反馈
     PubPushMessage(shoot_pub, (void *)&shoot_feedback_data);
 
-    f_measure=friction->motor_controller.current_PID.Measure;
-    f_ref=friction->motor_controller.current_PID.Ref;
-    f_pout=friction->motor_controller.current_PID.Pout;
-    f_dout=friction->motor_controller.current_PID.Dout;
-    f_out=friction->motor_controller.current_PID.Output;
+    f_measure=friction->motor_controller.speed_PID.Measure;
+    f_ref=friction->motor_controller.speed_PID.Ref;
+    f_pout=friction->motor_controller.speed_PID.Pout;
+    f_iout=friction->motor_controller.speed_PID.Iout;
+    f_dout=friction->motor_controller.speed_PID.Dout;
+    f_out=friction->motor_controller.speed_PID.Output;
+
+    ref=friction->motor_controller.speed_PID.Ref;
+    measure=(float)friction->measure.speed_aps;
+
 }

@@ -58,7 +58,7 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 15,  //15
+                .Kp = 10,  //15
                 .Ki = 0,   //0
                 .Kd = 0.01,  //0.01
                 .DeadBand = 0.01,
@@ -67,7 +67,7 @@ void GimbalInit()
                 .MaxOut = 700,
             },
             .speed_PID = {
-                .Kp = 0.03,  // 0.03
+                .Kp = 0.025,  // 0.05
                 .Ki = 0, // 
                 .Kd = 0, //0.00001
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
@@ -106,7 +106,7 @@ void GimbalInit()
                 .MaxOut = 300,
             },
             .speed_PID = {
-                .Kp = 0.02,    //0.04 0.02
+                .Kp = 0.02,   //0.02
                 .Ki = 0,       //0    
                 .Kd = 0,       //0.00005 
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
@@ -148,7 +148,7 @@ void GimbalInit()
                 .MaxOut = 300,
             },
             .speed_PID = {
-                .Kp = 0.02,     // 0.005  
+                .Kp = 0.03,   // 0.005  
                 .Ki = 0,        // 0.1   
                 .Kd = 0,   // 0
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
@@ -199,7 +199,7 @@ void GimbalTask()
     // 更新重力补偿前馈值
     if(pitch_down_motor->measure.position < 70.0f)
     {
-        pitch_down_gravity_feedforward = 1.0f*cosf(pitch_down_motor->measure.position/70.0f*90.0f * DEGREE_2_RAD);
+        pitch_down_gravity_feedforward = 0.8f*cosf(pitch_down_motor->measure.position/70.0f*90.0f * DEGREE_2_RAD);
     }
     pitch_up_gravity_feedforward = 0.9f*cosf((pitch_up_motor->measure.position-53) * DEGREE_2_RAD); // 上pitch重力补偿前馈
 
@@ -258,7 +258,7 @@ void GimbalTask()
         // // 定义正弦波参数
         // float frequency = 1.0f; // 频率，Hz
         // float amplitude = 35.0f; // 幅度，度
-        // float offset = 0.0f;    // 偏移量，度
+        // float offset = 0.0f;    // 偏移量，度       //rm工况下yaw的最大要求转速为138°/s
         
         // sine_value = offset + amplitude * sinf(2.0f * PI * frequency * elapsed_time);
         // // DMMotorSetRef(pitch_up_motor, sine_value); 
@@ -285,7 +285,8 @@ void GimbalTask()
     gimbal_feedback_data.pitch_up_angle = pitch_up_motor->measure.position;
     gimbal_feedback_data.pitch_down_angle = pitch_down_motor->measure.position;
     // 发给视觉的云台姿态数据
-    VisionSetAltitude(gimba_IMU_data->Yaw,pitch_up_motor->measure.position,0);
+    VisionSetAltitude(gimba_IMU_data->Yaw,pitch_up_motor->measure.position,
+                      gimba_IMU_data->Roll,pitch_down_motor->measure.position);
     // 推送给application层的云台状态消息
     PubPushMessage(gimbal_pub, (void *)&gimbal_feedback_data);
 
