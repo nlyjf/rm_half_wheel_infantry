@@ -233,7 +233,7 @@ float PowerLimitDJIMotorGetPowerEstimate(PowerLimitDJIMotorInstance *motor)
 {
     return motor->Power_Estimate;
 }
-void Power_Limit_Control(PowerLimitDJIMotorInstance *motor,float* ref)
+void DJI_Power_Limit_Control(PowerLimitDJIMotorInstance *motor,float* ref)
 {
     // 若功率为正则考虑功率控制限制
     if (motor->Power_Estimate > 0.0f)
@@ -367,7 +367,7 @@ void PowerLimitDJIMotorControl()
         if (motor_setting->close_loop_type & CURRENT_LOOP)
         {
             motor->Power_Estimate=PowerLimitDJIMotorPowerCalculate(motor,pid_ref);
-            Power_Limit_Control(motor,&pid_ref);
+            DJI_Power_Limit_Control(motor,&pid_ref);
             pid_ref = PIDCalculate(&motor_controller->current_PID, measure->real_current, pid_ref);
         }
 

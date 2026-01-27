@@ -1,6 +1,6 @@
 #ifndef CHASSIS_H
 #define CHASSIS_H
-#include "LK_motor.h"
+#include "powerlimit_LK_motor.h"
 #include "robot_def.h"
 #include "powerlimit_dji_motor.h"
 #include "super_cap.h"
@@ -24,7 +24,7 @@ enum
 
 typedef struct
 {
-    LKMotorInstance *motor;    //目前轮向电机我们只选了翎控
+    PowerLimitLKMotorInstance *motor;    //目前轮向电机我们只选了翎控
     float Target_Wheel_Omega;  //目标轮向电机的角速度
     float Target_Wheel_Current; //目标轮向电机的电流
     float Now_Power;           //当前轮的功率

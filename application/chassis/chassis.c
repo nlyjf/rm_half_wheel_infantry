@@ -195,7 +195,7 @@ void ChassisInit()
         motor_wheel[i] = (Motor_Wheel_s *)malloc(sizeof(Motor_Wheel_s));
         motor_wheel_config.can_init_config.tx_id = i + 1;
         motor_wheel_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_NORMAL;
-        motor_wheel[i]->motor = LKMotorInit(&motor_wheel_config);
+        motor_wheel[i]->motor = PowerLimitLKMotorInit(&motor_wheel_config);
         motor_wheel[i]->motor->motor_settings.motor_reverse_flag = MOTOR_DIRECTION_NORMAL; 
     }
     yaw_encoder = zf_abs_encoder_Init(&hspi2);
@@ -315,13 +315,6 @@ static void SteerAngleFeedUpdate()
 static void Kinematics_Inverse_Calculate()
 {
     //如果遥控器没发，那就不算了
-    if(chassis_cmd_recv.vx==0&&chassis_cmd_recv.vy==0&&fabs(chassis_wz_ref)<=1e-1)
-    {
-        chassis_vx_ref=0.0f;
-        chassis_vy_ref=0.0f;
-        chassis_wz_ref=0.0f;
-    }
-
     for(int i=0;i<2;i++)
     {
         //目标x,y，总，三个速度
@@ -448,7 +441,7 @@ static void LimitChassisOutput()
     // 完成功率限制，单位转换后进行电机参考输入设定
     for(int i=0; i<2; i++)
     {
-        LKMotorSetRef(motor_wheel[i]->motor, motor_wheel[i]->Target_Wheel_Current);//motor_wheel[i]->Target_Wheel_Current
+        PowerLimitLKMotorSetRef(motor_wheel[i]->motor, motor_wheel[i]->Target_Wheel_Current);//motor_wheel[i]->Target_Wheel_Current
         PowerLimitDJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->Target_Steer_Angle);//motor_steer[i]->Target_Steer_Angle
     }
 }
@@ -465,6 +458,19 @@ static float Steer_Power_Limit_Control(float steer_available_power, float steer_
         return (steer_available_power / steer_consume_power);
     }
 }
+static float Wheel_Power_Limit_Control(float wheel_available_power, float wheel_consume_power)
+{
+    if (wheel_consume_power <= wheel_available_power)
+    {
+        // 无需功率控制
+        return (1.0f);
+    }
+    else
+    {
+        // 功率分配因子计算
+        return (wheel_available_power / wheel_consume_power);
+    }
+}
 //功率限制函数
 static void Chassis_Power_Limit()
 {
@@ -476,6 +482,7 @@ static void Chassis_Power_Limit()
      for(int i=0;i<2;i++)
      {
          steer_power_single[i]=PowerLimitDJIMotorGetPowerEstimate(motor_steer[i]->motor);
+
          // 正功计入消耗, 负功计入补偿
          if (steer_power_single[i] > 0)
          {
@@ -486,7 +493,16 @@ static void Chassis_Power_Limit()
         {
             available_power += -steer_power_single[i];
         }
-        //todo 轮子功率估计函数待添加
+         wheel_power_single[i]=PowerLimitLKMotorGetPowerEstimate(motor_wheel[i]->motor);
+        if(wheel_power_single[i] > 0)
+        {
+            consume_power += wheel_power_single[i];
+            wheel_consume_power += wheel_power_single[i];
+        }
+        else
+        {
+            available_power += -wheel_power_single[i];
+        }
      }
      //舵向电机功率限制
      Steer_Factor =Steer_Power_Limit_Control(available_power*0.6, steer_consume_power);
@@ -501,7 +517,26 @@ static void Chassis_Power_Limit()
             PowerLimitDJIMotorSetPowerFactor(motor_steer[i]->motor, 1.0f);
         }
      }
-     //@todo 轮向电机功率限制待添加
+     Wheel_Factor = Wheel_Power_Limit_Control(available_power - Now_Steer_Motor_Power, wheel_consume_power);
+     for(int i=0;i<2;i++)
+     {
+        if (wheel_power_single[i] > 0)
+        {
+            PowerLimitLKMotorSetPowerFactor(motor_wheel[i]->motor, Wheel_Factor);
+        }
+        else
+        {
+            PowerLimitLKMotorSetPowerFactor(motor_wheel[i]->motor, 1.0f);
+        }
+     }
+     if(chassis_vx_ref==0.0f&&chassis_vy_ref==0.0f&&chassis_wz_ref==0.0f)
+     {
+        for(int i=0;i<2;i++)
+        {
+            motor_steer[i]->motor->motor_controller.angle_PID.Iout=0.0f;
+            motor_wheel[i]->motor->current_PID.Iout=0.0f;
+        }
+    }
 }
 /**
  * @brief 根据每个轮子的速度反馈,计算底盘的实际运动速度,逆运动解算
@@ -616,8 +651,8 @@ void ChassisTask()
 
     if (chassis_cmd_recv.chassis_mode == CHASSIS_ZERO_FORCE)//失能且电机找到零点
     { // 如果出现重要模块离线或遥控器设置为急停,让电机停止
-        LKMotorStop(motor_wheel[left] -> motor);
-        LKMotorStop(motor_wheel[right] ->motor);
+        PowerLimitLKMotorStop(motor_wheel[left] -> motor);
+        PowerLimitLKMotorStop(motor_wheel[right] ->motor);
     // chassis_cmd_recv.chassis_mode = CHASSIS_NO_FOLLOW;
         PowerLimitDJIMotorStop(motor_steer[left] ->motor);
         PowerLimitDJIMotorStop(motor_steer[right]->motor);
@@ -625,8 +660,8 @@ void ChassisTask()
     }
     else
     { // 正常工作
-        LKMotorEnable(motor_wheel[left] -> motor);
-        LKMotorEnable(motor_wheel[right]-> motor);
+        PowerLimitLKMotorEnable(motor_wheel[left] -> motor);
+        PowerLimitLKMotorEnable(motor_wheel[right]-> motor);
         PowerLimitDJIMotorEnable(motor_steer[left]-> motor);
         PowerLimitDJIMotorEnable(motor_steer[right]->motor);
     }
@@ -635,8 +670,8 @@ void ChassisTask()
 
         PowerLimitDJIMotorEnable(motor_steer[left]-> motor);
         PowerLimitDJIMotorEnable(motor_steer[right]->motor);
-        LKMotorStop(motor_wheel[left] -> motor);
-        LKMotorStop(motor_wheel[right] ->motor);
+        PowerLimitLKMotorStop(motor_wheel[left] -> motor);
+        PowerLimitLKMotorStop(motor_wheel[right] ->motor);
         chassis_cmd_recv.chassis_mode=CHASSIS_FIND_ZERO;
     }
     SteerAngleFeedUpdate();
@@ -704,7 +739,7 @@ void ChassisTask()
                 motor_wheel[i]->motor->motor_settings.motor_reverse_flag=MOTOR_DIRECTION_NORMAL;
                 motor_steer[i]->motor->motor_settings.outer_loop_type=SPEED_LOOP;
                 PowerLimitDJIMotorSetRef(motor_steer[i]->motor, 0);
-                LKMotorSetRef(motor_wheel[i]->motor, motor_wheel[i]->Target_Wheel_Current);
+                PowerLimitLKMotorSetRef(motor_wheel[i]->motor, motor_wheel[i]->Target_Wheel_Current);
             }
         }
         EstimateSpeed();
