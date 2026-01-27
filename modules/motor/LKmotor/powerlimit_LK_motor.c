@@ -145,7 +145,7 @@ void Power_Limit_Control(PowerLimitLKMotorInstance *motor,float* ref)
             }
 
             // 将 A 转回电流指令计数（与 current_PID/real_current 一致）
-            float I_cmd = I_A / 32*2000.0f;
+            float I_cmd = I_A / LK_CURRENT_MAX_A * LK_CURRENT_CMD_MAX;
 
             *ref = I_cmd;
         }
