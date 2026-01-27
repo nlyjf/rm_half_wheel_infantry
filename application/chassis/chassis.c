@@ -199,7 +199,7 @@ void ChassisInit()
         motor_wheel[i]->motor->motor_settings.motor_reverse_flag = MOTOR_DIRECTION_NORMAL; 
     }
     yaw_encoder = zf_abs_encoder_Init(&hspi2);
-    // referee_data = UITaskInit(&huart6,&ui_data); // 裁判系统初始化,会同时初始化UI
+    referee_data = UITaskInit(&huart6,&ui_data); // 裁判系统初始化,会同时初始化UI
 
     SuperCap_Init_Config_s cap_conf = {
         .can_config = {
@@ -796,13 +796,12 @@ void ChassisTask()
         // // 我方颜色id小于7是红色,大于7是蓝色,注意这里发送的是对方的颜色, 0:blue , 1:red
         // chassis_feedback_data.enemy_color = referee_data->GameRobotState.robot_id > 7 ? 1 : 0;
         // // 当前只做了17mm热量的数据获取,后续根据robot_def中的宏切换双枪管和英雄42mm的情况
-        // chassis_feedback_data.bullet_speed = referee_data->GameRobotState.shooter_id1_17mm_speed_limit;
-        // chassis_feedback_data.rest_heat = referee_data->PowerHeatData.shooter_heat0;
     }
-
-
     // chassis_feedback_data.offset_angle = offset_angle;
-    chassis_feedback_data.yaw_total_angle = yaw_encoder->measure.total_angle;
+    chassis_feedback_data.chassis_level=referee_data->GameRobotState.robot_level;
+    chassis_feedback_data.robot_color=referee_data->GameRobotState.robot_id > 7 ? 1 : 0;;
+    chassis_feedback_data.shooter_17mm_1_barrel_heat = referee_data->PowerHeatData.shooter_17mm_1_barrel_heat;
+
     // 推送反馈消息
 #ifdef ONE_BOARD
     PubPushMessage(chassis_pub, (void *)&chassis_feedback_data);

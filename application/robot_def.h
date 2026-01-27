@@ -201,10 +201,15 @@ typedef struct
     // attitude_t chassis_imu_data;
 #endif
     // 后续增加底盘的真实速度
-    // float real_vx;
-    // float real_vy;
+
     // float real_wz;
-    float yaw_total_angle; // 云台yaw电机总角度
+    uint8_t chassis_level:4;
+    uint8_t robot_color:1;
+
+    uint16_t shooter_17mm_1_barrel_heat;
+    uint8_t initial_speed;  			// 子弹初速度（单位：m/s）@todo 进行编码
+    int8_t real_vx;
+    int8_t real_vy;
     // float offset_angle;
     // uint8_t rest_heat;           // 剩余枪口热量
     // Bullet_Speed_e bullet_speed; // 弹速限制
