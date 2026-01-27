@@ -791,14 +791,13 @@ void ChassisTask()
         }
         // 根据裁判系统的反馈数据和电容数据对输出限幅并设定闭环参考值
         LimitChassisOutput();
-        // PowerSamplingTask(power_sampling);
         // // 获取裁判系统数据   建议将裁判系统与底盘分离，所以此处数据应使用消息中心发送
-        // // 我方颜色id小于7是红色,大于7是蓝色,注意这里发送的是对方的颜色, 0:blue , 1:red
         // chassis_feedback_data.enemy_color = referee_data->GameRobotState.robot_id > 7 ? 1 : 0;
         // // 当前只做了17mm热量的数据获取,后续根据robot_def中的宏切换双枪管和英雄42mm的情况
     }
     // chassis_feedback_data.offset_angle = offset_angle;
     chassis_feedback_data.chassis_level=referee_data->GameRobotState.robot_level;
+    // // 我方颜色id小于7是红色,大于7是蓝色,注意这里发送的是对方的颜色, 0:blue , 1:red
     chassis_feedback_data.robot_color=referee_data->GameRobotState.robot_id > 7 ? 1 : 0;;
     chassis_feedback_data.shooter_17mm_1_barrel_heat = referee_data->PowerHeatData.shooter_17mm_1_barrel_heat;
 
