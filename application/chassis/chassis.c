@@ -44,7 +44,7 @@ static PIDInstance chassis_pid_x, chassis_pid_y, chassis_pid_wz; // 底盘速度
 static SuperCapInstance *cap;                                       // 超级电容
 static Motor_Wheel_s *motor_wheel[2];
 static Motor_Steer_s *motor_steer[2];
-static float power,current,rads,estimatepower;
+static uint16_t ref;
 static float measure;
 attitude_t *Chassis_IMU_data;
 static float chassis_wz_ref,chassis_vx_ref,chassis_vy_ref; //底盘角速度目标值
@@ -52,39 +52,26 @@ static LightGateInstance *light_gate[2];
 static Power_Sampling_Instance *power_sampling;
 static float dt = 0;
 /* 用于自旋变速策略的时间变量 */
+static float t=0.3;
 static const float find_zero_speed=3500.0f;
 static const float light_gate_error[2]={-51.58f,-72.2f}; //光电门安装误差值，单位为度-51.58f,-72.2f
 static Chassis_Velocity_s chassis_velocity;
-static float A  = 2.07422318439;
-static float k1 = -0.156289861067;
-static float k2 = 0.386601269279;
-static float k3 = -0.0103325344967;
-static float k4 = 9.20088198768e-06;
-static float k5 = 0.0869528819673;
+
 /* 私有函数计算的中介变量,设为静态避免参数传递的开销 */
 
 static void Steer_Motor_Kinematics_Nearest_Transposition();
-static  float t=0;
-static float my_sin(void)
-{
-    t =DWT_GetTimeline_s();
-    if(t<=20)
-    return 0;
-    else 
-    return 3000*arm_sin_f32(2.0f*PI/20.0f*t);
-}
+
 //对于舵轮，我们希望在初始化阶段让舵向电机向前，并将此时设为0度
 void ChassisInit()
 {
     light_gate[left] = LightGateInit(light_gate_l_Pin);
     light_gate[right] = LightGateInit(light_gate_r_Pin);
-    Power_Sampling_Init_Config_s power_sampling_config = {
-        .can_init_config.can_handle = &hcan2,
-        .can_init_config.tx_id = POWER_REPORT_ID,
-        .can_init_config.rx_id = POWER_REPORT_ID, 
-        .target_tx_time =0.5f,
-    };
-    power_sampling = PowerSamplingInit(&power_sampling_config);
+    // Power_Sampling_Init_Config_s power_sampling_config = {
+    //     .can_init_config.can_handle = &hcan2,
+    //     .can_init_config.tx_id = POWER_REPORT_ID,
+    //     .can_init_config.rx_id = POWER_REPORT_ID, 
+    // };
+    // power_sampling = PowerSamplingInit(&power_sampling_config);
     PID_Init_Config_s chassis_vx_pid_config = {
         .Kp = 0.2,// 0.5
         .Ki = 0,   // 0.1
@@ -157,7 +144,7 @@ void ChassisInit()
                 .Kd = 0, // 0
                 .IntegralLimit = 2000,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement|PID_OutputFilter,
-                .MaxOut = 4380,
+                .MaxOut = 8000,
             },
             .current_PID = {
                 .Kp = 1.8, // 0.4
@@ -165,7 +152,7 @@ void ChassisInit()
                 .Kd = 0,
                 .IntegralLimit = 2000,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement| PID_OutputFilter,
-                .MaxOut = 2000,
+                .MaxOut = 10000,
             },
         },
         .controller_setting_init_config = {
@@ -377,7 +364,6 @@ static void LimitChassisOutput()
     // 完成功率限制，单位转换后进行电机参考输入设定
     for(int i=0; i<2; i++)
     {
-        motor_wheel[i]->Target_Wheel_Omega=my_sin();
         LKMotorSetRef(motor_wheel[i]->motor, motor_wheel[i]->Target_Wheel_Omega);//motor_wheel[i]->Target_Wheel_Omega
         DJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->Target_Steer_Angle);//motor_steer[i]->Target_Steer_Angle
     }
@@ -442,7 +428,6 @@ static void CalcOffsetAngle()
         offset_angle = -angle + YAW_ALIGN_ANGLE + 360.0f;
 #endif
 }
-
 static float sin_theta, cos_theta;
 /* 机器人底盘控制核心任务 */
 //&motor_steer[left] ->motor.motor_controller.speed_PID.Output=0x2000930c
@@ -458,7 +443,6 @@ void ChassisTask()
     chassis_cmd_recv = *(Chassis_Ctrl_Cmd_s *)CANCommGet(chassis_can_comm);
 #endif // CHASSIS_BOARD
     zf_abs_encoder_Acquire();
-        chassis_cmd_recv.chassis_mode=CHASSIS_NO_FOLLOW;
     if (chassis_cmd_recv.chassis_mode == CHASSIS_ZERO_FORCE)//失能且电机找到零点
     { // 如果出现重要模块离线或遥控器设置为急停,让电机停止
         LKMotorStop(motor_wheel[left] -> motor);
@@ -481,14 +465,12 @@ void ChassisTask()
         DJIMotorEnable(motor_steer[right]->motor);
         chassis_cmd_recv.chassis_mode=CHASSIS_FIND_ZERO;
     }
-    chassis_cmd_recv.chassis_mode=CHASSIS_NO_FOLLOW;
     SteerAngleFeedUpdate();
     // 根据控制模式设定旋转速度
     switch (chassis_cmd_recv.chassis_mode)
     {
         case CHASSIS_ZERO_FORCE:
         cap->cap_msg_tx.enableDCDC=0;
-        cap->cap_msg_tx.clearError =1;
         break;
     case CHASSIS_FIND_ZERO:// 寻找零点
           SteerFindZero();
@@ -532,19 +514,19 @@ void ChassisTask()
     default:
         break;
     }
-   
+    
     // 根据云台和底盘的角度offset将控制量映射到底盘坐标系上
     // 底盘逆时针旋转为角度正方向;云台命令的方向以云台指向的方向为y,采用右手系(x指向正东时y在正北)
     
     if(chassis_cmd_recv.chassis_mode==CHASSIS_FIND_ZERO){}
     else
     {
-        // if(motor_steer[left]->motor->daemon->temp_count==0||motor_steer[right]->motor->daemon->temp_count==0)
-        // {
-        //     motor_steer[left]->find_zero_flag=false;
-        //     motor_steer[right]->find_zero_flag=false;
-        //     return;
-        // }
+        if(motor_steer[left]->motor->daemon->temp_count==0||motor_steer[right]->motor->daemon->temp_count==0)
+        {
+            motor_steer[left]->find_zero_flag=false;
+            motor_steer[right]->find_zero_flag=false;
+            return;
+        }
         EstimateSpeed();
         //有头的情况
         float sin_theta, cos_theta;
@@ -564,9 +546,7 @@ void ChassisTask()
         // chassis_velocity.Taget_chassis_vy=PIDCalculate(&chassis_pid_y,chassis_velocity.Now_chassis_vy, chassis_vy_ref);
         // chassis_velocity.Taget_chassis_wz=PIDCalculate(&chassis_pid_wz,chassis_velocity.Now_chassis_wz, chassis_wz_ref);
         //计算底盘输出
-        // Kinematics_Inverse_Calculate();
-        // ref=motor_steer[left]->Target_Steer_Angle;
-        // measure=motor_steer[left]->Now_Total_Steer_Angle;
+        Kinematics_Inverse_Calculate();
         // 根据裁判系统的反馈数据和电容数据对输出限幅并设定闭环参考值
         LimitChassisOutput();
         // PowerSamplingTask(power_sampling);
@@ -578,15 +558,13 @@ void ChassisTask()
         // chassis_feedback_data.rest_heat = referee_data->PowerHeatData.shooter_heat0;
     }
     CalcOffsetAngle();
-    cap->cap_msg_tx.refereePowerLimit=255; // 设置底盘功率限制为40W
+    cap->cap_msg_tx.refereePowerLimit=25; // 设置底盘功率限制为40W
     cap->cap_msg_tx.refereeEnergyBuffer=0;
     cap->cap_msg_tx.useNewFeedbackMessage=1;
     // cap->cap_msg_tx.enableActiveChargingLimit=1;
     SuperCapSend(cap);
-    estimatepower=A+k1*motor_wheel[right]->motor->measure.real_current*33/2048.0f+k2*motor_wheel[right]->motor->measure.real_current*33/2048.0f*motor_wheel[right]->motor->measure.real_current*33/2048.0f+k3*motor_wheel[right]->motor->measure.speed_rads+k4*motor_wheel[right]->motor->measure.speed_rads*motor_wheel[right]->motor->measure.speed_rads+k5*motor_wheel[right]->motor->measure.real_current*33/2048.0f*motor_wheel[right]->motor->measure.speed_rads;
-    power = cap->measure.chassisPower;
-    current = motor_wheel[right]->motor->measure.real_current*33/2048.0f;
-    rads = motor_wheel[right]->motor->measure.speed_rads;
+    ref = cap->cap_msg_rx.chassisPower;
+    measure = motor_steer[left]->Now_Total_Steer_Angle;
     // chassis_feedback_data.offset_angle = offset_angle;
     chassis_feedback_data.yaw_total_angle = yaw_encoder->measure.total_angle;
     // 推送反馈消息
