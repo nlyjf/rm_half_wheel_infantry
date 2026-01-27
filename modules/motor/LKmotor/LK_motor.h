@@ -49,7 +49,7 @@ typedef struct
     PIDInstance angle_PID;
     float pid_ref;
     Motor_Working_Type_e stop_flag; // 启停标志
-
+    Motor_Type_e motor_type;
     CANInstance *motor_can_ins;
 
     DaemonInstance *daemon;

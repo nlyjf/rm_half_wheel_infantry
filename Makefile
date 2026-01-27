@@ -137,6 +137,7 @@ modules/motor/DJImotor/powerlimit_dji_motor.c \
 modules/motor/HTmotor/HT04.c \
 modules/EnergySampling/energy_sampling.c \
 modules/motor/LKmotor/LK_motor.c \
+modules/motor/LKmotor/powerlimit_LK_motor.c \
 modules/motor/DMmotor/dmmotor.c \
 modules/motor/JZmotor/jz_motor.c \
 modules/motor/step_motor/step_motor.c \
