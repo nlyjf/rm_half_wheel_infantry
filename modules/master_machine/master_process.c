@@ -13,6 +13,7 @@
 #include "daemon.h"
 #include "bsp_log.h"
 #include "robot_def.h"
+#include "crc_ref.h"
 
 static Vision_Recv_s recv_data;
 static Vision_Send_s send_data;
@@ -20,12 +21,13 @@ static DaemonInstance *vision_daemon_instance;
 static USARTInstance *vision_usart_instance;
 static uint8_t *vis_recv_buff;
 
-// void VisionSetFlag(Enemy_Color_e enemy_color, Work_Mode_e work_mode, Bullet_Speed_e bullet_speed)
-// {
-//     send_data.enemy_color = enemy_color;
-//     send_data.work_mode = work_mode;
-//     send_data.bullet_speed = bullet_speed;
-// }
+void VisionSetFlag(bool enemy_color,uint8_t bullet_speed,int8_t vx,int8_t vy)
+{
+    send_data.detect_color = enemy_color;
+    send_data.bullet_speed = bullet_speed;
+    send_data.aim_x = vx;
+    send_data.aim_y = vy;
+}
 
 
 
@@ -150,21 +152,26 @@ Vision_Recv_s *VisionInit(UART_HandleTypeDef *_handle)
 }
 static uint8_t send_buff[VISION_SEND_SIZE];
 //存储视觉发来的原始数据
-static uint8_t tmp_data[20] = {0};//定义为局部变量串口数据接收有误
+static uint8_t tmp_data[VISION_BUFFER_SIZE] = {0};//定义为局部变量串口数据接收有误
 void VisionSend()
 {
-    /* 帧头帧尾 */
+    /* 帧头 */
     tmp_data[0] = 0xFF;
-    tmp_data[19] = 0x0D;
 
     //视觉瞄准模式，和视觉协调
     tmp_data[1] = 0x01; 
-
     //roll,pitch,yaw，接收到的是绝对角度，不是偏差值
     memcpy(&tmp_data[2], &send_data.roll, sizeof(send_data.roll));
     memcpy(&tmp_data[6], &send_data.pitch, sizeof(send_data.pitch));
     memcpy(&tmp_data[10], &send_data.yaw, sizeof(send_data.yaw));
     memcpy(&tmp_data[14], &send_data.pitch_down, sizeof(send_data.pitch_down));
+    memcpy(&tmp_data[18], &send_data.bullet_speed, sizeof(send_data.bullet_speed));
+    // tmp_data[19] = send_data.detect_color;  //位域不能取地址，直接赋值
+    // memcpy(&tmp_data[20], &send_data.aim_x, sizeof(send_data.aim_x));
+    // memcpy(&tmp_data[21], &send_data.aim_y, sizeof(send_data.aim_y));
+    /* crc8 校验*/
+    Append_CRC8_Check_Sum(tmp_data, VISION_BUFFER_SIZE);
+    
     USBTransmit(tmp_data, sizeof(tmp_data));
 }
 

@@ -3,6 +3,9 @@
 
 #include <stdint.h>
 
+#define SHOOT_SINGLE_BULLET_TIME 150U // 单发冷却时间 150ms
+#define SHOOT_THREE_BULLET_TIME 300U  // 三发冷却时间 300ms
+
 #define SHOOT_MODE BURST_FIRST //比赛开始前发射机构选择的模式:爆发优先(BURST_FIRST)   冷却优先(COOL_FIRST)
 
 #define COOL_FIRST 0
@@ -17,7 +20,7 @@
  *  - 当 Q1 > Q2: 当局后续全部时间发射机构锁定且不再解锁
  * 备注: 热量超限导致的锁定/解锁应与其他锁定/解锁相互独立
  * -------------------------------------------------------------------------- */
-#define SHOOT_HEAT_CTRL_ENABLE      0
+#define SHOOT_HEAT_CTRL_ENABLE      1
 #define SHOOT_HEAT_LEVEL_DEFAULT    1   // 1~10: 裁判系统参数不可用时使用的默认等级
 #define SHOOT_HEAT_PER_BULLET       10U // 17mm: 每发增加 10
 #define SHOOT_HEAT_Q2_DELTA         100U// 17mm: Q2 = Q0 + 100
@@ -25,9 +28,9 @@
 
 typedef enum
 {
-    SHOOT_HEAT_STATE_NORMAL = 0,
-    SHOOT_HEAT_STATE_TEMP_LOCK = 1,
-    SHOOT_HEAT_STATE_PERM_LOCK = 2,
+    SHOOT_HEAT_STATE_NORMAL = 0,    //正常状态
+    SHOOT_HEAT_STATE_TEMP_LOCK = 1, //临时锁定
+    SHOOT_HEAT_STATE_PERM_LOCK = 2, //永久锁定
 } ShootHeatState_e;
 
 /* 以下接口用于其他模块(如 UI/调试)读取或设置热量参数 */

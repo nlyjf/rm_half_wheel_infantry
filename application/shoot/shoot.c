@@ -143,16 +143,24 @@ static void _ShootHeatAccumulateFromCmd(const Shoot_Ctrl_Cmd_s *cmd, uint32_t no
 
     uint8_t cur_mode = (uint8_t)cmd->load_mode;
 
-    /* 单发/三发：只在模式切换瞬间累加一次，避免上层保持同一指令时重复累加 */
+     /* 单发/三发：引入冷却时间，允许连续触发 */
     if (cur_mode == (uint8_t)LOAD_1_BULLET)
     {
-        if (last_load_mode != cur_mode)
+        // 经过冷却时间后才允许再次累加热量
+        if (now_ms - heat_burst_last_ms > SHOOT_SINGLE_BULLET_TIME)
+        {
             shoot_heat_q1 += (float)SHOOT_HEAT_PER_BULLET;
+            heat_burst_last_ms = now_ms; // 重置计时器
+        }
     }
     else if (cur_mode == (uint8_t)LOAD_3_BULLET)
     {
-        if (last_load_mode != cur_mode)
+        // 经过冷却时间后才允许再次累加热量
+        if (now_ms - heat_burst_last_ms > SHOOT_THREE_BULLET_TIME)
+        {
             shoot_heat_q1 += 3.0f * (float)SHOOT_HEAT_PER_BULLET;
+            heat_burst_last_ms = now_ms; // 重置计时器
+        }
     }
     else if (cur_mode == (uint8_t)LOAD_BURSTFIRE)
     {
@@ -328,14 +336,14 @@ void ShootTask()
         DJIMotorOuterLoop(loader, ANGLE_LOOP);                                              // 切换到角度环
         DJIMotorSetRef(loader, loader->measure.total_angle + ONE_BULLET_DELTA_ANGLE); // 控制量增加一发弹丸的角度
         hibernate_time = DWT_GetTimeline_ms();                                              // 记录触发指令的时间
-        dead_time = 150;                                                                    // 完成1发弹丸发射的时间
+        dead_time = SHOOT_SINGLE_BULLET_TIME;                                                                    // 完成1发弹丸发射的时间
         break;
     // 三连发,如果不需要后续可能删除
     case LOAD_3_BULLET:
         DJIMotorOuterLoop(loader, ANGLE_LOOP);                                                  // 切换到速度环
         DJIMotorSetRef(loader, loader->measure.total_angle + 3 * ONE_BULLET_DELTA_ANGLE); // 增加3发
         hibernate_time = DWT_GetTimeline_ms();                                                  // 记录触发指令的时间
-        dead_time = 300;                                                                        // 完成3发弹丸发射的时间
+        dead_time = SHOOT_THREE_BULLET_TIME;                                                                        // 完成3发弹丸发射的时间
         break;
     // 连发模式,对速度闭环,射频后续修改为可变,目前固定为1Hz
     case LOAD_BURSTFIRE:

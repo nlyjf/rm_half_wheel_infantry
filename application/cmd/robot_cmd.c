@@ -26,12 +26,12 @@
 
 // Pitch命令限位（单位度）
 #define PITCH_UP_CMD_MIN   35.0f       // 退出过洞后pitch_up最小命令角    35    -18
-#define PITCH_UP_CMD_MAX   99.0f       // 退出过洞后pitch_up最大命令角    99     50
+#define PITCH_UP_CMD_MAX   90.0f       // 退出过洞后pitch_up最大命令角    99     50
 #define PITCH_PRESET_UP_CMD   53.0f    // 退出过洞时的pitch_up预置角      53     0
 #define PITCH_PRESET_DOWN_CMD 55.0f    // 退出过洞时的pitch_down预置角
 // 视觉模式下pitch命令的限幅（单位度）
 #define VISION_PITCH_CMD_MIN  35.0f    //-18
-#define VISION_PITCH_CMD_MAX  99.0f     //50
+#define VISION_PITCH_CMD_MAX  90.0f     //50
 
 /* cmd应用包含的模块实例指针和交互信息存储*/
 #ifdef GIMBAL_BOARD // 对双板的兼容,条件编译
@@ -104,10 +104,10 @@ BMI088_Data_t bmi088_data;
 void RobotCMDInit()
 {
     
-
-    rc_data = RemoteControlInit(&huart3);   // 修改为对应串口,注意如果是自研板dbus协议串口需选用添加了反相器的那个
-    vision_recv_data = VisionInit(&huart1); // 视觉通信串口
-    imageRoad_rc=ImageRoadTaskInit(&huart6);
+    //usart1为4pin接口，usart6为3pin接口
+    rc_data = RemoteControlInit(&huart3);   // 修改为对应串口,注意如果是自研板dbus协议串口需选用添加了反相器的那个 100000bps
+    vision_recv_data = VisionInit(&huart1); // 视觉通信串口  115200bps
+    imageRoad_rc=ImageRoadTaskInit(&huart6);// 图传链路初始化 921600bps
     // referee_data = UITaskInit(&huart6,&ui_data); // 裁判系统初始化,会同时初始化UI
 
     gimbal_cmd_pub = PubRegister("gimbal_cmd", sizeof(Gimbal_Ctrl_Cmd_s));
@@ -171,17 +171,17 @@ static void VisionControl()
 {
     shoot_cmd_send.shoot_mode = SHOOT_ON;
     shoot_cmd_send.friction_mode = FRICTION_ON;
-    shoot_cmd_send.bullet_speed = 15;
+    shoot_cmd_send.bullet_speed = 18;  //实际为21
         rxpack =  Get_rxpack();
         flag_vision_ = Get_flag();
         if(flag_vision_ ==1){
             GetVisionData(&Vision_angle);
             shoot_mode_vision = Vision_angle.shoot_mode_v;
-            gimbal_cmd_send.pitch_up = Vision_angle.pitch;
+            gimbal_cmd_send.pitch_up = Vision_angle.pitch + gimbal_fetch_data.pitch_down_angle;
             gimbal_cmd_send.yaw = Vision_angle.yaw;
                 if(shoot_mode_vision == 1 ){
                     shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-                    shoot_cmd_send.shoot_rate = 8;
+                    shoot_cmd_send.shoot_rate = 6;
                     lost_time = 0;
                     
                 }
@@ -693,7 +693,7 @@ void RobotCMDTask()
 #endif // GIMBAL_BOARD
     SubGetMessage(shoot_feed_sub, &shoot_fetch_data);
     SubGetMessage(gimbal_feed_sub, &gimbal_fetch_data);
-    gimbal_cmd_send.yaw_total_angle = chassis_fetch_data.yaw_total_angle;
+    // gimbal_cmd_send. = chassis_fetch_data.yaw_total_angle;
     // 根据gimbal的反馈值计算云台和底盘正方向的夹角,不需要传参,通过static私有变量完成
     // CalcOffsetAngle();
     // 更新底盘和云台控制模式
@@ -761,21 +761,23 @@ void RobotCMDTask()
         //左上 过洞模式
         else if (switch_is_up(rc_data[TEMP].rc.switch_left)) 
         {
-            //跟随模式
-            chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
-            gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
-            ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+            // //跟随模式
+            // chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+            // gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
+            // ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
             // //自由模式
             // chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
             // gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
             // ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
-            chassis_cmd_send.vy = 0.0012f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
-            chassis_cmd_send.vx = 0.0012f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
-            gimbal_cmd_send.yaw -= 0.0004f * (float)rc_data[TEMP].rc.rocker_l_;
-            if(switch_is_mid(rc_data[TEMP].rc.switch_right))   //右侧开关拨中，过洞模式
-            {
-                gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
-            };
+
+            // chassis_cmd_send.vy = 0.0012f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
+            // chassis_cmd_send.vx = 0.0012f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
+            // gimbal_cmd_send.yaw -= 0.0004f * (float)rc_data[TEMP].rc.rocker_l_;
+
+            // if(switch_is_mid(rc_data[TEMP].rc.switch_right))   //右侧开关拨中，过洞模式
+            // {
+            //     gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
+            // };
 
             // if(switch_is_up(rc_data[TEMP].rc.switch_right))  //右侧开关拨下，打弹
             // {
@@ -791,15 +793,15 @@ void RobotCMDTask()
             // }
 
             //MouseKeySet();
-            // VisionControl();
-            // if(Vision_angle.shoot_mode_v==1)
-            // {
-            // shoot_cmd_send.friction_mode = FRICTION_ON;
-            // shoot_cmd_send.shoot_mode = SHOOT_ON; 
-            // shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-            // shoot_cmd_send.shoot_rate = 8;
-            // shoot_cmd_send.bullet_speed = 15;
-            // }
+            if(switch_is_down(rc_data[TEMP].rc.switch_right))  //左右侧开关同时拨上，开启自瞄
+            {
+                VisionControl();
+            }
+            else
+            {
+                VisionControl();
+                shoot_cmd_send.friction_mode = FRICTION_OFF;
+            }
         }
         // 左侧开关状态为[下],(@todo或视觉未识别到目标),急停
         else if (switch_is_down(rc_data[TEMP].rc.switch_left))
@@ -824,7 +826,8 @@ void RobotCMDTask()
     // EmergencyHandler(); // 处理模块离线和遥控器急停等紧急情况
 
     // 设置视觉发送数据,还需增加加速度和角速度数据
-    // VisionSetFlag(chassis_fetch_data.enemy_color,,chassis_fetch_data.bullet_speed)
+    VisionSetFlag(chassis_fetch_data.robot_color,210u,
+                  chassis_fetch_data.real_vx,chassis_fetch_data.real_vy);
 
     // 推送消息,双板通信,视觉通信等
     // 其他应用所需的控制数据在remotecontrolsetmode和mousekeysetmode中完成设置

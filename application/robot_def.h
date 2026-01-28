@@ -214,13 +214,19 @@ typedef struct
 #if defined(CHASSIS_BOARD) || defined(GIMBAL_BOARD) // 非单板的时候底盘还将imu数据回传(若有必要)
     // attitude_t chassis_imu_data;
 #endif
-    // 后续增加底盘的真实速度
-    // float real_vx;
-    // float real_vy;
+    uint8_t robot_level:4;              // 机器人等级
+    uint8_t robot_color:1;              // 对方机器人颜色,0为蓝色,1为红色
+
+    uint16_t shooter_17mm_1_barrel_heat;// 17mm枪口热量
+    uint8_t initial_speed;              // 子弹初速度（单位：dm/s）
+    int8_t real_vx;     //云台系x方向速度 单位 dm/s
+    int8_t real_vy;     //云台系y方向速度 单位 dm/s
+    // uint8_t real_vx;
+    // uint8_t real_vy;
     // float real_wz;
 
     // Enemy_Color_e enemy_color;   // 0 for blue, 1 for red
-    float yaw_total_angle; // 云台的yaw总角度反馈(逐飞编码器)
+    // float yaw_total_angle; // 云台的yaw总角度反馈(逐飞编码器)
 } Chassis_Upload_Data_s;
 
 

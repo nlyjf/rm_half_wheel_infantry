@@ -28,6 +28,7 @@ static BMI088Instance *bmi088; // 云台IMU
 static DM_IMU_Instance_s *dm_imu; // DM_IMU实例指针
 static float pitch_down_gravity_feedforward; // 用于存储下pitch重力补偿前馈值
 static float pitch_up_gravity_feedforward;;  // 用于存储上pitch重力补偿前馈值
+static float vision_pitch,vision_roll;  //相对于世界坐标系下的pitch角度
 
 static float P_ref,P_measure,V_pout,V_dout,V_out;
 static float V_ref,V_measure,T_pout,T_dout,T_out;
@@ -148,9 +149,9 @@ void GimbalInit()
                 .MaxOut = 300,
             },
             .speed_PID = {
-                .Kp = 0.03,   // 0.005  
-                .Ki = 0,        // 0.1   
-                .Kd = 0,   // 0
+                .Kp = 0.05,   // 0.03  
+                .Ki = 0,      // 0   
+                .Kd = 0,      // 0
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 2,
                 .MaxOut = 6,
@@ -236,7 +237,7 @@ void GimbalTask()
         
         // float sine_value = offset + amplitude * sinf(2.0f * PI * frequency * elapsed_time);
         // DMMotorSetRef(pitch_up_motor, sine_value); 
-        // RSMotorSetRef(yaw_motor, sine_value*4.0f);       
+        // // RSMotorSetRef(yaw_motor, sine_value*4.0f);       
         break;
     // 云台自由模式,使用编码器反馈,底盘和云台分离,仅云台旋转,一般用于调整云台姿态(英雄吊射等)/能量机关
     case GIMBAL_FREE_MODE: // 后续删除,或加入云台追地盘的跟随模式(响应速度更快)
@@ -247,7 +248,7 @@ void GimbalTask()
         DMMotorEnable(pitch_up_motor);
         DMMotorSetRef(pitch_down_motor,gimbal_cmd_recv.pitch_down);
         DMMotorSetRef(pitch_up_motor,gimbal_cmd_recv.pitch_up);
-        // // 使用高频正弦函数作为pitch_up设定值
+        // // 使用高频正弦函数作为yaw设定值
         // static uint32_t start_time = 0;
         // if(start_time == 0) {
         //     start_time = xTaskGetTickCount() * portTICK_PERIOD_MS;
@@ -284,9 +285,12 @@ void GimbalTask()
     gimbal_feedback_data.yaw_motor_single_round_angle = gimba_IMU_data->Yaw;
     gimbal_feedback_data.pitch_up_angle = pitch_up_motor->measure.position;
     gimbal_feedback_data.pitch_down_angle = pitch_down_motor->measure.position;
+
+    vision_pitch = pitch_up_motor->measure.position - pitch_down_motor->measure.position;
+    vision_roll = dm_imu->IMU_Driver_Data.roll;
     // 发给视觉的云台姿态数据
-    VisionSetAltitude(gimba_IMU_data->Yaw,pitch_up_motor->measure.position,
-                      gimba_IMU_data->Roll,pitch_down_motor->measure.position);
+    VisionSetAltitude(gimba_IMU_data->Yaw,vision_pitch,
+                      vision_roll,pitch_down_motor->measure.position);
     // 推送给application层的云台状态消息
     PubPushMessage(gimbal_pub, (void *)&gimbal_feedback_data);
 
@@ -296,9 +300,9 @@ void GimbalTask()
     V_dout = yaw_motor->motor_controller.angle_PID.Dout;
     V_out = yaw_motor->motor_controller.angle_PID.Output;
 
-    V_measure = pitch_down_motor->motor_controller.speed_PID.Measure;
-    V_ref = pitch_down_motor->motor_controller.speed_PID.Ref;
-    T_pout = pitch_down_motor->motor_controller.speed_PID.Pout;
-    T_dout = pitch_down_motor->motor_controller.speed_PID.Dout;
-    T_out = pitch_down_motor->motor_controller.speed_PID.Output;
+    V_measure = pitch_up_motor->motor_controller.angle_PID.Measure;
+    V_ref = pitch_up_motor->motor_controller.angle_PID.Ref;
+    T_pout = pitch_up_motor->motor_controller.angle_PID.Pout;
+    T_dout = pitch_up_motor->motor_controller.angle_PID.Dout;
+    T_out = pitch_up_motor->motor_controller.angle_PID.Output;
 }

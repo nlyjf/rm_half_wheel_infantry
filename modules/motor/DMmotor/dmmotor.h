@@ -7,7 +7,7 @@
 #include "daemon.h"
 
 #define DM_MOTOR_CNT 4
-
+#define SPEED_SMOOTH_COEF 0.85f
 #define ECD_ANGLE_COEF_DM 0.043945f     // (360/8192),将编码器值转化为角度制
 #define REDUCTION_RATIO_DM 10           // 自身减速比
 

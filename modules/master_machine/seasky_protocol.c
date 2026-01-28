@@ -14,6 +14,7 @@
 #include "crc8.h"
 #include "crc16.h"
 #include "memory.h"
+#include "crc_ref.h"
 
 RX_PACKET rx_packet;
 /*获取CRC8校验码*/
@@ -192,23 +193,16 @@ static float vision_yaw_rouad;//由于视觉发来的是单圈角度，需要转
 //解析视觉发来的原始数据
 void get_yaw_rawdata(uint8_t * rx_buf)
 {
-    if(rx_buf[0]==0xff && rx_buf[15] == 0x0d){
+    if(rx_buf[0]==0xff && Verify_CRC8_Check_Sum(rx_buf,sizeof(recive_message))){
             memcpy(&recive_message,rx_buf,sizeof(recive_message));
 
             memcpy(&firmode,&recive_message[1],sizeof(firmode));
             memcpy(&vision_pitch,&recive_message[2],sizeof(vision_pitch));
             memcpy(&vision_yaw,&recive_message[6],sizeof(vision_yaw));
             memcpy(&vision_distance,&recive_message[10],sizeof(vision_distance));
-            if(vision_pitch == 0 && vision_yaw == 0)
-            {
-                vision_pitch = last_vision_pitch;
-                vision_yaw = last_vision_yaw;
-            }
-            else
-            {
-                last_vision_pitch = vision_pitch;
-                last_vision_yaw  = vision_yaw;
-            }
+            
+            last_vision_pitch = vision_pitch;
+            last_vision_yaw  = vision_yaw;
             if(last_vision_yaw - vision_yaw < -180)
                 vision_yaw_rouad --;
             if(last_vision_yaw - vision_yaw > 180)

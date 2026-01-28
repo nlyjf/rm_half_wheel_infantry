@@ -3,8 +3,11 @@
 
 #include "bsp_usart.h"
 #include "seasky_protocol.h"
+#include "stdbool.h"
+
 #define VISION_RECV_SIZE 28u // 当前为固定值,36字节
 #define VISION_SEND_SIZE 32u
+#define VISION_BUFFER_SIZE 20u //@todo 24u
 
 #pragma pack(1)
 typedef enum
@@ -78,15 +81,15 @@ typedef struct
 	// float pitch;
 	// float roll;
 	uint8_t header;
-	uint8_t detect_color: 1;
+	uint8_t detect_color: 1;  //0 for blue, 1 for red
 	uint8_t reset_tracker: 1;
 	uint8_t reserved: 6;
 	float roll;
 	float pitch;
 	float yaw;
-	float speed;//弹速
-	float aim_x;
-	float aim_y;
+	uint8_t bullet_speed; //此弹速是实际弹速*10后的值
+	int8_t aim_x;         //云台系x方向速度 单位 dm/s
+	int8_t aim_y;		  //云台系y方向速度 单位 dm/s
 	float aim_z;
 
 	float pitch_down;
@@ -114,10 +117,11 @@ void VisionSend();
 //  * @brief 设置视觉发送标志位
 //  *
 //  * @param enemy_color
-//  * @param work_mode
 //  * @param bullet_speed
+//  * @param vx
+//  * @param vy
 //  */
-// void VisionSetFlag(Enemy_Color_e enemy_color, Work_Mode_e work_mode, Bullet_Speed_e bullet_speed);
+void VisionSetFlag(bool enemy_color,uint8_t bullet_speed,int8_t vx,int8_t vy);
 
 /**
  * @brief 设置发送数据的姿态部分
@@ -133,6 +137,6 @@ void VisionSetAltitude(float yaw, float pitch, float roll, float pitch_down);
 //  * @param speed
 //  * @param colour
 //  */
-// void VisionSet_Speed_Colour(float speed, uint8_t colour);
+void VisionSet_Speed_Colour(float speed, uint8_t colour);
 
 #endif // !MASTER_PROCESS_H
