@@ -28,7 +28,8 @@ static BMI088Instance *bmi088; // 云台IMU
 static DM_IMU_Instance_s *dm_imu; // DM_IMU实例指针
 static float pitch_down_gravity_feedforward; // 用于存储下pitch重力补偿前馈值
 static float pitch_up_gravity_feedforward;;  // 用于存储上pitch重力补偿前馈值
-static float vision_pitch,vision_roll;  //相对于世界坐标系下的pitch角度
+static float vision_pitch;  //相对于世界坐标系下的pitch角度
+static float vision_roll;   //相对于世界坐标系下的roll角度
 
 static float P_ref,P_measure,V_pout,V_dout,V_out;
 static float V_ref,V_measure,T_pout,T_dout,T_out;
@@ -59,16 +60,17 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 10,  //15
+                .Kp = 15,  //15
                 .Ki = 0,   //0
                 .Kd = 0.01,  //0.01
                 .DeadBand = 0.01,
+                // .Output_LPF_RC = 1/1000.0f/(2*3.1416f), // 一阶低通滤波，截止频率1000Hz
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 100,
                 .MaxOut = 700,
             },
             .speed_PID = {
-                .Kp = 0.025,  // 0.05
+                .Kp = 0.02,  // 0.05
                 .Ki = 0, // 
                 .Kd = 0, //0.00001
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
@@ -197,12 +199,17 @@ void GimbalTask()
     
     //现已切换为主动模式，不再需要发送请求
     // IMU_Data_Request(dm_imu); // DM_IMU数据更新
+
+    // 计算视觉需要的姿态数据
+    vision_pitch = pitch_up_motor->measure.position - pitch_down_motor->measure.position;
+    vision_roll = dm_imu->IMU_Driver_Data.roll;
+
     // 更新重力补偿前馈值
     if(pitch_down_motor->measure.position < 70.0f)
     {
-        pitch_down_gravity_feedforward = 0.8f*cosf(pitch_down_motor->measure.position/70.0f*90.0f * DEGREE_2_RAD);
+        pitch_down_gravity_feedforward = 0.5f*cosf(pitch_down_motor->measure.position * DEGREE_2_RAD);//下pitch重力补偿前馈
     }
-    pitch_up_gravity_feedforward = 0.9f*cosf((pitch_up_motor->measure.position-53) * DEGREE_2_RAD); // 上pitch重力补偿前馈
+    pitch_up_gravity_feedforward = 1.1f*cosf(vision_pitch * DEGREE_2_RAD); // 上pitch重力补偿前馈
 
     // 根据控制模式进行电机反馈切换和过渡,视觉模式在robot_cmd模块就已经设置好,gimbal只看yaw_ref和pitch_ref
     switch (gimbal_cmd_recv.gimbal_mode)
@@ -286,8 +293,6 @@ void GimbalTask()
     gimbal_feedback_data.pitch_up_angle = pitch_up_motor->measure.position;
     gimbal_feedback_data.pitch_down_angle = pitch_down_motor->measure.position;
 
-    vision_pitch = pitch_up_motor->measure.position - pitch_down_motor->measure.position;
-    vision_roll = dm_imu->IMU_Driver_Data.roll;
     // 发给视觉的云台姿态数据
     VisionSetAltitude(gimba_IMU_data->Yaw,vision_pitch,
                       vision_roll,pitch_down_motor->measure.position);

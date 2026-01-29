@@ -27,8 +27,8 @@
 // Pitch命令限位（单位度）
 #define PITCH_UP_CMD_MIN   35.0f       // 退出过洞后pitch_up最小命令角    35    -18
 #define PITCH_UP_CMD_MAX   90.0f       // 退出过洞后pitch_up最大命令角    99     50
-#define PITCH_PRESET_UP_CMD   53.0f    // 退出过洞时的pitch_up预置角      53     0
-#define PITCH_PRESET_DOWN_CMD 55.0f    // 退出过洞时的pitch_down预置角
+#define PITCH_PRESET_UP_CMD   58.0f    // 退出过洞时的pitch_up预置角      53     0
+#define PITCH_PRESET_DOWN_CMD 58.0f    // 退出过洞时的pitch_down预置角
 // 视觉模式下pitch命令的限幅（单位度）
 #define VISION_PITCH_CMD_MIN  35.0f    //-18
 #define VISION_PITCH_CMD_MAX  90.0f     //50
