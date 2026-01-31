@@ -1,5 +1,5 @@
-#ifndef LK9025_H
-#define LK9025_H
+#ifndef POWERLIMIT_LK9025_H
+#define POWERLIMIT_LK9025_H
 
 #include "stdint.h"
 #include "bsp_can.h"
@@ -51,7 +51,6 @@ typedef struct
     float A   ;
     float KP  ;
     float KI2 ;
-    float KW1 ;
     float Power_Estimate;
     float Power_Factor;
     float pid_ref;

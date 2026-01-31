@@ -70,10 +70,9 @@ PowerLimitLKMotorInstance *PowerLimitLKMotorInit(Motor_Init_Config_s *config)
     switch (motor->motor_type)
     {
     case LK7015:
-        motor->A= 8.88216301e-12f;
-        motor->KI2 = 0.253211814f;
-        motor->KP  = 0.0962141794f;
-        motor->KW1 = 6.55009322e-14f;
+        motor->A= 0.866645020373f;
+        motor->KI2 = 0.241544716442f;
+        motor->KP  = 0.0969450458385f;
         break;
     default:
         break;
@@ -116,12 +115,11 @@ void LK_Power_Limit_Control(PowerLimitLKMotorInstance *motor,float* ref)
 
             float gear = 1.0f;
             const float w = motor->measure.speed_rads / gear;
-            const float wabs = fabs(w); // rad/s 输出轴
 
             // P_target = factor * P_estimate
             const float a = motor->KI2;
             const float b = motor->KP * w;
-            const float c = motor->A + motor->KW1 * wabs  - motor->Power_Factor * motor->Power_Estimate;
+            const float c = motor->A - motor->Power_Factor * motor->Power_Estimate;
 
             float I_A = 0.0f; // 目标电流(A)
             float delta = b * b - 4.0f * a * c;
@@ -169,7 +167,7 @@ float PowerLimitLKMotorPowerCalculate(PowerLimitLKMotorInstance *motor,float Cur
     switch (motor->motor_type)
     {
     case LK7015:
-        return (motor->A + motor->KW1 * fabs(motor->measure.speed_rads)  + motor->KI2 * Current* Current + motor->KP * motor->measure.speed_rads*Current);
+        return (motor->A + motor->KI2 * Current* Current + motor->KP * motor->measure.speed_rads*Current);
         break;
 
     default:

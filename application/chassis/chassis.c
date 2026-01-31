@@ -35,7 +35,7 @@ static Publisher_t *chassis_pub;                    // 用于发布底盘的数�
 static Subscriber_t *chassis_sub;                   // 用于订阅底盘的控制命令
 #endif                                              // !ONE_BOARD
 //@todo 目前实现太抽象了，后续增加底盘类来管理这些变量
-static power_level_e Power_Limit_Max=POWER_LEVEL_1;
+static power_level_e Power_Limit_Max=100.0f;//POWER_LEVEL_1
 // 舵向电机功率
 static float Now_Steer_Motor_Power = 0.0f;
 // 轮向电机功率
@@ -81,7 +81,7 @@ static float t=0.3;
 static const float find_zero_speed=-3500.0f;
 static const float light_gate_error[2][2] = {
     {-41.8f, -41.8f}, // 左轮的两种误差 [left]
-    {-73.1f, -73.1f}  // 右轮的两种误差 [right]    //目前00,01确定没问题
+    {-73.1f, -73.1f}  // 右轮的两种误差 [right]    
 };
 // static const float light_gate_error[2]={-41.8f,-69.1f}; //光电门安装误差值，单位为度
 static Chassis_Velocity_s chassis_velocity;
@@ -129,7 +129,7 @@ void ChassisInit()
         .can_init_config.can_handle = &hcan2,
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 100, 
+                .Kp = 60, 
                 .Ki = 4.0, // 0
                 .Kd = 0,
                 .IntegralLimit = 6000,
@@ -274,6 +274,7 @@ static void SteerFindZero()
             motor_steer[0]->zero_edge_type = 1; // 记录边沿类型
             motor_steer[0]->motor->motor_settings.outer_loop_type=ANGLE_LOOP;
             PowerLimitDJIMotorStop(motor_steer[0]->motor);
+            motor_wheel[0]->motor->motor_settings.motor_reverse_flag=MOTOR_DIRECTION_REVERSE;
             PowerLimitDJIMotorSetRef(motor_steer[0]->motor, 0);
             motor_steer[0]->find_zero_flag=1;
         }
@@ -283,7 +284,7 @@ static void SteerFindZero()
             motor_steer[0]->zero_edge_type = 0; // 记录边沿类型
             motor_steer[0]->motor->motor_settings.outer_loop_type=ANGLE_LOOP;
             PowerLimitDJIMotorStop(motor_steer[0]->motor);
-            motor_wheel[0]->motor->motor_settings.motor_reverse_flag=MOTOR_DIRECTION_REVERSE;
+
             PowerLimitDJIMotorSetRef(motor_steer[0]->motor, 0);
             motor_steer[0]->find_zero_flag=1;
             
