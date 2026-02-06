@@ -344,6 +344,7 @@
 #undef  __CMSIS_GENERIC         /* enable NVIC and Systick functions */
 #include "string.h"
 #include "math.h"
+#include <stdint.h>
 #ifdef   __cplusplus
 extern "C"
 {

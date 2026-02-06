@@ -67,7 +67,8 @@
                 "UNICODE",
                 "_UNICODE",
                 "USE_HAL_DRIVER",
-                "STM32F407xx"
+                "STM32F407xx",
+                "ARM_MATH_CM4"
             ],
             "cStandard": "c17",
             "cppStandard": "gnu++14",
