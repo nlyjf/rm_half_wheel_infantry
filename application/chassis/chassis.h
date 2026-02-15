@@ -45,9 +45,9 @@ typedef struct
 } Motor_Steer_s;        //舵向电机类
 typedef struct
 {
-    float Taget_chassis_vx;
-    float Taget_chassis_vy;
-    float Taget_chassis_wz;
+    float Taget_chassis_fx;
+    float Taget_chassis_fy;
+    float Taget_chassis_torque;
     float Now_chassis_vx;
     float Now_chassis_vy;
     float Now_chassis_wz;

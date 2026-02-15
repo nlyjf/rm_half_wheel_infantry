@@ -339,21 +339,23 @@ static void Kinematics_Inverse_Calculate()
     //就近转位
     Steer_Motor_Kinematics_Nearest_Transposition();
 }
-float tmp_force[2];
+
 
 static void Kinematics_Dynamics_Inverse_Calculate()
 {
+    float tmp_force[2];
     float force_x, force_y, torque_omega;
-    force_x = chassis_pid_x.Output;
-    force_y = chassis_pid_y.Output;
-    torque_omega = chassis_pid_wz.Output;
+    force_x = chassis_velocity.Taget_chassis_fx;
+    force_y = chassis_velocity.Taget_chassis_fy;
+    torque_omega = chassis_velocity.Taget_chassis_torque;
     float angle[2]; // 轮组实际方向(映射到世界坐标系)
+    //@todo 以下代码基于轮子不打滑的前提，故后续需要添加打滑约束
     for(int i = 0; i < 2; i++)
     {
         angle[i] = Math_Modulus_Normalization(motor_steer[i]->Now_Single_Steer_Rad + PI / 2, 2 * PI);
         
         // 提取公共部分：计算合成后的Y轴力分量 (考虑旋转力矩产生的切向力在Y轴的投影)
-        float force_y_total = force_y + (torque_omega / L_CENTER) * arm_cos_f32(Wheel_Azimuth[i]);
+        float force_y_total = force_y + (torque_omega / Wheel_To_Core_Distance[i]) * arm_cos_f32(Wheel_Azimuth[i]);
         
         // 计算合力模长 sqrt(Fx^2 + Fy_total^2)
         // 使用 arm_sqrt_f32 可能会比 sqrt 快一点（取决于编译器优化，但在STM32 DSP库中推荐使用）
@@ -778,7 +780,7 @@ void ChassisTask()
                 PowerLimitLKMotorSetRef(motor_wheel[i]->motor, motor_wheel[i]->Target_Wheel_Current);
             }
         }
-        EstimateSpeed();
+        
 
         // --- 坐标变换 ---
         // 默认使用当前测量角度
@@ -801,16 +803,19 @@ void ChassisTask()
         //无头的情况
         // chassis_velocity.Taget_chassis_vx = chassis_cmd_recv.vx;
         // chassis_velocity.Taget_chassis_vy = chassis_cmd_recv.vy;
+        //运动学逆解
+        Kinematics_Inverse_Calculate();
+        //运动学正解
+        EstimateSpeed();
         //无正解参与
         // chassis_velocity.Taget_chassis_vx=chassis_vx_ref;
         // chassis_velocity.Taget_chassis_vy=chassis_vy_ref;
         // chassis_velocity.Taget_chassis_wz=chassis_wz_ref;
         //有正解参与
-        chassis_velocity.Taget_chassis_vx=PIDCalculate(&chassis_pid_x,chassis_velocity.Now_chassis_vx, chassis_vx_ref);
-        chassis_velocity.Taget_chassis_vy=PIDCalculate(&chassis_pid_y,chassis_velocity.Now_chassis_vy, chassis_vy_ref);
-        chassis_velocity.Taget_chassis_wz=PIDCalculate(&chassis_pid_wz,chassis_velocity.Now_chassis_wz, chassis_wz_ref);
-        //计算底盘输出
-        Kinematics_Inverse_Calculate();
+        chassis_velocity.Taget_chassis_fx=PIDCalculate(&chassis_pid_x,chassis_velocity.Now_chassis_vx, chassis_vx_ref);
+        chassis_velocity.Taget_chassis_fy=PIDCalculate(&chassis_pid_y,chassis_velocity.Now_chassis_vy, chassis_vy_ref);
+        chassis_velocity.Taget_chassis_torque=PIDCalculate(&chassis_pid_wz,chassis_velocity.Now_chassis_wz, chassis_wz_ref);
+        //动力学正解
         Kinematics_Dynamics_Inverse_Calculate();
         ref=chassis_cmd_recv.vx;
         if(sin_theta==0)
