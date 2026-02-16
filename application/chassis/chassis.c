@@ -361,7 +361,7 @@ static void Kinematics_Dynamics_Inverse_Calculate()
         // 使用 arm_sqrt_f32 可能会比 sqrt 快一点（取决于编译器优化，但在STM32 DSP库中推荐使用）
         float force_magnitude;
         arm_sqrt_f32(force_x * force_x + force_y_total * force_y_total, &force_magnitude);
-        tmp_force[i] = (force_magnitude / 2.0f * (angle[i] - atan2f(force_y_total, force_x)));
+        tmp_force[i] = (force_magnitude / 2.0f * arm_cos_f32(angle[i] - atan2f(force_y_total, force_x)));
     }
 
     // --- 4. 应用计算出的力(前馈) ---
