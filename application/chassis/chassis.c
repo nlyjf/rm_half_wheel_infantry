@@ -74,6 +74,8 @@ attitude_t *Chassis_IMU_data;
 static float chassis_wz_ref,chassis_vx_ref,chassis_vy_ref; //底盘速度目标值
 static LightGateInstance *light_gate[2];
 static Power_Sampling_Instance *power_sampling;
+// 计算最大静摩擦力 F_max = mu * m * g / 2
+const static float max_static_friction = COEF_FRICTION * ROBOT_MASS * GRAVITY_ACCEL / 2.0f;
 static float dt = 0;
 
 /* 用于自旋变速策略的时间变量 */
@@ -350,6 +352,8 @@ static void Kinematics_Dynamics_Inverse_Calculate()
     torque_omega = chassis_velocity.Taget_chassis_torque;
     float angle[2]; // 轮组实际方向(映射到世界坐标系)
     //@todo 以下代码基于轮子不打滑的前提，故后续需要添加打滑约束
+    
+
     for(int i = 0; i < 2; i++)
     {
         angle[i] = Math_Modulus_Normalization(motor_steer[i]->Now_Single_Steer_Rad + PI / 2, 2 * PI);
@@ -358,24 +362,48 @@ static void Kinematics_Dynamics_Inverse_Calculate()
         float force_y_total = force_y + (torque_omega / Wheel_To_Core_Distance[i]) * arm_cos_f32(Wheel_Azimuth[i]);
         
         // 计算合力模长 sqrt(Fx^2 + Fy_total^2)
-        // 使用 arm_sqrt_f32 可能会比 sqrt 快一点（取决于编译器优化，但在STM32 DSP库中推荐使用）
         float force_magnitude;
         arm_sqrt_f32(force_x * force_x + force_y_total * force_y_total, &force_magnitude);
         tmp_force[i] = (force_magnitude / 2.0f * arm_cos_f32(angle[i] - atan2f(force_y_total, force_x)));
     }
-
-    // --- 4. 应用计算出的力(前馈) ---
+    
+    // 检查并限制摩擦力
+    float scale_factor = 1.0f;
     for (int i = 0; i < 2; i++)
     {
-        float feedforward_force = tmp_force[i];
+        if (fabsf(tmp_force[i]) > max_static_friction)
+        {
+            float current_scale = max_static_friction / fabsf(tmp_force[i]);
+            if (current_scale < scale_factor)
+            {
+                scale_factor = current_scale;
+            }
+        }
+    }
+
+    // --- 4. 应用计算出的力(前馈) ---
+    float max_current = max_static_friction * RADIUS_WHEEL / 1000.0f * TORQUE_CURRENT_COEF_LK7015; // 将最大静摩擦力转换为电流限制
+
+    for (int i = 0; i < 2; i++)
+    {
+        // 应用比例因子，确保动力学前馈不发生打滑
+        float feedforward_force = tmp_force[i] * scale_factor;
+        float final_current;
+
         if (motor_wheel[i]->motor->motor_settings.motor_reverse_flag == MOTOR_DIRECTION_NORMAL)
         {
-            motor_wheel[i]->Target_Wheel_Current = Wheel_Speed_Limit_Factor * (motor_wheel[i]->Target_Wheel_Omega - motor_wheel[i]->motor->measure.speed_rads * RAD_2_DEGREE) + feedforward_force * RADIUS_WHEEL / 1000.0f * TORQUE_CURRENT_COEF_LK7015;
+            final_current = Wheel_Speed_Limit_Factor * (motor_wheel[i]->Target_Wheel_Omega - motor_wheel[i]->motor->measure.speed_rads * RAD_2_DEGREE) + feedforward_force * RADIUS_WHEEL / 1000.0f * TORQUE_CURRENT_COEF_LK7015;
         }
         else
         {
-            motor_wheel[i]->Target_Wheel_Current = Wheel_Speed_Limit_Factor * (motor_wheel[i]->Target_Wheel_Omega + motor_wheel[i]->motor->measure.speed_rads * RAD_2_DEGREE) + feedforward_force * RADIUS_WHEEL / 1000.0f * TORQUE_CURRENT_COEF_LK7015;
+            final_current = Wheel_Speed_Limit_Factor * (motor_wheel[i]->Target_Wheel_Omega + motor_wheel[i]->motor->measure.speed_rads * RAD_2_DEGREE) + feedforward_force * RADIUS_WHEEL / 1000.0f * TORQUE_CURRENT_COEF_LK7015;
         }
+
+        // 再次限制总输出电流，防止PID反馈导致打滑
+        if (final_current > max_current) final_current = max_current;
+        if (final_current < -max_current) final_current = -max_current;
+
+        motor_wheel[i]->Target_Wheel_Current = final_current;
     }
 }
 // static void Kinematics_Dynamics_Inverse_Calculate()

@@ -40,6 +40,8 @@
 #define NUM_PER_CIRCLE 10            // 拨盘一圈的装载量
 // 机器人底盘修改的参数,单位为mm(毫米)
 #define ROBOT_MASS 16.0f                      // 机器人质量(kg)
+#define GRAVITY_ACCEL 9.8f                   // 重力加速度(m/s^2)
+#define COEF_FRICTION 0.5f                    // 轮子和地胶的摩擦系数
 #define ROBOT_INERTIA_Z 457952.923f          // 机器人绕z轴转动惯量（kg*mm2）
 #define WHEEL_BASE  376.5857439f              // 纵向轴距(前进后退方向)
 #define TRACK_WIDTH 376.5857439f             // 横向轮距(左右平移方向)
