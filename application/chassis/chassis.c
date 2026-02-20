@@ -21,7 +21,6 @@
 #define R_CENTER ((HALF_TRACK_WIDTH + CENTER_GIMBAL_OFFSET_X) /1000.f)//转换为m
 #define ECD_ANGLE_COEF_ZF 0.08789f // (360/4096),将编码器值转化为角度制
 #define YAW_ALIGN_ANGLE (YAW_CHASSIS_ALIGN_ECD * ECD_ANGLE_COEF_ZF) // 对齐时的角度,0-360
-#define CHASSIS_VEL_LPF_ALPHA 0.3f  // 低通滤波系数，可根据实际调整
 /* 底盘应用包含的模块和信息存储,底盘是单例模式,因此不需要为底盘建立单独的结构体 */
 #ifdef CHASSIS_BOARD // 如果是底盘板,使用板载IMU获取底盘转动角速度
 #include "can_comm.h"
@@ -76,6 +75,8 @@ static LightGateInstance *light_gate[2];
 static Power_Sampling_Instance *power_sampling;
 // 计算最大静摩擦力 F_max = mu * m * g / 2
 const static float max_static_friction = COEF_FRICTION * ROBOT_MASS * GRAVITY_ACCEL / 2.0f;
+const static float max_current = max_static_friction * RADIUS_WHEEL / 1000.0f * TORQUE_CURRENT_COEF_LK7015; // 将最大静摩擦力转换为电流限制
+
 static float dt = 0;
 
 /* 用于自旋变速策略的时间变量 */
@@ -382,8 +383,7 @@ static void Kinematics_Dynamics_Inverse_Calculate()
     }
 
     // --- 4. 应用计算出的力(前馈) ---
-    float max_current = max_static_friction * RADIUS_WHEEL / 1000.0f * TORQUE_CURRENT_COEF_LK7015; // 将最大静摩擦力转换为电流限制
-
+    
     for (int i = 0; i < 2; i++)
     {
         // 应用比例因子，确保动力学前馈不发生打滑
