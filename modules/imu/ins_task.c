@@ -33,6 +33,7 @@ const float zb[3] = {0, 0, 1};
 static uint32_t INS_DWT_Count = 0;
 static float dt = 0, t = 0;
 static float RefTemp = 40; // 恒温设定温度
+static float CaliStartTemp = 39.6f; // 达到该温度后开始标定
 
 static void IMU_Param_Correction(IMU_Param_t *param, float gyro[3], float accel[3]);
 
@@ -87,8 +88,47 @@ attitude_t *INS_Init(void)
 
     HAL_TIM_PWM_Start(&htim10, TIM_CHANNEL_1);
 
+    while (BMI088Init(&hspi1, 0) != BMI088_NO_ERROR)
+        ;
+
+    // imu heat init
+    PID_Init_Config_s config = {.MaxOut = 2000,
+                                .IntegralLimit = 300,
+                                .DeadBand = 0,
+                                .Kp = 1000,
+                                .Ki = 20,
+                                .Kd = 0,
+                                .Improve = 0x01}; // enable integratiaon limit
+    PIDInit(&TempCtrl, &config);
+
+    // 读取环境温度并决定恒温目标与标定启动阈值
+    BMI088_Read(&BMI088);
+    if (BMI088.Temperature < 30.0f)
+    {
+        RefTemp = 35.0f;
+        CaliStartTemp = 34.6f;
+    }
+    else
+    {
+        RefTemp = 40.0f;
+        CaliStartTemp = 39.6f;
+    }
+
+    // 先恒温，再开始在线标定。此处不在实时任务中执行，避免阻塞1kHz任务
+    for (uint32_t i = 0; i < 20000; ++i)
+    {
+        BMI088_Read(&BMI088);
+        IMU_Temperature_Ctrl();
+        if (BMI088.Temperature >= CaliStartTemp)
+        {
+            break;
+        }
+        DWT_Delay(0.002f);
+    }
+
     while (BMI088Init(&hspi1, 1) != BMI088_NO_ERROR)
         ;
+
     IMU_Param.scale[X] = 1;
     IMU_Param.scale[Y] = 1;
     IMU_Param.scale[Z] = 1;
@@ -100,15 +140,6 @@ attitude_t *INS_Init(void)
     float init_quaternion[4] = {0};
     InitQuaternion(init_quaternion);
     IMU_QuaternionEKF_Init(init_quaternion, 10, 0.001, 1000000, 1, 0);
-    // imu heat init
-    PID_Init_Config_s config = {.MaxOut = 2000,
-                                .IntegralLimit = 300,
-                                .DeadBand = 0,
-                                .Kp = 1000,
-                                .Ki = 20,
-                                .Kd = 0,
-                                .Improve = 0x01}; // enable integratiaon limit
-    PIDInit(&TempCtrl, &config);
 
     // noise of accel is relatively big and of high freq,thus lpf is used
     INS.AccelLPF = 0.0085;
