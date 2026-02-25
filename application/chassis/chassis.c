@@ -318,7 +318,6 @@ static void SteerAngleFeedUpdate()
  */
 static void Kinematics_Inverse_Calculate()
 {
-    //如果遥控器没发，那就不算了
     for(int i=0;i<2;i++)
     {
         //目标x,y，总，三个速度
@@ -353,8 +352,6 @@ static void Kinematics_Dynamics_Inverse_Calculate()
     torque_omega = chassis_velocity.Taget_chassis_torque;
     float angle[2]; // 轮组实际方向(映射到世界坐标系)
     //@todo 以下代码基于轮子不打滑的前提，故后续需要添加打滑约束
-    
-
     for(int i = 0; i < 2; i++)
     {
         angle[i] = Math_Modulus_Normalization(motor_steer[i]->Now_Single_Steer_Rad + PI / 2, 2 * PI);
