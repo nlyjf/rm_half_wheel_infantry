@@ -19,7 +19,7 @@ static Gimbal_Ctrl_Cmd_s gimbal_cmd_recv;         // 来自cmd的控制信息
 
 static BMI088Instance *bmi088; // 云台IMU
 void GimbalInit()
-{   
+{
     gimba_IMU_data = INS_Init(); // IMU先初始化,获取姿态数据指针赋给yaw电机的其他数据来源
     // YAW
     if((gimba_IMU_data->Pitch)>0 && (gimba_IMU_data->Pitch)<180)

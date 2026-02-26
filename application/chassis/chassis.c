@@ -33,7 +33,6 @@ attitude_t *Chassis_IMU_data;
 static Publisher_t *chassis_pub;                    // 用于发布底盘的数据
 static Subscriber_t *chassis_sub;                   // 用于订阅底盘的控制命令
 #endif                                              // !ONE_BOARD
-//@todo 目前实现太抽象了，后续增加底盘类来管理这些变量
 static power_level_e Power_Limit_Max=100.0f;//POWER_LEVEL_1
 // 舵向电机功率
 static float Now_Steer_Motor_Power = 0.0f;
@@ -369,6 +368,7 @@ static void Kinematics_Dynamics_Inverse_Calculate()
     float scale_factor = 1.0f;
     for (int i = 0; i < 2; i++)
     {
+        //@todo 这里应该考虑车体姿态，即上坡时的摩擦力
         if (fabsf(tmp_force[i]) > max_static_friction)
         {
             float current_scale = max_static_friction / fabsf(tmp_force[i]);
@@ -713,10 +713,10 @@ void ChassisTask()
 
 
     if (chassis_cmd_recv.chassis_mode == CHASSIS_ZERO_FORCE)//失能且电机找到零点
-    { // 如果出现重要模块离线或遥控器设置为急停,让电机停止
+    {
+        // 如果出现重要模块离线或遥控器设置为急停,让电机停止
         PowerLimitLKMotorStop(motor_wheel[left] -> motor);
         PowerLimitLKMotorStop(motor_wheel[right] ->motor);
-    // chassis_cmd_recv.chassis_mode = CHASSIS_NO_FOLLOW;
         PowerLimitDJIMotorStop(motor_steer[left] ->motor);
         PowerLimitDJIMotorStop(motor_steer[right]->motor);
         ui_data.chassis_mode = CHASSIS_ZERO_FORCE;
@@ -730,7 +730,6 @@ void ChassisTask()
     }
     if( motor_steer[left]->find_zero_flag==false || motor_steer[right]->find_zero_flag==false)//
     {
-
         PowerLimitDJIMotorEnable(motor_steer[left]-> motor);
         PowerLimitDJIMotorEnable(motor_steer[right]->motor);
         PowerLimitLKMotorStop(motor_wheel[left] -> motor);
@@ -843,18 +842,6 @@ void ChassisTask()
         //动力学正解
         Kinematics_Dynamics_Inverse_Calculate();
         ref=chassis_cmd_recv.vx;
-        if(sin_theta==0)
-        {
-
-        }
-        else if(cos_theta==0)
-        {
-            
-        }
-        else
-        {
-            measure=chassis_velocity.Now_chassis_vx*cos_theta-chassis_velocity.Now_chassis_vy*sin_theta;
-        }
         // 根据裁判系统的反馈数据和电容数据对输出限幅并设定闭环参考值
         LimitChassisOutput();
         // // 获取裁判系统数据   建议将裁判系统与底盘分离，所以此处数据应使用消息中心发送
