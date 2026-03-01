@@ -403,71 +403,7 @@ static void Kinematics_Dynamics_Inverse_Calculate()
         motor_wheel[i]->Target_Wheel_Current = final_current;
     }
 }
-// static void Kinematics_Dynamics_Inverse_Calculate()
-// {
-//     float force_x, force_y, torque_omega;
-//     force_x = chassis_pid_x.Output;
-//     force_y = chassis_pid_y.Output;
-//     torque_omega = chassis_pid_wz.Output;
-//     // 如果主要目标是旋转(平移速度小),则提高旋转的权重
-//     if (fabsf(chassis_vx_ref) < 0.1f && fabsf(chassis_vy_ref) < 0.1f && fabsf(chassis_wz_ref) > 0.5f)
-//     {
-//         w_tau = 0.8f;
-//     }
 
-//     // --- 2. 构建力分配矩阵 A ---
-//     // A * [f1; f2] = [Fx; Fy; τz]
-//     float a11, a12, a21, a22, a31, a32;
-//     float x1 = -L_CENTER, x2 = R_CENTER; // 轮组X坐标(左负右正)
-
-//     float angle1, angle2; // 轮组实际力方向(映射到世界坐标系)
-//     angle1 = Math_Modulus_Normalization(motor_steer[left]->Now_Single_Steer_Rad + PI / 2, 2 * PI);
-//     angle2 = Math_Modulus_Normalization(motor_steer[right]->Now_Single_Steer_Rad + PI / 2, 2 * PI);
-
-//     a11 = arm_cos_f32(angle1); a12 = arm_cos_f32(angle2); // Fx = f1*cos(a1) + f2*cos(a2)
-//     a21 = arm_sin_f32(angle1); a22 = arm_sin_f32(angle2); // Fy = f1*sin(a1) + f2*sin(a2)
-//     a31 = x1 * a21;            a32 = x2 * a22;            // τz = x1*f1*sin(a1) + x2*f2*sin(a2)
-
-//     // --- 3. 求解加权伪逆 f = (A^T * W^2 * A)^-1 * A^T * W^2 * b ---
-//     float wf2 = w_force * w_force;
-//     float wt2 = w_tau * w_tau;
-
-//     // M = A^T * W^2 * A (2x2矩阵)
-//     float m11 = wf2 * (a11 * a11 + a21 * a21) + wt2 * (a31 * a31);
-//     float m12 = wf2 * (a11 * a12 + a21 * a22) + wt2 * (a31 * a32);
-//     float m22 = wf2 * (a12 * a12 + a22 * a22) + wt2 * (a32 * a32);
-
-//     // C = A^T * W^2 * b (2x1向量)
-//     float c1 = wf2 * (a11 * force_x + a21 * force_y) + wt2 * (a31 * torque_omega);
-//     float c2 = wf2 * (a12 * force_x + a22 * force_y) + wt2 * (a32 * torque_omega);
-
-//     // f = M^-1 * C
-//     float det = m11 * m22 - m12 * m12;
-//     if (fabsf(det) > 1e-4f) // 避免奇异
-//     {
-//         tmp_force[0] = (m22 * c1 - m12 * c2) / det;
-//         tmp_force[1] = (-m12 * c1 + m11 * c2) / det;
-//     }
-//     else // 如果矩阵奇异,则退化为不考虑力矩的分配
-//     {
-//         tmp_force[0] = 0;
-//         tmp_force[1] = 0;
-//     }
-
-//     // --- 4. 应用计算出的力(前馈) ---
-//     for (int i = 0; i < 2; i++)
-//     {
-//         float feedforward_force = tmp_force[i];
-//         if (motor_wheel[i]->motor->motor_settings.motor_reverse_flag == MOTOR_DIRECTION_NORMAL)
-//         {
-//             motor_wheel[i]->Target_Wheel_Current = Wheel_Speed_Limit_Factor * (motor_wheel[i]->Target_Wheel_Omega - motor_wheel[i]->motor->measure.speed_rads * RAD_2_DEGREE) + feedforward_force * RADIUS_WHEEL / 1000.0f * TORQUE_CURRENT_COEF_LK7015;
-//         }
-//         else
-//         {
-//             motor_wheel[i]->Target_Wheel_Current = Wheel_Speed_Limit_Factor * (motor_wheel[i]->Target_Wheel_Omega + motor_wheel[i]->motor->measure.speed_rads * RAD_2_DEGREE) + feedforward_force * RADIUS_WHEEL / 1000.0f * TORQUE_CURRENT_COEF_LK7015;
-//         }
-//     }
-// }
 /**
  * @brief 舵向电机依照轮向电机目标角速度就近转位
  *
