@@ -33,7 +33,7 @@ static attitude_t *Chassis_IMU_data;
 static Publisher_t *chassis_pub;                    // 用于发布底盘的数据
 static Subscriber_t *chassis_sub;                   // 用于订阅底盘的控制命令
 #endif                                              // !ONE_BOARD
-static power_level_e Power_Limit_Max=100.0f;//POWER_LEVEL_1
+static power_level_e Power_Limit_Max=POWER_LEVEL_1;//POWER_LEVEL_1
 // 舵向电机功率
 static float Now_Steer_Motor_Power = 0.0f;
 // 轮向电机功率
@@ -81,7 +81,7 @@ static float t=0.3;
 static const float find_zero_speed=-3500.0f;
 static const float light_gate_error[2][2] = {
     {-41.8f, -41.8f}, // 左轮的两种误差 [left]
-    {-73.1f, -73.1f}  // 右轮的两种误差 [right]    
+    {-73.1f, -73.1f}  // 右轮的两种误差 [right]
 };
 // static const float light_gate_error[2]={-41.8f,-69.1f}; //光电门安装误差值，单位为度
 static Chassis_Velocity_s chassis_velocity;
@@ -130,7 +130,7 @@ void ChassisInit()
         .controller_param_init_config = {
             .angle_PID = {
                 .Kp = 60, 
-                .Ki = 4.0, // 0
+                .Ki = 0.0, // 0
                 .Kd = 0,
                 .IntegralLimit = 6000,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
