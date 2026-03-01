@@ -21,10 +21,6 @@ enum
     left=0,
     right=1,
 };
-typedef struct chassis
-{
-    
-};
 
 typedef struct
 {

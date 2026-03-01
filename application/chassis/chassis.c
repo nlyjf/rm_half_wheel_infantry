@@ -26,8 +26,8 @@
 #include "can_comm.h"
 #include "ins_task.h"
 static CANCommInstance *chassis_can_comm; // 双板通信CAN comm
-ENCODERInstance *yaw_encoder;
-attitude_t *Chassis_IMU_data;
+static ENCODERInstance *yaw_encoder;
+static attitude_t *Chassis_IMU_data;
 #endif // CHASSIS_BOARD
 #ifdef ONE_BOARD
 static Publisher_t *chassis_pub;                    // 用于发布底盘的数据
@@ -56,7 +56,6 @@ static float Slope_Direction_X = 0.0f;
 static float Slope_Direction_Y = 0.0f;
 static float Slope_Direction_Z = 1.0f;
 static PIDInstance chassis_pid_x, chassis_pid_y, chassis_pid_wz; // 底盘速度环PID
-//一直到这感觉都能封装成底盘类
 static float offset_angle;
 static Chassis_Ctrl_Cmd_s chassis_cmd_recv;         // 底盘接收到的控制命令
 static Chassis_Upload_Data_s chassis_feedback_data; // 底盘回传的反馈数据
@@ -68,7 +67,6 @@ static SuperCapInstance *cap;                                       // 超级电
 static Motor_Wheel_s *motor_wheel[2];
 static Motor_Steer_s *motor_steer[2];
 static float ref,measure;//调试用的变量
-attitude_t *Chassis_IMU_data;
 static float chassis_wz_ref,chassis_vx_ref,chassis_vy_ref; //底盘速度目标值
 static LightGateInstance *light_gate[2];
 static Power_Sampling_Instance *power_sampling;
@@ -198,7 +196,7 @@ void ChassisInit()
         motor_wheel_config.can_init_config.tx_id = i + 1;
         motor_wheel_config.controller_setting_init_config.motor_reverse_flag = MOTOR_DIRECTION_NORMAL;
         motor_wheel[i]->motor = PowerLimitLKMotorInit(&motor_wheel_config);
-        motor_wheel[i]->motor->motor_settings.motor_reverse_flag = MOTOR_DIRECTION_NORMAL; 
+        motor_wheel[i]->motor->motor_settings.motor_reverse_flag = MOTOR_DIRECTION_NORMAL;
     }
     yaw_encoder = zf_abs_encoder_Init(&hspi2);
     referee_data = UITaskInit(&huart6,&ui_data); // 裁判系统初始化,会同时初始化UI
@@ -210,8 +208,6 @@ void ChassisInit()
             .rx_id = 0x301, // 超级电容默认发送id,注意tx和rx在其他人看来是反的
         }};
     cap = SuperCapInit(&cap_conf); // 超级电容初始化
-    //这里需要读取光电门
-
     // 发布订阅初始化,如果为双板,则需要can comm来传递消息
 #ifdef CHASSIS_BOARD
     Chassis_IMU_data = INS_Init(); // 底盘IMU初始化
@@ -262,8 +258,11 @@ static void SteerFindZero()
         }
         else if(motor_steer[1]->find_zero_flag==1)
         {
-            PowerLimitDJIMotorStop(motor_steer[1]->motor);
-            PowerLimitDJIMotorSetRef(motor_steer[1]->motor, 0);
+            //保持当前状态，如果不设置可能会因为外层循环逻辑导致电机失去控制或被其他逻辑重置
+             PowerLimitDJIMotorStop(motor_steer[1]->motor); // 或者维持 ANGLE_LOOP + Ref 0
+             // 注意：这里可能需要维持 ANGLE_LOOP 模式控制位置在 0
+             motor_steer[1]->motor->motor_settings.outer_loop_type=ANGLE_LOOP;
+             PowerLimitDJIMotorSetRef(motor_steer[1]->motor, 0);
         }
 
         if(LightGateUpdate(light_gate[0])==0&&motor_steer[0]->find_zero_flag==0)
@@ -293,8 +292,9 @@ static void SteerFindZero()
         }
         else if(motor_steer[0]->find_zero_flag==1)
         {
-            PowerLimitDJIMotorStop(motor_steer[0]->motor);
-            PowerLimitDJIMotorSetRef(motor_steer[0]->motor, 0);
+             // 同样的，保持电机0号的状态
+             motor_steer[0]->motor->motor_settings.outer_loop_type=ANGLE_LOOP;
+             PowerLimitDJIMotorSetRef(motor_steer[0]->motor, 0);
         }
 }
 
