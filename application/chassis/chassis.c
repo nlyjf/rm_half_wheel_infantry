@@ -33,7 +33,7 @@ static attitude_t *Chassis_IMU_data;
 static Publisher_t *chassis_pub;                    // 用于发布底盘的数据
 static Subscriber_t *chassis_sub;                   // 用于订阅底盘的控制命令
 #endif                                              // !ONE_BOARD
-static power_level_e Power_Limit_Max=POWER_LEVEL_1;//POWER_LEVEL_1
+static power_level_e Power_Limit_Max=60.0f;//POWER_LEVEL_1
 // 舵向电机功率
 static float Now_Steer_Motor_Power = 0.0f;
 // 轮向电机功率
@@ -78,6 +78,10 @@ static float dt = 0;
 
 /* 用于自旋变速策略的时间变量 */
 static float t=0.3;
+// 小陀螺平移坐标变换补偿参数
+static const float rotate_transform_delay_s = 0.15f;
+static const float rotate_wz_lpf_alpha = 0.80f;       // 越大越平滑
+static float rotate_wz_lpf = 0.0f;
 static const float find_zero_speed=-3500.0f;
 static const float light_gate_error[2][2] = {
     {-41.8f, -41.8f}, // 左轮的两种误差 [left]
@@ -689,8 +693,6 @@ void ChassisTask()
         // 目标为 180°，将误差归一化到 [-180°, 180°]，实现就近转向
         // cap->cap_msg_tx.clearError =1;
         // cap->cap_msg_tx.enableDCDC=1;
-        w_tau=1.0f;
-        w_force=1.0f;
         float err_deg = offset_angle - 180.0f;
         while (err_deg > 180.0f)  err_deg -= 360.0f;
         while (err_deg < -180.0f) err_deg += 360.0f;
@@ -712,9 +714,7 @@ void ChassisTask()
         break;
     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规则的变速策略
         // int get_wz =get();
-        chassis_wz_ref = 2.0f*PI;
-        w_tau=0.0001f;
-        w_force=1.0f;
+        chassis_wz_ref = 1.0f*PI;
         ui_data.chassis_mode = CHASSIS_ROTATE;
         break;
     default:
@@ -749,8 +749,15 @@ void ChassisTask()
         // 在小陀螺模式下, 增加角度前馈来补偿系统延迟
         if (chassis_cmd_recv.chassis_mode == CHASSIS_ROTATE)
         {
-            // 这会补偿掉在高速旋转中因延迟产生的角度误差
-            angle_for_transform += 25*chassis_wz_ref * (1.0f / 1000.0f) * RAD_2_DEGREE;
+            // 使用实际角速度(上一控制周期估计值)补偿，避免功率受限时按目标角速度过补偿
+            rotate_wz_lpf = rotate_wz_lpf_alpha * rotate_wz_lpf +
+                            (1.0f - rotate_wz_lpf_alpha) * chassis_velocity.Now_chassis_wz;
+            angle_for_transform += rotate_wz_lpf * rotate_transform_delay_s * RAD_2_DEGREE;
+        }
+        else
+        {
+            // 非小陀螺模式下同步滤波状态，避免模式切换瞬间跳变
+            rotate_wz_lpf = chassis_velocity.Now_chassis_wz;
         }
 
         // 使用计算出的角度进行坐标变换
