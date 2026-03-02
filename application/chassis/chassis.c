@@ -47,8 +47,6 @@ static float Now_Motor_Power = 0.0f;
 // 底盘相对Odom角度
 static float Angle_Pitch = 0.0f;
 static float Angle_Roll = 0.0f;
-static float w_force = 1.0f; // 平移力权重
-static float w_tau = 0.8f;   // 旋转力矩权重
 // 防单轮超速系数
 float Wheel_Speed_Limit_Factor = 0.5f;
 // 斜坡法向量在底盘方向向量
@@ -685,8 +683,6 @@ void ChassisTask()
         break;
     case CHASSIS_NO_FOLLOW: // 底盘不旋转,但维持全向机动,一般用于调整云台姿态
          chassis_wz_ref= 0;
-         w_tau=1.0f;
-         w_force=1.0f;
         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
         break;
     case CHASSIS_FOLLOW_GIMBAL_YAW: // 跟随云台,不单独设置pid,以误差角度平方为速度输出
@@ -698,10 +694,6 @@ void ChassisTask()
         while (err_deg < -180.0f) err_deg += 360.0f;
 
         float err_rad = err_deg * DEGREE_2_RAD;
-
-        // 小误差死区，避免抖动
-        if (fabsf(err_rad) < 0.02f) err_rad = 0.0f;
-
         const float k = 7.0f;
         chassis_wz_ref = -k * err_rad;  // 保持原符号约定
 
@@ -749,6 +741,7 @@ void ChassisTask()
         // 在小陀螺模式下, 增加角度前馈来补偿系统延迟
         if (chassis_cmd_recv.chassis_mode == CHASSIS_ROTATE)
         {
+            
             // 使用实际角速度(上一控制周期估计值)补偿，避免功率受限时按目标角速度过补偿
             rotate_wz_lpf = rotate_wz_lpf_alpha * rotate_wz_lpf +
                             (1.0f - rotate_wz_lpf_alpha) * chassis_velocity.Now_chassis_wz;
