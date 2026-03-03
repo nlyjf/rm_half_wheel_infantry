@@ -21,9 +21,9 @@ TARGET = basic_framework
 # building variables
 ######################################
 # debug build?
-DEBUG = 0
+DEBUG = 1
 # optimization
-OPT = -O2
+OPT = -Og
 
 
 #######################################

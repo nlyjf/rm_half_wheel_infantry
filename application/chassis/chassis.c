@@ -33,7 +33,7 @@ static attitude_t *Chassis_IMU_data;
 static Publisher_t *chassis_pub;                    // 用于发布底盘的数据
 static Subscriber_t *chassis_sub;                   // 用于订阅底盘的控制命令
 #endif                                              // !ONE_BOARD
-static power_level_e Power_Limit_Max=60.0f;//POWER_LEVEL_1
+static power_level_e Power_Limit_Max=100.0f;//POWER_LEVEL_1
 // 舵向电机功率
 static float Now_Steer_Motor_Power = 0.0f;
 // 轮向电机功率
@@ -64,10 +64,12 @@ static Referee_Interactive_info_t ui_data; // UI数据，将底盘中的数据�
 static SuperCapInstance *cap;                                       // 超级电容
 static Motor_Wheel_s *motor_wheel[2];
 static Motor_Steer_s *motor_steer[2];
-static float ref,measure;//调试用的变量
+static float ref,measure;//调试用的变量 
 static float chassis_wz_ref,chassis_vx_ref,chassis_vy_ref; //底盘速度目标值
 static LightGateInstance *light_gate[2];
 static Power_Sampling_Instance *power_sampling;
+static uint32_t chassis_task_elapsed_us = 0;
+static uint32_t chassis_task_elapsed_us_max = 0;
 // 计算最大静摩擦力 F_max = mu * m * g / 2
 const static float max_static_friction = COEF_FRICTION * ROBOT_MASS * GRAVITY_ACCEL / 2.0f;
 const static float max_current = max_static_friction * RADIUS_WHEEL / 1000.0f * TORQUE_CURRENT_COEF_LK7015; // 将最大静摩擦力转换为电流限制
@@ -79,6 +81,7 @@ static float t=0.3;
 // 小陀螺平移坐标变换补偿参数
 static const float rotate_transform_delay_s = 0.15f;
 static const float rotate_wz_lpf_alpha = 0.80f;       // 越大越平滑
+static const float rotate_comp_v_deadband = 0.05f;    // 平移死区(m/s),仅超出死区时启用旋转补偿
 static float rotate_wz_lpf = 0.0f;
 static const float find_zero_speed=-3500.0f;
 static const float light_gate_error[2][2] = {
@@ -232,6 +235,7 @@ void ChassisInit()
 }
 static void SteerAngleFeedUpdate();
 static void Chassis_Power_Limit();
+static void ResetSteerFindZeroState();
 static void SteerFindZero()
 {
     //假设舵一开始顺时针旋转，若不是，修改即可
@@ -298,6 +302,19 @@ static void SteerFindZero()
              motor_steer[0]->motor->motor_settings.outer_loop_type=ANGLE_LOOP;
              PowerLimitDJIMotorSetRef(motor_steer[0]->motor, 0);
         }
+}
+
+static void ResetSteerFindZeroState()
+{
+    for (int i = 0; i < 2; i++)
+    {
+        LightGateReset(light_gate[i]);
+        motor_steer[i]->find_zero_flag = false;
+        motor_wheel[i]->motor->motor_settings.motor_reverse_flag = MOTOR_DIRECTION_NORMAL;
+        motor_steer[i]->motor->motor_settings.outer_loop_type = SPEED_LOOP;
+        PowerLimitDJIMotorSetRef(motor_steer[i]->motor, 0);
+        PowerLimitLKMotorSetRef(motor_wheel[i]->motor, 0);
+    }
 }
 
 //编码器角度需要经过减速比才能得到真实舵向角度
@@ -582,8 +599,9 @@ static void EstimateSpeed()
         chassis_velocity.Now_chassis_wz -=Chassis_IMU_data->Gyro[2]/2;
         // chassis_velocity.Now_chassis_wz +=tmp_velocity*arm_sin_f32(tmp_angle)/2*arm_cos_f32(Wheel_Azimuth[i])/Wheel_To_Core_Distance[i];//由电机反馈得到的底盘数据
     }
-
     float pitch=-Chassis_IMU_data->Pitch*DEGREE_2_RAD;
+    if(pitch<=0)pitch+=PI;
+    else pitch-=PI;
     float roll=-Chassis_IMU_data->Roll*DEGREE_2_RAD;
     if(isnan(pitch)||isnan(roll))
     {
@@ -638,6 +656,9 @@ static float sin_theta, cos_theta;
 //&motor_steer[left] ->motor.measure.real_current=0x20009200
 void ChassisTask()
 {
+    uint64_t task_start_us = DWT_GetTimeline_us();
+    static chassis_mode_e last_cmd_mode = CHASSIS_ZERO_FORCE;
+
     // 后续增加没收到消息的处理(双板的情况)
     // 获取新的控制信息
 #ifdef ONE_BOARD
@@ -649,6 +670,11 @@ void ChassisTask()
     CalcOffsetAngle();
 #endif // CHASSIS_BOARD
 
+    if (chassis_cmd_recv.chassis_mode == CHASSIS_FIND_ZERO && last_cmd_mode != CHASSIS_FIND_ZERO)
+    {
+        ResetSteerFindZeroState();
+    }
+    last_cmd_mode = chassis_cmd_recv.chassis_mode;
 
     if (chassis_cmd_recv.chassis_mode == CHASSIS_ZERO_FORCE)//失能且电机找到零点
     {
@@ -692,7 +718,8 @@ void ChassisTask()
         float err_deg = offset_angle - 180.0f;
         while (err_deg > 180.0f)  err_deg -= 360.0f;
         while (err_deg < -180.0f) err_deg += 360.0f;
-
+        if(fabs(err_deg)<=1.0f)chassis_feedback_data.follow_complete_flag=1;
+        else chassis_feedback_data.follow_complete_flag=0;
         float err_rad = err_deg * DEGREE_2_RAD;
         const float k = 7.0f;
         chassis_wz_ref = -k * err_rad;  // 保持原符号约定
@@ -737,6 +764,9 @@ void ChassisTask()
         // --- 坐标变换 ---
         // 默认使用当前测量角度
         float angle_for_transform = offset_angle;
+        float v_cmd_sq = chassis_cmd_recv.vx * chassis_cmd_recv.vx + chassis_cmd_recv.vy * chassis_cmd_recv.vy;
+        float v_deadband_sq = rotate_comp_v_deadband * rotate_comp_v_deadband;
+        bool enable_rotate_comp = (v_cmd_sq > v_deadband_sq);
 
         // 在小陀螺模式下, 增加角度前馈来补偿系统延迟
         if (chassis_cmd_recv.chassis_mode == CHASSIS_ROTATE)
@@ -745,7 +775,10 @@ void ChassisTask()
             // 使用实际角速度(上一控制周期估计值)补偿，避免功率受限时按目标角速度过补偿
             rotate_wz_lpf = rotate_wz_lpf_alpha * rotate_wz_lpf +
                             (1.0f - rotate_wz_lpf_alpha) * chassis_velocity.Now_chassis_wz;
-            angle_for_transform += rotate_wz_lpf * rotate_transform_delay_s * RAD_2_DEGREE;
+            if (enable_rotate_comp)
+            {
+                angle_for_transform += rotate_wz_lpf * rotate_transform_delay_s * RAD_2_DEGREE;
+            }
         }
         else
         {
@@ -789,7 +822,12 @@ void ChassisTask()
     // // 我方颜色id小于7是红色,大于7是蓝色,注意这里发送的是对方的颜色, 0:blue , 1:red
     chassis_feedback_data.robot_color=referee_data->GameRobotState.robot_id > 7 ? 1 : 0;
     chassis_feedback_data.shooter_17mm_1_barrel_heat = referee_data->PowerHeatData.shooter_17mm_1_barrel_heat;
-
+    uint32_t task_elapsed_us = (uint32_t)(DWT_GetTimeline_us() - task_start_us);
+    chassis_task_elapsed_us = task_elapsed_us;
+    if (task_elapsed_us > chassis_task_elapsed_us_max)
+    {
+        chassis_task_elapsed_us_max = task_elapsed_us;
+    }
     // 推送反馈消息
 #ifdef ONE_BOARD
     PubPushMessage(chassis_pub, (void *)&chassis_feedback_data);
@@ -797,4 +835,6 @@ void ChassisTask()
 #ifdef CHASSIS_BOARD
     CANCommSend(chassis_can_comm, (void *)&chassis_feedback_data);
 #endif // CHASSIS_BOARD
+
+    
 }

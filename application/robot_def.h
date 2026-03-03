@@ -39,7 +39,7 @@
 #define REDUCTION_RATIO_LOADER 36.0f // 2006拨盘电机的减速比,英雄需要修改为3508的19.0f
 #define NUM_PER_CIRCLE 10            // 拨盘一圈的装载量
 // 机器人底盘修改的参数,单位为mm(毫米)
-#define ROBOT_MASS 16.0f                      // 机器人质量(kg)
+#define ROBOT_MASS 13.94f                      // 机器人质量(kg)
 #define GRAVITY_ACCEL 9.8f                   // 重力加速度(m/s^2)
 #define COEF_FRICTION 0.5f                    // 轮子和地胶的摩擦系数
 #define ROBOT_INERTIA_Z 457952.923f          // 机器人绕z轴转动惯量（kg*mm2）
@@ -209,6 +209,7 @@ typedef struct
     // float real_wz;
     uint8_t chassis_level:4;
     uint8_t robot_color:1;
+    uint8_t follow_complete_flag:1;
 
     uint16_t shooter_17mm_1_barrel_heat;
     uint8_t initial_speed;  			// 子弹初速度（单位：m/s）@todo 进行编码
