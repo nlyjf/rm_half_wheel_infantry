@@ -207,7 +207,7 @@ void GimbalTask()
     // 获取云台控制数据    // 后续增加未收到数据的处理
     SubGetMessage(gimbal_sub, &gimbal_cmd_recv);
 
-    if (gimbal_cmd_recv.reset_seq != last_reset_seq)
+    if (gimbal_cmd_recv.reset_seq != last_reset_seq)  // 云台电机复位
     {
         DMMotorSetMode(DM_CMD_RESET_MODE, pitch_down_motor);
         DWT_Delay(0.1);

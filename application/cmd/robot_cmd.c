@@ -440,11 +440,10 @@ static void imageMouseKeyset()
     switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_R] % 2) // R键过洞
     {
     case 0:
-        ui_data.vision_mode = VISION_OFF;
+        gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
         break;
     default:
-        VisionControl();
-        ui_data.vision_mode = VISION_ON;
+        gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
         break;
     }
     switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_G] % 2) // G
@@ -475,6 +474,15 @@ static void imageMouseKeyset()
     {
         shoot_cmd_send.load_mode = LOAD_STOP;
         ui_data.shoot_mode = SHOOT_OFF;
+    }
+    if (imageRoad_rc[TEMP].mouse.press_r) // 右键开启自瞄
+    {
+        VisionControl();
+        ui_data.vision_mode = VISION_ON;
+    }
+     else
+    {
+        ui_data.vision_mode = VISION_OFF;
     }
 }
 /**
@@ -583,6 +591,15 @@ static void MouseKeySet()
         break;
     }
 
+    switch (rc_data[TEMP].key_count[KEY_PRESS][Key_R] % 2) // R键过洞
+    {
+    case 0:
+        gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
+        break;
+    default:
+        gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
+        break;
+    }
     switch (rc_data[TEMP].key_count[KEY_PRESS][Key_G] % 2) // G
     {
     case 0:
@@ -689,7 +706,7 @@ static void RebootComboHandler()
 
     // 左上+右下组合键（本车遥控映射下右下对应switch_is_up）
     combo_now_state = (switch_is_up(rc_data[TEMP].rc.switch_left) && switch_is_up(rc_data[TEMP].rc.switch_right));
-    q_now_state = imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_Q];
+    q_now_state = imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_Q] || rc_data[TEMP].key_count[KEY_PRESS][Key_Q]; // Q键触发
 
     if ((combo_now_state && !combo_last_state) || (q_now_state && !q_last_state))
     {
