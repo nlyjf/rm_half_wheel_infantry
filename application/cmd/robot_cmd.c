@@ -311,8 +311,8 @@ static void Imageroadcontrol()
 
 static void imageMouseKeyset()
 {
-    chassis_cmd_send.vy =-(imageRoad_rc[TEMP].key[KEY_PRESS].d * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].a * 3000)* chassis_cmd_send.chassis_speed_buff;
-    chassis_cmd_send.vx = (imageRoad_rc[TEMP].key[KEY_PRESS].w * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].s * 3000) * chassis_cmd_send.chassis_speed_buff;
+    // chassis_cmd_send.vy =-(imageRoad_rc[TEMP].key[KEY_PRESS].d * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].a * 3000)* chassis_cmd_send.chassis_speed_buff;
+    // chassis_cmd_send.vx = (imageRoad_rc[TEMP].key[KEY_PRESS].w * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].s * 3000) * chassis_cmd_send.chassis_speed_buff;
     gimbal_cmd_send.yaw += (float)imageRoad_rc[TEMP].mouse.x / 660 * 1;
     gimbal_cmd_send.pitch -= (float)imageRoad_rc[TEMP].mouse.y / 660 * 1;
     switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_Z] % 3) // Z键设置弹速
@@ -366,25 +366,25 @@ static void imageMouseKeyset()
         ui_data.shoot_mode = SHOOT_ON;
         break;
     }
-    switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_C] % 4) // C键设置底盘速度
-    {
-    case 0:
-        chassis_cmd_send.chassis_speed_buff = 3;
-        ui_data.chassis_speed_buff = 3;
-        break;
-    case 1:
-        chassis_cmd_send.chassis_speed_buff = 5;
-        ui_data.chassis_speed_buff = 5;
-        break;
-    case 2:
-        chassis_cmd_send.chassis_speed_buff = 7;
-        ui_data.chassis_speed_buff = 7;
-        break;
-    default:
-        chassis_cmd_send.chassis_speed_buff = 9;
-        ui_data.chassis_speed_buff = 9;
-        break;
-    }
+    // switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_C] % 4) // C键设置底盘速度
+    // {
+    // case 0:
+    //     chassis_cmd_send.chassis_speed_buff = 3;
+    //     ui_data.chassis_speed_buff = 3;
+    //     break;
+    // case 1:
+    //     chassis_cmd_send.chassis_speed_buff = 5;
+    //     ui_data.chassis_speed_buff = 5;
+    //     break;
+    // case 2:
+    //     chassis_cmd_send.chassis_speed_buff = 7;
+    //     ui_data.chassis_speed_buff = 7;
+    //     break;
+    // default:
+    //     chassis_cmd_send.chassis_speed_buff = 9;
+    //     ui_data.chassis_speed_buff = 9;
+    //     break;
+    // }
     switch (imageRoad_rc[TEMP].key[KEY_PRESS].shift) // 待添加 按shift允许超功率 消耗缓冲能量
     {
     case 1:
@@ -458,8 +458,8 @@ static void imageMouseKeyset()
  */
 static void MouseKeySet()
 {
-    chassis_cmd_send.vy =  -(rc_data[TEMP].key[KEY_PRESS].d * 3000 - rc_data[TEMP].key[KEY_PRESS].a * 3000)* chassis_cmd_send.chassis_speed_buff; // 系数待测
-    chassis_cmd_send.vx = (rc_data[TEMP].key[KEY_PRESS].w * 3000 - rc_data[TEMP].key[KEY_PRESS].s * 3000) * chassis_cmd_send.chassis_speed_buff;
+    // chassis_cmd_send.vy =  -(rc_data[TEMP].key[KEY_PRESS].d * 3000 - rc_data[TEMP].key[KEY_PRESS].a * 3000)* chassis_cmd_send.chassis_speed_buff; // 系数待测
+    // chassis_cmd_send.vx = (rc_data[TEMP].key[KEY_PRESS].w * 3000 - rc_data[TEMP].key[KEY_PRESS].s * 3000) * chassis_cmd_send.chassis_speed_buff;
     gimbal_cmd_send.yaw += (float)rc_data[TEMP].mouse.x / 660 * 1;
     gimbal_cmd_send.pitch += (float)rc_data[TEMP].mouse.y / 660 * 1;
 
@@ -515,25 +515,25 @@ static void MouseKeySet()
         ui_data.shoot_mode = SHOOT_ON;
         break;
     }
-    switch (rc_data[TEMP].key_count[KEY_PRESS][Key_C] % 4) // C键设置底盘速度
-    {
-    case 0:
-        chassis_cmd_send.chassis_speed_buff = 3;
-        ui_data.chassis_speed_buff = 3;
-        break;
-    case 1:
-        chassis_cmd_send.chassis_speed_buff = 5;
-        ui_data.chassis_speed_buff = 5;
-        break;
-    case 2:
-        chassis_cmd_send.chassis_speed_buff = 7;
-        ui_data.chassis_speed_buff = 7;
-        break;
-    default:
-        chassis_cmd_send.chassis_speed_buff = 9;
-        ui_data.chassis_speed_buff = 9;
-        break;
-    }
+    // switch (rc_data[TEMP].key_count[KEY_PRESS][Key_C] % 4) // C键设置底盘速度
+    // {
+    // case 0:
+    //     chassis_cmd_send.chassis_speed_buff = 3;
+    //     ui_data.chassis_speed_buff = 3;
+    //     break;
+    // case 1:
+    //     chassis_cmd_send.chassis_speed_buff = 5;
+    //     ui_data.chassis_speed_buff = 5;
+    //     break;
+    // case 2:
+    //     chassis_cmd_send.chassis_speed_buff = 7;
+    //     ui_data.chassis_speed_buff = 7;
+    //     break;
+    // default:
+    //     chassis_cmd_send.chassis_speed_buff = 9;
+    //     ui_data.chassis_speed_buff = 9;
+    //     break;
+    // }
     switch (rc_data[TEMP].key[KEY_PRESS].shift) // 待添加 按shift允许超功率 消耗缓冲能量
     {
     case 1:

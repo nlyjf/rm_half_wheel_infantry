@@ -742,7 +742,7 @@ void ChassisTask()
         break;
     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规则的变速策略
         // int get_wz =get();
-        chassis_wz_ref = 1.0f*PI;
+        chassis_wz_ref = 2.0f*PI;
         ui_data.chassis_mode = CHASSIS_ROTATE;
         break;
     default:
@@ -797,8 +797,8 @@ void ChassisTask()
         float sin_theta, cos_theta;
         cos_theta = arm_cos_f32(angle_for_transform * DEGREE_2_RAD);
         sin_theta = arm_sin_f32(angle_for_transform * DEGREE_2_RAD);
-        chassis_vx_ref = +chassis_cmd_recv.vx * cos_theta + chassis_cmd_recv.vy * sin_theta;
-        chassis_vy_ref  = -chassis_cmd_recv.vx * sin_theta + chassis_cmd_recv.vy * cos_theta;
+        chassis_vx_ref = (+chassis_cmd_recv.vx * cos_theta + chassis_cmd_recv.vy * sin_theta)/1000.0f;
+        chassis_vy_ref  =(-chassis_cmd_recv.vx * sin_theta + chassis_cmd_recv.vy * cos_theta)/1000.0f;
 
         //无头的情况
         // chassis_velocity.Taget_chassis_vx = chassis_cmd_recv.vx;
