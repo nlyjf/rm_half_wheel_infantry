@@ -167,12 +167,11 @@ typedef struct
 typedef struct
 {
     // 控制部分
-    float vx;           // 前进方向速度
-    float vy;           // 横移方向速度
-    // float wz;           // 旋转速度
+    int16_t vx;           // 前进方向速度
+    int16_t vy;           // 横移方向速度
     // float offset_angle; // 底盘和归中位置的夹角
     chassis_mode_e chassis_mode;
-    int chassis_speed_buff;
+    uint8_t key_shift:1; // 用于按住shift键实现超功率,暂未实现
     // UI部分
     //  ...
 
@@ -187,8 +186,11 @@ typedef struct
     float chassis_rotate_wz;
     
     float yaw_total_angle; // 云台的绝对yaw总角度,来自底盘反馈（逐飞编码器）
+    uint8_t follow_complete_flag; // 跟随完成标志,由底盘反馈,用于过洞模式下的过渡控制
     hole_passing_mode_e hole_passing_mode;
     gimbal_mode_e gimbal_mode;
+
+    uint8_t reset_seq; // 重置序号,触发一次自增一次,订阅方通过序号变化执行一次重置动作
 } Gimbal_Ctrl_Cmd_s;
 
 // cmd发布的发射控制数据,由shoot订阅
@@ -216,6 +218,7 @@ typedef struct
 #endif
     uint8_t robot_level:4;              // 机器人等级
     uint8_t robot_color:1;              // 对方机器人颜色,0为蓝色,1为红色
+    uint8_t follow_complete_flag:1;
 
     uint16_t shooter_17mm_1_barrel_heat;// 17mm枪口热量
     uint8_t initial_speed;              // 子弹初速度（单位：dm/s）

@@ -21,7 +21,7 @@
 typedef struct 
 {
     uint8_t id;
-    uint8_t state;
+    uint8_t state;          //err位
     float velocity;         // 速度,逆时针为正（转子正视方向）,单位：°/s  
     float last_position;
     float position;         // 位置,逆时针为正（转子正视方向）,单位：°  范围-180~180°
@@ -94,5 +94,7 @@ void DMMotorEnable(DMMotorInstance *motor);
 
 void DMMotorStop(DMMotorInstance *motor);
 void DMMotorCaliEncoder(DMMotorInstance *motor);
+
+void DMMotorSetMode(DMMotor_Mode_e cmd, DMMotorInstance *motor);
 
 #endif // !DMMOTOR

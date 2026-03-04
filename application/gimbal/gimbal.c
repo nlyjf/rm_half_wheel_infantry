@@ -9,6 +9,7 @@
 #include "bmi088.h"
 #include "vision.h"
 #include "DM_IMU.h"
+#include "bsp_dwt.h"
 #include "math.h"           // 添加math库支持sinf函数
 #include "FreeRTOS.h"      // 添加FreeRTOS头文件
 #include "task.h"          // 添加task头文件以使用xTaskGetTickCount和portTICK_PERIOD_MS
@@ -31,10 +32,11 @@ static float pitch_up_gravity_feedforward;;  // 用于存储上pitch重力补偿
 static float vision_pitch;  //相对于世界坐标系下的pitch角度
 static float vision_roll;   //相对于世界坐标系下的roll角度
 
-static float P_ref,P_measure,V_pout,V_dout,V_out;
-static float V_ref,V_measure,T_pout,T_dout,T_out;
+static float yaw_ref,yaw_measure,yaw_pout,yaw_dout,yaw_out;
+static float pitch_ref,pitch_measure,pitch_pout,pitch_dout,pitch_out;
 
 static float sine_value;
+static float now_ms;
 void GimbalInit()
 {   
     gimba_IMU_data = INS_Init();                  // IMU先初始化,获取姿态数据指针赋给yaw电机的其他数据来源
@@ -143,7 +145,7 @@ void GimbalInit()
         .controller_param_init_config = {
             .angle_PID = {
                 .Kp = 50,    //5       
-                .Ki = 10,    //0.15  
+                .Ki = 0,    //10  
                 .Kd = 0.05, //0.15 0.01
                 .DeadBand = 0.01,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
@@ -151,14 +153,14 @@ void GimbalInit()
                 .MaxOut = 300,
             },
             .speed_PID = {
-                .Kp = 0.05,   // 0.03  
+                .Kp = 0.02,   // 0.03  
                 .Ki = 0,      // 0   
                 .Kd = 0,      // 0
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 2,
                 .MaxOut = 6,
             },
-            .other_angle_feedback_ptr = &pitch_angle,//&gimba_IMU_data->Pitch,//&pitch_re,
+            // .other_angle_feedback_ptr = &pitch_angle,//&gimba_IMU_data->Pitch,//&pitch_re,
             .other_speed_feedback_ptr =&pitch_gy,//(&gimba_IMU_data->Gyro[0]),//&gy_re,
             .current_feedforward_ptr = &pitch_up_gravity_feedforward, // 重力补偿前馈
         },
@@ -193,10 +195,35 @@ void GimbalInit()
 
 /* 机器人云台控制核心任务,后续考虑只保留IMU控制,不再需要电机的反馈 */
 void GimbalTask()
-{
+{    
+    static uint8_t last_reset_seq = 0;
+    static float last_log_ms = 0.0f;
+    now_ms = DWT_GetTimeline_ms();
+    if ((now_ms - last_log_ms) >= 1000.0f)
+    {
+        LOGINFO("[GIMBAL] timestamp: %.3f ms", now_ms);
+        last_log_ms = now_ms;
+    }
     // 获取云台控制数据    // 后续增加未收到数据的处理
     SubGetMessage(gimbal_sub, &gimbal_cmd_recv);
-    
+
+    if (gimbal_cmd_recv.reset_seq != last_reset_seq)
+    {
+        DMMotorSetMode(DM_CMD_RESET_MODE, pitch_down_motor);
+        DWT_Delay(0.1);
+        DMMotorSetMode(DM_CMD_RESET_MODE, pitch_up_motor);
+        DWT_Delay(0.1);
+        RSMotorSetMode(RS_CMD_RESET_MODE, yaw_motor);
+        DWT_Delay(0.1);
+        DMMotorSetMode(DM_CMD_MOTOR_MODE, pitch_down_motor);
+        DWT_Delay(0.1);
+        DMMotorSetMode(DM_CMD_MOTOR_MODE, pitch_up_motor);
+        DWT_Delay(0.1);
+        RSMotorSetMode(RS_CMD_MOTOR_MODE, yaw_motor);
+        DWT_Delay(0.1);
+        last_reset_seq = gimbal_cmd_recv.reset_seq;
+    }
+
     //现已切换为主动模式，不再需要发送请求
     // IMU_Data_Request(dm_imu); // DM_IMU数据更新
 
@@ -209,7 +236,7 @@ void GimbalTask()
     {
         pitch_down_gravity_feedforward = 0.5f*cosf(pitch_down_motor->measure.position * DEGREE_2_RAD);//下pitch重力补偿前馈
     }
-    pitch_up_gravity_feedforward = 1.1f*cosf(vision_pitch * DEGREE_2_RAD); // 上pitch重力补偿前馈
+    pitch_up_gravity_feedforward = 0.9f*cosf(vision_pitch * DEGREE_2_RAD); // 上pitch重力补偿前馈
 
     // 根据控制模式进行电机反馈切换和过渡,视觉模式在robot_cmd模块就已经设置好,gimbal只看yaw_ref和pitch_ref
     switch (gimbal_cmd_recv.gimbal_mode)
@@ -225,10 +252,28 @@ void GimbalTask()
         RSMotorEnable(yaw_motor);
         RSMotorOuterLoop(yaw_motor, ANGLE_LOOP);
         RSMotorSetRef(yaw_motor, gimbal_cmd_recv.yaw);
-        DMMotorEnable(pitch_down_motor);
-        DMMotorEnable(pitch_up_motor);
-        DMMotorSetRef(pitch_down_motor, gimbal_cmd_recv.pitch_down);
-        DMMotorSetRef(pitch_up_motor, gimbal_cmd_recv.pitch_up);
+        if(gimbal_cmd_recv.hole_passing_mode == HOLE_PASSING_ON)
+        {
+            if(gimbal_cmd_recv.follow_complete_flag == 0) // 跟随未完成,保持当前pitch角度不变,等待跟随完成标志
+            {
+                gimbal_cmd_recv.pitch_down = pitch_down_motor->measure.position;
+                gimbal_cmd_recv.pitch_up = pitch_up_motor->measure.position;
+            }
+            else
+            {
+                // 过洞模式下，pitch不动，底盘跟随云台yaw转动
+                DMMotorStop(pitch_down_motor);
+                DMMotorStop(pitch_up_motor);
+            }
+        }
+        else
+        {
+            DMMotorEnable(pitch_down_motor);
+            DMMotorEnable(pitch_up_motor);
+            DMMotorSetRef(pitch_down_motor, gimbal_cmd_recv.pitch_down);
+            DMMotorSetRef(pitch_up_motor, gimbal_cmd_recv.pitch_up); 
+        }
+
         // // 使用高频正弦函数作为pitch_up设定值
         // static uint32_t start_time = 0;
         // if(start_time == 0) {
@@ -299,15 +344,15 @@ void GimbalTask()
     // 推送给application层的云台状态消息
     PubPushMessage(gimbal_pub, (void *)&gimbal_feedback_data);
 
-    P_measure = yaw_motor->motor_controller.angle_PID.Measure;
-    P_ref = yaw_motor->motor_controller.angle_PID.Ref;
-    V_pout = yaw_motor->motor_controller.angle_PID.Pout;
-    V_dout = yaw_motor->motor_controller.angle_PID.Dout;
-    V_out = yaw_motor->motor_controller.angle_PID.Output;
+    yaw_measure = yaw_motor->motor_controller.angle_PID.Measure;
+    yaw_ref = yaw_motor->motor_controller.angle_PID.Ref;
+    yaw_pout = yaw_motor->motor_controller.angle_PID.Pout;
+    yaw_dout = yaw_motor->motor_controller.angle_PID.Dout;
+    yaw_out = yaw_motor->motor_controller.angle_PID.Output;
 
-    V_measure = pitch_up_motor->motor_controller.angle_PID.Measure;
-    V_ref = pitch_up_motor->motor_controller.angle_PID.Ref;
-    T_pout = pitch_up_motor->motor_controller.angle_PID.Pout;
-    T_dout = pitch_up_motor->motor_controller.angle_PID.Dout;
-    T_out = pitch_up_motor->motor_controller.angle_PID.Output;
+    pitch_measure = pitch_up_motor->motor_controller.angle_PID.Measure;
+    pitch_ref = pitch_up_motor->motor_controller.angle_PID.Ref;
+    pitch_pout = pitch_up_motor->motor_controller.angle_PID.Pout;
+    pitch_dout = pitch_up_motor->motor_controller.angle_PID.Dout;
+    pitch_out = pitch_up_motor->motor_controller.angle_PID.Output;
 }

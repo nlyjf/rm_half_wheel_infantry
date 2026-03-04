@@ -20,7 +20,7 @@
  *  - 当 Q1 > Q2: 当局后续全部时间发射机构锁定且不再解锁
  * 备注: 热量超限导致的锁定/解锁应与其他锁定/解锁相互独立
  * -------------------------------------------------------------------------- */
-#define SHOOT_HEAT_CTRL_ENABLE      1
+#define SHOOT_HEAT_CTRL_ENABLE      0
 #define SHOOT_HEAT_LEVEL_DEFAULT    1   // 1~10: 裁判系统参数不可用时使用的默认等级
 #define SHOOT_HEAT_PER_BULLET       10U // 17mm: 每发增加 10
 #define SHOOT_HEAT_Q2_DELTA         100U// 17mm: Q2 = Q0 + 100

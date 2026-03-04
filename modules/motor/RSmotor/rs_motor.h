@@ -145,4 +145,12 @@ void RSMotorChangeMasterCanID(RSMotorInstance *motor, uint16_t can_id);
  */
 void RSMotorControlInit(void);
 
+/**
+ * @brief 设置电机模式
+ * 
+ * @param cmd 模式指令
+ * @param motor 电机实例
+ */
+void RSMotorSetMode(RSMotor_Mode_e cmd, RSMotorInstance *motor);
+
 #endif // !RS_MOTOR_H

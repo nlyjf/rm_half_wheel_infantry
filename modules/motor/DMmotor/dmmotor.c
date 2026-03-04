@@ -32,7 +32,7 @@ static float uint_to_float(int x_int, float x_min, float x_max, int bits)
 #define sign(x) ((x > 0) ? 1 : -1)
 #define abs(x) ((x > 0) ? x : -x)
 
-static void DMMotorSetMode(DMMotor_Mode_e cmd, DMMotorInstance *motor)
+void DMMotorSetMode(DMMotor_Mode_e cmd, DMMotorInstance *motor)
 {
     memset(motor->motor_can_instace->tx_buff, 0xff, 7);  // 发送电机指令的时候前面7bytes都是0xff
     motor->motor_can_instace->tx_buff[7] = (uint8_t)cmd; // 最后一位是命令id

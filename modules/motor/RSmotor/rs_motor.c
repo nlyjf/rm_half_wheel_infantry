@@ -73,7 +73,7 @@ static void DecodeRSMotor(CANInstance *motor_can)
     measure->temperature = (float)((rxbuff[6] << 8) | rxbuff[7]) * 0.1f;
 }
 
-static void RSMotorSetMode(RSMotor_Mode_e cmd, RSMotorInstance *motor)
+void RSMotorSetMode(RSMotor_Mode_e cmd, RSMotorInstance *motor)
 {
     memset(motor->motor_can_instance->tx_buff, 0xff, 7);  // 发送电机指令的时候前面7bytes都是0xff
     motor->motor_can_instance->tx_buff[7] = (uint8_t)cmd; // 最后一位是命令id
