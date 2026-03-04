@@ -455,6 +455,14 @@ static void Steer_Motor_Kinematics_Nearest_Transposition()
  */
 static void LimitChassisOutput()
 {
+    if(referee_data->GameState.game_progress == 4)
+    {
+        Power_Limit_Max = referee_data->GameRobotState.chassis_power_limit;
+    }
+    else
+    {
+        Power_Limit_Max = 200.0f;
+    }
     Chassis_Power_Limit();
     // 完成功率限制，单位转换后进行电机参考输入设定
     for(int i=0; i<2; i++)
@@ -497,6 +505,7 @@ static void Chassis_Power_Limit()
     float steer_consume_power = 0.0f;
     float wheel_consume_power = 0.0f;
      float steer_power_single[2], wheel_power_single[2];
+     
      for(int i=0;i<2;i++)
      {
          steer_power_single[i]=PowerLimitDJIMotorGetPowerEstimate(motor_steer[i]->motor);
@@ -652,8 +661,6 @@ static void CalcOffsetAngle()
 }
 static float sin_theta, cos_theta;
 /* 机器人底盘控制核心任务 */
-//&motor_steer[left] ->motor.motor_controller.speed_PID.Output=0x2000930c
-//&motor_steer[left] ->motor.measure.real_current=0x20009200
 void ChassisTask()
 {
     uint64_t task_start_us = DWT_GetTimeline_us();
@@ -759,8 +766,6 @@ void ChassisTask()
                 PowerLimitLKMotorSetRef(motor_wheel[i]->motor, motor_wheel[i]->Target_Wheel_Current);
             }
         }
-        
-
         // --- 坐标变换 ---
         // 默认使用当前测量角度
         float angle_for_transform = offset_angle;
