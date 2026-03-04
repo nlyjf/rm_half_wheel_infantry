@@ -209,8 +209,8 @@ void ChassisInit()
     SuperCap_Init_Config_s cap_conf = {
         .can_config = {
             .can_handle = &hcan2,
-            .tx_id = 0x302, // 超级电容默认接收id
-            .rx_id = 0x301, // 超级电容默认发送id,注意tx和rx在其他人看来是反的
+            .tx_id = 0x52, // 超级电容默认接收id
+            .rx_id = 0x52, // 超级电容默认发送id,注意tx和rx在其他人看来是反的
         }};
     cap = SuperCapInit(&cap_conf); // 超级电容初始化
     // 发布订阅初始化,如果为双板,则需要can comm来传递消息
@@ -458,6 +458,8 @@ static void LimitChassisOutput()
     if(referee_data->GameState.game_progress == 4)
     {
         Power_Limit_Max = referee_data->GameRobotState.chassis_power_limit;
+        cap->cap_msg_tx.refereePowerLimit=Power_Limit_Max;
+        cap->cap_msg_tx.refereeEnergyBuffer=referee_data->PowerHeatData.buffer_energy;
     }
     else
     {
