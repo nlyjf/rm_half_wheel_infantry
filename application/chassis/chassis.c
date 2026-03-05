@@ -619,10 +619,10 @@ static void EstimateSpeed()
         chassis_velocity.Now_chassis_wz -=Chassis_IMU_data->Gyro[2]/2;
         // chassis_velocity.Now_chassis_wz +=tmp_velocity*arm_sin_f32(tmp_angle)/2*arm_cos_f32(Wheel_Azimuth[i])/Wheel_To_Core_Distance[i];//由电机反馈得到的底盘数据
     }
-    float pitch=-Chassis_IMU_data->Pitch*DEGREE_2_RAD;
+    float pitch=Chassis_IMU_data->Pitch*DEGREE_2_RAD;
     if(pitch<=0)pitch+=PI;
     else pitch-=PI;
-    float roll=-Chassis_IMU_data->Roll*DEGREE_2_RAD;
+    float roll=Chassis_IMU_data->Roll*DEGREE_2_RAD;
     if(isnan(pitch)||isnan(roll))
     {
         Angle_Pitch=0.0f;
@@ -784,17 +784,28 @@ void ChassisTask()
         float v_deadband_sq = rotate_comp_v_deadband * rotate_comp_v_deadband;
         bool enable_rotate_comp = (v_cmd_sq > v_deadband_sq);
 
-        // 在小陀螺模式下, 增加角度前馈来补偿系统延迟
+        // // 在小陀螺模式下, 增加角度前馈来补偿系统延迟
         if (chassis_cmd_recv.chassis_mode == CHASSIS_ROTATE)
         {
-            
+
             // 使用实际角速度(上一控制周期估计值)补偿，避免功率受限时按目标角速度过补偿
             rotate_wz_lpf = rotate_wz_lpf_alpha * rotate_wz_lpf +
                             (1.0f - rotate_wz_lpf_alpha) * chassis_velocity.Now_chassis_wz;
+
+            // 加入平滑过渡的前馈权重
+            static float comp_weight = 0.0f;
             if (enable_rotate_comp)
             {
-                angle_for_transform += rotate_wz_lpf * rotate_transform_delay_s * RAD_2_DEGREE;
+                comp_weight += 0.2f; // 逐渐增加前馈
+                if (comp_weight > 1.0f) comp_weight = 1.0f;
             }
+            else
+            {
+                comp_weight -= 0.05f; // 逐渐减小前馈，防止骤停时的残留补偿导致侧移
+                if (comp_weight < 0.0f) comp_weight = 0.0f;
+            }
+
+            angle_for_transform += rotate_wz_lpf * rotate_transform_delay_s * RAD_2_DEGREE * comp_weight;
         }
         else
         {
