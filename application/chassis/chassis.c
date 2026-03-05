@@ -458,6 +458,15 @@ static void LimitChassisOutput()
     if(referee_data->GameState.game_progress == 4)
     {
         Power_Limit_Max = referee_data->GameRobotState.chassis_power_limit;
+
+        // 如果云台发来shift按下信号(1)，提升最大功率使用电容能量
+        if (chassis_cmd_recv.key_shift == 1) {
+            Power_Limit_Max += 100.0f; // 根据需要调整提升的功率值
+        } else {
+            // shift为0时，最大功率略低于裁判系统允许最大功率
+            Power_Limit_Max -= 5.0f; // 略低于裁判系统允许功率，留出安全余量
+        }
+
         cap->cap_msg_tx.refereePowerLimit=Power_Limit_Max;
         cap->cap_msg_tx.refereeEnergyBuffer=referee_data->PowerHeatData.buffer_energy;
     }
