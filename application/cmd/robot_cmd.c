@@ -316,10 +316,10 @@ static void RemoteControlSet()
 static void Imageroadcontrol()
 {
 
-    chassis_cmd_send.vy = -30.0f * (float)imageRoad_rc[TEMP].rc.rocker_r_; // _水平方向
-    chassis_cmd_send.vx = 30.0f * (float)imageRoad_rc[TEMP].rc.rocker_r1;  // 1竖直方向
-    gimbal_cmd_send.yaw += 0.001f * (float)imageRoad_rc[TEMP].rc.rocker_l1;
-    gimbal_cmd_send.pitch_up -= 0.001f * (float)imageRoad_rc[TEMP].rc.rocker_l_;
+    chassis_cmd_send.vx = 30.0f * (float)imageRoad_rc[TEMP].rc.rocker_r_; // _水平方向
+    chassis_cmd_send.vy = 30.0f * (float)imageRoad_rc[TEMP].rc.rocker_r1;  // 1竖直方向
+    gimbal_cmd_send.yaw -= 0.001f * (float)imageRoad_rc[TEMP].rc.rocker_l1;
+    gimbal_cmd_send.pitch_up += 0.001f * (float)imageRoad_rc[TEMP].rc.rocker_l_;
 
     if (imageRoad_rc[TEMP].rc.mode_sw == 0)
     {
@@ -327,12 +327,20 @@ static void Imageroadcontrol()
         chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
         shoot_cmd_send.shoot_mode = SHOOT_OFF;
         shoot_cmd_send.friction_mode = FRICTION_OFF;
+
+        first_non_hole_passing_set = 0; // 重置标志，方便下次退出过洞时预置俯仰角
+        non_hole_passing_ready = 0;     // 重置非过洞模式完成标志
+        gimbal_cmd_send.yaw = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
+
     }
 
     if (imageRoad_rc[TEMP].rc.mode_sw == 1)
     {
         chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
         gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
+
+        // 非过洞模式
+        gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
     }
 }
 
@@ -736,15 +744,15 @@ void RobotCMDTask()
     // 更新底盘和云台控制模式
     UpdateControlMode();
 
-    // if(imageRoad_rc[TEMP].rc.mode_sw==1 ||imageRoad_rc[TEMP].rc.mode_sw==0)
-    // {
-    //     Imageroadcontrol();
+    if(imageRoad_rc[TEMP].rc.mode_sw==1 || imageRoad_rc[TEMP].rc.mode_sw==0)//开启图传遥控器控制
+    {
+        Imageroadcontrol();
 
-    // }
-    // if(imageRoad_rc[TEMP].rc.mode_sw==2)
-    // {
-    //     imageMouseKeyset();
-    // }
+    }
+    else if(imageRoad_rc[TEMP].rc.mode_sw==2)//拨到右端，开启键鼠控制
+    {
+        imageMouseKeyset();
+    }
 
     // robot_state = ROBOT_READY;
     // chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
@@ -759,6 +767,7 @@ void RobotCMDTask()
         }
         else if (gimbal_cmd_send.hole_passing_mode == HOLE_PASSING_OFF) // 非过洞模式
         {
+            gimbal_cmd_send.pitch_down = PITCH_PRESET_DOWN_CMD;
             if (!first_non_hole_passing_set)
             {
                 if (non_hole_passing_ready == 0)
@@ -772,7 +781,6 @@ void RobotCMDTask()
                 }
                 // DWT_Delay(0.001f);
             }
-            gimbal_cmd_send.pitch_down = PITCH_PRESET_DOWN_CMD;
             if (fabsf(gimbal_fetch_data.pitch_down_angle - PITCH_PRESET_DOWN_CMD) <= 1.0f)
             {
                 non_hole_passing_ready = 1;
@@ -797,22 +805,22 @@ void RobotCMDTask()
     // 左上 过洞模式
     else if (switch_is_up(rc_data[TEMP].rc.switch_left))
     {
-        // 跟随模式
-        chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
-        gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
-        ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+        // // 跟随模式
+        // chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+        // gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
+        // ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
         // //自由模式
         // chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
         // gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
         // ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
 
-        chassis_cmd_send.vy = 8.0f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
-        chassis_cmd_send.vx = 8.0f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
-        gimbal_cmd_send.yaw -= 0.0004f * (float)rc_data[TEMP].rc.rocker_l_;
-        if (switch_is_mid(rc_data[TEMP].rc.switch_right)) // 右侧开关拨中，过洞模式
-        {
-            gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
-        };
+        // chassis_cmd_send.vy = 8.0f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
+        // chassis_cmd_send.vx = 8.0f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
+        // gimbal_cmd_send.yaw -= 0.0004f * (float)rc_data[TEMP].rc.rocker_l_;
+        // if (switch_is_mid(rc_data[TEMP].rc.switch_right)) // 右侧开关拨中，过洞模式
+        // {
+        //     gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
+        // };
         // if(switch_is_up(rc_data[TEMP].rc.switch_right))  //右侧开关拨下，打弹
         // {
         //     shoot_cmd_send.shoot_mode = SHOOT_ON;
@@ -828,15 +836,15 @@ void RobotCMDTask()
 
         // MouseKeySet();
 
-        // if(switch_is_down(rc_data[TEMP].rc.switch_right))  //左右侧开关同时拨上，开启自瞄
-        // {
-        //     VisionControl();
-        // }
-        // else
-        // {
-        //     VisionControl();
-        //     shoot_cmd_send.friction_mode = FRICTION_OFF;
-        // }
+        if(switch_is_down(rc_data[TEMP].rc.switch_right))  //左右侧开关同时拨上，开启自瞄
+        {
+            VisionControl();
+        }
+        else if(switch_is_mid(rc_data[TEMP].rc.switch_right))  //右侧开关拨中，不打弹
+        {
+            VisionControl();
+            shoot_cmd_send.friction_mode = FRICTION_OFF;
+        }
     }
     // 左侧开关状态为[下],(@todo或视觉未识别到目标),急停
     else if (switch_is_down(rc_data[TEMP].rc.switch_left))

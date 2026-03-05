@@ -144,9 +144,9 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 50,    //5       
-                .Ki = 0,    //10  
-                .Kd = 0.05, //0.15 0.01
+                .Kp = 30,    //5          50
+                .Ki = 0,    //10          0
+                .Kd = 0.05, //0.15 0.01   0.05
                 .DeadBand = 0.01,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 100,
@@ -229,7 +229,7 @@ void GimbalTask()
 
     // 计算视觉需要的姿态数据
     vision_pitch = pitch_up_motor->measure.position - pitch_down_motor->measure.position;
-    vision_roll = dm_imu->IMU_Driver_Data.roll;
+    vision_roll = dm_imu->IMU_Driver_Data.pitch;
 
     // 更新重力补偿前馈值
     if(pitch_down_motor->measure.position < 70.0f)
