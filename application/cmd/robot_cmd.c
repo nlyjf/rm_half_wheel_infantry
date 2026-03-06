@@ -25,12 +25,12 @@
 #define PTICH_HORIZON_ANGLE (PITCH_HORIZON_ECD * ECD_ANGLE_COEF_DJI) // pitch水平时电机的角度,0-360
 
 // Pitch命令限位（单位度）
-#define PITCH_UP_CMD_MIN 40.0f      // 退出过洞后pitch_up最小命令角    35    -18
+#define PITCH_UP_CMD_MIN 42.0f      // 退出过洞后pitch_up最小命令角    35    -18
 #define PITCH_UP_CMD_MAX 90.0f      // 退出过洞后pitch_up最大命令角    99     50
 #define PITCH_PRESET_UP_CMD 58.0f   // 退出过洞时的pitch_up预置角      53     0
 #define PITCH_PRESET_DOWN_CMD 58.0f // 退出过洞时的pitch_down预置角
 // 视觉模式下pitch命令的限幅（单位度）
-#define VISION_PITCH_CMD_MIN 40.0f //-18
+#define VISION_PITCH_CMD_MIN 42.0f //-18
 #define VISION_PITCH_CMD_MAX 90.0f // 50
 
 /* cmd应用包含的模块实例指针和交互信息存储*/
@@ -49,7 +49,11 @@ static Chassis_Upload_Data_s chassis_fetch_data; // 从底盘应用接收的反�
 RC_ctrl_t *rc_data;                        // 遥控器数据,初始化时返回
 static Vision_Recv_s *vision_recv_data;    // 视觉接收数据指针,初始化时返回
 static Vision_Send_s vision_send_data;     // 视觉发送数据
+
 static ImageRoad_RC_t *imageRoad_rc;       // 图传链路
+static uint8_t imageRC_Scan(uint8_t mode);//图传遥控器按键扫描
+static uint8_t imageRC_key[5] = {0};//图传遥控器按键
+
 static referee_info_t *referee_data;       // 用于获取裁判系统的数据
 static Referee_Interactive_info_t ui_data; // UI数据
 
@@ -172,7 +176,7 @@ void RobotCMDInit()
  */
 static void VisionControl()
 {
-    shoot_cmd_send.shoot_mode = SHOOT_ON;
+    // shoot_cmd_send.shoot_mode = SHOOT_ON;
     shoot_cmd_send.friction_mode = FRICTION_ON;
     shoot_cmd_send.bullet_speed = 18; // 实际为21
     rxpack = Get_rxpack();
@@ -260,7 +264,7 @@ static void RemoteControlSet()
         gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
 
         gimbal_cmd_send.yaw -= 0.0004f * (float)rc_data[TEMP].rc.rocker_l_;
-        gimbal_cmd_send.pitch_up += 0.0004f * (float)rc_data[TEMP].rc.rocker_l1;
+        gimbal_cmd_send.pitch_up += 0.0002f * (float)rc_data[TEMP].rc.rocker_l1;
     }
     // // 左侧开关状态为[下],或视觉未识别到目标,纯遥控器拨杆控制
     // else if (switch_is_down(rc_data[TEMP].rc.switch_left))// || vision_recv_data->target_state == NO_TARGET
@@ -316,40 +320,112 @@ static void RemoteControlSet()
 static void Imageroadcontrol()
 {
 
-    chassis_cmd_send.vx = 30.0f * (float)imageRoad_rc[TEMP].rc.rocker_r_; // _水平方向
-    chassis_cmd_send.vy = 30.0f * (float)imageRoad_rc[TEMP].rc.rocker_r1;  // 1竖直方向
-    gimbal_cmd_send.yaw -= 0.001f * (float)imageRoad_rc[TEMP].rc.rocker_l1;
-    gimbal_cmd_send.pitch_up += 0.001f * (float)imageRoad_rc[TEMP].rc.rocker_l_;
-
     if (imageRoad_rc[TEMP].rc.mode_sw == 0)
     {
-        gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
-        chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
-        shoot_cmd_send.shoot_mode = SHOOT_OFF;
-        shoot_cmd_send.friction_mode = FRICTION_OFF;
+        // mode_sw 为 0 时清除扳机锁存状态
+        imageRC_key[2] = 0;
+    }
 
-        first_non_hole_passing_set = 0; // 重置标志，方便下次退出过洞时预置俯仰角
-        non_hole_passing_ready = 0;     // 重置非过洞模式完成标志
-        gimbal_cmd_send.yaw = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
+    if(imageRoad_rc[TEMP].rc.mode_sw==1)
+    {
+        imageRC_key[0] = imageRC_Scan(0);//扫描是否有按键按下及相应按键的返回值
+        switch(imageRC_key[0])
+        {
+            case 1:
+                imageRC_key[1] = !imageRC_key[1];//暂停开关
+                break;
+            case 2:
+                imageRC_key[2] = !imageRC_key[2];//扳机
+                break;
+            case 3:
+                imageRC_key[3] = !imageRC_key[3];//左自定义开关
+                break;
+            case 4:
+                imageRC_key[4] = !imageRC_key[4];//右自定义开关
+                break;
+            default:break;
+        }
+        if(imageRC_key[2])//按下扳机，急停
+        {
+            gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
+            chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
+            shoot_cmd_send.shoot_mode = SHOOT_OFF;
+            shoot_cmd_send.friction_mode = FRICTION_OFF;
+            // 不清除 imageRC_key[2], 该位在 mode_sw == 0 时统一清除
+            imageRC_key[0] = 0;
+            imageRC_key[1] = 0;
+            imageRC_key[3] = 0;
+            imageRC_key[4] = 0;
+
+            first_non_hole_passing_set = 0; // 重置标志，方便下次退出过洞时预置俯仰角
+            non_hole_passing_ready = 0;     // 重置非过洞模式完成标志
+            gimbal_cmd_send.yaw = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
+        }
+        else
+        {
+            chassis_cmd_send.vx = 8.0f * (float)imageRoad_rc[TEMP].rc.rocker_r_; // _水平方向
+            chassis_cmd_send.vy = 8.0f * (float)imageRoad_rc[TEMP].rc.rocker_r1;  // 1竖直方向
+            gimbal_cmd_send.yaw -= 0.0004f * (float)imageRoad_rc[TEMP].rc.rocker_l_;
+            gimbal_cmd_send.pitch_up += 0.0002f * (float)imageRoad_rc[TEMP].rc.rocker_l1;
+
+            if(imageRC_key[4])//右自定义开关，开启过洞模式
+            {
+                gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
+            }
+            else  // 关闭过洞模式,并且重置yaw为当前角度
+            {
+                gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
+            }
+
+            if(imageRC_key[3])//左自定义开关，开启视觉模式
+            {
+                VisionControl();//目前关闭了摩擦轮和拨盘
+            }
+
+            if(imageRC_key[1])//暂停开关,开启小陀螺
+            {
+                chassis_cmd_send.chassis_mode = CHASSIS_ROTATE;
+                gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
+                ui_data.chassis_mode = CHASSIS_ROTATE;
+            }
+            else
+            {
+                chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+                gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
+            }
+        }
 
     }
 
-    if (imageRoad_rc[TEMP].rc.mode_sw == 1)
+    if (imageRoad_rc[TEMP].rc.wheel > 100) // 向上超过100,打开摩擦轮
     {
-        chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
-        gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
-
-        // 非过洞模式
-        gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
+        shoot_cmd_send.shoot_mode = SHOOT_ON;
+        shoot_cmd_send.friction_mode = FRICTION_ON;
+        shoot_cmd_send.bullet_speed = 15;
+    }
+    else
+    {
+        shoot_cmd_send.friction_mode = FRICTION_OFF;
+        shoot_cmd_send.shoot_mode = SHOOT_OFF;
+    }
+    if (imageRoad_rc[TEMP].rc.wheel > 500)//向上超过500，打开拨盘
+    {
+        shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+        shoot_cmd_send.shoot_rate = 12;
+    }
+    else
+    {
+        shoot_cmd_send.load_mode = LOAD_STOP;
+        
     }
 }
 
 static void imageMouseKeyset()
 {
-    chassis_cmd_send.vy = -(imageRoad_rc[TEMP].key[KEY_PRESS].d * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].a * 3000) ;
-    chassis_cmd_send.vx = (imageRoad_rc[TEMP].key[KEY_PRESS].w * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].s * 3000);
-    gimbal_cmd_send.yaw += (float)imageRoad_rc[TEMP].mouse.x / 660 * 1;
-    gimbal_cmd_send.pitch_up -= (float)imageRoad_rc[TEMP].mouse.y / 660 * 1;
+    chassis_cmd_send.vx = (imageRoad_rc[TEMP].key[KEY_PRESS].d * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].a * 3000) ;
+    chassis_cmd_send.vy = (imageRoad_rc[TEMP].key[KEY_PRESS].w * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].s * 3000);
+    gimbal_cmd_send.yaw -= (float)imageRoad_rc[TEMP].mouse.x / 660 * 1;
+    gimbal_cmd_send.pitch_up += (float)imageRoad_rc[TEMP].mouse.y / 660 * 1;
     switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_Z] % 3) // Z键设置弹速
     {
     case 0:
@@ -499,9 +575,9 @@ static void imageMouseKeyset()
  */
 static void MouseKeySet()
 {
-    chassis_cmd_send.vy = -(rc_data[TEMP].key[KEY_PRESS].d * 3000 - rc_data[TEMP].key[KEY_PRESS].a * 3000) ; // 系数待测
-    chassis_cmd_send.vx = (rc_data[TEMP].key[KEY_PRESS].w * 3000 - rc_data[TEMP].key[KEY_PRESS].s * 3000) ;
-    gimbal_cmd_send.yaw += (float)rc_data[TEMP].mouse.x / 660 * 1;
+    chassis_cmd_send.vx = (rc_data[TEMP].key[KEY_PRESS].d * 3000 - rc_data[TEMP].key[KEY_PRESS].a * 3000) ; // 系数待测
+    chassis_cmd_send.vy = (rc_data[TEMP].key[KEY_PRESS].w * 3000 - rc_data[TEMP].key[KEY_PRESS].s * 3000) ;
+    gimbal_cmd_send.yaw -= (float)rc_data[TEMP].mouse.x / 660 * 1;
     gimbal_cmd_send.pitch_up += (float)rc_data[TEMP].mouse.y / 660 * 1;
 
     switch (rc_data[TEMP].key_count[KEY_PRESS][Key_Z] % 3) // Z键设置弹速
@@ -772,7 +848,8 @@ void RobotCMDTask()
             {
                 if (non_hole_passing_ready == 0)
                 {
-                    gimbal_cmd_send.pitch_up = gimbal_fetch_data.pitch_down_angle;
+                    // gimbal_cmd_send.pitch_up = gimbal_fetch_data.pitch_down_angle;
+                    gimbal_cmd_send.pitch_up = PITCH_PRESET_UP_CMD;
                 }
                 else
                 {
@@ -838,11 +915,11 @@ void RobotCMDTask()
 
         if(switch_is_down(rc_data[TEMP].rc.switch_right))  //左右侧开关同时拨上，开启自瞄
         {
-            VisionControl();
+            VisionControl();//目前关闭了摩擦轮和拨盘
         }
         else if(switch_is_mid(rc_data[TEMP].rc.switch_right))  //右侧开关拨中，不打弹
         {
-            VisionControl();
+            VisionControl();//目前关闭了摩擦轮和拨盘
             shoot_cmd_send.friction_mode = FRICTION_OFF;
         }
     }
@@ -869,7 +946,9 @@ void RobotCMDTask()
 
     // 跟随完成标志,由底盘上传,给云台用来判断是否完成跟随,以便进行下一步动作(比如过洞时调整俯仰角)
     gimbal_cmd_send.follow_complete_flag = chassis_fetch_data.follow_complete_flag;
-    
+    // 机器人等级和发射机构当前热量数据
+    shoot_cmd_send.robot_level = chassis_fetch_data.robot_level;
+    shoot_cmd_send.rest_heat = (uint8_t)chassis_fetch_data.shooter_17mm_1_barrel_heat;
     // 设置视觉发送数据,还需增加加速度和角速度数据
     VisionSetFlag(chassis_fetch_data.robot_color, 210u,
                   chassis_fetch_data.real_vx, chassis_fetch_data.real_vy);
@@ -888,3 +967,22 @@ void RobotCMDTask()
     PubPushMessage(shoot_cmd_pub, (void *)&shoot_cmd_send);
     PubPushMessage(gimbal_cmd_pub, (void *)&gimbal_cmd_send);
 }
+/**
+ * mode = 1:支持连按,即一直是按下的值
+ * mode = 0:不支持连按
+ * */
+uint8_t imageRC_Scan(uint8_t mode)
+{
+    static uint8_t key_up=1;//按键按松开标志
+    if(mode)key_up=1;  //支持连按
+    if(key_up&&(imageRoad_rc[TEMP].rc.pause||imageRoad_rc[TEMP].rc.trigger||imageRoad_rc[TEMP].rc.fn_l||imageRoad_rc[TEMP].rc.fn_r))
+    {
+        key_up=0;
+        if(imageRoad_rc[TEMP].rc.pause)return 1;
+        else if(imageRoad_rc[TEMP].rc.trigger)return 2;
+        else if(imageRoad_rc[TEMP].rc.fn_l)return 3;
+        else if(imageRoad_rc[TEMP].rc.fn_r)return 4;
+    }else if(!imageRoad_rc[TEMP].rc.pause&&!imageRoad_rc[TEMP].rc.trigger&&!imageRoad_rc[TEMP].rc.fn_l&&!imageRoad_rc[TEMP].rc.fn_r)key_up=1;
+    return 0;// 无按键按下
+}
+

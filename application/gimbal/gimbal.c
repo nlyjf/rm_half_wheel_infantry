@@ -144,7 +144,7 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 30,    //5          50
+                .Kp = 50,    //5          50
                 .Ki = 0,    //10          0
                 .Kd = 0.05, //0.15 0.01   0.05
                 .DeadBand = 0.01,
@@ -236,7 +236,7 @@ void GimbalTask()
     {
         pitch_down_gravity_feedforward = 0.5f*cosf(pitch_down_motor->measure.position * DEGREE_2_RAD);//下pitch重力补偿前馈
     }
-    pitch_up_gravity_feedforward = 0.9f*cosf(vision_pitch * DEGREE_2_RAD); // 上pitch重力补偿前馈
+    pitch_up_gravity_feedforward = 1.3f*cosf(vision_pitch * DEGREE_2_RAD); // 上pitch重力补偿前馈
 
     // 根据控制模式进行电机反馈切换和过渡,视觉模式在robot_cmd模块就已经设置好,gimbal只看yaw_ref和pitch_ref
     switch (gimbal_cmd_recv.gimbal_mode)
@@ -261,7 +261,7 @@ void GimbalTask()
             }
             else
             {
-                // 过洞模式下，pitch不动，底盘跟随云台yaw转动
+                // 过洞模式下，pitch失能，底盘跟随云台yaw转动
                 DMMotorStop(pitch_down_motor);
                 DMMotorStop(pitch_up_motor);
             }

@@ -32,7 +32,9 @@ static ImageRoad_RC_t imageRoad_rc[2];
  */
 static void KeyParse()
 {
-    // for(int i = 0; i < 16; i++){  //感觉这样延迟更高
+    // for(int i = 0; i < 16; i++)
+    // {  
+    //     感觉这样延迟更高
     //     if(imageRoad_data->keyboard_value&(1<<i)){
     //         imageRoad_key[TEMP].key[KEY_PRESS][i]=1;
     //     }
@@ -85,6 +87,7 @@ static void ImageRoadLostCallback(void *arg)
 	USARTServiceInit(imageRoad_usart_instance);
 	LOGWARNING("[rm_img] lost referee data");
 }
+
 static void JudgeReadData_imageRoad(uint8_t *buff)
 {
 	if (buff == NULL)
@@ -97,22 +100,27 @@ static void JudgeReadData_imageRoad(uint8_t *buff)
         }
 	}
 }
+
 static void RectifyRCjoystick()
 {
     for (uint8_t i = 0; i < 5; ++i)
         if (abs(*(&imageRoad_rc[TEMP].rc.rocker_l_ + i)) > 660)
             *(&imageRoad_rc[TEMP].rc.rocker_l_ + i) = 0;
 }
+
 static void remoteParse()
 {
-    
     imageRoad_rc[TEMP].rc.rocker_r_ = (int16_t)(imageRoad_info.ch_0) - RC_CH_VALUE_OFFSET;                              //!< Channel 0
     imageRoad_rc[TEMP].rc.rocker_r1 = (int16_t)(imageRoad_info.ch_1) - RC_CH_VALUE_OFFSET;                              //!< Channel 1
-    imageRoad_rc[TEMP].rc.rocker_l_ = (int16_t)(imageRoad_info.ch_2) - RC_CH_VALUE_OFFSET;                              //!< Channel 2
-    imageRoad_rc[TEMP].rc.rocker_l1 = (int16_t)(imageRoad_info.ch_3) - RC_CH_VALUE_OFFSET;                              //!< Channel 3
+    imageRoad_rc[TEMP].rc.rocker_l1 = (int16_t)(imageRoad_info.ch_2) - RC_CH_VALUE_OFFSET;                              //!< Channel 2
+    imageRoad_rc[TEMP].rc.rocker_l_ = (int16_t)(imageRoad_info.ch_3) - RC_CH_VALUE_OFFSET;                              //!< Channel 3
     imageRoad_rc[TEMP].rc.wheel = (int16_t)(imageRoad_info.wheel) - RC_CH_VALUE_OFFSET;
     RectifyRCjoystick();
     imageRoad_rc[TEMP].rc.mode_sw =(uint8_t)(imageRoad_info.mode_sw);
+    imageRoad_rc[TEMP].rc.pause =(uint8_t)(imageRoad_info.pause);
+    imageRoad_rc[TEMP].rc.fn_l =(uint8_t)(imageRoad_info.fn_1);
+    imageRoad_rc[TEMP].rc.fn_r =(uint8_t)(imageRoad_info.fn_2);
+    imageRoad_rc[TEMP].rc.trigger =(uint8_t)(imageRoad_info.trigger);
     imageRoad_rc[TEMP].mouse.press_l=(uint8_t)(imageRoad_info.mouse_left);
     imageRoad_rc[TEMP].mouse.press_r=(uint8_t)(imageRoad_info.mouse_right);
     imageRoad_rc[TEMP].mouse.x=(int16_t)(imageRoad_info.mouse_x);

@@ -28,7 +28,7 @@ float j= 0;
 static float f_measure,f_ref,f_pout,f_iout,f_dout,f_out;
 
 
-/* ----------------------------- heat control impl ----------------------------- */
+/* ----------------------------- 热量控制实现 ----------------------------- */
 #if (SHOOT_HEAT_CTRL_ENABLE)
 static float shoot_heat_q1 = 0.0f;                 // Q1: 当前热量(内部用 float 以支持 burst 估算)
 static uint16_t shoot_heat_q0 = 0U;                // Q0: 热量上限
@@ -37,10 +37,10 @@ static uint16_t shoot_heat_cool_rate = 0U;         // 每秒冷却值
 
 static ShootHeatState_e shoot_heat_state = SHOOT_HEAT_STATE_NORMAL;
 
-static uint32_t heat_last_ms = 0U;
-static float heat_cool_acc_ms = 0.0f;
-static uint32_t heat_burst_last_ms = 0U;
-static uint8_t last_load_mode = 0U;
+static uint32_t heat_last_ms = 0U;                 // 上次冷却结算时间戳(ms)
+static float heat_cool_acc_ms = 0.0f;              // 冷却累计时间(ms),用于按固定步长结算
+static uint32_t heat_burst_last_ms = 0U;           // 上次热量累加时间戳(ms)
+static uint8_t last_load_mode = 0U;                // 上一拍拨盘模式,用于连发模式切换检测
 
 static inline uint8_t _ShootClampLevel(uint8_t level)
 {
@@ -80,12 +80,14 @@ static void _ShootHeatCoolingUpdate(uint32_t now_ms)
 
     heat_cool_acc_ms += (float)delta_ms;
 
-    const float step_ms = 1000.0f / (float)SHOOT_HEAT_COOL_HZ; // 100ms
+    // 冷却离散步长: 10Hz 时每步 100ms
+    const float step_ms = 1000.0f / (float)SHOOT_HEAT_COOL_HZ;
+    // 每个离散步长应扣减的热量
     const float cool_per_step = ((float)shoot_heat_cool_rate) / (float)SHOOT_HEAT_COOL_HZ;
 
     while (heat_cool_acc_ms >= step_ms)
     {
-        shoot_heat_q1 -= cool_per_step;
+        shoot_heat_q1 -= cool_per_step; // 按固定步长扣减,避免任务周期抖动影响冷却一致性
         if (shoot_heat_q1 < 0.0f)
             shoot_heat_q1 = 0.0f;
         heat_cool_acc_ms -= step_ms;
@@ -190,7 +192,7 @@ static void _ShootHeatAccumulateFromCmd(const Shoot_Ctrl_Cmd_s *cmd, uint32_t no
     _ShootHeatUpdateState();
 }
 
-/* ---- public getters / setters (declared in shoot.h) ---- */
+/* ---- 对外读写接口(在 shoot.h 中声明) ---- */
 ShootHeatState_e ShootHeatGetState(void) { return shoot_heat_state; }
 float ShootHeatGetQ1(void) { return shoot_heat_q1; }
 uint16_t ShootHeatGetQ0(void) { return shoot_heat_q0; }

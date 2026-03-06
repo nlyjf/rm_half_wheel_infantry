@@ -42,8 +42,12 @@ typedef struct
         int16_t rocker_l1; // 左竖直
         int16_t rocker_r_; // 右水平
         int16_t rocker_r1; // 右竖直
-        int16_t wheel;     //滚轮
-        uint8_t mode_sw;  //水平开关
+        int16_t wheel;     // 滚轮
+        uint8_t mode_sw;  // 水平开关
+        uint8_t pause;  // 暂停开关
+        uint8_t fn_l;  // 左自定义开关
+        uint8_t fn_r;  // 右自定义开关
+        uint8_t trigger;  // 扳机
     } rc;
     struct
     {
