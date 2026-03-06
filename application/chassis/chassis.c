@@ -369,14 +369,29 @@ static void Kinematics_Dynamics_Inverse_Calculate()
     force_y = chassis_velocity.Taget_chassis_fy;
     torque_omega = chassis_velocity.Taget_chassis_torque;
     float angle[2]; // 轮组实际方向(映射到世界坐标系)
+
+    // 已经计算好的斜坡法向量在底盘方向向量的投影
+    // Slope_Direction_X = arm_sin_f32(pitch) * arm_cos_f32(roll);
+    // Slope_Direction_Y = -arm_sin_f32(roll);
+    // Slope_Direction_Z = arm_cos_f32(pitch) * arm_cos_f32(roll);
+
     //@todo 以下代码基于轮子不打滑的前提，故后续需要添加打滑约束
     for(int i = 0; i < 2; i++)
     {
         angle[i] = Math_Modulus_Normalization(motor_steer[i]->Now_Single_Steer_Rad + PI / 2, 2 * PI);
-        
+
         // 提取公共部分：计算合成后的Y轴力分量 (考虑旋转力矩产生的切向力在Y轴的投影)
         float force_y_total = force_y + (torque_omega / Wheel_To_Core_Distance[i]) * arm_cos_f32(Wheel_Azimuth[i]);
-        
+
+        // 增加重力在斜坡上的分力补偿 (重力加速度g≈9.8)
+        // 假设总质量 M，单轮分配到的力需要抵消重力分量
+        // 此处先不加入质量，仅提供基于重力方向分量的简单修正，具体需要根据实际控制效果调整
+        float gravity_comp_x = -Slope_Direction_X * 9.8f * 35.0f; // 20.0f 为假设的质量/增益系数，需根据实际调试
+        float gravity_comp_y = -Slope_Direction_Y * 9.8f * 35.0f;
+
+        force_x += gravity_comp_x;
+        force_y_total += gravity_comp_y;
+
         // 计算合力模长 sqrt(Fx^2 + Fy_total^2)
         float force_magnitude;
         arm_sqrt_f32(force_x * force_x + force_y_total * force_y_total, &force_magnitude);
@@ -385,12 +400,13 @@ static void Kinematics_Dynamics_Inverse_Calculate()
     
     // 检查并限制摩擦力
     float scale_factor = 1.0f;
+    // 考虑车体姿态，即上坡时法向支持力降低导致最大静摩擦力降低
+    float current_max_static_friction = max_static_friction * fabsf(Slope_Direction_Z);
     for (int i = 0; i < 2; i++)
     {
-        //@todo 这里应该考虑车体姿态，即上坡时的摩擦力
-        if (fabsf(tmp_force[i]) > max_static_friction)
+        if (fabsf(tmp_force[i]) > current_max_static_friction)
         {
-            float current_scale = max_static_friction / fabsf(tmp_force[i]);
+            float current_scale = current_max_static_friction / fabsf(tmp_force[i]);
             if (current_scale < scale_factor)
             {
                 scale_factor = current_scale;
@@ -633,9 +649,10 @@ static void EstimateSpeed()
         Angle_Pitch=pitch;
         Angle_Roll=roll;
     }
-    Slope_Direction_X = arm_sin_f32(pitch) * arm_cos_f32(roll);
-    Slope_Direction_Y = -arm_sin_f32(roll);
-    Slope_Direction_Z = arm_cos_f32(pitch) * arm_cos_f32(roll);
+    //这是斜面的法向量在各个坐标轴上的分量
+    Slope_Direction_X = -arm_cos_f32(pitch)*arm_sin_f32(roll);
+    Slope_Direction_Y = +arm_sin_f32(pitch) * arm_cos_f32(roll);
+    Slope_Direction_Z = -arm_cos_f32(pitch) * arm_cos_f32(roll);
     //计算功率值
     Now_Motor_Power = 0.0f;
     Now_Steer_Motor_Power = 0.0f;
