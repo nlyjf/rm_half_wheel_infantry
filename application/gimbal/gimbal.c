@@ -262,6 +262,9 @@ void GimbalTask()
             else
             {
                 // 过洞模式下，pitch失能，底盘跟随云台yaw转动
+                gimbal_cmd_recv.pitch_down = 20.0f;
+                DWT_Delay(0.1f);//避免磕到枪管
+                gimbal_cmd_recv.pitch_up = 20.0f;
                 DMMotorStop(pitch_down_motor);
                 DMMotorStop(pitch_up_motor);
             }

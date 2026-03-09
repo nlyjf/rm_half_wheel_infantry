@@ -91,6 +91,7 @@ static void RSMotorLostCallback(void *motor_ptr)
     uint16_t can_bus = motor->motor_can_instance->can_handle == &hcan1 ? 1 : 2;
     LOGWARNING("[rs_motor] Motor lost, can bus [%d] , id [%d]", can_bus, motor->motor_can_instance->tx_id);
     RSMotorSetMode(RS_CMD_MOTOR_MODE, motor); // 重新使能
+    DWT_Delay(0.1);   //不知延时后效果会不会变好
 }
 void RSMotorChangeCanID(RSMotorInstance *motor, uint16_t can_id)
 {

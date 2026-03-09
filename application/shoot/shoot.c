@@ -278,12 +278,12 @@ void ShootInit()
                 .MaxOut = 30000,
             },
             .current_PID = {
-                .Kp = 0.5, // 0.7
+                .Kp = 0.7, // 0.5
                 .Ki = 0.1, // 0.1  0.5
                 .Kd = 0,
                 .Improve = PID_Integral_Limit,
-                .IntegralLimit = 10000,//15000
-                .MaxOut = 10000,//15000
+                .IntegralLimit = 15000,//15000
+                .MaxOut = 15000,//15000
             },
         },
         .controller_setting_init_config = {
@@ -372,7 +372,7 @@ void ShootTask()
         switch (shoot_cmd_recv.bullet_speed)
         {
         case SMALL_AMU_15:
-            DJIMotorSetRef(friction, 38000); 
+            DJIMotorSetRef(friction, 38000); //19.5左右
             // ui_data.bullet_speed = SMALL_AMU_15;
             break;
         case SMALL_AMU_18:

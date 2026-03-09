@@ -338,7 +338,7 @@ static void Imageroadcontrol()
                 imageRC_key[2] = !imageRC_key[2];//扳机
                 break;
             case 3:
-                imageRC_key[3] = !imageRC_key[3];//左自定义开关
+                imageRC_key[3] = 1;              //左自定义开关，触发一次复位!!!
                 break;
             case 4:
                 imageRC_key[4] = !imageRC_key[4];//右自定义开关
@@ -377,11 +377,6 @@ static void Imageroadcontrol()
                 gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
             }
 
-            if(imageRC_key[3])//左自定义开关，开启视觉模式
-            {
-                VisionControl();//目前关闭了摩擦轮和拨盘
-            }
-
             if(imageRC_key[1])//暂停开关,开启小陀螺
             {
                 chassis_cmd_send.chassis_mode = CHASSIS_ROTATE;
@@ -397,7 +392,7 @@ static void Imageroadcontrol()
 
     }
 
-    if (imageRoad_rc[TEMP].rc.wheel > 100) // 向上超过100,打开摩擦轮
+    if (imageRoad_rc[TEMP].rc.wheel > 200) // 向上超过200,打开摩擦轮
     {
         shoot_cmd_send.shoot_mode = SHOOT_ON;
         shoot_cmd_send.friction_mode = FRICTION_ON;
@@ -411,19 +406,18 @@ static void Imageroadcontrol()
     if (imageRoad_rc[TEMP].rc.wheel > 500)//向上超过500，打开拨盘
     {
         shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-        shoot_cmd_send.shoot_rate = 12;
+        shoot_cmd_send.shoot_rate = 1;
     }
     else
     {
         shoot_cmd_send.load_mode = LOAD_STOP;
-        
     }
 }
 
 static void imageMouseKeyset()
 {
-    chassis_cmd_send.vx = (imageRoad_rc[TEMP].key[KEY_PRESS].d * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].a * 3000) ;
-    chassis_cmd_send.vy = (imageRoad_rc[TEMP].key[KEY_PRESS].w * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].s * 3000);
+    chassis_cmd_send.vx = 2*(imageRoad_rc[TEMP].key[KEY_PRESS].d * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].a * 3000) ;
+    chassis_cmd_send.vy = 2*(imageRoad_rc[TEMP].key[KEY_PRESS].w * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].s * 3000);
     gimbal_cmd_send.yaw -= (float)imageRoad_rc[TEMP].mouse.x / 660 * 1;
     gimbal_cmd_send.pitch_up += (float)imageRoad_rc[TEMP].mouse.y / 660 * 1;
     switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_Z] % 3) // Z键设置弹速
@@ -787,17 +781,20 @@ static void RebootComboHandler()
     static uint8_t q_last_state = 0;
     uint8_t combo_now_state;
     uint8_t q_now_state;
+    uint8_t image_fn_l_trigger;
 
     // 左上+右下组合键（本车遥控映射下右下对应switch_is_up）
     combo_now_state = (switch_is_up(rc_data[TEMP].rc.switch_left) && switch_is_up(rc_data[TEMP].rc.switch_right));
     q_now_state = imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_Q] || rc_data[TEMP].key_count[KEY_PRESS][Key_Q]; // Q键触发
+    image_fn_l_trigger = imageRC_key[3]; // 图传左自定义开关触发
 
-    if ((combo_now_state && !combo_last_state) || (q_now_state && !q_last_state))
+    if ((combo_now_state && !combo_last_state) || (q_now_state && !q_last_state) || image_fn_l_trigger)
     {
         chassis_cmd_send.chassis_mode = CHASSIS_FIND_ZERO;
         gimbal_cmd_send.reset_seq++;
     }
 
+    imageRC_key[3] = 0; // one-shot触发，消费后清零
     combo_last_state = combo_now_state;
     q_last_state = q_now_state;
 }
@@ -848,8 +845,9 @@ void RobotCMDTask()
             {
                 if (non_hole_passing_ready == 0)
                 {
-                    // gimbal_cmd_send.pitch_up = gimbal_fetch_data.pitch_down_angle;
-                    gimbal_cmd_send.pitch_up = PITCH_PRESET_UP_CMD;
+                    DWT_Delay(0.01f);
+                    gimbal_cmd_send.pitch_up = gimbal_fetch_data.pitch_down_angle;
+                    // gimbal_cmd_send.pitch_up = PITCH_PRESET_UP_CMD;
                 }
                 else
                 {
@@ -882,22 +880,22 @@ void RobotCMDTask()
     // 左上 过洞模式
     else if (switch_is_up(rc_data[TEMP].rc.switch_left))
     {
-        // // 跟随模式
-        // chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
-        // gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
-        // ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+        // 跟随模式
+        chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+        gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
+        ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
         // //自由模式
         // chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
         // gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
         // ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
 
-        // chassis_cmd_send.vy = 8.0f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
-        // chassis_cmd_send.vx = 8.0f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
-        // gimbal_cmd_send.yaw -= 0.0004f * (float)rc_data[TEMP].rc.rocker_l_;
-        // if (switch_is_mid(rc_data[TEMP].rc.switch_right)) // 右侧开关拨中，过洞模式
-        // {
-        //     gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
-        // };
+        chassis_cmd_send.vy = 8.0f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
+        chassis_cmd_send.vx = 8.0f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
+        gimbal_cmd_send.yaw -= 0.0004f * (float)rc_data[TEMP].rc.rocker_l_;
+        if (switch_is_mid(rc_data[TEMP].rc.switch_right)) // 右侧开关拨中，过洞模式
+        {
+            gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
+        };
         // if(switch_is_up(rc_data[TEMP].rc.switch_right))  //右侧开关拨下，打弹
         // {
         //     shoot_cmd_send.shoot_mode = SHOOT_ON;
@@ -913,15 +911,15 @@ void RobotCMDTask()
 
         // MouseKeySet();
 
-        if(switch_is_down(rc_data[TEMP].rc.switch_right))  //左右侧开关同时拨上，开启自瞄
-        {
-            VisionControl();//目前关闭了摩擦轮和拨盘
-        }
-        else if(switch_is_mid(rc_data[TEMP].rc.switch_right))  //右侧开关拨中，不打弹
-        {
-            VisionControl();//目前关闭了摩擦轮和拨盘
-            shoot_cmd_send.friction_mode = FRICTION_OFF;
-        }
+        // if(switch_is_down(rc_data[TEMP].rc.switch_right))  //左右侧开关同时拨上，开启自瞄
+        // {
+        //     VisionControl();//目前关闭了摩擦轮和拨盘
+        // }
+        // else if(switch_is_mid(rc_data[TEMP].rc.switch_right))  //右侧开关拨中，不打弹
+        // {
+        //     VisionControl();//目前关闭了摩擦轮和拨盘
+        //     shoot_cmd_send.friction_mode = FRICTION_OFF;
+        // }
     }
     // 左侧开关状态为[下],(@todo或视觉未识别到目标),急停
     else if (switch_is_down(rc_data[TEMP].rc.switch_left))
