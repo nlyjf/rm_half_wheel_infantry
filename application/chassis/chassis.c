@@ -49,6 +49,8 @@ static float Angle_Pitch = 0.0f;
 static float Angle_Roll = 0.0f;
 // 防单轮超速系数
 float Wheel_Speed_Limit_Factor = 0.5f;
+static float32_t ratio_x;
+static float32_t ratio_y;
 // 斜坡法向量在底盘方向向量
 static float Slope_Direction_X = 0.0f;
 static float Slope_Direction_Y = 0.0f;
@@ -70,8 +72,8 @@ static LightGateInstance *light_gate[2];
 static Power_Sampling_Instance *power_sampling;
 static uint32_t chassis_task_elapsed_us = 0;
 static uint32_t chassis_task_elapsed_us_max = 0;
-// 计算最大静摩擦力 F_max = mu * m * g / 2
-const static float max_static_friction = COEF_FRICTION * ROBOT_MASS * GRAVITY_ACCEL / 2.0f;
+// 计算最大静摩擦力 F_max = mu * m  / 2(暂时不乘g)
+const static float max_static_friction = COEF_FRICTION * ROBOT_MASS / 2.0f;
 const static float max_current = max_static_friction * RADIUS_WHEEL / 1000.0f * TORQUE_CURRENT_COEF_LK7015; // 将最大静摩擦力转换为电流限制
 
 static float dt = 0;
@@ -371,10 +373,24 @@ static void Kinematics_Dynamics_Inverse_Calculate()
     float angle[2]; // 轮组实际方向(映射到世界坐标系)
 
     // 已经计算好的斜坡法向量在底盘方向向量的投影
-    // Slope_Direction_X = arm_sin_f32(pitch) * arm_cos_f32(roll);
-    // Slope_Direction_Y = -arm_sin_f32(roll);
-    // Slope_Direction_Z = arm_cos_f32(pitch) * arm_cos_f32(roll);
-
+    // Slope_Direction_X = -arm_cos_f32(pitch)*arm_sin_f32(roll);
+    // Slope_Direction_Y = +arm_sin_f32(pitch) * arm_cos_f32(roll);
+    // Slope_Direction_Z = -arm_cos_f32(pitch) * arm_cos_f32(roll);
+    //这个平方值避免开方，减小开销
+    float32_t norm_sq = Slope_Direction_X * Slope_Direction_X +
+                      Slope_Direction_Y * Slope_Direction_Y +
+                      Slope_Direction_Z * Slope_Direction_Z;
+    // 计算投影的缩放系数 
+    float32_t proj_scale = (-GRAVITY_ACCEL*Slope_Direction_Z)/(norm_sq);
+    //重力在斜坡法向量上的投影
+    float32_t Gravity_Proj_Normal_X=Slope_Direction_X*proj_scale;
+    float32_t Gravity_Proj_Normal_Y=Slope_Direction_Y*proj_scale;
+    float32_t Gravity_Proj_Normal_Z=Slope_Direction_Z*proj_scale;
+    // //重力垂直于斜坡法向量的分量 (即沿斜坡面向下的下滑分量)
+    // //公式: 沿面分量 = 总重力矢量 - 法向投影分量
+    // float32_t Gravity_Proj_Plane_X = 0.0f - Gravity_Proj_Normal_X;
+    // float32_t Gravity_Proj_Plane_Y = 0.0f - Gravity_Proj_Normal_Y;
+    // float32_t Gravity_Proj_Plane_Z = -GRAVITY_ACCEL - Gravity_Proj_Normal_Z;（似乎用不上了）
     //@todo 以下代码基于轮子不打滑的前提，故后续需要添加打滑约束
     for(int i = 0; i < 2; i++)
     {
@@ -385,10 +401,17 @@ static void Kinematics_Dynamics_Inverse_Calculate()
 
         // 增加重力在斜坡上的分力补偿 (重力加速度g≈9.8)
         // 假设总质量 M，单轮分配到的力需要抵消重力分量
-        // 此处先不加入质量，仅提供基于重力方向分量的简单修正，具体需要根据实际控制效果调整
-        float gravity_comp_x = -Slope_Direction_X * 9.8f * 35.0f; // 20.0f 为假设的质量/增益系数，需根据实际调试
-        float gravity_comp_y = -Slope_Direction_Y * 9.8f * 35.0f;
+        
+        // 2. 直接计算出抵消重力所需的底盘前馈补偿力 (单位可以自己换算为电流)
+        float32_t gravity_comp_x = 19 * GRAVITY_ACCEL * ratio_x;
 
+        // 增加死区，防止在横着停在坡上时，微小的pitch误差产生错误的Y向滑动推力
+        float safe_ratio_y = ratio_y;
+        if(fabs(safe_ratio_y) <= 0.08f) { // 约4.5度以内的俯仰角不作Y轴重力补偿
+            safe_ratio_y = 0.0f;
+        }
+
+        float32_t gravity_comp_y = 19 * GRAVITY_ACCEL * safe_ratio_y;
         force_x += gravity_comp_x;
         force_y_total += gravity_comp_y;
 
@@ -401,7 +424,12 @@ static void Kinematics_Dynamics_Inverse_Calculate()
     // 检查并限制摩擦力
     float scale_factor = 1.0f;
     // 考虑车体姿态，即上坡时法向支持力降低导致最大静摩擦力降低
-    float current_max_static_friction = max_static_friction * fabsf(Slope_Direction_Z);
+    float32_t g_normal_mag;
+    arm_sqrt_f32(Gravity_Proj_Normal_X * Gravity_Proj_Normal_X + 
+                 Gravity_Proj_Normal_Y * Gravity_Proj_Normal_Y + 
+                 Gravity_Proj_Normal_Z * Gravity_Proj_Normal_Z, 
+                 &g_normal_mag);
+    float current_max_static_friction = max_static_friction *g_normal_mag;
     for (int i = 0; i < 2; i++)
     {
         if (fabsf(tmp_force[i]) > current_max_static_friction)
@@ -649,6 +677,9 @@ static void EstimateSpeed()
         Angle_Pitch=pitch;
         Angle_Roll=roll;
     }
+    ratio_x = -arm_sin_f32(roll);                      // 右侧下沉时，需要向左(-X)的补偿力
+    ratio_y =  arm_sin_f32(pitch) * arm_cos_f32(roll); // 车头上扬时，需要向前(+Y)的补偿力
+
     //这是斜面的法向量在各个坐标轴上的分量
     Slope_Direction_X = -arm_cos_f32(pitch)*arm_sin_f32(roll);
     Slope_Direction_Y = +arm_sin_f32(pitch) * arm_cos_f32(roll);
@@ -660,7 +691,6 @@ static void EstimateSpeed()
     for (int i = 0; i < 2; i++)
     {
         motor_steer[i]->Now_Power = PowerLimitDJIMotorPowerCalculate(motor_steer[i]->motor, (float)motor_steer[i]->motor->measure.real_current);
-        //@todo 轮向电机功率计算待添加
         Now_Motor_Power += motor_steer[i]->Now_Power + motor_wheel[i]->Now_Power;
         Now_Steer_Motor_Power += motor_steer[i]->Now_Power;
         Now_Wheel_Motor_Power += motor_wheel[i]->Now_Power;
@@ -687,7 +717,6 @@ static void CalcOffsetAngle()
         offset_angle = -angle + YAW_ALIGN_ANGLE + 360.0f;
 #endif
 }
-static float sin_theta, cos_theta;
 /* 机器人底盘控制核心任务 */
 void ChassisTask()
 {
