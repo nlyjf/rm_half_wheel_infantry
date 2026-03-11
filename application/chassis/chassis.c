@@ -48,7 +48,7 @@ static float Now_Motor_Power = 0.0f;
 static float Angle_Pitch = 0.0f;
 static float Angle_Roll = 0.0f;
 // 防单轮超速系数
-float Wheel_Speed_Limit_Factor = 0.5f;
+float Wheel_Speed_Limit_Factor = 0.8f;
 static float32_t ratio_x;
 static float32_t ratio_y;
 // 斜坡法向量在底盘方向向量
@@ -113,14 +113,14 @@ void ChassisInit()
         .Ki = 0,   // 0.1
         .Kd = 0,
         .IntegralLimit = 10,
-        .MaxOut = 5000,
+        .MaxOut = 10000,
     };
     PID_Init_Config_s chassis_vy_pid_config = {
         .Kp = 12, // 0.5
         .Ki = 0,   // 0.1
         .Kd = 0,
         .IntegralLimit = 10,
-        .MaxOut = 5000,
+        .MaxOut = 10000,
     };
     PID_Init_Config_s chassis_vz_pid_config = {
         .Kp = 10, // 0.5
@@ -206,7 +206,7 @@ void ChassisInit()
         motor_wheel[i]->motor->motor_settings.motor_reverse_flag = MOTOR_DIRECTION_NORMAL;
     }
     yaw_encoder = zf_abs_encoder_Init(&hspi2);
-    referee_data = UITaskInit(&huart6,&ui_data); // 裁判系统初始化,会同时初始化UI
+    referee_data = UITaskInit(&huart1,&ui_data); // 裁判系统初始化,会同时初始化UI
 
     SuperCap_Init_Config_s cap_conf = {
         .can_config = {
@@ -458,9 +458,6 @@ static void Kinematics_Dynamics_Inverse_Calculate()
             final_current = Wheel_Speed_Limit_Factor * (motor_wheel[i]->Target_Wheel_Omega + motor_wheel[i]->motor->measure.speed_rads * RAD_2_DEGREE) + feedforward_force * RADIUS_WHEEL / 1000.0f * TORQUE_CURRENT_COEF_LK7015;
         }
 
-        // 再次限制总输出电流，防止PID反馈导致打滑
-        if (final_current > max_current) final_current = max_current;
-        if (final_current < -max_current) final_current = -max_current;
 
         motor_wheel[i]->Target_Wheel_Current = final_current;
     }
@@ -502,15 +499,16 @@ static void LimitChassisOutput()
     {
         Power_Limit_Max = referee_data->GameRobotState.chassis_power_limit;
 
-        // 如果云台发来shift按下信号(1)，提升最大功率使用电容能量
-        if (chassis_cmd_recv.key_shift == 1) {
-            Power_Limit_Max += 100.0f; // 根据需要调整提升的功率值
+        // 如果云台发来shift按下信号(1)，并且电容能量大于20%（防止没电时超功率被罚），提升最大功率使用电容能量
+        if (chassis_cmd_recv.key_shift == 1 && cap->measure.capEnergy > 20.0f) {
+            Power_Limit_Max += 100.0f; // 提升功率上限允许底盘狂飙
+            cap->cap_msg_tx.enableDCDC = 1; // 确保放电开启
         } else {
-            // shift为0时，最大功率略低于裁判系统允许最大功率
-            Power_Limit_Max -= 5.0f; // 略低于裁判系统允许功率，留出安全余量
+            // shift为0，或者电容没电时，最大功率略低于裁判系统允许最大功率，留出安全余量
+            Power_Limit_Max -= 5.0f;
         }
 
-        cap->cap_msg_tx.refereePowerLimit=Power_Limit_Max;
+        cap->cap_msg_tx.refereePowerLimit=referee_data->GameRobotState.chassis_power_limit; // 发送给电容的应是原始的裁判系统限制，让电容板处理控制
         cap->cap_msg_tx.refereeEnergyBuffer=referee_data->PowerHeatData.buffer_energy;
     }
     else
@@ -776,16 +774,22 @@ void ChassisTask()
         break;
     case CHASSIS_FOLLOW_GIMBAL_YAW: // 跟随云台,不单独设置pid,以误差角度平方为速度输出
         // 目标为 180°，将误差归一化到 [-180°, 180°]，实现就近转向
-        // cap->cap_msg_tx.clearError =1;
-        // cap->cap_msg_tx.enableDCDC=1;
         float err_deg = offset_angle - 180.0f;
         while (err_deg > 180.0f)  err_deg -= 360.0f;
         while (err_deg < -180.0f) err_deg += 360.0f;
-        if(fabs(err_deg)<=1.0f)chassis_feedback_data.follow_complete_flag=1;
-        else chassis_feedback_data.follow_complete_flag=0;
-        float err_rad = err_deg * DEGREE_2_RAD;
-        const float k = 7.0f;
-        chassis_wz_ref = -k * err_rad;  // 保持原符号约定
+        if(fabs(err_deg)<=1.0f)
+        {
+            chassis_feedback_data.follow_complete_flag=1;
+            err_deg=0.0f;
+            chassis_wz_ref = 0.0f;
+        }
+        else
+        {
+            chassis_feedback_data.follow_complete_flag=0;
+            float err_rad = err_deg * DEGREE_2_RAD;
+            const float k = 7.0f;
+            chassis_wz_ref = -k * err_rad;  // 保持原符号约定
+        }
 
         // 速度限幅
         if (chassis_wz_ref >  3*PI) chassis_wz_ref =  3*PI;
@@ -885,21 +889,26 @@ void ChassisTask()
         ref=chassis_cmd_recv.vx;
         // 根据裁判系统的反馈数据和电容数据对输出限幅并设定闭环参考值
         LimitChassisOutput();
-        // // 获取裁判系统数据   建议将裁判系统与底盘分离，所以此处数据应使用消息中心发送
-        // chassis_feedback_data.enemy_color = referee_data->GameRobotState.robot_id > 7 ? 1 : 0;
-        // // 当前只做了17mm热量的数据获取,后续根据robot_def中的宏切换双枪管和英雄42mm的情况
     }
-    // chassis_feedback_data.offset_angle = offset_angle;
     chassis_feedback_data.chassis_level=referee_data->GameRobotState.robot_level;
     // // 我方颜色id小于7是红色,大于7是蓝色,注意这里发送的是对方的颜色, 0:blue , 1:red
     chassis_feedback_data.robot_color=referee_data->GameRobotState.robot_id > 7 ? 1 : 0;
     chassis_feedback_data.shooter_17mm_1_barrel_heat = referee_data->PowerHeatData.shooter_17mm_1_barrel_heat;
+    chassis_feedback_data.initial_speed= (uint8_t)10*referee_data->ShootData.initial_speed;
     uint32_t task_elapsed_us = (uint32_t)(DWT_GetTimeline_us() - task_start_us);
     chassis_task_elapsed_us = task_elapsed_us;
     if (task_elapsed_us > chassis_task_elapsed_us_max)
     {
         chassis_task_elapsed_us_max = task_elapsed_us;
     }
+
+    // 默认清除可能存在的异常报错，并且确保只要系统工作DCDC就有权限介入（受上面逻辑的精细控制）
+    cap->cap_msg_tx.clearError = 1;
+    if (chassis_cmd_recv.key_shift == 0) {
+        cap->cap_msg_tx.enableDCDC = 1; // 如果不在shift状态，平时也允许DCDC帮忙稳压，放开限制
+    }
+
+    SuperCapSend(cap);
     // 推送反馈消息
 #ifdef ONE_BOARD
     PubPushMessage(chassis_pub, (void *)&chassis_feedback_data);
