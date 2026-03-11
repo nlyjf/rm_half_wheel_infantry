@@ -33,7 +33,7 @@ static attitude_t *Chassis_IMU_data;
 static Publisher_t *chassis_pub;                    // 用于发布底盘的数据
 static Subscriber_t *chassis_sub;                   // 用于订阅底盘的控制命令
 #endif                                              // !ONE_BOARD
-static power_level_e Power_Limit_Max=100.0f;//POWER_LEVEL_1
+static power_level_e Power_Limit_Max=POWER_LEVEL_1;//POWER_LEVEL_1
 // 舵向电机功率
 static float Now_Steer_Motor_Power = 0.0f;
 // 轮向电机功率
@@ -74,7 +74,6 @@ static uint32_t chassis_task_elapsed_us = 0;
 static uint32_t chassis_task_elapsed_us_max = 0;
 // 计算最大静摩擦力 F_max = mu * m  / 2(暂时不乘g)
 const static float max_static_friction = COEF_FRICTION * ROBOT_MASS / 2.0f;
-const static float max_current = max_static_friction * GRAVITY_ACCEL * RADIUS_WHEEL / 1000.0f * TORQUE_CURRENT_COEF_LK7015; // 将最大静摩擦力转换为电流限制
 
 static float dt = 0;
 
@@ -123,7 +122,7 @@ void ChassisInit()
         .MaxOut = 10000,
     };
     PID_Init_Config_s chassis_vz_pid_config = {
-        .Kp = 10, // 0.5
+        .Kp = 8, // 0.5
         .Ki = 0.5,   // 0.1
         .Kd = 0,
         .IntegralLimit = 3*PI,
@@ -386,11 +385,6 @@ static void Kinematics_Dynamics_Inverse_Calculate()
     float32_t Gravity_Proj_Normal_X=Slope_Direction_X*proj_scale;
     float32_t Gravity_Proj_Normal_Y=Slope_Direction_Y*proj_scale;
     float32_t Gravity_Proj_Normal_Z=Slope_Direction_Z*proj_scale;
-    // //重力垂直于斜坡法向量的分量 (即沿斜坡面向下的下滑分量)
-    // //公式: 沿面分量 = 总重力矢量 - 法向投影分量
-    // float32_t Gravity_Proj_Plane_X = 0.0f - Gravity_Proj_Normal_X;
-    // float32_t Gravity_Proj_Plane_Y = 0.0f - Gravity_Proj_Normal_Y;
-    // float32_t Gravity_Proj_Plane_Z = -GRAVITY_ACCEL - Gravity_Proj_Normal_Z;（似乎用不上了）
     //@todo 以下代码基于轮子不打滑的前提，故后续需要添加打滑约束
     for(int i = 0; i < 2; i++)
     {
@@ -403,15 +397,8 @@ static void Kinematics_Dynamics_Inverse_Calculate()
         // 假设总质量 M，单轮分配到的力需要抵消重力分量
         
         // 2. 直接计算出抵消重力所需的底盘前馈补偿力 (单位可以自己换算为电流)
-        float32_t gravity_comp_x = 28 * GRAVITY_ACCEL * ratio_x;
-
-        // 增加死区，防止在横着停在坡上时，微小的pitch误差产生错误的Y向滑动推力
-        float safe_ratio_y = ratio_y;
-        if(fabs(safe_ratio_y) <= 0.0f) { 
-            safe_ratio_y = 0.0f;
-        }
-
-        float32_t gravity_comp_y = 28 * GRAVITY_ACCEL * safe_ratio_y;
+        float32_t gravity_comp_x = 27 * GRAVITY_ACCEL * ratio_x;
+        float32_t gravity_comp_y = 27 * GRAVITY_ACCEL * ratio_y;
         force_x += gravity_comp_x;
         force_y_total += gravity_comp_y;
 
@@ -513,6 +500,8 @@ static void LimitChassisOutput()
     else
     {
         Power_Limit_Max = 200.0f;
+        cap->cap_msg_tx.refereePowerLimit = 200; // 发送给电容的应是原始的裁判系统限制，让电容板处理控制
+        cap->cap_msg_tx.refereeEnergyBuffer = 60;
     }
     Chassis_Power_Limit();
     // 完成功率限制，单位转换后进行电机参考输入设定
@@ -814,7 +803,7 @@ void ChassisTask()
         break;
     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规则的变速策略
         // int get_wz =get();
-        chassis_wz_ref = 2.0f*PI;
+        chassis_wz_ref = 1.0f*PI;
         ui_data.chassis_mode = CHASSIS_ROTATE;
         break;
     default:
