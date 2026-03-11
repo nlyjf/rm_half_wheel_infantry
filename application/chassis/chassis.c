@@ -136,7 +136,7 @@ void ChassisInit()
         .can_init_config.can_handle = &hcan2,
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 100, 
+                .Kp = 80, 
                 .Ki = 0.0, // 0
                 .Kd = 0,
                 .IntegralLimit = 6000,
@@ -403,17 +403,17 @@ static void Kinematics_Dynamics_Inverse_Calculate()
         // 假设总质量 M，单轮分配到的力需要抵消重力分量
         
         // 2. 直接计算出抵消重力所需的底盘前馈补偿力 (单位可以自己换算为电流)
-        // float32_t gravity_comp_x = 19 * GRAVITY_ACCEL * ratio_x;
+        float32_t gravity_comp_x = 28 * GRAVITY_ACCEL * ratio_x;
 
-        // // 增加死区，防止在横着停在坡上时，微小的pitch误差产生错误的Y向滑动推力
-        // float safe_ratio_y = ratio_y;
-        // if(fabs(safe_ratio_y) <= 0.08f) { // 约4.5度以内的俯仰角不作Y轴重力补偿
-        //     safe_ratio_y = 0.0f;
-        // }
+        // 增加死区，防止在横着停在坡上时，微小的pitch误差产生错误的Y向滑动推力
+        float safe_ratio_y = ratio_y;
+        if(fabs(safe_ratio_y) <= 0.0f) { 
+            safe_ratio_y = 0.0f;
+        }
 
-        // float32_t gravity_comp_y = 19 * GRAVITY_ACCEL * safe_ratio_y;
-        // force_x += gravity_comp_x;
-        // force_y_total += gravity_comp_y;
+        float32_t gravity_comp_y = 28 * GRAVITY_ACCEL * safe_ratio_y;
+        force_x += gravity_comp_x;
+        force_y_total += gravity_comp_y;
 
         // 计算合力模长 sqrt(Fx^2 + Fy_total^2)
         float force_magnitude;
@@ -507,7 +507,6 @@ static void LimitChassisOutput()
             // shift为0，或者电容没电时，最大功率略低于裁判系统允许最大功率，留出安全余量
             Power_Limit_Max -= 5.0f;
         }
-
         cap->cap_msg_tx.refereePowerLimit=referee_data->GameRobotState.chassis_power_limit; // 发送给电容的应是原始的裁判系统限制，让电容板处理控制
         cap->cap_msg_tx.refereeEnergyBuffer=referee_data->PowerHeatData.buffer_energy;
     }
@@ -622,6 +621,8 @@ static void Chassis_Power_Limit()
  *        对于双板的情况,考虑增加来自底盘板IMU的数据
  *
  */
+static float pitch;
+static float roll;
 static void EstimateSpeed()
 {
     //清零速度变量，开始正解
@@ -660,10 +661,23 @@ static void EstimateSpeed()
         chassis_velocity.Now_chassis_wz -=Chassis_IMU_data->Gyro[2]/2;
         // chassis_velocity.Now_chassis_wz +=tmp_velocity*arm_sin_f32(tmp_angle)/2*arm_cos_f32(Wheel_Azimuth[i])/Wheel_To_Core_Distance[i];//由电机反馈得到的底盘数据
     }
-    float pitch=Chassis_IMU_data->Pitch*DEGREE_2_RAD;
-    if(pitch<=0)pitch+=PI;
-    else pitch-=PI;
-    float roll=Chassis_IMU_data->Roll*DEGREE_2_RAD;
+    float raw_pitch = Chassis_IMU_data->Pitch * DEGREE_2_RAD;
+    if(raw_pitch <= 0) raw_pitch += PI;
+    else raw_pitch -= PI;
+    float raw_roll = Chassis_IMU_data->Roll * DEGREE_2_RAD;
+
+    // IMU 向左前转 45 度即可与底盘坐标系重合。
+    // 这意味着当前 IMU 坐标系相对于底盘坐标系偏右 45 度 (-45度或 -PI/4)。
+    // 需要将原始的 pitch 和 roll 绕 Z 轴旋转 +45 度 (PI/4) 来对齐底盘。
+    // 旋转矩阵: [cos(45) -sin(45); sin(45) cos(45)]
+    float cos_45 = 0.70710678f; // cos(PI/4)
+    float sin_45 = 0.70710678f; // sin(PI/4)
+
+    // 注意：Pitch对应Y轴旋转，Roll对应X轴旋转。
+    // 坐标系旋转时，相当于把(Roll, Pitch)看作一个(X, Y)向量进行旋转。
+    roll  = raw_roll * cos_45 - raw_pitch * sin_45;
+    pitch = raw_roll * sin_45 + raw_pitch * cos_45;
+
     if(isnan(pitch)||isnan(roll))
     {
         Angle_Pitch=0.0f;
