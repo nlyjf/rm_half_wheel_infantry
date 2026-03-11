@@ -113,7 +113,7 @@ void RobotCMDInit()
 
     // usart1为4pin接口，usart6为3pin接口
     rc_data = RemoteControlInit(&huart3);      // 修改为对应串口,注意如果是自研板dbus协议串口需选用添加了反相器的那个 100000bps
-    vision_recv_data = VisionInit(&huart6);    // 视觉通信串口  115200bps
+    vision_recv_data = VisionInit(NULL);       // 视觉通信串口  因为是虚拟串口故传入NULL,波特率在视觉模块内部设置
     imageRoad_rc = ImageRoadTaskInit(&huart1); // 图传链路初始化 921600bps
     // referee_data = UITaskInit(&huart6,&ui_data); // 裁判系统初始化,会同时初始化UI
 
@@ -947,6 +947,7 @@ void RobotCMDTask()
     // 机器人等级和发射机构当前热量数据
     shoot_cmd_send.robot_level = chassis_fetch_data.robot_level;
     shoot_cmd_send.rest_heat = (uint8_t)chassis_fetch_data.shooter_17mm_1_barrel_heat;
+    shoot_cmd_send.actual_bullet_speed = chassis_fetch_data.initial_speed / 10.0f; // 速度单位转换为m/s,系数待调整
     // 设置视觉发送数据,还需增加加速度和角速度数据
     VisionSetFlag(chassis_fetch_data.robot_color, 210u,
                   chassis_fetch_data.real_vx, chassis_fetch_data.real_vy);

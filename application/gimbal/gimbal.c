@@ -37,6 +37,8 @@ static float pitch_ref,pitch_measure,pitch_pout,pitch_dout,pitch_out;
 
 static float sine_value;
 static float now_ms;
+
+static uint8_t hole_passing_ready = 0;//过洞模式完成标志
 void GimbalInit()
 {   
     gimba_IMU_data = INS_Init();                  // IMU先初始化,获取姿态数据指针赋给yaw电机的其他数据来源
@@ -77,7 +79,7 @@ void GimbalInit()
                 .Kd = 0, //0.00001
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 5.5,
-                .MaxOut = 5.5,
+                .MaxOut = 3,//5.5  降低yaw速度环输出上限,为了防止yaw老是堵转过流
             },
             .other_angle_feedback_ptr = &gimba_IMU_data->YawTotalAngle,//c板yaw逆时针为正//&gimbal_cmd_recv.yaw_total_angle
             // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
@@ -258,19 +260,39 @@ void GimbalTask()
             {
                 gimbal_cmd_recv.pitch_down = pitch_down_motor->measure.position;
                 gimbal_cmd_recv.pitch_up = pitch_up_motor->measure.position;
+                DMMotorSetRef(pitch_down_motor, gimbal_cmd_recv.pitch_down);
+                DMMotorSetRef(pitch_up_motor, gimbal_cmd_recv.pitch_up);
             }
             else
             {
+                // // 过洞模式下，pitch失能，底盘跟随云台yaw转动
+                // gimbal_cmd_recv.pitch_down = 20.0f;
+                // DWT_Delay(0.1f);//避免磕到枪管
+                // gimbal_cmd_recv.pitch_up = 20.0f;
+                // DMMotorStop(pitch_down_motor);
+                // DMMotorStop(pitch_up_motor);
+                
+                if(fabs(pitch_down_motor->measure.position-20.0f) < 1.0f)
+                {
+                    hole_passing_ready = 1;//过洞准备就绪
+                }
+    
                 // 过洞模式下，pitch失能，底盘跟随云台yaw转动
-                gimbal_cmd_recv.pitch_down = 20.0f;
-                DWT_Delay(0.1f);//避免磕到枪管
-                gimbal_cmd_recv.pitch_up = 20.0f;
-                DMMotorStop(pitch_down_motor);
-                DMMotorStop(pitch_up_motor);
+                if(!hole_passing_ready)//过洞未完成
+                {
+                    DMMotorSetRef(pitch_down_motor, 20.0f);
+                    DMMotorSetRef(pitch_up_motor, pitch_down_motor->measure.position);
+                }
+                else//过洞完成
+                {
+                    DMMotorStop(pitch_down_motor);
+                    DMMotorStop(pitch_up_motor);
+                }
             }
         }
         else
         {
+            hole_passing_ready = 0;//非过洞模式,重置过洞准备标志
             DMMotorEnable(pitch_down_motor);
             DMMotorEnable(pitch_up_motor);
             DMMotorSetRef(pitch_down_motor, gimbal_cmd_recv.pitch_down);
@@ -328,6 +350,7 @@ void GimbalTask()
        &&pitch_up_motor->motor_daemon->temp_count == 0)
     {
         gimbal_feedback_data.gimbal_state = GIMBAL_DEAD;
+        hole_passing_ready = 0;     //重置过洞完成标志
     }
     else
     {

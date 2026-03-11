@@ -109,4 +109,9 @@ void ShootInit();
  */
 void ShootTask();
 
+/**
+ * @brief 通过USART6发送摩擦轮速度环PID调试数据
+ */
+void DebugToUart6(void);
+
 #endif // SHOOT_H

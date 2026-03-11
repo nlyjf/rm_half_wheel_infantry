@@ -11,6 +11,7 @@
 #include "motor_task.h"
 #include "referee_task.h"
 #include "master_process.h"
+#include "shoot.h"
 #include "daemon.h"
 #include "HT04.h"
 #include "rs_motor.h"
@@ -137,6 +138,7 @@ __attribute__((noreturn)) void StartUITASK(void const *argument)
     {
         // 每给裁判系统发送一包数据会挂起一次,详见UITask函数的refereeSend()
         UITask();
+        DebugToUart6(); // 串口发送调试数据
         osDelay(1); // 即使没有任何UI需要刷新,也挂起一次,防止卡在UITask中无法切换
     }
 }

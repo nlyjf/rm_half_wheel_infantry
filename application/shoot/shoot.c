@@ -7,6 +7,12 @@
 #include "general_def.h"
 #include "rm_referee.h"
 #include "referee_task.h"
+#include "usart.h"
+#include "stm32f4xx_hal.h"
+#include "bsp_usart.h"
+
+#include <string.h>
+#include <stdlib.h>
 /* 对于双发射机构的机器人,将下面的数据封装成结构体即可,生成两份shoot应用实例 */
 static DJIMotorInstance *friction; // 摩擦轮电机
 static DJIMotorInstance *loader; // 拨盘电机
@@ -26,6 +32,62 @@ float i= 0.0;
 float j= 0;
 
 static float f_measure,f_ref,f_pout,f_iout,f_dout,f_out;
+
+static USARTInstance *vofa_usart_instance;
+static void VofaRxCallback(void)
+{
+    // 获取VOFA下发的字符串 (例如 "P0.5" 或 "I0.02")
+    char *str = (char *)vofa_usart_instance->recv_buff;
+    float val = 0.0f;
+    
+    // 假设用大写 P, I, D 调节电流环 PID 
+    // 假设用小写 p, i, d 调节速度环 PID
+    // 根据具体需求也可以随意改
+    if (str[0] == 'P') {
+        val = atof(&str[1]);
+        friction->motor_controller.current_PID.Kp = val;
+    } else if (str[0] == 'I') {
+        val = atof(&str[1]);
+        friction->motor_controller.current_PID.Ki = val;
+    } else if (str[0] == 'D') {
+        val = atof(&str[1]);
+        friction->motor_controller.current_PID.Kd = val;
+    } else if (str[0] == 'p') {
+        val = atof(&str[1]);
+        friction->motor_controller.speed_PID.Kp = val;
+    } else if (str[0] == 'i') {
+        val = atof(&str[1]);
+        friction->motor_controller.speed_PID.Ki = val;
+    } else if (str[0] == 'd') {
+        val = atof(&str[1]);
+        friction->motor_controller.speed_PID.Kd = val;
+    }
+}
+
+void DebugToUart6(void)
+{
+    // VOFA+ JustFloat 协议的固定帧尾 (4字节)
+    static const uint8_t tail[4] = {0x00, 0x00, 0x80, 0x7F}; 
+    // 6个float (24字节) + 4字节帧尾 = 28字节
+    static uint8_t tx_buf[6 * sizeof(float) + sizeof(tail)];
+
+    // 上一帧还在发送则跳过本次,避免阻塞任务
+    if (huart6.gState != HAL_UART_STATE_READY)
+        return;
+
+    // 前面按顺序存放小端的float数据 (共 24 Bytes)
+    memcpy(&tx_buf[0], &f_measure, sizeof(float));
+    memcpy(&tx_buf[4], &f_ref, sizeof(float));
+    memcpy(&tx_buf[8], &f_pout, sizeof(float));
+    memcpy(&tx_buf[12], &f_iout, sizeof(float));
+    memcpy(&tx_buf[16], &f_dout, sizeof(float));
+    memcpy(&tx_buf[20], &f_out, sizeof(float));
+
+    // 追加4字节的帧尾
+    memcpy(&tx_buf[24], tail, sizeof(tail));
+
+    HAL_UART_Transmit_IT(&huart6, tx_buf, sizeof(tx_buf));
+}
 
 
 /* ----------------------------- 热量控制实现 ----------------------------- */
@@ -297,6 +359,14 @@ void ShootInit()
     loader = DJIMotorInit(&loader_config);
     //referee_data = UITaskInit(&huart6,&ui_data);
 
+    // 注册 VOFA+ 串口接收回调 (利用 USART6 接收 VOFA 下发的命令)
+    USART_Init_Config_s vofa_conf = {
+        .module_callback = VofaRxCallback,
+        .recv_buff_size = 64, 
+        .usart_handle = &huart6
+    };
+    vofa_usart_instance = USARTRegister(&vofa_conf);
+
     shoot_pub = PubRegister("shoot_feed", sizeof(Shoot_Upload_Data_s));
     shoot_sub = SubRegister("shoot_cmd", sizeof(Shoot_Ctrl_Cmd_s));
 }
@@ -398,12 +468,12 @@ void ShootTask()
     // 反馈数据,后续可能增加应用离线监测以及卡弹反馈
     PubPushMessage(shoot_pub, (void *)&shoot_feedback_data);
 
-    f_measure=friction->motor_controller.speed_PID.Measure;
-    f_ref=friction->motor_controller.speed_PID.Ref;
-    f_pout=friction->motor_controller.speed_PID.Pout;
-    f_iout=friction->motor_controller.speed_PID.Iout;
-    f_dout=friction->motor_controller.speed_PID.Dout;
-    f_out=friction->motor_controller.speed_PID.Output;
+    f_measure=friction->motor_controller.current_PID.Measure;
+    f_ref=friction->motor_controller.current_PID.Ref;
+    f_pout=friction->motor_controller.current_PID.Pout;
+    f_iout=friction->motor_controller.current_PID.Iout;
+    f_dout=friction->motor_controller.current_PID.Dout;
+    f_out=friction->motor_controller.current_PID.Output;
 
     ref=friction->motor_controller.speed_PID.Ref;
     measure=(float)friction->measure.speed_aps;
