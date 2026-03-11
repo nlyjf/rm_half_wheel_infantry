@@ -74,7 +74,7 @@ static uint32_t chassis_task_elapsed_us = 0;
 static uint32_t chassis_task_elapsed_us_max = 0;
 // 计算最大静摩擦力 F_max = mu * m  / 2(暂时不乘g)
 const static float max_static_friction = COEF_FRICTION * ROBOT_MASS / 2.0f;
-const static float max_current = max_static_friction * RADIUS_WHEEL / 1000.0f * TORQUE_CURRENT_COEF_LK7015; // 将最大静摩擦力转换为电流限制
+const static float max_current = max_static_friction * GRAVITY_ACCEL * RADIUS_WHEEL / 1000.0f * TORQUE_CURRENT_COEF_LK7015; // 将最大静摩擦力转换为电流限制
 
 static float dt = 0;
 
@@ -85,7 +85,7 @@ static const float rotate_transform_delay_s = 0.15f;
 static const float rotate_wz_lpf_alpha = 0.80f;       // 越大越平滑
 static const float rotate_comp_v_deadband = 0.05f;    // 平移死区(m/s),仅超出死区时启用旋转补偿
 static float rotate_wz_lpf = 0.0f;
-static const float find_zero_speed=-3500.0f;
+static const float find_zero_speed=-4000.0f;
 static const float light_gate_error[2][2] = {
     {-41.8f, -41.8f}, // 左轮的两种误差 [left]
     {-73.1f, -73.1f}  // 右轮的两种误差 [right]
@@ -123,8 +123,8 @@ void ChassisInit()
         .MaxOut = 5000,
     };
     PID_Init_Config_s chassis_vz_pid_config = {
-        .Kp = 12, // 0.5
-        .Ki = 0,   // 0.1
+        .Kp = 10, // 0.5
+        .Ki = 0.5,   // 0.1
         .Kd = 0,
         .IntegralLimit = 3*PI,
         .MaxOut = 5000*PI,
@@ -136,7 +136,7 @@ void ChassisInit()
         .can_init_config.can_handle = &hcan2,
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 60, 
+                .Kp = 100, 
                 .Ki = 0.0, // 0
                 .Kd = 0,
                 .IntegralLimit = 6000,
@@ -362,7 +362,7 @@ static void Kinematics_Inverse_Calculate()
     Steer_Motor_Kinematics_Nearest_Transposition();
 }
 
-
+float32_t g_normal_mag;
 static void Kinematics_Dynamics_Inverse_Calculate()
 {
     float tmp_force[2];
@@ -403,17 +403,17 @@ static void Kinematics_Dynamics_Inverse_Calculate()
         // 假设总质量 M，单轮分配到的力需要抵消重力分量
         
         // 2. 直接计算出抵消重力所需的底盘前馈补偿力 (单位可以自己换算为电流)
-        float32_t gravity_comp_x = 19 * GRAVITY_ACCEL * ratio_x;
+        // float32_t gravity_comp_x = 19 * GRAVITY_ACCEL * ratio_x;
 
-        // 增加死区，防止在横着停在坡上时，微小的pitch误差产生错误的Y向滑动推力
-        float safe_ratio_y = ratio_y;
-        if(fabs(safe_ratio_y) <= 0.08f) { // 约4.5度以内的俯仰角不作Y轴重力补偿
-            safe_ratio_y = 0.0f;
-        }
+        // // 增加死区，防止在横着停在坡上时，微小的pitch误差产生错误的Y向滑动推力
+        // float safe_ratio_y = ratio_y;
+        // if(fabs(safe_ratio_y) <= 0.08f) { // 约4.5度以内的俯仰角不作Y轴重力补偿
+        //     safe_ratio_y = 0.0f;
+        // }
 
-        float32_t gravity_comp_y = 19 * GRAVITY_ACCEL * safe_ratio_y;
-        force_x += gravity_comp_x;
-        force_y_total += gravity_comp_y;
+        // float32_t gravity_comp_y = 19 * GRAVITY_ACCEL * safe_ratio_y;
+        // force_x += gravity_comp_x;
+        // force_y_total += gravity_comp_y;
 
         // 计算合力模长 sqrt(Fx^2 + Fy_total^2)
         float force_magnitude;
@@ -424,7 +424,6 @@ static void Kinematics_Dynamics_Inverse_Calculate()
     // 检查并限制摩擦力
     float scale_factor = 1.0f;
     // 考虑车体姿态，即上坡时法向支持力降低导致最大静摩擦力降低
-    float32_t g_normal_mag;
     arm_sqrt_f32(Gravity_Proj_Normal_X * Gravity_Proj_Normal_X + 
                  Gravity_Proj_Normal_Y * Gravity_Proj_Normal_Y + 
                  Gravity_Proj_Normal_Z * Gravity_Proj_Normal_Z, 
