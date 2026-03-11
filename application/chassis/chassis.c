@@ -895,6 +895,16 @@ void ChassisTask()
     chassis_feedback_data.robot_color=referee_data->GameRobotState.robot_id > 7 ? 1 : 0;
     chassis_feedback_data.shooter_17mm_1_barrel_heat = referee_data->PowerHeatData.shooter_17mm_1_barrel_heat;
     chassis_feedback_data.initial_speed= (uint8_t)10*referee_data->ShootData.initial_speed;
+
+    // 计算并回传云台参考系下的速度
+    // offset_angle 是云台相对于底盘的夹角（度），底盘系速度变换到云台系需要反向旋转坐标系
+    float sin_theta_back = arm_sin_f32(-offset_angle * DEGREE_2_RAD);
+    float cos_theta_back = arm_cos_f32(-offset_angle * DEGREE_2_RAD);
+    // 这里将速度单位从 m/s 转换为期望的数据缩放，假设这里乘以10变为整数
+    chassis_feedback_data.real_vx = (int8_t)((chassis_velocity.Now_chassis_vx * cos_theta_back + chassis_velocity.Now_chassis_vy * sin_theta_back) * 10.0f); // 根据你的范围选择缩放
+    chassis_feedback_data.real_vy = (int8_t)((-chassis_velocity.Now_chassis_vx * sin_theta_back + chassis_velocity.Now_chassis_vy * cos_theta_back) * 10.0f);
+
+
     uint32_t task_elapsed_us = (uint32_t)(DWT_GetTimeline_us() - task_start_us);
     chassis_task_elapsed_us = task_elapsed_us;
     if (task_elapsed_us > chassis_task_elapsed_us_max)
@@ -907,7 +917,8 @@ void ChassisTask()
     if (chassis_cmd_recv.key_shift == 0) {
         cap->cap_msg_tx.enableDCDC = 1; // 如果不在shift状态，平时也允许DCDC帮忙稳压，放开限制
     }
-
+    //告诉电容板底盘这边发来的反馈消息是新的格式了，电容板要按照新的格式解析
+    cap->cap_msg_tx.useNewFeedbackMessage=1;
     SuperCapSend(cap);
     // 推送反馈消息
 #ifdef ONE_BOARD
