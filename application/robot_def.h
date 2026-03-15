@@ -43,8 +43,8 @@
 #define GRAVITY_ACCEL 9.8f                   // 重力加速度(m/s^2)
 #define COEF_FRICTION 0.5f                    // 轮子和地胶的摩擦系数
 #define ROBOT_INERTIA_Z 457952.923f          // 机器人绕z轴转动惯量（kg*mm2）
-#define WHEEL_BASE  376.5857439f              // 纵向轴距(前进后退方向)
-#define TRACK_WIDTH 376.5857439f             // 横向轮距(左右平移方向)
+#define WHEEL_BASE  404.47f              // 纵向轴距(前进后退方向)
+#define TRACK_WIDTH 404.47f             // 横向轮距(左右平移方向)
 #define CENTER_GIMBAL_OFFSET_X 0    // 云台旋转中心距底盘几何中心的距离,前后方向,云台位于正中心时默认设为0
 #define CENTER_GIMBAL_OFFSET_Y 0    // 云台旋转中心距底盘几何中心的距离,左右方向,云台位于正中心时默认设为0
 #define RADIUS_WHEEL 105             // 轮子半径
@@ -204,9 +204,6 @@ typedef struct
 #if defined(CHASSIS_BOARD) || defined(GIMBAL_BOARD) // 非单板的时候底盘还将imu数据回传(若有必要)
     // attitude_t chassis_imu_data;
 #endif
-    // 后续增加底盘的真实速度
-
-    // float real_wz;
     uint8_t chassis_level:4;
     uint8_t robot_color:1;
     uint8_t follow_complete_flag:1;

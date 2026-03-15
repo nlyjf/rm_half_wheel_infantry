@@ -88,6 +88,7 @@ typedef struct
 	lid_mode_e lid_last_mode;
 	Chassis_Power_Data_s Chassis_last_Power_Data;
 	vision_mode_e vision_last_mode;
+	uint8_t cap_energy;
 } Referee_Interactive_info_t;
 
 #pragma pack()

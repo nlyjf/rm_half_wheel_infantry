@@ -19,5 +19,6 @@
     },
     "cortex-debug.variableUseNaturalFormat": true,
     "makefile.makefilePath": "C:\\Users\\44300\\Desktop\\rm2026\\half-wheel-infantry",
+    "python-envs.defaultEnvManager": "ms-python.python:system",
     
 }
