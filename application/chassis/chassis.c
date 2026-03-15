@@ -84,14 +84,8 @@ static Power_Sampling_Instance *power_sampling;
 const static float max_static_friction = COEF_FRICTION * ROBOT_MASS / 2.0f;
 
 static float dt = 0;
-//用中文写git提交信息：
 /* 用于自旋变速策略的时间变量 */
 static float t=0.3;
-// 小陀螺平移坐标变换补偿参数
-static const float rotate_transform_delay_s = 0.15f;
-static const float rotate_wz_lpf_alpha = 0.80f;       // 越大越平滑
-static const float rotate_comp_v_deadband = 0.05f;    // 平移死区(m/s),仅超出死区时启用旋转补偿
-static float rotate_wz_lpf = 0.0f;
 static const float find_zero_speed=-4000.0f;
 static const float light_gate_error[2][2] = {
     {-41.8f, -41.8f}, // 左轮的两种误差 [left]
@@ -703,6 +697,26 @@ static void AutoSetPid()
         PowerLimitDJIMotorStop(motor_steer[right]->motor);
     }
 }
+/** 
+ * @brief 底盘电机使能函数,在寻零完成后调用,如果不使用寻零则在初始化后直接调用,确保电机进入可控状态
+ */
+static void ChassisEnable()
+{
+    PowerLimitLKMotorEnable(motor_wheel[left]->motor);
+    PowerLimitLKMotorEnable(motor_wheel[right]->motor);
+    PowerLimitDJIMotorEnable(motor_steer[left]->motor);
+    PowerLimitDJIMotorEnable(motor_steer[right]->motor);
+}
+/** 
+ * @brief 底盘电机禁用函数
+ */
+static void ChassisStop()
+{
+    PowerLimitLKMotorStop(motor_wheel[left]->motor);
+    PowerLimitLKMotorStop(motor_wheel[right]->motor);
+    PowerLimitDJIMotorStop(motor_steer[left]->motor);
+    PowerLimitDJIMotorStop(motor_steer[right]->motor);
+}
 /**
  * @brief 根据每个轮子的速度反馈,计算底盘的实际运动速度,逆运动解算
  *        对于双板的情况,考虑增加来自底盘板IMU的数据
@@ -793,7 +807,11 @@ static void EstimateSpeed()
         Now_Steer_Motor_Power += motor_steer[i]->Now_Power;
         Now_Wheel_Motor_Power += motor_wheel[i]->Now_Power;
     }
+    chassis_velocity.Taget_chassis_fx=PIDCalculate(&chassis_pid_x,chassis_velocity.Now_chassis_vx, chassis_vx_ref);
+    chassis_velocity.Taget_chassis_fy=PIDCalculate(&chassis_pid_y,chassis_velocity.Now_chassis_vy, chassis_vy_ref);
+    chassis_velocity.Taget_chassis_torque=PIDCalculate(&chassis_pid_wz,chassis_velocity.Now_chassis_wz, chassis_wz_ref);
 }
+
 static void CalcOffsetAngle()
 {
     // 别名angle提高可读性,不然太长了不好看,虽然基本不会动这个函数
@@ -841,18 +859,12 @@ void ChassisTask()
     if (chassis_cmd_recv.chassis_mode == CHASSIS_ZERO_FORCE)//失能且电机找到零点
     {
         // 如果出现重要模块离线或遥控器设置为急停,让电机停止
-        PowerLimitLKMotorStop(motor_wheel[left] -> motor);
-        PowerLimitLKMotorStop(motor_wheel[right] ->motor);
-        PowerLimitDJIMotorStop(motor_steer[left] ->motor);
-        PowerLimitDJIMotorStop(motor_steer[right]->motor);
+        ChassisStop();
         // ui_data.chassis_mode = CHASSIS_ZERO_FORCE;
     }
     else
     { // 正常工作
-        PowerLimitLKMotorEnable(motor_wheel[left] -> motor);
-        PowerLimitLKMotorEnable(motor_wheel[right]-> motor);
-        PowerLimitDJIMotorEnable(motor_steer[left]-> motor);
-        PowerLimitDJIMotorEnable(motor_steer[right]->motor);
+        ChassisEnable();
     }
     if( motor_steer[left]->find_zero_flag==false || motor_steer[right]->find_zero_flag==false)//
     {
@@ -871,7 +883,7 @@ void ChassisTask()
         break;
     case CHASSIS_NO_FOLLOW: // 底盘不旋转,但维持全向机动,一般用于调整云台姿态
          chassis_wz_ref= 0;
-        // ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
+        ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
         break;
     case CHASSIS_FOLLOW_GIMBAL_YAW: // 跟随云台,不单独设置pid,以误差角度平方为速度输出
         // 目标为 180°，将误差归一化到 [-180°, 180°]，实现就近转向
@@ -896,8 +908,7 @@ void ChassisTask()
         if (chassis_wz_ref >  3*PI) chassis_wz_ref =  3*PI;
         if (chassis_wz_ref < -3*PI) chassis_wz_ref = -3*PI;
 
-        // ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
-        // wz=0;
+        ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
         break;
     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规则的变速策略
         // int get_wz =get();
@@ -911,8 +922,7 @@ void ChassisTask()
     // 根据云台和底盘的角度offset将控制量映射到底盘坐标系上
     // 底盘逆时针旋转为角度正方向;云台命令的方向以云台指向的方向为y,采用右手系(x指向正东时y在正北)
     
-    if(chassis_cmd_recv.chassis_mode==CHASSIS_FIND_ZERO) {}
-    else
+    if(chassis_cmd_recv.chassis_mode!=CHASSIS_FIND_ZERO)
     {
         if(motor_steer[left]->motor->daemon->temp_count==0||motor_steer[right]->motor->daemon->temp_count==0)
         {
@@ -941,15 +951,7 @@ void ChassisTask()
         Kinematics_Inverse_Calculate();
         //运动学正解
         EstimateSpeed();
-        //无正解参与
-        // chassis_velocity.Taget_chassis_vx=chassis_vx_ref;
-        // chassis_velocity.Taget_chassis_vy=chassis_vy_ref;
-        // chassis_velocity.Taget_chassis_wz=chassis_wz_ref;
-        //有正解参与
-        chassis_velocity.Taget_chassis_fx=PIDCalculate(&chassis_pid_x,chassis_velocity.Now_chassis_vx, chassis_vx_ref);
-        chassis_velocity.Taget_chassis_fy=PIDCalculate(&chassis_pid_y,chassis_velocity.Now_chassis_vy, chassis_vy_ref);
-        chassis_velocity.Taget_chassis_torque=PIDCalculate(&chassis_pid_wz,chassis_velocity.Now_chassis_wz, chassis_wz_ref);
-        //动力学正解
+        //动力学逆解
         Kinematics_Dynamics_Inverse_Calculate();
 
         /* ================= 自动调参测试逻辑开始 ================= */
