@@ -8,7 +8,10 @@
       "Bash(\"C:/Users/44300/AppData/Local/Programs/Python/Python312/python.exe\":*)",
       "Bash(\"C:\\\\Program Files\\\\Python311\\\\python.exe\":*)",
       "Bash(C:\\\\Users\\\\44300\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\python.exe:*)",
-      "Bash(C:/Users/44300/AppData/Local/Programs/Python/Python312/python.exe:*)"
+      "Bash(C:/Users/44300/AppData/Local/Programs/Python/Python312/python.exe:*)",
+      "Bash(pip install:*)",
+      "Bash(qpdf:*)",
+      "Bash(pdftotext:*)"
     ]
   }
 }

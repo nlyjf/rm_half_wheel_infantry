@@ -149,7 +149,7 @@ def main():
     target_name = sys.argv[1] if len(sys.argv) > 1 else "chassis_vz_pid_config"
 
     # 简单的网格搜索示例，你可以根据需要调整范围
-    kp_list = [4.5,5,5.5]
+    kp_list = [26.5,27,27.5]
     ki_list = [0.0]
     kd_list = [0.0]
     best_score = float('inf')
