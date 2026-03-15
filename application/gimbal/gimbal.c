@@ -252,9 +252,12 @@ void GimbalTask()
     // 停止
     case GIMBAL_ZERO_FORCE:
         RSMotorStop(yaw_motor);
-        DMMotorSetRef(pitch_down_motor, 25.0f);
-        DMMotorSetRef(pitch_up_motor, pitch_down_motor->measure.position);
-        if(fabs(pitch_down_motor->measure.position-25.0f) < 1.0f)
+        if(pitch_down_motor->measure.position >= 30.0f)
+        {
+            DMMotorSetRef(pitch_down_motor, 30.0f);
+            DMMotorSetRef(pitch_up_motor, pitch_down_motor->measure.position);
+        }
+        else if(pitch_down_motor->measure.position < 30.0f)
         {
             DMMotorStop(pitch_down_motor);
             DMMotorStop(pitch_up_motor);
@@ -279,7 +282,7 @@ void GimbalTask()
                 // DMMotorStop(pitch_down_motor);
                 // DMMotorStop(pitch_up_motor);
                 
-                if(fabs(pitch_down_motor->measure.position-20.0f) < 1.0f)
+                if(fabs(pitch_down_motor->measure.position-30.0f) < 1.0f)
                 {
                     hole_passing_ready = 1;//过洞准备就绪
                 }
@@ -287,7 +290,7 @@ void GimbalTask()
                 // 过洞模式下，pitch失能，底盘跟随云台yaw转动
                 if(!hole_passing_ready)//过洞未完成
                 {
-                    DMMotorSetRef(pitch_down_motor, 20.0f);
+                    DMMotorSetRef(pitch_down_motor, 30.0f);
                     DMMotorSetRef(pitch_up_motor, pitch_down_motor->measure.position);
                 }
                 else//过洞完成
