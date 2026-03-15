@@ -731,8 +731,6 @@ static void EstimateSpeed()
     chassis_velocity.Now_chassis_vx = 0;
     chassis_velocity.Now_chassis_vy = 0;
     chassis_velocity.Now_chassis_wz = 0;
-    // float velocity_y_single[2];
-    // float velocity_x_single[2];
     for(int i=0 ; i<2 ;i++)
     {
         float tmp_angle=0;
@@ -755,12 +753,7 @@ static void EstimateSpeed()
         }
         chassis_velocity.Now_chassis_vx += tmp_velocity * arm_cos_f32(tmp_angle) / 2;
         chassis_velocity.Now_chassis_vy += tmp_velocity * arm_sin_f32(tmp_angle) / 2;
-        // chassis_velocity.Now_chassis_wz -= tmp_velocity*arm_sin_f32(tmp_angle)/2*arm_cos_f32(Wheel_Azimuth[i])/Wheel_To_Core_Distance[i];
-        
-        // chassis_velocity.Now_chassis_vx +=tmp_velocity*arm_cos_f32(tmp_angle)/2;
-        // chassis_velocity.Now_chassis_vy +=tmp_velocity*arm_sin_f32(tmp_angle)/2;
         chassis_velocity.Now_chassis_wz -=Chassis_IMU_data->Gyro[2]/2;//采集两次取平均
-        // chassis_velocity.Now_chassis_wz +=tmp_velocity*arm_sin_f32(tmp_angle)/2*arm_cos_f32(Wheel_Azimuth[i])/Wheel_To_Core_Distance[i];//由电机反馈得到的底盘数据
     }
     float raw_pitch = Chassis_IMU_data->Pitch * DEGREE_2_RAD;
     if(raw_pitch <= 0) raw_pitch += PI;
