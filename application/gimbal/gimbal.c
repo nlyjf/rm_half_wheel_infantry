@@ -79,7 +79,7 @@ void GimbalInit()
                 .Kd = 0, //0.00001
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 5.5,
-                .MaxOut = 3,//5.5  降低yaw速度环输出上限,为了防止yaw老是堵转过流
+                .MaxOut = 2,//5.5 3 降低yaw速度环输出上限,为了防止yaw老是堵转过流
             },
             .other_angle_feedback_ptr = &gimba_IMU_data->YawTotalAngle,//c板yaw逆时针为正//&gimbal_cmd_recv.yaw_total_angle
             // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
@@ -105,9 +105,9 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 50,   //16      2.5
+                .Kp = 30,   //16      50
                 .Ki = 0,    //0       0
-                .Kd = 0.05,  //0.05   0.15
+                .Kd = 0.05,  //0.05   0.05
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 100,
                 .MaxOut = 300,
@@ -146,7 +146,7 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 50,    //5          50
+                .Kp = 30,    //5          50
                 .Ki = 0,    //10          0
                 .Kd = 0.05, //0.15 0.01   0.05
                 .DeadBand = 0.01,
@@ -211,6 +211,9 @@ void GimbalTask()
 
     if (gimbal_cmd_recv.reset_seq != last_reset_seq)  // 云台电机复位
     {
+        // 清除电机错误保护(尤其是灵足电机老是堵转保护)
+        RSMotorSetMode(RS_CMD_CLEAR_ERROR, yaw_motor);
+
         DMMotorSetMode(DM_CMD_RESET_MODE, pitch_down_motor);
         DWT_Delay(0.1);
         DMMotorSetMode(DM_CMD_RESET_MODE, pitch_up_motor);
@@ -223,6 +226,8 @@ void GimbalTask()
         DWT_Delay(0.1);
         RSMotorSetMode(RS_CMD_MOTOR_MODE, yaw_motor);
         DWT_Delay(0.1);
+        // DMMotorSetMode(DM_CMD_CLEAR_ERROR, pitch_down_motor);
+        // DMMotorSetMode(DM_CMD_CLEAR_ERROR, pitch_up_motor);
         last_reset_seq = gimbal_cmd_recv.reset_seq;
     }
 
@@ -238,7 +243,8 @@ void GimbalTask()
     {
         pitch_down_gravity_feedforward = 0.5f*cosf(pitch_down_motor->measure.position * DEGREE_2_RAD);//下pitch重力补偿前馈
     }
-    pitch_up_gravity_feedforward = 1.3f*cosf(vision_pitch * DEGREE_2_RAD); // 上pitch重力补偿前馈
+    //   原来的电机是 1.3f!!!
+    pitch_up_gravity_feedforward = 1.0f*cosf(vision_pitch * DEGREE_2_RAD); // 上pitch重力补偿前馈
 
     // 根据控制模式进行电机反馈切换和过渡,视觉模式在robot_cmd模块就已经设置好,gimbal只看yaw_ref和pitch_ref
     switch (gimbal_cmd_recv.gimbal_mode)
@@ -246,8 +252,13 @@ void GimbalTask()
     // 停止
     case GIMBAL_ZERO_FORCE:
         RSMotorStop(yaw_motor);
-        DMMotorStop(pitch_down_motor);
-        DMMotorStop(pitch_up_motor);
+        DMMotorSetRef(pitch_down_motor, 25.0f);
+        DMMotorSetRef(pitch_up_motor, pitch_down_motor->measure.position);
+        if(fabs(pitch_down_motor->measure.position-25.0f) < 1.0f)
+        {
+            DMMotorStop(pitch_down_motor);
+            DMMotorStop(pitch_up_motor);
+        }
         break;
     // 使用陀螺仪的反馈,底盘根据yaw电机的offset跟随云台或视觉模式采用
     case GIMBAL_GYRO_MODE: // 后续只保留此模式
@@ -258,10 +269,6 @@ void GimbalTask()
         {
             if(gimbal_cmd_recv.follow_complete_flag == 0) // 跟随未完成,保持当前pitch角度不变,等待跟随完成标志
             {
-                gimbal_cmd_recv.pitch_down = pitch_down_motor->measure.position;
-                gimbal_cmd_recv.pitch_up = pitch_up_motor->measure.position;
-                DMMotorSetRef(pitch_down_motor, gimbal_cmd_recv.pitch_down);
-                DMMotorSetRef(pitch_up_motor, gimbal_cmd_recv.pitch_up);
             }
             else
             {

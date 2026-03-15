@@ -13,6 +13,8 @@ typedef struct
     float flag;//不知道有啥用
     int shoot_mode_v;//开火模式，0或1
     float v_yaw;//不知道有啥用
+    float distance; // 视觉发来的距离
+    uint8_t shoot_rate; // 视觉发来的射频
     // float vx;
     // float vy;
 } Vision_Data;

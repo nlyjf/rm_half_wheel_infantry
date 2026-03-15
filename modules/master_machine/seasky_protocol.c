@@ -184,11 +184,11 @@ void Get_angle(){
     v_yaw= pvx / 1000.0;
 }
 //全新的接收视觉发来的数据
-static uint8_t recive_message[16];
+static uint8_t recive_message[17];
 static uint8_t firmode;
 static float vision_pitch,last_vision_pitch;
-static float vision_yaw,last_vision_yaw,Vision_TotalYaw;
-static float vision_distance;
+static float vision_yaw,last_vision_yaw,Vision_TotalYaw,vision_distance;
+static uint8_t vision_shoot_rate;
 static float vision_yaw_rouad;//由于视觉发来的是单圈角度，需要转化为多圈角度，这个变量是圈数
 //解析视觉发来的原始数据
 void get_yaw_rawdata(uint8_t * rx_buf)
@@ -200,7 +200,8 @@ void get_yaw_rawdata(uint8_t * rx_buf)
             memcpy(&vision_pitch,&recive_message[2],sizeof(vision_pitch));
             memcpy(&vision_yaw,&recive_message[6],sizeof(vision_yaw));
             memcpy(&vision_distance,&recive_message[10],sizeof(vision_distance));
-            
+            memcpy(&vision_shoot_rate,&recive_message[14],sizeof(vision_shoot_rate));
+
             last_vision_pitch = vision_pitch;
             last_vision_yaw  = vision_yaw;
             if(last_vision_yaw - vision_yaw < -180)
@@ -218,6 +219,8 @@ void GetVisionData(Vision_Data* vision_angle){
     vision_angle->yaw = Vision_TotalYaw;
     vision_angle->shoot_mode_v = firmode;
     vision_angle->v_yaw=v_yaw;
+    vision_angle->distance=vision_distance;
+    vision_angle->shoot_rate=vision_shoot_rate;
     flag_vision = 0;
 }
 //一些外部接口

@@ -32,6 +32,8 @@
 // 视觉模式下pitch命令的限幅（单位度）
 #define VISION_PITCH_CMD_MIN 42.0f //-18
 #define VISION_PITCH_CMD_MAX 90.0f // 50
+// 视觉触发后发射保持时长（RobotCMDTask约500Hz，50tick约100ms）
+#define VISION_SHOOT_HOLD_TICKS 50
 
 /* cmd应用包含的模块实例指针和交互信息存储*/
 #ifdef GIMBAL_BOARD // 对双板的兼容,条件编译
@@ -105,6 +107,19 @@ static float clamp(float value, float min, float max)
     return value;
 }
 
+static float align_yaw_to_same_turn(float target_yaw, float ref_yaw_total)
+{
+    while ((target_yaw - ref_yaw_total) > 180.0f)
+    {
+        target_yaw -= 360.0f;
+    }
+    while ((target_yaw - ref_yaw_total) < -180.0f)
+    {
+        target_yaw += 360.0f;
+    }
+    return target_yaw;
+}
+
 BMI088Instance *bmi088_test; // 云台IMU
 BMI088_Data_t bmi088_data;
 
@@ -176,25 +191,33 @@ void RobotCMDInit()
  */
 static void VisionControl()
 {
-    // shoot_cmd_send.shoot_mode = SHOOT_ON;
+    shoot_cmd_send.shoot_mode = SHOOT_ON;
     shoot_cmd_send.friction_mode = FRICTION_ON;
-    shoot_cmd_send.bullet_speed = 18; // 实际为21
+    shoot_cmd_send.bullet_speed = 18; // 实际20.8m/s左右
     rxpack = Get_rxpack();
     flag_vision_ = Get_flag();
     if (flag_vision_ == 1)
     {
         GetVisionData(&Vision_angle);
+        if(Vision_angle.distance==-1)
+        {
+            shoot_cmd_send.load_mode = LOAD_STOP;
+            lost_time = 0;
+            return;
+        }
         shoot_mode_vision = Vision_angle.shoot_mode_v;
         gimbal_cmd_send.pitch_up = Vision_angle.pitch + gimbal_fetch_data.pitch_down_angle;
-        gimbal_cmd_send.yaw = Vision_angle.yaw;
+        gimbal_cmd_send.yaw = align_yaw_to_same_turn(Vision_angle.yaw, gimbal_fetch_data.gimbal_imu_data.YawTotalAngle);
         if (shoot_mode_vision == 1)
         {
             shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-            shoot_cmd_send.shoot_rate = 6;
-            lost_time = 0;
+            shoot_cmd_send.shoot_rate = (float)Vision_angle.shoot_rate;
+            // shoot_cmd_send.shoot_rate = 8;
+            lost_time = VISION_SHOOT_HOLD_TICKS;
         }
         else if (lost_time > 0)
         {
+            shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
             lost_time--;
         }
         else
@@ -204,7 +227,15 @@ static void VisionControl()
     }
     else
     {
-        shoot_cmd_send.load_mode = LOAD_STOP;
+        if (lost_time > 0)
+        {
+            shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+            lost_time--;
+        }
+        else
+        {
+            shoot_cmd_send.load_mode = LOAD_STOP;
+        }
     }
     if (gimbal_cmd_send.pitch_up > VISION_PITCH_CMD_MAX)
     {
@@ -263,8 +294,8 @@ static void RemoteControlSet()
         // 非过洞模式
         gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
 
-        gimbal_cmd_send.yaw -= 0.0004f * (float)rc_data[TEMP].rc.rocker_l_;
-        gimbal_cmd_send.pitch_up += 0.0002f * (float)rc_data[TEMP].rc.rocker_l1;
+        gimbal_cmd_send.yaw -= 0.0008f * (float)rc_data[TEMP].rc.rocker_l_;
+        gimbal_cmd_send.pitch_up += 0.0004f * (float)rc_data[TEMP].rc.rocker_l1;
     }
     // // 左侧开关状态为[下],或视觉未识别到目标,纯遥控器拨杆控制
     // else if (switch_is_down(rc_data[TEMP].rc.switch_left))// || vision_recv_data->target_state == NO_TARGET
@@ -324,6 +355,8 @@ static void Imageroadcontrol()
     {
         // mode_sw 为 0 时清除扳机锁存状态
         imageRC_key[2] = 0;
+        gimbal_cmd_send.yaw = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
+
     }
 
     if(imageRoad_rc[TEMP].rc.mode_sw==1)
@@ -365,16 +398,30 @@ static void Imageroadcontrol()
         {
             chassis_cmd_send.vx = 8.0f * (float)imageRoad_rc[TEMP].rc.rocker_r_; // _水平方向
             chassis_cmd_send.vy = 8.0f * (float)imageRoad_rc[TEMP].rc.rocker_r1;  // 1竖直方向
-            gimbal_cmd_send.yaw -= 0.0004f * (float)imageRoad_rc[TEMP].rc.rocker_l_;
-            gimbal_cmd_send.pitch_up += 0.0002f * (float)imageRoad_rc[TEMP].rc.rocker_l1;
 
-            if(imageRC_key[4])//右自定义开关，开启过洞模式
+            if(imageRC_key[4])//右自定义开关，开启过洞模式  视觉模式
             {
-                gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
+                VisionControl();
+                //自由模式
+                chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
+                gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
+
+                // gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
             }
             else  // 关闭过洞模式,并且重置yaw为当前角度
             {
-                gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
+                shoot_cmd_send.shoot_mode = SHOOT_OFF;
+                // //跟随模式
+                // chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+                // gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
+                //自由模式
+                chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
+                gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
+
+                gimbal_cmd_send.yaw -= 0.0008f * (float)imageRoad_rc[TEMP].rc.rocker_l_;
+                gimbal_cmd_send.pitch_up += 0.0004f * (float)imageRoad_rc[TEMP].rc.rocker_l1;
+
+                // gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
             }
 
             if(imageRC_key[1])//暂停开关,开启小陀螺
@@ -385,33 +432,40 @@ static void Imageroadcontrol()
             }
             else
             {
-                chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
-                gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
+                //自由模式
+                chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
+                gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
             }
+            //射击相关
+            // if (imageRoad_rc[TEMP].rc.wheel > 0) // 向上超过200,打开摩擦轮
+            // {
+            //     shoot_cmd_send.shoot_mode = SHOOT_ON;
+            //     shoot_cmd_send.friction_mode = FRICTION_ON;
+            //     shoot_cmd_send.bullet_speed = 18; // 默认给15的基准值
+            //     // 将超出200后的滚轮差值映射为摩擦轮的额外转速输入(微调量)
+            //     // 滚轮最大值为660, 差值(0~460) * 20 = 0~9200左右的偏移量, 你可自己修改这个20的系数
+            //     shoot_cmd_send.friction_speed_offset = imageRoad_rc[TEMP].rc.wheel* 3;
+            // }
+            // else
+            // {
+            //     shoot_cmd_send.friction_mode = FRICTION_OFF;
+            //     shoot_cmd_send.shoot_mode = SHOOT_OFF;
+            //     shoot_cmd_send.friction_speed_offset = 0;
+            // }
+            // if (imageRoad_rc[TEMP].rc.wheel > 500)//向上超过500，打开拨盘
+            // {
+            //     shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+            //     shoot_cmd_send.shoot_rate = 6;
+            // }
+            // else
+            // {
+            //     shoot_cmd_send.load_mode = LOAD_STOP;
+            // }
+
         }
 
     }
 
-    if (imageRoad_rc[TEMP].rc.wheel > 200) // 向上超过200,打开摩擦轮
-    {
-        shoot_cmd_send.shoot_mode = SHOOT_ON;
-        shoot_cmd_send.friction_mode = FRICTION_ON;
-        shoot_cmd_send.bullet_speed = 15;
-    }
-    else
-    {
-        shoot_cmd_send.friction_mode = FRICTION_OFF;
-        shoot_cmd_send.shoot_mode = SHOOT_OFF;
-    }
-    if (imageRoad_rc[TEMP].rc.wheel > 500)//向上超过500，打开拨盘
-    {
-        shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-        shoot_cmd_send.shoot_rate = 1;
-    }
-    else
-    {
-        shoot_cmd_send.load_mode = LOAD_STOP;
-    }
 }
 
 static void imageMouseKeyset()
@@ -891,7 +945,7 @@ void RobotCMDTask()
 
         chassis_cmd_send.vy = 8.0f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
         chassis_cmd_send.vx = 8.0f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
-        gimbal_cmd_send.yaw -= 0.0004f * (float)rc_data[TEMP].rc.rocker_l_;
+        gimbal_cmd_send.yaw -= 0.0008f * (float)rc_data[TEMP].rc.rocker_l_;
         if (switch_is_mid(rc_data[TEMP].rc.switch_right)) // 右侧开关拨中，过洞模式
         {
             gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
@@ -949,7 +1003,7 @@ void RobotCMDTask()
     shoot_cmd_send.rest_heat = (uint8_t)chassis_fetch_data.shooter_17mm_1_barrel_heat;
     shoot_cmd_send.actual_bullet_speed = chassis_fetch_data.initial_speed / 10.0f; // 速度单位转换为m/s,系数待调整
     // 设置视觉发送数据,还需增加加速度和角速度数据
-    VisionSetFlag(chassis_fetch_data.robot_color, 210u,
+    VisionSetFlag(chassis_fetch_data.robot_color, 208u,
                   chassis_fetch_data.real_vx, chassis_fetch_data.real_vy);
 
     // 复位触发：左上+右下组合键 或 Q键

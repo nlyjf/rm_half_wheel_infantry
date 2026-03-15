@@ -6,10 +6,10 @@
 #define SHOOT_SINGLE_BULLET_TIME 150U // 单发冷却时间 150ms
 #define SHOOT_THREE_BULLET_TIME 300U  // 三发冷却时间 300ms
 
-#define SHOOT_MODE BURST_FIRST //比赛开始前发射机构选择的模式:爆发优先(BURST_FIRST)   冷却优先(COOL_FIRST)
+#define SHOOT_MODE COOL_FIRST //比赛开始前发射机构选择的模式:爆发优先(BURST_FIRST)   冷却优先(COOL_FIRST)
 
-#define COOL_FIRST 0
-#define BURST_FIRST 1
+#define COOL_FIRST 0    //冷却优先
+#define BURST_FIRST 1   //爆发优先
 
 /* ----------------------------- 发射热量控制 -----------------------------
  * 规则要点(17mm):

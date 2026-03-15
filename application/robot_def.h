@@ -33,7 +33,7 @@
 #define PITCH_MIN_ANGLE 0           // 云台竖直方向最小角度 (注意反馈如果是陀螺仪，则填写陀螺仪的角度)
 
 // 发射参数
-#define ONE_BULLET_DELTA_ANGLE 45    // 发射一发弹丸拨盘转动的距离,由机械设计图纸给出
+#define ONE_BULLET_DELTA_ANGLE 30    // 发射一发弹丸拨盘转动的距离,由机械设计图纸给出
 #define REDUCTION_RATIO_LOADER 25.6f // 新拨盘转一圈3508电机转25.6圈
 #define NUM_PER_CIRCLE 12            // 拨盘一圈的装载量
 // 机器人底盘修改的参数,单位为mm(毫米)
@@ -201,6 +201,7 @@ typedef struct
     lid_mode_e lid_mode;
     friction_mode_e friction_mode;
     Bullet_Speed_e bullet_speed; // 弹速枚举
+    int32_t friction_speed_offset; // 摩擦轮速度微调偏移量,来自遥控器等
     uint8_t rest_heat;
     float shoot_rate; // 连续发射的射频,unit per s,发/秒
     float actual_bullet_speed; // 实际弹速
@@ -219,7 +220,7 @@ typedef struct
     // attitude_t chassis_imu_data;
 #endif
     uint8_t robot_level:4;              // 机器人等级
-    uint8_t robot_color:1;              // 对方机器人颜色,0为蓝色,1为红色
+    uint8_t robot_color:1;              // 对方机器人颜色,0为红色,1为蓝色
     uint8_t follow_complete_flag:1;
 
     uint16_t shooter_17mm_1_barrel_heat;// 17mm枪口热量

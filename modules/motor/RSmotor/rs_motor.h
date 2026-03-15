@@ -33,7 +33,7 @@ typedef enum {
     RS_CMD_MOTOR_MODE = 0xfc,   // 使能,会响应指令
     RS_CMD_RESET_MODE = 0xfd,   // 停止电机，对外无力
     RS_CMD_ZERO_POSITION = 0xfe, // 将当前的位置设置为编码器零位
-    RS_CMD_CLEAR_ERROR = 0xfb // 清除电机过热错误
+    RS_CMD_CLEAR_ERROR = 0xfb    // 清除电机的所有错误
 } RSMotor_Mode_e;
  /* RS电机CAN反馈信息*/
 typedef struct

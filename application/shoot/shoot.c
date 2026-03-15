@@ -32,6 +32,7 @@ float i= 0.0;
 float j= 0;
 
 static float f_measure,f_ref,f_pout,f_iout,f_dout,f_out;
+static float current_feedforward = -3500.0f; // 电流前馈,根据实际情况调整  -35000  2.1
 
 static USARTInstance *vofa_usart_instance;
 static void VofaRxCallback(void)
@@ -45,22 +46,22 @@ static void VofaRxCallback(void)
     // 根据具体需求也可以随意改
     if (str[0] == 'P') {
         val = atof(&str[1]);
-        friction->motor_controller.current_PID.Kp = val;
+        loader->motor_controller.current_PID.Kp = val;
     } else if (str[0] == 'I') {
         val = atof(&str[1]);
-        friction->motor_controller.current_PID.Ki = val;
+        loader->motor_controller.current_PID.Ki = val;
     } else if (str[0] == 'D') {
         val = atof(&str[1]);
-        friction->motor_controller.current_PID.Kd = val;
+        loader->motor_controller.current_PID.Kd = val;
     } else if (str[0] == 'p') {
         val = atof(&str[1]);
-        friction->motor_controller.speed_PID.Kp = val;
+        loader->motor_controller.speed_PID.Kp = val;
     } else if (str[0] == 'i') {
         val = atof(&str[1]);
-        friction->motor_controller.speed_PID.Ki = val;
+        loader->motor_controller.speed_PID.Ki = val;
     } else if (str[0] == 'd') {
         val = atof(&str[1]);
-        friction->motor_controller.speed_PID.Kd = val;
+        loader->motor_controller.speed_PID.Kd = val;
     }
 }
 
@@ -289,23 +290,27 @@ void ShootInit()
         },
         .controller_param_init_config = {
             .speed_PID = {
-                .Kp = 10, // 10
-                .Ki = 1,  // 1 
-                .Kd = 0.001, //0.001
-                .Improve = PID_Integral_Limit,
-                .IntegralLimit = 10000,
-                .MaxOut = 15000,
+                .Kp = 10, // 10    2.1
+                .Ki = 1,  // 1         0
+                .Kd = 0, //0.001      0
+                .DeadBand = 100,
+                .Improve = PID_Integral_Limit | PID_OutputFilter,
+                .IntegralLimit = 10000,//30000
+                .MaxOut = 30000,       //80000
             },
             .current_PID = {
-                .Kp = 1, // 0.7
-                .Ki = 0.4, // 0.1
+                .Kp = 1, // 0.7     1  0.3
+                .Ki = 0.4, // 0.1   0.4  0
                 .Kd = 0,
-                .Improve = PID_Integral_Limit,
+                .DeadBand = 100,
+                .Improve = PID_Integral_Limit | PID_OutputFilter,
                 .IntegralLimit = 10000,
                 .MaxOut = 15000,//15000
             },
+            // .current_feedforward_ptr = &current_feedforward,
         },
         .controller_setting_init_config = {
+            // .feedforward_flag = CURRENT_FEEDFORWARD,
             .angle_feedback_source = MOTOR_FEED,
             .speed_feedback_source = MOTOR_FEED,
 
@@ -326,18 +331,18 @@ void ShootInit()
         .controller_param_init_config = {
             .angle_PID = {
                 // 如果启用位置环来控制发弹,需要较大的I值保证输出力矩的线性度否则出现接近拨出的力矩大幅下降
-                .Kp = 14, // 10
-                .Ki =   0.3,//0.5
+                .Kp = 14,   // 14
+                .Ki =   0.3,//0.3
                 .Kd = 0,
-                .MaxOut = 200,
+                .MaxOut = 7000,//此为最大9hz时的参数,如果需要更快的射速需要调整参数提高MaxOut
             },
             .speed_PID = {
-                .Kp = 10, // 100
-                .Ki = 0, // 100
-                .Kd = 0.001, //0.05
+                .Kp = 10, // 10
+                .Ki = 0, // 0
+                .Kd = 0.001, //0.001
                 .Improve = PID_Integral_Limit,
                 .IntegralLimit = 30000,
-                .MaxOut = 30000,
+                .MaxOut = 50000,
             },
             .current_PID = {
                 .Kp = 0.7, // 0.5
@@ -351,7 +356,7 @@ void ShootInit()
         .controller_setting_init_config = {
             .angle_feedback_source = MOTOR_FEED, .speed_feedback_source = MOTOR_FEED,
             .outer_loop_type = SPEED_LOOP, // 初始化成SPEED_LOOP,让拨盘停在原地,防止拨盘上电时乱转
-            .close_loop_type = CURRENT_LOOP | SPEED_LOOP,
+            .close_loop_type = CURRENT_LOOP | SPEED_LOOP | ANGLE_LOOP,
             .motor_reverse_flag = MOTOR_DIRECTION_NORMAL, // 注意方向设置为拨盘的拨出的击发方向 MOTOR_DIRECTION_NORMAL MOTOR_DIRECTION_REVERSE
         },
         .motor_type = M3508 
@@ -406,14 +411,14 @@ void ShootTask()
     // 单发模式,根据鼠标按下的时间,触发一次之后需要进入不响应输入的状态(否则按下的时间内可能多次进入,导致多次发射)
     case LOAD_1_BULLET:                                                                     // 激活能量机关/干扰对方用,英雄用.
         DJIMotorOuterLoop(loader, ANGLE_LOOP);                                              // 切换到角度环
-        DJIMotorSetRef(loader, loader->measure.total_angle + ONE_BULLET_DELTA_ANGLE); // 控制量增加一发弹丸的角度
+        DJIMotorSetRef(loader, loader->measure.total_angle - ONE_BULLET_DELTA_ANGLE); // 控制量增加一发弹丸的角度
         hibernate_time = DWT_GetTimeline_ms();                                              // 记录触发指令的时间
         dead_time = SHOOT_SINGLE_BULLET_TIME;                                                                    // 完成1发弹丸发射的时间
         break;
     // 三连发,如果不需要后续可能删除
     case LOAD_3_BULLET:
         DJIMotorOuterLoop(loader, ANGLE_LOOP);                                                  // 切换到速度环
-        DJIMotorSetRef(loader, loader->measure.total_angle + 3 * ONE_BULLET_DELTA_ANGLE); // 增加3发
+        DJIMotorSetRef(loader, loader->measure.total_angle - 3 * ONE_BULLET_DELTA_ANGLE); // 增加3发
         hibernate_time = DWT_GetTimeline_ms();                                                  // 记录触发指令的时间
         dead_time = SHOOT_THREE_BULLET_TIME;                                                                        // 完成3发弹丸发射的时间
         break;
@@ -442,11 +447,11 @@ void ShootTask()
         switch (shoot_cmd_recv.bullet_speed)
         {
         case SMALL_AMU_15:
-            DJIMotorSetRef(friction, 38000); //19.5左右
+            DJIMotorSetRef(friction, 38000); //
             // ui_data.bullet_speed = SMALL_AMU_15;
             break;
         case SMALL_AMU_18:
-            DJIMotorSetRef(friction, 40000);     //实际为21m/s
+            DJIMotorSetRef(friction, 40000); //实际为20.8m/s左右
             // ui_data.bullet_speed = SMALL_AMU_18;
             break;
         case SMALL_AMU_30:
@@ -468,12 +473,12 @@ void ShootTask()
     // 反馈数据,后续可能增加应用离线监测以及卡弹反馈
     PubPushMessage(shoot_pub, (void *)&shoot_feedback_data);
 
-    f_measure=friction->motor_controller.current_PID.Measure;
-    f_ref=friction->motor_controller.current_PID.Ref;
-    f_pout=friction->motor_controller.current_PID.Pout;
-    f_iout=friction->motor_controller.current_PID.Iout;
-    f_dout=friction->motor_controller.current_PID.Dout;
-    f_out=friction->motor_controller.current_PID.Output;
+    f_measure=loader->motor_controller.speed_PID.Measure;
+    f_ref=loader->motor_controller.speed_PID.Ref;
+    f_pout=loader->motor_controller.current_PID.Measure;
+    f_iout=loader->motor_controller.current_PID.Ref;
+    f_dout=loader->motor_controller.current_PID.Output;
+    f_out=loader->motor_controller.speed_PID.Output;
 
     ref=friction->motor_controller.speed_PID.Ref;
     measure=(float)friction->measure.speed_aps;
