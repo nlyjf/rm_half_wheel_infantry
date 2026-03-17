@@ -58,7 +58,7 @@ static float Now_Motor_Power = 0.0f;
 static float Angle_Pitch = 0.0f;
 static float Angle_Roll = 0.0f;
 // 防单轮超速系数
-float Wheel_Speed_Limit_Factor = 2.5f;
+static float Wheel_Speed_Limit_Factor = 2.5f;
 static float32_t ratio_x;
 static float32_t ratio_y;
 // 斜坡法向量在底盘方向向量
@@ -103,6 +103,7 @@ void ChassisInit()
 {
     light_gate[left] = LightGateInit(light_gate_l_Pin);
     light_gate[right] = LightGateInit(light_gate_r_Pin);
+    // 电量采样初始化,如果需要的话可以打开
     // Power_Sampling_Init_Config_s power_sampling_config = {
     //     .can_init_config.can_handle = &hcan2,
     //     .can_init_config.tx_id = POWER_REPORT_ID,
@@ -127,7 +128,7 @@ void ChassisInit()
         .Kp = 26.5, // 0.5
         .Ki = 3.0,   // 0.1
         .Kd = 0.0,
-        .IntegralLimit = 10*PI,
+        .IntegralLimit = 50*PI,
         .MaxOut = 5000*PI,
     };
     PIDInit(&chassis_pid_x , &chassis_vx_pid_config);
@@ -182,7 +183,7 @@ void ChassisInit()
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement| PID_OutputFilter,
                 .MaxOut = 2000,
             },
-            //@todo 待添加扭矩前馈
+            //@TODO: 待添加扭矩前馈
         },
         .controller_setting_init_config = {
             .speed_feedback_source = MOTOR_FEED,
@@ -373,9 +374,6 @@ static void Kinematics_Dynamics_Inverse_Calculate()
     float angle[2]; // 轮组实际方向(映射到世界坐标系)
 
     // 已经计算好的斜坡法向量在底盘方向向量的投影
-    // Slope_Direction_X = -arm_cos_f32(pitch)*arm_sin_f32(roll);
-    // Slope_Direction_Y = +arm_sin_f32(pitch) * arm_cos_f32(roll);
-    // Slope_Direction_Z = -arm_cos_f32(pitch) * arm_cos_f32(roll);
     //这个平方值避免开方，减小开销
     float32_t norm_sq = Slope_Direction_X * Slope_Direction_X +
                       Slope_Direction_Y * Slope_Direction_Y +
@@ -386,7 +384,7 @@ static void Kinematics_Dynamics_Inverse_Calculate()
     float32_t Gravity_Proj_Normal_X=Slope_Direction_X*proj_scale;
     float32_t Gravity_Proj_Normal_Y=Slope_Direction_Y*proj_scale;
     float32_t Gravity_Proj_Normal_Z=Slope_Direction_Z*proj_scale;
-    //@todo 以下代码基于轮子不打滑的前提，故后续需要添加打滑约束
+    //@TODO: 以下代码基于轮子不打滑的前提，故后续需要添加打滑约束
     for(int i = 0; i < 2; i++)
     {
         angle[i] = Math_Modulus_Normalization(motor_steer[i]->Now_Single_Steer_Rad + PI / 2, 2 * PI);
@@ -397,7 +395,7 @@ static void Kinematics_Dynamics_Inverse_Calculate()
         // 增加重力在斜坡上的分力补偿 (重力加速度g≈9.8)
         // 假设总质量 M，单轮分配到的力需要抵消重力分量
         
-        // 2. 直接计算出抵消重力所需的底盘前馈补偿力 (单位可以自己换算为电流)
+        // 2. 直接计算出抵消重力所需的底盘前馈补偿力 
         // float32_t gravity_comp_x = 27 * GRAVITY_ACCEL * ratio_x;
         // float32_t gravity_comp_y = 27 * GRAVITY_ACCEL * ratio_y;
         // force_x += gravity_comp_x;
@@ -479,7 +477,7 @@ static void Steer_Motor_Kinematics_Nearest_Transposition()
 }
 /**
  * @brief 根据裁判系统和电容剩余容量对输出进行限制并设置电机参考值，待添加
- * @todo 根据裁判系统和电容剩余容量对输出进行限制并设置电机参考值
+ * @TODO: 根据裁判系统和电容剩余容量对输出进行限制并设置电机参考值
  */
 static void LimitChassisOutput()
 {
@@ -501,8 +499,8 @@ static void LimitChassisOutput()
     else
     {
         Power_Limit_Max = 200.0f;
-        cap->cap_msg_tx.refereePowerLimit = 200; // 发送给电容的应是原始的裁判系统限制，让电容板处理控制
-        cap->cap_msg_tx.refereeEnergyBuffer = 60;
+        cap->cap_msg_tx.refereePowerLimit = 5.0f; // 发送给电容的应是原始的裁判系统限制，让电容板处理控制
+        cap->cap_msg_tx.refereeEnergyBuffer = referee_data->PowerHeatData.buffer_energy;
     }
     Chassis_Power_Limit();
     // 完成功率限制，单位转换后进行电机参考输入设定
@@ -661,8 +659,8 @@ static void AutoSetPid()
                 current_error = -current_error;
             }
 
-            // 计算相对时间 (测试从 tune_tick_counter=500 开始, 假设任务频率 1000Hz)
-            float t = (tune_tick_counter - 500) * 0.001f;
+            // 计算相对时间 (测试从 tune_tick_counter=500 开始, 假设任务频率 500Hz)
+            float t = (tune_tick_counter - 500) * 0.002f;
             total_error += t * current_error;
 
             // 3. 测试持续2秒 (到第3000个tick)
@@ -826,6 +824,7 @@ static void CalcOffsetAngle()
         offset_angle = -angle + YAW_ALIGN_ANGLE + 360.0f;
 #endif
 }
+static uint64_t i=0;
 /* 机器人底盘控制核心任务 */
 void ChassisTask()
 {
@@ -853,7 +852,7 @@ void ChassisTask()
     {
         // 如果出现重要模块离线或遥控器设置为急停,让电机停止
         ChassisStop();
-        // ui_data.chassis_mode = CHASSIS_ZERO_FORCE;
+        ui_data.chassis_mode = CHASSIS_ZERO_FORCE;
     }
     else
     { // 正常工作
@@ -980,10 +979,16 @@ void ChassisTask()
     if (chassis_cmd_recv.key_shift == 0) {
         cap->cap_msg_tx.enableDCDC = 1; // 如果不在shift状态，平时也允许DCDC帮忙稳压，放开限制
     }
+    cap->cap_msg_tx.enableDCDC = 1;
     //告诉电容板底盘这边发来的反馈消息是新的格式了，电容板要按照新的格式解析
     cap->cap_msg_tx.useNewFeedbackMessage=1;
     ui_data.Chassis_Power_Data.chassis_power_mx=cap->measure.capEnergy;
-    SuperCapSend(cap);
+    if(i>=50)
+    {
+        SuperCapSend(cap);
+        i=0;
+    }
+    i++;
     ref= chassis_pid_y.Ref;
     measure=chassis_pid_y.Measure;
     // 推送反馈消息

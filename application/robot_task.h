@@ -14,7 +14,7 @@
 #include "daemon.h"
 #include "HT04.h"
 #include "buzzer.h"
-
+#include "super_cap.h"
 #include "bsp_log.h"
 
 osThreadId insTaskHandle;
@@ -99,6 +99,7 @@ __attribute__((noreturn)) void StartDAEMONTASK(void const *argument)
     {
         // 100Hz
         daemon_start = DWT_GetTimeline_ms();
+
         DaemonTask();
         BuzzerTask();
         daemon_dt = DWT_GetTimeline_ms() - daemon_start;
@@ -115,7 +116,7 @@ __attribute__((noreturn)) void StartROBOTTASK(void const *argument)
     LOGINFO("[freeRTOS] ROBOT core Task Start");
     
     // 200Hz-500Hz,若有额外的控制任务如平衡步兵可能需要提升至1kHz
-    //目前用的是500hz
+    //目前用的是200hz
     for (;;)
     {
         robot_start = DWT_GetTimeline_ms();
