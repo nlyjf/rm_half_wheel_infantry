@@ -43,8 +43,8 @@ void GimbalInit()
 {   
     gimba_IMU_data = INS_Init();                  // IMU先初始化,获取姿态数据指针赋给yaw电机的其他数据来源
 
-    pitch_angle =dm_imu->IMU_Driver_Data.roll;
-    pitch_gy = (dm_imu->IMU_Driver_Data.gyro[0])*RAD_2_DEGREE;
+    pitch_angle =dm_imu->IMU_Driver_Data.pitch;
+    pitch_gy = (dm_imu->IMU_Driver_Data.gyro[1])*RAD_2_DEGREE;
 
     IMU_CAN_Init_Config_s dm_imu_config = {
         .can_config = {
@@ -105,7 +105,7 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 30,   //16      50
+                .Kp = 25,   //16      50
                 .Ki = 0,    //0       0
                 .Kd = 0.05,  //0.05   0.05
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
@@ -236,7 +236,7 @@ void GimbalTask()
 
     // 计算视觉需要的姿态数据
     vision_pitch = pitch_up_motor->measure.position - pitch_down_motor->measure.position;
-    vision_roll = dm_imu->IMU_Driver_Data.pitch;
+    vision_roll = dm_imu->IMU_Driver_Data.roll;
 
     // 更新重力补偿前馈值
     if(pitch_down_motor->measure.position < 70.0f)
@@ -367,8 +367,8 @@ void GimbalTask()
         gimbal_feedback_data.gimbal_state = GIMBAL_ALIVE;
     }
 
-    pitch_angle =dm_imu->IMU_Driver_Data.roll;
-    pitch_gy = (dm_imu->IMU_Driver_Data.gyro[0])*RAD_2_DEGREE;
+    pitch_angle =dm_imu->IMU_Driver_Data.pitch;
+    pitch_gy = (dm_imu->IMU_Driver_Data.gyro[1])*RAD_2_DEGREE;
     gimbal_feedback_data.gimbal_imu_data = *gimba_IMU_data;
     gimbal_feedback_data.yaw_motor_single_round_angle = gimba_IMU_data->Yaw;
     gimbal_feedback_data.pitch_up_angle = pitch_up_motor->measure.position;

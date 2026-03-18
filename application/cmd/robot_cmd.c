@@ -193,7 +193,7 @@ static void VisionControl()
 {
     shoot_cmd_send.shoot_mode = SHOOT_ON;
     shoot_cmd_send.friction_mode = FRICTION_ON;
-    shoot_cmd_send.bullet_speed = 18; // 实际20.8m/s左右
+    shoot_cmd_send.bullet_speed = 30; // 实际多少暂未知
     rxpack = Get_rxpack();
     flag_vision_ = Get_flag();
     if (flag_vision_ == 1)
@@ -478,11 +478,11 @@ static void imageMouseKeyset()
     {
     case 0:
         shoot_cmd_send.bullet_speed = SMALL_AMU_15;
-        ui_data.bullet_speed = 15;
+        ui_data.bullet_speed = 18;
         break;
     case 1:
         shoot_cmd_send.bullet_speed = SMALL_AMU_18;
-        ui_data.bullet_speed = 18;
+        ui_data.bullet_speed = 15;
         break;
     default:
         shoot_cmd_send.bullet_speed = SMALL_AMU_30;

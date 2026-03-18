@@ -455,7 +455,7 @@ void ShootTask()
             // ui_data.bullet_speed = SMALL_AMU_18;
             break;
         case SMALL_AMU_30:
-            DJIMotorSetRef(friction, 45000);//42000
+            DJIMotorSetRef(friction, 48000);//想要25m/s,实际未知
             // ui_data.bullet_speed = SMALL_AMU_30;
             break;
         default: // 当前为了调试设定的默认值4000,因为还没有加入裁判系统无法读取弹速.
