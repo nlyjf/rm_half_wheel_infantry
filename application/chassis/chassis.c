@@ -138,7 +138,7 @@ void ChassisInit()
         .can_init_config.can_handle = &hcan2,
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 80, 
+                .Kp = 70, 
                 .Ki = 0.0, // 0
                 .Kd = 0,
                 .IntegralLimit = 6000,
@@ -904,7 +904,7 @@ void ChassisTask()
         break;
     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规则的变速策略
         // int get_wz =get();
-        chassis_wz_ref = 1.0f*PI;
+        chassis_wz_ref = 3.0f*PI;
         // ui_data.chassis_mode = CHASSIS_ROTATE;
         break;
     default:
