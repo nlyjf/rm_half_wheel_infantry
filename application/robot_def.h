@@ -171,9 +171,12 @@ typedef struct
     int16_t vy;           // 横移方向速度
     // float offset_angle; // 底盘和归中位置的夹角
     chassis_mode_e chassis_mode;
-    uint8_t key_shift:1; // 用于按住shift键实现超功率,暂未实现
     // UI部分
-    //  ...
+    uint8_t hole_passing_mode:1; // 过洞模式 0:非过洞 1:过洞
+    uint8_t key_shift:1;  // 用于按住shift键实现超功率,暂未实现
+    uint8_t shoot_mode:3; // 射击模式(对应拨盘模式)
+    uint8_t shoot_rate:4; // 射频
+    // uint8_t heat;         // 当前热量   10倍后的值
 
 } Chassis_Ctrl_Cmd_s;
 

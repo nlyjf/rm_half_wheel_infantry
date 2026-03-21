@@ -43,8 +43,8 @@ void GimbalInit()
 {   
     gimba_IMU_data = INS_Init();                  // IMU先初始化,获取姿态数据指针赋给yaw电机的其他数据来源
 
-    pitch_angle =dm_imu->IMU_Driver_Data.pitch;
-    pitch_gy = (dm_imu->IMU_Driver_Data.gyro[1])*RAD_2_DEGREE;
+    pitch_angle =-dm_imu->IMU_Driver_Data.pitch;
+    pitch_gy = -(dm_imu->IMU_Driver_Data.gyro[1])*RAD_2_DEGREE;
 
     IMU_CAN_Init_Config_s dm_imu_config = {
         .can_config = {
@@ -74,7 +74,7 @@ void GimbalInit()
                 .MaxOut = 700,
             },
             .speed_PID = {
-                .Kp = 0.02,  // 0.05
+                .Kp = 0.04,  // 0.05  0.02
                 .Ki = 0, // 
                 .Kd = 0, //0.00001
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
@@ -115,7 +115,7 @@ void GimbalInit()
             .speed_PID = {
                 .Kp = 0.02,   //0.02
                 .Ki = 0,       //0    
-                .Kd = 0,       //0.00005 
+                .Kd = 0.00005,       //0.00005 
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 2,
                 .MaxOut = 6,
@@ -146,7 +146,7 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 30,    //5          50
+                .Kp = 20,    //5          50
                 .Ki = 0,    //10          0
                 .Kd = 0.05, //0.15 0.01   0.05
                 .DeadBand = 0.01,
@@ -155,7 +155,7 @@ void GimbalInit()
                 .MaxOut = 300,
             },
             .speed_PID = {
-                .Kp = 0.02,   // 0.03  
+                .Kp = 0.02,   // 0.03  0.02
                 .Ki = 0,      // 0   
                 .Kd = 0,      // 0
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
@@ -241,10 +241,10 @@ void GimbalTask()
     // 更新重力补偿前馈值
     if(pitch_down_motor->measure.position < 70.0f)
     {
-        pitch_down_gravity_feedforward = 0.5f*cosf(pitch_down_motor->measure.position * DEGREE_2_RAD);//下pitch重力补偿前馈
+        pitch_down_gravity_feedforward = 0.3f*cosf(pitch_down_motor->measure.position * DEGREE_2_RAD);//下pitch重力补偿前馈
     }
     //   原来的电机是 1.3f!!!
-    pitch_up_gravity_feedforward = 1.0f*cosf(vision_pitch * DEGREE_2_RAD); // 上pitch重力补偿前馈
+    pitch_up_gravity_feedforward = 1.1f*cosf(vision_pitch * DEGREE_2_RAD); // 上pitch重力补偿前馈
 
     // 根据控制模式进行电机反馈切换和过渡,视觉模式在robot_cmd模块就已经设置好,gimbal只看yaw_ref和pitch_ref
     switch (gimbal_cmd_recv.gimbal_mode)
@@ -367,8 +367,8 @@ void GimbalTask()
         gimbal_feedback_data.gimbal_state = GIMBAL_ALIVE;
     }
 
-    pitch_angle =dm_imu->IMU_Driver_Data.pitch;
-    pitch_gy = (dm_imu->IMU_Driver_Data.gyro[1])*RAD_2_DEGREE;
+    pitch_angle =-dm_imu->IMU_Driver_Data.pitch;
+    pitch_gy = -(dm_imu->IMU_Driver_Data.gyro[1])*RAD_2_DEGREE;
     gimbal_feedback_data.gimbal_imu_data = *gimba_IMU_data;
     gimbal_feedback_data.yaw_motor_single_round_angle = gimba_IMU_data->Yaw;
     gimbal_feedback_data.pitch_up_angle = pitch_up_motor->measure.position;

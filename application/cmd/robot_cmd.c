@@ -294,7 +294,7 @@ static void RemoteControlSet()
         // 非过洞模式
         gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
 
-        gimbal_cmd_send.yaw -= 0.0008f * (float)rc_data[TEMP].rc.rocker_l_;
+        gimbal_cmd_send.yaw -= 0.0006f * (float)rc_data[TEMP].rc.rocker_l_;
         gimbal_cmd_send.pitch_up += 0.0004f * (float)rc_data[TEMP].rc.rocker_l1;
     }
     // // 左侧开关状态为[下],或视觉未识别到目标,纯遥控器拨杆控制
@@ -398,7 +398,6 @@ static void Imageroadcontrol()
         {
             chassis_cmd_send.vx = 8.0f * (float)imageRoad_rc[TEMP].rc.rocker_r_; // _水平方向
             chassis_cmd_send.vy = 8.0f * (float)imageRoad_rc[TEMP].rc.rocker_r1;  // 1竖直方向
-
             if(imageRC_key[4])//右自定义开关，开启过洞模式  视觉模式
             {
                 VisionControl();
@@ -410,18 +409,40 @@ static void Imageroadcontrol()
             }
             else  // 关闭过洞模式,并且重置yaw为当前角度
             {
-                shoot_cmd_send.shoot_mode = SHOOT_OFF;
+                gimbal_cmd_send.yaw -= 0.0006f * (float)imageRoad_rc[TEMP].rc.rocker_l_;
+                gimbal_cmd_send.pitch_up += 0.0004f * (float)imageRoad_rc[TEMP].rc.rocker_l1;
+
                 // //跟随模式
                 // chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
                 // gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
-                //自由模式
-                chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
-                gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
-
-                gimbal_cmd_send.yaw -= 0.0008f * (float)imageRoad_rc[TEMP].rc.rocker_l_;
-                gimbal_cmd_send.pitch_up += 0.0004f * (float)imageRoad_rc[TEMP].rc.rocker_l1;
 
                 // gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
+
+                //射击相关
+                if (imageRoad_rc[TEMP].rc.wheel > 0) // 向上超过200,打开摩擦轮
+                {
+                    shoot_cmd_send.shoot_mode = SHOOT_ON;
+                    shoot_cmd_send.friction_mode = FRICTION_ON;
+                    shoot_cmd_send.bullet_speed = 30; 
+                    // 将超出200后的滚轮差值映射为摩擦轮的额外转速输入(微调量)
+                    // 滚轮最大值为660, 差值(0~460) * 20 = 0~9200左右的偏移量, 你可自己修改这个20的系数
+                    shoot_cmd_send.friction_speed_offset = imageRoad_rc[TEMP].rc.wheel* 3;
+                }
+                else
+                {
+                    shoot_cmd_send.friction_mode = FRICTION_OFF;
+                    shoot_cmd_send.shoot_mode = SHOOT_OFF;
+                    shoot_cmd_send.friction_speed_offset = 0;
+                }
+                if (imageRoad_rc[TEMP].rc.wheel > 500)//向上超过500，打开拨盘
+                {
+                    shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+                    shoot_cmd_send.shoot_rate = 5;
+                }
+                else
+                {
+                    shoot_cmd_send.load_mode = LOAD_STOP;
+                }
             }
 
             if(imageRC_key[1])//暂停开关,开启小陀螺
@@ -436,32 +457,6 @@ static void Imageroadcontrol()
                 chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
                 gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
             }
-            //射击相关
-            // if (imageRoad_rc[TEMP].rc.wheel > 0) // 向上超过200,打开摩擦轮
-            // {
-            //     shoot_cmd_send.shoot_mode = SHOOT_ON;
-            //     shoot_cmd_send.friction_mode = FRICTION_ON;
-            //     shoot_cmd_send.bullet_speed = 18; // 默认给15的基准值
-            //     // 将超出200后的滚轮差值映射为摩擦轮的额外转速输入(微调量)
-            //     // 滚轮最大值为660, 差值(0~460) * 20 = 0~9200左右的偏移量, 你可自己修改这个20的系数
-            //     shoot_cmd_send.friction_speed_offset = imageRoad_rc[TEMP].rc.wheel* 3;
-            // }
-            // else
-            // {
-            //     shoot_cmd_send.friction_mode = FRICTION_OFF;
-            //     shoot_cmd_send.shoot_mode = SHOOT_OFF;
-            //     shoot_cmd_send.friction_speed_offset = 0;
-            // }
-            // if (imageRoad_rc[TEMP].rc.wheel > 500)//向上超过500，打开拨盘
-            // {
-            //     shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-            //     shoot_cmd_send.shoot_rate = 6;
-            // }
-            // else
-            // {
-            //     shoot_cmd_send.load_mode = LOAD_STOP;
-            // }
-
         }
 
     }
@@ -477,52 +472,44 @@ static void imageMouseKeyset()
     switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_Z] % 3) // Z键设置弹速
     {
     case 0:
-        shoot_cmd_send.bullet_speed = SMALL_AMU_15;
-        ui_data.bullet_speed = 18;
+        shoot_cmd_send.bullet_speed = SMALL_AMU_30;
+        ui_data.bullet_speed = 30;
         break;
     case 1:
         shoot_cmd_send.bullet_speed = SMALL_AMU_18;
-        ui_data.bullet_speed = 15;
+        ui_data.bullet_speed = 18;
         break;
     default:
-        shoot_cmd_send.bullet_speed = SMALL_AMU_30;
-        ui_data.bullet_speed = 30;
+        shoot_cmd_send.bullet_speed = SMALL_AMU_15;
+        ui_data.bullet_speed = 15;
         break;
     }
     switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_E] % 4) // E键设置射频
     {
     case 0:
-        shoot_cmd_send.shoot_rate = 8;
-        ui_data.shoot_rate = 8;
+        shoot_cmd_send.shoot_rate = 4;
+        chassis_cmd_send.shoot_rate = 4;
         break;
     case 1:
-        shoot_cmd_send.shoot_rate = 10;
-        ui_data.shoot_rate = 10;
+        shoot_cmd_send.shoot_rate = 6;
+        chassis_cmd_send.shoot_rate = 6;
         break;
     case 2:
-        shoot_cmd_send.shoot_rate = 12;
-        ui_data.shoot_rate = 12;
+        shoot_cmd_send.shoot_rate = 8;
+        chassis_cmd_send.shoot_rate = 8;
         break;
     default:
-        shoot_cmd_send.shoot_rate = 14;
-        ui_data.shoot_rate = 14;
+        shoot_cmd_send.shoot_rate = 10;
+        chassis_cmd_send.shoot_rate = 10;
         break;
     }
     switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_F] % 2) // F键开关摩擦轮
     {
     case 0:
-        shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-        shoot_cmd_send.friction_mode = FRICTION_OFF;
-        shoot_cmd_send.shoot_mode = SHOOT_OFF;
-        ui_data.friction_mode = FRICTION_OFF;
-        ui_data.shoot_mode = SHOOT_OFF;
+        shoot_cmd_send.friction_mode = FRICTION_ON;
         break;
     default:
-        shoot_cmd_send.load_mode = LOAD_STOP;
-        shoot_cmd_send.friction_mode = FRICTION_ON;
-        shoot_cmd_send.shoot_mode = SHOOT_ON;
-        ui_data.friction_mode = FRICTION_ON;
-        ui_data.shoot_mode = SHOOT_ON;
+        shoot_cmd_send.friction_mode = FRICTION_OFF;
         break;
     }
     // switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_C] % 4) // C键设置底盘速度
@@ -599,13 +586,15 @@ static void imageMouseKeyset()
     }
     if (imageRoad_rc[TEMP].mouse.press_l) // 左键
     {
-        shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-        ui_data.shoot_mode = SHOOT_ON;
+        if(shoot_cmd_send.friction_mode == FRICTION_ON)//摩擦轮打开了才能动拨盘（防蠢）
+        {
+            shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+        }
+
     }
     else
     {
         shoot_cmd_send.load_mode = LOAD_STOP;
-        ui_data.shoot_mode = SHOOT_OFF;
     }
     if (imageRoad_rc[TEMP].mouse.press_r) // 右键开启自瞄
     {
@@ -1009,6 +998,10 @@ void RobotCMDTask()
     // 复位触发：左上+右下组合键 或 Q键
     RebootComboHandler();
 
+    // UI部分
+    chassis_cmd_send.hole_passing_mode = gimbal_cmd_send.hole_passing_mode; // 过洞模式
+    chassis_cmd_send.shoot_rate = shoot_cmd_send.shoot_rate; // 射频
+    chassis_cmd_send.shoot_mode = shoot_cmd_send.load_mode; //  拨盘状态
     // 推送消息,双板通信,视觉通信等
     // 其他应用所需的控制数据在remotecontrolsetmode和mousekeysetmode中完成设置
 #ifdef ONE_BOARD
