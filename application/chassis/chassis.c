@@ -111,21 +111,21 @@ void ChassisInit()
     // };
     // power_sampling = PowerSamplingInit(&power_sampling_config);
     PID_Init_Config_s chassis_vx_pid_config = {
-        .Kp = 5.5,// 0.5
-        .Ki = 0,   // 0.1
+        .Kp = 12.5,   // 0.5
+        .Ki = 0,    // 0.1
         .Kd = 0,
         .IntegralLimit = 10,
         .MaxOut = 10000,
     };
     PID_Init_Config_s chassis_vy_pid_config = {
-        .Kp = 5.5, // 0.5
+        .Kp = 12.5,  // 0.5
         .Ki = 0,   // 0.1
         .Kd = 0,
         .IntegralLimit = 10,
         .MaxOut = 10000,
     };
     PID_Init_Config_s chassis_vz_pid_config = {
-        .Kp = 26.5, // 0.5
+        .Kp = 26.5,  // 0.5
         .Ki = 3.0,   // 0.1
         .Kd = 0.0,
         .IntegralLimit = 50*PI,
@@ -146,7 +146,7 @@ void ChassisInit()
                 .MaxOut = 16384,
             },
             .speed_PID = {
-                .Kp = 5, 
+                .Kp = 6, 
                 .Ki = 1,   // 0
                 .Kd = 0.0,  // 0
                 .IntegralLimit = 2000,
@@ -498,7 +498,7 @@ static void LimitChassisOutput()
     }
     else
     {
-        Power_Limit_Max = 200.0f;
+        Power_Limit_Max = 100.0f;
         cap->cap_msg_tx.refereePowerLimit = 5.0f; // 发送给电容的应是原始的裁判系统限制，让电容板处理控制
         cap->cap_msg_tx.refereeEnergyBuffer = referee_data->PowerHeatData.buffer_energy;
     }
@@ -725,7 +725,6 @@ static float roll;
 static void EstimateSpeed()
 {
     //清零速度变量，开始正解
-    float raw_vx=0,raw_vy=0,raw_wz=0;
     chassis_velocity.Now_chassis_vx = 0;
     chassis_velocity.Now_chassis_vy = 0;
     chassis_velocity.Now_chassis_wz = 0;
@@ -902,10 +901,25 @@ void ChassisTask()
 
         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
         break;
-    case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz维持定值,后续增加不规则的变速策略
-        // int get_wz =get();
-        chassis_wz_ref = 3.0f*PI;
-        // ui_data.chassis_mode = CHASSIS_ROTATE;
+    case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz为基于最大允许功率的正弦变速策略
+        {
+            // 获取当前时间，用于计算正弦波相位
+            float current_time_s = DWT_GetTimeline_s();
+
+            // 功率比例：将当前最大允许功率缩放到 [0.0, 1.0] 范围内（假设最高功率为200W）
+            float power_ratio = (float)Power_Limit_Max / 200.0f;
+
+            // 计算基础转速：随功率提升
+            float base_wz = 1.0f * PI + power_ratio * 1.5f * PI;
+
+            // 计算波动幅度：随功率提升
+            float amplitude_wz = 0.2f * PI + power_ratio * 0.3f * PI;
+
+            // 计算当前自旋速度指令：基础转速 + 波动幅度 * 正弦波(周期2秒，即频率0.5Hz)
+            // 2 * PI * f * t => f = 0.5Hz
+            chassis_wz_ref = base_wz + amplitude_wz * arm_sin_f32(1.0f * PI * current_time_s);
+        }
+        ui_data.chassis_mode = CHASSIS_ROTATE;
         break;
     default:
         break;
@@ -991,6 +1005,9 @@ void ChassisTask()
     i++;
     ref= chassis_pid_y.Ref;
     measure=chassis_pid_y.Measure;
+    ui_data.shoot_rate=chassis_cmd_recv.shoot_rate;
+    ui_data.shoot_mode=chassis_cmd_recv.shoot_mode;
+    ui_data.hole_passing_mode=chassis_cmd_recv.hole_passing_mode;
     // 推送反馈消息
 #ifdef ONE_BOARD
     PubPushMessage(chassis_pub, (void *)&chassis_feedback_data);

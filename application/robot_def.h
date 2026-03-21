@@ -165,7 +165,11 @@ typedef struct
     int16_t vy;           // 横移方向速度
     // float offset_angle; // 底盘和归中位置的夹角
     chassis_mode_e chassis_mode;
+
+    uint8_t hole_passing_mode:1;// 过洞模式 0:非过洞 1:过洞
     uint8_t key_shift:1;
+    uint8_t shoot_mode:3; //射击模式0:关闭1:反转2:单发3:三发4:连发
+    uint8_t shoot_rate:4;
     // UI部分
     //  ...
 

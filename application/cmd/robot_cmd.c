@@ -356,14 +356,14 @@ static void imageMouseKeyset()
         shoot_cmd_send.friction_mode = FRICTION_OFF;
         shoot_cmd_send.shoot_mode = SHOOT_OFF;
         ui_data.friction_mode = FRICTION_OFF;
-        ui_data.shoot_mode = SHOOT_OFF;
+        ui_data.shoot_mode = 0; // SHOOT_OFF
         break;
     default:
     shoot_cmd_send.load_mode=LOAD_STOP;
         shoot_cmd_send.friction_mode = FRICTION_ON;
         shoot_cmd_send.shoot_mode = SHOOT_ON;
         ui_data.friction_mode = FRICTION_ON;
-        ui_data.shoot_mode = SHOOT_ON;
+        ui_data.shoot_mode = 2; // SHOOT_ON
         break;
     }
     // switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_C] % 4) // C键设置底盘速度
@@ -505,14 +505,14 @@ static void MouseKeySet()
         shoot_cmd_send.friction_mode = FRICTION_OFF;
         shoot_cmd_send.shoot_mode = SHOOT_OFF;
         ui_data.friction_mode = FRICTION_OFF;
-        ui_data.shoot_mode = SHOOT_OFF;
+        ui_data.shoot_mode = 0; // SHOOT_OFF
         break;
     default:
     shoot_cmd_send.load_mode=LOAD_STOP;
         shoot_cmd_send.friction_mode = FRICTION_ON;
         shoot_cmd_send.shoot_mode = SHOOT_ON;
         ui_data.friction_mode = FRICTION_ON;
-        ui_data.shoot_mode = SHOOT_ON;
+        ui_data.shoot_mode = 2; // LOAD_1_BULLET/SHOOT_ON
         break;
     }
     // switch (rc_data[TEMP].key_count[KEY_PRESS][Key_C] % 4) // C键设置底盘速度

@@ -60,6 +60,7 @@ typedef struct
 	uint32_t speed_flag : 1;
 	uint32_t shoot_rate_flag : 1;
 	uint32_t chassis_speed_flag : 1;
+	uint32_t hole_passing_mode_flag : 1; // 过洞模式标志
 } Referee_Interactive_Flag_t;
 
 // 此结构体包含UI绘制与机器人车间通信的需要的其他非裁判系统数据
@@ -76,7 +77,8 @@ typedef struct
 	float chassis_speed_buff;
 	lid_mode_e lid_mode;					 // 弹舱盖打开
 	Chassis_Power_Data_s Chassis_Power_Data; // 功率控制
-	vision_mode_e vision_mode;               // 自瞄开启 
+	vision_mode_e vision_mode;               // 自瞄开启
+	uint8_t hole_passing_mode;               // 过洞模式
 	// 上一次的模式，用于flag判断
 	chassis_mode_e chassis_last_mode;
 	gimbal_mode_e gimbal_last_mode;
@@ -88,6 +90,7 @@ typedef struct
 	lid_mode_e lid_last_mode;
 	Chassis_Power_Data_s Chassis_last_Power_Data;
 	vision_mode_e vision_last_mode;
+	uint8_t hole_passing_last_mode;
 	uint8_t cap_energy;
 } Referee_Interactive_info_t;
 
