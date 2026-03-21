@@ -111,14 +111,14 @@ void ChassisInit()
     // };
     // power_sampling = PowerSamplingInit(&power_sampling_config);
     PID_Init_Config_s chassis_vx_pid_config = {
-        .Kp = 12.5,   // 0.5
+        .Kp = 10,   // 0.5
         .Ki = 0,    // 0.1
         .Kd = 0,
         .IntegralLimit = 10,
         .MaxOut = 10000,
     };
     PID_Init_Config_s chassis_vy_pid_config = {
-        .Kp = 12.5,  // 0.5
+        .Kp = 10,  // 0.5
         .Ki = 0,   // 0.1
         .Kd = 0,
         .IntegralLimit = 10,
@@ -913,7 +913,7 @@ void ChassisTask()
             float base_wz = 1.0f * PI + power_ratio * 1.5f * PI;
 
             // 计算波动幅度：随功率提升
-            float amplitude_wz = 0.2f * PI + power_ratio * 0.3f * PI;
+            float amplitude_wz = 0.1f * PI + power_ratio * 0.2f * PI;
 
             // 计算当前自旋速度指令：基础转速 + 波动幅度 * 正弦波(周期2秒，即频率0.5Hz)
             // 2 * PI * f * t => f = 0.5Hz
