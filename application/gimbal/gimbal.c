@@ -378,6 +378,7 @@ void GimbalTask()
     gimbal_feedback_data.yaw_motor_single_round_angle = gimba_IMU_data->Yaw;
     gimbal_feedback_data.pitch_up_angle = pitch_up_motor->measure.position;
     gimbal_feedback_data.pitch_down_angle = pitch_down_motor->measure.position;
+    gimbal_feedback_data.roll = vision_roll;
 
     // 发给视觉的云台姿态数据
     VisionSetAltitude(gimba_IMU_data->Yaw,vision_pitch,

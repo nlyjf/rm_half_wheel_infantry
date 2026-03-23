@@ -356,7 +356,6 @@ static void Imageroadcontrol()
         // mode_sw 为 0 时清除扳机锁存状态
         imageRC_key[2] = 0;
         gimbal_cmd_send.yaw = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
-
     }
 
     if(imageRoad_rc[TEMP].rc.mode_sw==1)
@@ -569,8 +568,8 @@ static void imageMouseKeyset()
     {
     case 0:
         robot_state = ROBOT_READY;
-        // chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
-        // gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
+        chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+        gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
         shoot_cmd_send.shoot_mode = SHOOT_ON;
         LOGINFO("[CMD] reinstate, robot ready");
         break;
@@ -581,6 +580,10 @@ static void imageMouseKeyset()
         shoot_cmd_send.shoot_mode = SHOOT_OFF;
         shoot_cmd_send.friction_mode = FRICTION_OFF;
         shoot_cmd_send.load_mode = LOAD_STOP;
+
+        first_non_hole_passing_set = 0; // 重置标志，方便下次退出过洞时预置俯仰角
+        non_hole_passing_ready = 0;     // 重置非过洞模式完成标志
+        gimbal_cmd_send.yaw = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
         LOGERROR("[CMD] emergency stop!");
         break;
     }
@@ -999,10 +1002,25 @@ void RobotCMDTask()
     // 复位触发：左上+右下组合键 或 Q键
     RebootComboHandler();
 
+    //如果车身倾斜90度及以上，认为车翻了，急停
+    if (fabs(gimbal_fetch_data.roll) >= 90.0f)
+    {
+        gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
+        chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
+        shoot_cmd_send.shoot_mode = SHOOT_OFF;
+        shoot_cmd_send.friction_mode = FRICTION_OFF;
+
+        first_non_hole_passing_set = 0; // 重置标志，方便下次退出过洞时预置俯仰角
+        non_hole_passing_ready = 0;     // 重置非过洞模式完成标志
+        gimbal_cmd_send.yaw = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
+    }
+
     // UI部分
     chassis_cmd_send.hole_passing_mode = gimbal_cmd_send.hole_passing_mode; // 过洞模式
     chassis_cmd_send.shoot_rate = (uint8_t)shoot_cmd_send.shoot_rate; // 射频
-    chassis_cmd_send.shoot_mode = shoot_cmd_send.load_mode; //  拨盘状态
+    chassis_cmd_send.friction_mode = shoot_cmd_send.friction_mode; // 摩擦轮状态
+    chassis_cmd_send.load_mode = shoot_cmd_send.load_mode; //  拨盘状态
+    
     // 推送消息,双板通信,视觉通信等
     // 其他应用所需的控制数据在remotecontrolsetmode和mousekeysetmode中完成设置
 #ifdef ONE_BOARD

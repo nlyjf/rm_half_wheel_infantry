@@ -174,9 +174,10 @@ typedef struct
     // UI部分
     uint8_t vision_mode:1;       // 视觉模式
     uint8_t hole_passing_mode:1; // 过洞模式 0:非过洞 1:过洞
-    uint8_t key_shift:1;  // 用于按住shift键实现超功率,暂未实现
-    uint8_t shoot_mode:3; // 射击模式(对应拨盘模式)
-    uint8_t shoot_rate:4; // 射频
+    uint8_t key_shift:1;     // 用于按住shift键实现超功率,暂未实现
+    uint8_t friction_mode:1; // 摩擦轮模式,用于UI显示当前是否在发射
+    uint8_t load_mode:3;     // 拨盘模式(对应其枚举值)
+    uint8_t shoot_rate:4;    // 射频
     // uint8_t heat;         // 当前热量   10倍后的值
 
 } Chassis_Ctrl_Cmd_s;
@@ -246,6 +247,8 @@ typedef struct
     float pitch_up_angle;
     float pitch_down_angle;
     Gimbal_State_e gimbal_state;   // 云台存活状态
+    float roll; // 车身roll角,用于判断是否翻车
+
 } Gimbal_Upload_Data_s;
 
 typedef struct
