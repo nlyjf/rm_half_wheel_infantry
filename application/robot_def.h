@@ -20,8 +20,8 @@
 // #define ONE_BOARD // 单板控制整车
 #define CHASSIS_BOARD //底盘板
 // #define GIMBAL_BOARD  //云台板
-#define POWER_PRIORITY        // 功率优先
-// #define HEALTH_PRIORITY       // 血量优先
+// #define POWER_PRIORITY        // 功率优先
+#define HEALTH_PRIORITY       // 血量优先
 
 
 #define VISION_USE_VCP  // 使用虚拟串口发送视觉数据
@@ -165,7 +165,7 @@ typedef struct
     int16_t vy;           // 横移方向速度
     // float offset_angle; // 底盘和归中位置的夹角
     chassis_mode_e chassis_mode;
-
+    uint8_t vision_mode:1; // 视觉控制模式 0:关闭 1:开启
     uint8_t hole_passing_mode:1;// 过洞模式 0:非过洞 1:过洞
     uint8_t key_shift:1;
     uint8_t shoot_mode:3; //射击模式0:关闭1:反转2:单发3:三发4:连发

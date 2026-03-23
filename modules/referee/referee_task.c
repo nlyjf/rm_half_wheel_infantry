@@ -56,7 +56,7 @@ void UITask()
 
     // MyUIRefresh(referee_recv_info,Interactive_data);
 }
-
+static Graph_Data_t UI_chassis_line[10];//底盘准线
 static Graph_Data_t UI_shoot_line[10]; // 射击准线
 static Graph_Data_t UI_Energy[3];      // 电容能量条
 static String_Data_t UI_State_sta[7];  // 机器人状态,静态只需画一次
@@ -75,28 +75,28 @@ void MyUIInit()
     UIDelete(&referee_recv_info->referee_id, UI_Data_Del_ALL, 0); // 清空UI
 
     // 绘制发射基准线
-    UILineDraw(&UI_shoot_line[0], "sl0", UI_Graph_ADD, 7, UI_Color_White, 3, 710, shoot_line_location[0], 1210, shoot_line_location[0]);
-    UILineDraw(&UI_shoot_line[1], "sl1", UI_Graph_ADD, 7, UI_Color_White, 3, shoot_line_location[1], 340, shoot_line_location[1], 740);
-    UILineDraw(&UI_shoot_line[2], "sl2", UI_Graph_ADD, 7, UI_Color_Yellow, 2, 810, shoot_line_location[2], 1110, shoot_line_location[2]);
-    UILineDraw(&UI_shoot_line[3], "sl3", UI_Graph_ADD, 7, UI_Color_Yellow, 2, 810, shoot_line_location[3], 1110, shoot_line_location[3]);
-    UILineDraw(&UI_shoot_line[4], "sl4", UI_Graph_ADD, 7, UI_Color_Yellow, 2, 810, shoot_line_location[4], 1110, shoot_line_location[4]);
-    UIGraphRefresh(&referee_recv_info->referee_id, 5, UI_shoot_line[0], UI_shoot_line[1], UI_shoot_line[2], UI_shoot_line[3], UI_shoot_line[4]);
+    UILineDraw(&UI_chassis_line[0], "sl0", UI_Graph_ADD, 0, UI_Color_Yellow, 3,520, 50, 720, 260);
+    UILineDraw(&UI_chassis_line[1], "sl1", UI_Graph_ADD, 0, UI_Color_Yellow, 3, 1575, 50, 1350, 260);
+    // UILineDraw(&UI_shoot_line[2], "sl2", UI_Graph_ADD, 7, UI_Color_Yellow, 2, 810, shoot_line_location[2], 1110, shoot_line_location[2]);
+    // UILineDraw(&UI_shoot_line[3], "sl3", UI_Graph_ADD, 7, UI_Color_Yellow, 2, 810, shoot_line_location[3], 1110, shoot_line_location[3]);
+    // UILineDraw(&UI_shoot_line[4], "sl4", UI_Graph_ADD, 7, UI_Color_Yellow, 2, 810, shoot_line_location[4], 1110, shoot_line_location[4]);
+    UIGraphRefresh(&referee_recv_info->referee_id, 5, UI_chassis_line[0], UI_chassis_line[1], UI_shoot_line[2], UI_shoot_line[3], UI_shoot_line[4]);
 
     // 绘制车辆状态标志指示
     UICharDraw(&UI_State_sta[0], "ss0", UI_Graph_ADD, 8, UI_Color_Yellow, 15, 2, 612, 800, "chassis:");
     UICharRefresh(&referee_recv_info->referee_id, UI_State_sta[0]);
     UICharDraw(&UI_State_sta[1], "ss1", UI_Graph_ADD, 8, UI_Color_Yellow, 15, 2, 150, 800, "vision:");
     UICharRefresh(&referee_recv_info->referee_id, UI_State_sta[1]);
-    UICharDraw(&UI_State_sta[2], "ss2", UI_Graph_ADD, 8, UI_Color_Yellow, 15, 2, 150, 750, "shoot:");
+    UICharDraw(&UI_State_sta[2], "ss2", UI_Graph_ADD, 8, UI_Color_Yellow, 15, 2, 150, 750, "shoot_mode:");
     UICharRefresh(&referee_recv_info->referee_id, UI_State_sta[2]);
-    UICharDraw(&UI_State_sta[3], "ss3", UI_Graph_ADD, 8, UI_Color_Yellow, 15, 2, 912, 800, "frict:");
-    UICharRefresh(&referee_recv_info->referee_id, UI_State_sta[3]);
-    UICharDraw(&UI_State_sta[4], "ss4", UI_Graph_ADD, 8, UI_Color_Yellow, 15, 2, 150, 700, "fri_speed:");
+    // UICharDraw(&UI_State_sta[3], "ss3", UI_Graph_ADD, 8, UI_Color_Yellow, 15, 2, 912, 800, "frict:");
+    // UICharRefresh(&referee_recv_info->referee_id, UI_State_sta[3]);
+    UICharDraw(&UI_State_sta[4], "ss4", UI_Graph_ADD, 8, UI_Color_Yellow, 15, 2, 150, 700, "hole:");
     UICharRefresh(&referee_recv_info->referee_id, UI_State_sta[4]);
     UICharDraw(&UI_State_sta[5], "ss5", UI_Graph_ADD, 8, UI_Color_Yellow, 15, 2, 150, 650, "shoot_rate");
     UICharRefresh(&referee_recv_info->referee_id, UI_State_sta[5]);
-    UICharDraw(&UI_State_sta[6], "ss6", UI_Graph_ADD, 8, UI_Color_Yellow, 15, 2, 150, 600, "chassis_speed");
-    UICharRefresh(&referee_recv_info->referee_id, UI_State_sta[6]);
+    // UICharDraw(&UI_State_sta[6], "ss6", UI_Graph_ADD, 8, UI_Color_Yellow, 15, 2, 150, 600, "chassis_speed");
+    // UICharRefresh(&referee_recv_info->referee_id, UI_State_sta[6]);
     // UICharDraw(&UI_State_sta[4], "ss4", UI_Graph_ADD, 8, UI_Color_Pink, 15, 2, 150, 550, "lid:");
     // UICharRefresh(&referee_recv_info->referee_id, UI_State_sta[4]);
 
@@ -115,22 +115,22 @@ void MyUIInit()
     // UIIntDraw(&UI_state_dyn[5], "sd5", UI_Graph_ADD,8,UI_Color_Orange,20,2,310,550,1);
     // UIGraphRefresh(&referee_recv_info->referee_id, 1, UI_state_dyn[5]);
         // UICharDraw(&UI_state_dyn[4], "sd4", UI_Graph_ADD, 8, UI_Color_Yellow, 15,2, 270, 550, );
-    UICharDraw(&UI_State_dyn[0], "sd0", UI_Graph_ADD, 8, UI_Color_Main, 15, 2, 732, 800, "zeroforce");
+    UICharDraw(&UI_State_dyn[0], "sd0", UI_Graph_ADD, 8, UI_Color_White, 15, 2, 732, 800, "zeroforce");//底盘
     UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[0]);
-    UICharDraw(&UI_State_dyn[1], "sd1", UI_Graph_ADD, 8, UI_Color_Main, 15, 2, 270, 800, "off");
+    UICharDraw(&UI_State_dyn[1], "sd1", UI_Graph_ADD, 8, UI_Color_Main, 15, 2, 320, 800, "off");//vision
     UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[1]);
-    UICharDraw(&UI_State_dyn[2], "sd2", UI_Graph_ADD, 8, UI_Color_Main, 15, 2, 270, 750, "off");
+    UICharDraw(&UI_State_dyn[2], "sd2", UI_Graph_ADD, 8, UI_Color_Main, 15, 2, 320, 750, "stop");//shoot_mode
     UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[2]);
-    UICharDraw(&UI_State_dyn[3], "sd3", UI_Graph_ADD, 8, UI_Color_Main, 15, 2, 1032, 800, "off");
+    UICharDraw(&UI_State_dyn[3], "sd3", UI_Graph_ADD, 8, UI_Color_Main, 15, 2, 320, 700, "off");//hole_passing
     UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[3]);
-    UICharDraw(&UI_State_dyn[4], "sd7", UI_Graph_ADD, 8, UI_Color_Main, 15, 2, 732, 750, "hole  off");
-    UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[4]);
-    UIIntDraw(&UI_state_dyn[0], "sd4", UI_Graph_ADD,8,UI_Color_Main,20,2,310,700,1);
-    UIGraphRefresh(&referee_recv_info->referee_id, 1, UI_state_dyn[0]);
+    // UICharDraw(&UI_State_dyn[4], "sd7", UI_Graph_ADD, 8, UI_Color_Main, 15, 2, 732, 750, "stop");
+    // UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[4]);
+    // UIIntDraw(&UI_state_dyn[0], "sd4", UI_Graph_ADD,8,UI_Color_Main,20,2,310,700,1);
+    // UIGraphRefresh(&referee_recv_info->referee_id, 1, UI_state_dyn[0]);
     UIIntDraw(&UI_state_dyn[1], "sd5", UI_Graph_ADD,8,UI_Color_Main,20,2,310,650,1);
-    UIGraphRefresh(&referee_recv_info->referee_id, 1, UI_state_dyn[1]);
-    UIIntDraw(&UI_state_dyn[2], "sd6", UI_Graph_ADD,8,UI_Color_Main,20,2,410,600,1);
-    UIGraphRefresh(&referee_recv_info->referee_id, 1, UI_state_dyn[2]);
+    UIGraphRefresh(&referee_recv_info->referee_id, 0, UI_state_dyn[1]);
+    // UIIntDraw(&UI_state_dyn[2], "sd6", UI_Graph_ADD,8,UI_Color_Main,20,2,410,600,1);
+    // UIGraphRefresh(&referee_recv_info->referee_id, 1, UI_state_dyn[2]);
 
     // 底盘功率显示，静态
     UICharDraw(&UI_State_sta[5], "ss5", UI_Graph_ADD, 7, UI_Color_Green, 18, 2, 620, 230, "Power:");
@@ -212,17 +212,17 @@ static void MyUIRefresh(referee_info_t *referee_recv_info, Referee_Interactive_i
         switch (_Interactive_data->chassis_mode)
         {
         case CHASSIS_ZERO_FORCE:
-            UICharDraw(&UI_State_dyn[0], "sd0", UI_Graph_Change, 8, UI_Color_Main, 15, 2, 732, 800, "zeroforce");
+            UICharDraw(&UI_State_dyn[0], "sd0", UI_Graph_Change, 8, UI_Color_White, 15, 2, 732, 800, "zeroforce");
             break;
         case CHASSIS_ROTATE:
-            UICharDraw(&UI_State_dyn[0], "sd0", UI_Graph_Change, 8, UI_Color_Main, 15, 2, 732, 800, "rotate   ");
+            UICharDraw(&UI_State_dyn[0], "sd0", UI_Graph_Change, 8, UI_Color_Orange, 15, 2, 732, 800, "rotate   ");
             // 此处注意字数对齐问题，字数相同才能覆盖掉
             break;
         case CHASSIS_NO_FOLLOW:
-            UICharDraw(&UI_State_dyn[0], "sd0", UI_Graph_Change, 8, UI_Color_Main, 15, 2, 732, 800, "nofollow ");
+            UICharDraw(&UI_State_dyn[0], "sd0", UI_Graph_Change, 8, UI_Color_Yellow, 15, 2, 732, 800, "nofollow ");
             break;
         case CHASSIS_FOLLOW_GIMBAL_YAW:
-            UICharDraw(&UI_State_dyn[0], "sd0", UI_Graph_Change, 8, UI_Color_Main, 15, 2, 732, 800, "follow   ");
+            UICharDraw(&UI_State_dyn[0], "sd0", UI_Graph_Change, 8, UI_Color_Green, 15, 2, 732, 800, "follow   ");
             break;
         }
         UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[0]);
@@ -255,9 +255,23 @@ static void MyUIRefresh(referee_info_t *referee_recv_info, Referee_Interactive_i
         //vision
     if (_Interactive_data->Referee_Interactive_Flag.vision_flag == 1)
     {
-        UICharDraw(&UI_State_dyn[1], "sd1", UI_Graph_Change, 8, UI_Color_Main, 15, 2, 270, 800, _Interactive_data->vision_mode == VISION_ON ? "on " : "off");
+        uint32_t color = _Interactive_data->vision_mode == VISION_ON ? UI_Color_Green : UI_Color_Main;
+        UICharDraw(&UI_State_dyn[1], "sd1", UI_Graph_Change, 8, color, 15, 2, 320, 800, _Interactive_data->vision_mode == VISION_ON ? "on " : "off");
         UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[1]);
         _Interactive_data->Referee_Interactive_Flag.vision_flag = 0;
+    }
+    if(_Interactive_data->Referee_Interactive_Flag.hole_passing_mode_flag==1)
+    {
+        if(_Interactive_data->hole_passing_mode==1)
+        {
+            UICharDraw(&UI_State_dyn[4], "sd7", UI_Graph_Change, 8, UI_Color_Green, 15, 2, 320, 700, "on");
+        }
+        else
+        {
+            UICharDraw(&UI_State_dyn[4], "sd7", UI_Graph_Change, 8, UI_Color_Main, 15, 2, 320, 700, "off");
+        }
+        UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[4]);
+        _Interactive_data->Referee_Interactive_Flag.hole_passing_mode_flag = 0;
     }
     // shoot
     if (_Interactive_data->Referee_Interactive_Flag.shoot_flag == 1)
@@ -265,100 +279,88 @@ static void MyUIRefresh(referee_info_t *referee_recv_info, Referee_Interactive_i
         switch (_Interactive_data->shoot_mode)
         {
         case 0:
-            UICharDraw(&UI_State_dyn[2], "sd2", UI_Graph_Change, 8, UI_Color_Main, 15, 2, 270, 750, "off     ");
+            UICharDraw(&UI_State_dyn[2], "sd2", UI_Graph_Change, 8, UI_Color_Main, 15, 2, 320, 750, "off     ");
             break;
         case 1:
-            UICharDraw(&UI_State_dyn[2], "sd2", UI_Graph_Change, 8, UI_Color_Main, 15, 2, 270, 750, "reverse ");
+            UICharDraw(&UI_State_dyn[2], "sd2", UI_Graph_Change, 8, UI_Color_Pink, 15, 2, 320, 750, "reverse ");
             break;
         case 2:
-            UICharDraw(&UI_State_dyn[2], "sd2", UI_Graph_Change, 8, UI_Color_Main, 15, 2, 270, 750, "single  ");
+            UICharDraw(&UI_State_dyn[2], "sd2", UI_Graph_Change, 8, UI_Color_Cyan, 15, 2, 320, 750, "single  ");
             break;
         case 3:
-            UICharDraw(&UI_State_dyn[2], "sd2", UI_Graph_Change, 8, UI_Color_Main, 15, 2, 270, 750, "triple  ");
+            UICharDraw(&UI_State_dyn[2], "sd2", UI_Graph_Change, 8, UI_Color_Yellow, 15, 2, 320, 750, "triple  ");
             break;
         case 4:
-            UICharDraw(&UI_State_dyn[2], "sd2", UI_Graph_Change, 8, UI_Color_Main, 15, 2, 270, 750, "burst   ");
+            UICharDraw(&UI_State_dyn[2], "sd2", UI_Graph_Change, 8, UI_Color_Orange, 15, 2, 320, 750, "burst   ");
             break;
         default:
-            UICharDraw(&UI_State_dyn[2], "sd2", UI_Graph_Change, 8, UI_Color_Main, 15, 2, 270, 750, "off     ");
+            UICharDraw(&UI_State_dyn[2], "sd2", UI_Graph_Change, 8, UI_Color_Main, 15, 2, 320, 750, "off     ");
             break;
         }
         UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[2]);
         _Interactive_data->Referee_Interactive_Flag.shoot_flag = 0;
     }
     // friction
-    if (_Interactive_data->Referee_Interactive_Flag.friction_flag == 1)
-    {
-        UICharDraw(&UI_State_dyn[3], "sd3", UI_Graph_Change, 8, UI_Color_Main, 15, 2, 1032, 800, _Interactive_data->friction_mode == FRICTION_ON ? "on " : "off");
-        UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[3]);
-        _Interactive_data->Referee_Interactive_Flag.friction_flag = 0;
-    }
+    // if (_Interactive_data->Referee_Interactive_Flag.friction_flag == 1)
+    // {
+    //     uint32_t color = _Interactive_data->friction_mode == FRICTION_ON ? UI_Color_Green : UI_Color_Main;
+    //     UICharDraw(&UI_State_dyn[3], "sd3", UI_Graph_Change, 8, color, 15, 2, 1032, 800, _Interactive_data->friction_mode == FRICTION_ON ? "on " : "off");
+    //     UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[3]);
+    //     _Interactive_data->Referee_Interactive_Flag.friction_flag = 0;
+    // }
     // friction_rate
-    if (_Interactive_data->Referee_Interactive_Flag.speed_flag == 1)
-    {
-        switch ((int)_Interactive_data->bullet_speed)
-        {
-        case 15:
-        UIIntDraw(&UI_state_dyn[0], "sd4", UI_Graph_Change,8,UI_Color_Main,20,2,310,700,1);
-            break;
-        case 18:
-        UIIntDraw(&UI_state_dyn[0], "sd4", UI_Graph_Change,8,UI_Color_Main,20,2,310,700,2);
-            break;
-        case 30:
-        UIIntDraw(&UI_state_dyn[0], "sd4", UI_Graph_Change,8,UI_Color_Main,20,2,310,700,3);
-            break;
-        default:
-        // UIIntDraw(&UI_state_dyn[4], "sd4", UI_Graph_Change,8,UI_Color_Orange,15,2,310,600,1);
-            break;
-        }
-        UIGraphRefresh(&referee_recv_info->referee_id, 1, UI_state_dyn[0]);
-        _Interactive_data->Referee_Interactive_Flag.speed_flag = 0;
+    // if (_Interactive_data->Referee_Interactive_Flag.speed_flag == 1)
+    // {
+    //     switch ((int)_Interactive_data->bullet_speed)
+    //     {
+    //     case 15:
+    //     UIIntDraw(&UI_state_dyn[0], "sd4", UI_Graph_Change,8,UI_Color_Main,20,2,310,700,1);
+    //         break;
+    //     case 18:
+    //     UIIntDraw(&UI_state_dyn[0], "sd4", UI_Graph_Change,8,UI_Color_Main,20,2,310,700,2);
+    //         break;
+    //     case 30:
+    //     UIIntDraw(&UI_state_dyn[0], "sd4", UI_Graph_Change,8,UI_Color_Main,20,2,310,700,3);
+    //         break;
+    //     default:
+    //     // UIIntDraw(&UI_state_dyn[4], "sd4", UI_Graph_Change,8,UI_Color_Orange,15,2,310,600,1);
+    //         break;
+    //     }
+    //     UIGraphRefresh(&referee_recv_info->referee_id, 1, UI_state_dyn[0]);
+    //     _Interactive_data->Referee_Interactive_Flag.speed_flag = 0;
 
-    }
+    // }
     //shoot_rate
     if (_Interactive_data->Referee_Interactive_Flag.shoot_rate_flag == 1)
     {
-       UIIntDraw(&UI_state_dyn[1], "sd5", UI_Graph_Change,8,UI_Color_Main,20,2,310,650,(int)_Interactive_data->shoot_rate);
+       UIIntDraw(&UI_state_dyn[1], "sd5", UI_Graph_Change,8,UI_Color_Main,20,2,320,650,(int)_Interactive_data->shoot_rate);
        UIGraphRefresh(&referee_recv_info->referee_id, 1, UI_state_dyn[1]);
        _Interactive_data->Referee_Interactive_Flag.shoot_rate_flag = 0;
     }
     //chassis_speed
-    if(_Interactive_data->Referee_Interactive_Flag.chassis_speed_flag == 1)
-    {
-        switch ((int)_Interactive_data->chassis_speed_buff)
-        {
-        case 3:
-            UIIntDraw(&UI_state_dyn[2], "sd6", UI_Graph_Change,8,UI_Color_Main,20,2,410,600,1);
-            break;
-        case 5:
-            UIIntDraw(&UI_state_dyn[2], "sd6", UI_Graph_Change,8,UI_Color_Main,20,2,410,600,2);
-            break;
-        case 7:
-            UIIntDraw(&UI_state_dyn[2], "sd6", UI_Graph_Change,8,UI_Color_Main,20,2,410,600,3);
-            break;
-        case 9:
-            UIIntDraw(&UI_state_dyn[2], "sd6", UI_Graph_Change,8,UI_Color_Main,20,2,410,600,4);
-            break;
-        default:
-            break;
-        }
-        UIGraphRefresh(&referee_recv_info->referee_id, 1, UI_state_dyn[2]);
-       _Interactive_data->Referee_Interactive_Flag.chassis_speed_flag = 0;
-    }
+    // if(_Interactive_data->Referee_Interactive_Flag.chassis_speed_flag == 1)
+    // {
+    //     switch ((int)_Interactive_data->chassis_speed_buff)
+    //     {
+    //     case 3:
+    //         UIIntDraw(&UI_state_dyn[2], "sd6", UI_Graph_Change,8,UI_Color_Main,20,2,410,600,1);
+    //         break;
+    //     case 5:
+    //         UIIntDraw(&UI_state_dyn[2], "sd6", UI_Graph_Change,8,UI_Color_Main,20,2,410,600,2);
+    //         break;
+    //     case 7:
+    //         UIIntDraw(&UI_state_dyn[2], "sd6", UI_Graph_Change,8,UI_Color_Main,20,2,410,600,3);
+    //         break;
+    //     case 9:
+    //         UIIntDraw(&UI_state_dyn[2], "sd6", UI_Graph_Change,8,UI_Color_Main,20,2,410,600,4);
+    //         break;
+    //     default:
+    //         break;
+    //     }
+    //     UIGraphRefresh(&referee_recv_info->referee_id, 1, UI_state_dyn[2]);
+    //    _Interactive_data->Referee_Interactive_Flag.chassis_speed_flag = 0;
+    // }
 
-    if (_Interactive_data->Referee_Interactive_Flag.hole_passing_mode_flag == 1)
-    {
-        if (_Interactive_data->hole_passing_mode == 1)
-        {
-            UICharDraw(&UI_State_dyn[4], "sd7", UI_Graph_Change, 8, UI_Color_Yellow, 15, 2, 732, 750, "hole  on ");
-        }
-        else
-        {
-            UICharDraw(&UI_State_dyn[4], "sd7", UI_Graph_Change, 8, UI_Color_Main, 15, 2, 732, 750, "hole  off");
-        }
-        UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[4]);
-        _Interactive_data->Referee_Interactive_Flag.hole_passing_mode_flag = 0;
-    }
 
     if (_Interactive_data->Referee_Interactive_Flag.Power_flag == 1)
     {

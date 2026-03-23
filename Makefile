@@ -136,6 +136,7 @@ modules/motor/DJImotor/dji_motor.c \
 modules/motor/DJImotor/powerlimit_dji_motor.c \
 modules/motor/HTmotor/HT04.c \
 modules/EnergySampling/energy_sampling.c \
+modules/vofa/vofa.c \
 modules/motor/LKmotor/LK_motor.c \
 modules/motor/LKmotor/powerlimit_LK_motor.c \
 modules/motor/DMmotor/dmmotor.c \
@@ -283,7 +284,8 @@ C_INCLUDES =  \
 -Imodules/alarm \
 -Imodules/Math \
 -Imodules/light_gate \
--Imodules 
+-Imodules/vofa \
+-Imodules
 
 
 # compile gcc flags

@@ -16,7 +16,7 @@
 #include "light_gate.h"
 #include "energy_sampling.h"
 #include "zf_abs_encoder.h"
-#define ENABLE_AUTOTUNE_MODE 0 // 将此值改为 1 启用自动调参模式
+#define ENABLE_AUTOTUNE_MODE 1 // 将此值改为 1 启用自动调参模式
 
 enum
 {
