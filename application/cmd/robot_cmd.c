@@ -416,7 +416,7 @@ static void Imageroadcontrol()
                 // chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
                 // gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
 
-                // gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
+                gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
 
                 //射击相关
                 if (imageRoad_rc[TEMP].rc.wheel > 0) // 向上超过200,打开摩擦轮
@@ -465,10 +465,10 @@ static void Imageroadcontrol()
 
 static void imageMouseKeyset()
 {
-    chassis_cmd_send.vx = 2*(imageRoad_rc[TEMP].key[KEY_PRESS].d * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].a * 3000) ;
-    chassis_cmd_send.vy = 2*(imageRoad_rc[TEMP].key[KEY_PRESS].w * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].s * 3000);
-    gimbal_cmd_send.yaw -= (float)imageRoad_rc[TEMP].mouse.x / 660 * 1;
-    gimbal_cmd_send.pitch_up += (float)imageRoad_rc[TEMP].mouse.y / 660 * 1;
+    chassis_cmd_send.vx = 1*(imageRoad_rc[TEMP].key[KEY_PRESS].d * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].a * 3000) ;
+    chassis_cmd_send.vy = 1*(imageRoad_rc[TEMP].key[KEY_PRESS].w * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].s * 3000);
+    gimbal_cmd_send.yaw -= (float)imageRoad_rc[TEMP].mouse.x / 660 * 2;
+    gimbal_cmd_send.pitch_up += (float)imageRoad_rc[TEMP].mouse.y / 660 * 2;
     switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_Z] % 3) // Z键设置弹速
     {
     case 0:
@@ -565,7 +565,7 @@ static void imageMouseKeyset()
         gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
         break;
     }
-    switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_G] % 2) // G
+    switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_G] % 2) // G键失能
     {
     case 0:
         robot_state = ROBOT_READY;
@@ -590,7 +590,6 @@ static void imageMouseKeyset()
         {
             shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
         }
-
     }
     else
     {
@@ -598,12 +597,12 @@ static void imageMouseKeyset()
     }
     if (imageRoad_rc[TEMP].mouse.press_r) // 右键开启自瞄
     {
-        VisionControl();
-        ui_data.vision_mode = VISION_ON;
+        VisionControl();//视觉模式自动开摩擦轮
+        chassis_cmd_send.vision_mode = VISION_ON;
     }
      else
     {
-        ui_data.vision_mode = VISION_OFF;
+        chassis_cmd_send.vision_mode = VISION_OFF;
     }
 }
 /**
@@ -982,6 +981,8 @@ void RobotCMDTask()
     if (gimbal_fetch_data.gimbal_state == GIMBAL_DEAD) // 云台死了，正常情况下是被断电或者被打死了
     {
         gimbal_cmd_send.yaw = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
+        gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
+        chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;      //!!!
     }
     // EmergencyHandler(); // 处理模块离线和遥控器急停等紧急情况
 
@@ -1000,7 +1001,7 @@ void RobotCMDTask()
 
     // UI部分
     chassis_cmd_send.hole_passing_mode = gimbal_cmd_send.hole_passing_mode; // 过洞模式
-    chassis_cmd_send.shoot_rate = shoot_cmd_send.shoot_rate; // 射频
+    chassis_cmd_send.shoot_rate = (uint8_t)shoot_cmd_send.shoot_rate; // 射频
     chassis_cmd_send.shoot_mode = shoot_cmd_send.load_mode; //  拨盘状态
     // 推送消息,双板通信,视觉通信等
     // 其他应用所需的控制数据在remotecontrolsetmode和mousekeysetmode中完成设置

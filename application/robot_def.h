@@ -172,6 +172,7 @@ typedef struct
     // float offset_angle; // 底盘和归中位置的夹角
     chassis_mode_e chassis_mode;
     // UI部分
+    uint8_t vision_mode:1;       // 视觉模式
     uint8_t hole_passing_mode:1; // 过洞模式 0:非过洞 1:过洞
     uint8_t key_shift:1;  // 用于按住shift键实现超功率,暂未实现
     uint8_t shoot_mode:3; // 射击模式(对应拨盘模式)

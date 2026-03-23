@@ -114,19 +114,29 @@ static inline uint8_t _ShootClampLevel(uint8_t level)
 
 static void _ShootHeatInitDefaultParams(void)
 {
-    /* 由 shoot.h 中的枚举值生成查表(与图片表格一致) */
-    static const uint16_t k_heat_max_table[10] = {
-        HEAT_MAX_1, HEAT_MAX_2, HEAT_MAX_3, HEAT_MAX_4, HEAT_MAX_5,
-        HEAT_MAX_6, HEAT_MAX_7, HEAT_MAX_8, HEAT_MAX_9, HEAT_MAX_10,
-    };
-    static const uint16_t k_cool_rate_table[10] = {
-        HEAT_COOL_RATE_1, HEAT_COOL_RATE_2, HEAT_COOL_RATE_3, HEAT_COOL_RATE_4, HEAT_COOL_RATE_5,
-        HEAT_COOL_RATE_6, HEAT_COOL_RATE_7, HEAT_COOL_RATE_8, HEAT_COOL_RATE_9, HEAT_COOL_RATE_10,
-    };
+    #if COMPETITION_TYPE == RMUC
+        /* 由 shoot.h 中的枚举值生成查表(与图片表格一致) */
+        static const uint16_t k_heat_max_table[10] = {
+            HEAT_MAX_1, HEAT_MAX_2, HEAT_MAX_3, HEAT_MAX_4, HEAT_MAX_5,
+            HEAT_MAX_6, HEAT_MAX_7, HEAT_MAX_8, HEAT_MAX_9, HEAT_MAX_10,
+        };
+        static const uint16_t k_cool_rate_table[10] = {
+            HEAT_COOL_RATE_1, HEAT_COOL_RATE_2, HEAT_COOL_RATE_3, HEAT_COOL_RATE_4, HEAT_COOL_RATE_5,
+            HEAT_COOL_RATE_6, HEAT_COOL_RATE_7, HEAT_COOL_RATE_8, HEAT_COOL_RATE_9, HEAT_COOL_RATE_10,
+        };
 
     uint8_t level = _ShootClampLevel((uint8_t)SHOOT_HEAT_LEVEL_DEFAULT);
     shoot_heat_q0 = k_heat_max_table[level - 1U];
     shoot_heat_cool_rate = k_cool_rate_table[level - 1U];
+    #elif COMPETITION_TYPE == RMUL
+        #if (SHOOT_MODE == BURST_FIRST)
+            shoot_heat_q0 = HEAT_MAX;
+            shoot_heat_cool_rate = HEAT_COOL_RATE;
+        #elif (SHOOT_MODE == COOL_FIRST)
+            shoot_heat_q0 = HEAT_MAX;
+            shoot_heat_cool_rate = HEAT_COOL_RATE;
+        #endif
+    #endif    
     shoot_heat_q2 = (uint16_t)(shoot_heat_q0 + (uint16_t)SHOOT_HEAT_Q2_DELTA);
 }
 

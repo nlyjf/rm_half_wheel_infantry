@@ -20,5 +20,6 @@
         "gimbal.h": "c"
     },
     "cortex-debug.armToolchainPath": "C:\\Users\\yjf\\.eide\\tools\\gcc_arm\\bin",
-    "cortex-debug.openocdPath": "C:\\msys64\\mingw64\\bin\\openocd.EXE"
+    "cortex-debug.openocdPath": "C:\\msys64\\mingw64\\bin\\openocd.EXE",
+    "cortex-debug.variableUseNaturalFormat": false
 }

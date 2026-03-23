@@ -5,11 +5,15 @@
 
 #define SHOOT_SINGLE_BULLET_TIME 150U // 单发冷却时间 150ms
 #define SHOOT_THREE_BULLET_TIME 300U  // 三发冷却时间 300ms
-
-#define SHOOT_MODE COOL_FIRST //比赛开始前发射机构选择的模式:爆发优先(BURST_FIRST)   冷却优先(COOL_FIRST)
-
+// 新增赛制区分宏定义
+#define RMUC 0  // 对抗赛
+#define RMUL 1  // 联盟赛
 #define COOL_FIRST 0    //冷却优先
 #define BURST_FIRST 1   //爆发优先
+
+#define COMPETITION_TYPE  RMUL  // 默认使用联盟赛参数
+#define SHOOT_MODE BURST_FIRST //比赛开始前发射机构选择的模式:爆发优先(BURST_FIRST)   冷却优先(COOL_FIRST)
+
 
 /* ----------------------------- 发射热量控制 -----------------------------
  * 规则要点(17mm):
@@ -20,7 +24,7 @@
  *  - 当 Q1 > Q2: 当局后续全部时间发射机构锁定且不再解锁
  * 备注: 热量超限导致的锁定/解锁应与其他锁定/解锁相互独立
  * -------------------------------------------------------------------------- */
-#define SHOOT_HEAT_CTRL_ENABLE      0
+#define SHOOT_HEAT_CTRL_ENABLE      1
 #define SHOOT_HEAT_LEVEL_DEFAULT    1   // 1~10: 裁判系统参数不可用时使用的默认等级
 #define SHOOT_HEAT_PER_BULLET       10U // 17mm: 每发增加 10
 #define SHOOT_HEAT_Q2_DELTA         100U// 17mm: Q2 = Q0 + 100
@@ -41,7 +45,8 @@ uint16_t ShootHeatGetQ2(void);
 void ShootHeatSetParams(uint16_t q0, uint16_t cool_rate_per_s);
 void ShootHeatReset(void);
 
-#if (SHOOT_MODE == BURST_FIRST)
+#if COMPETITION_TYPE == RMUC
+    #if (SHOOT_MODE == BURST_FIRST)
 typedef enum
 {
     HEAT_MAX_1 = 170,
@@ -68,7 +73,7 @@ typedef enum
     HEAT_COOL_RATE_9 = 18,
     HEAT_COOL_RATE_10 = 20
 }heat_cool_rate_e;
-#elif (SHOOT_MODE == COOL_FIRST)
+    #elif (SHOOT_MODE == COOL_FIRST)
 typedef enum
 {
     HEAT_MAX_1 = 40,
@@ -95,8 +100,18 @@ typedef enum
     HEAT_COOL_RATE_9 = 28,
     HEAT_COOL_RATE_10 = 30
 }heat_cool_rate_e;
+    #endif
+#elif COMPETITION_TYPE == RMUL
+    #if (SHOOT_MODE == BURST_FIRST)
+        // 联盟赛爆发优先模式使用固定值（不随等级变化）
+        #define HEAT_MAX 230  
+        #define HEAT_COOL_RATE 14    
+    #elif (SHOOT_MODE == COOL_FIRST)
+        // 联盟赛冷却优先模式使用固定值（不随等级变化）
+        #define HEAT_MAX 88      
+        #define HEAT_COOL_RATE 24     
+    #endif
 #endif
-
 /**
  * @brief 发射初始化,会被RobotInit()调用
  * 

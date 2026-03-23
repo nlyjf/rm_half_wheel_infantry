@@ -31,8 +31,8 @@ typedef struct
     float Accel[3]; // 加速度
     // 还需要增加角速度数据
     float Roll;
-    float Pitch;
-    float Yaw;
+    float Pitch;      //向上为正
+    float Yaw;        //逆时针为正
     float YawTotalAngle;
 } attitude_t; // 最终解算得到的角度,以及yaw转动的总角度(方便多圈控制)
 

@@ -39,12 +39,10 @@ static float sine_value;
 static float now_ms;
 
 static uint8_t hole_passing_ready = 0;//过洞模式完成标志
+static float pitch_gy_feedforward,yaw_gy_feedforward;    //下pitch和yaw速度前馈，主要用于抵抗小陀螺偏移
 void GimbalInit()
 {   
     gimba_IMU_data = INS_Init();                  // IMU先初始化,获取姿态数据指针赋给yaw电机的其他数据来源
-
-    pitch_angle =-dm_imu->IMU_Driver_Data.pitch;
-    pitch_gy = -(dm_imu->IMU_Driver_Data.gyro[1])*RAD_2_DEGREE;
 
     IMU_CAN_Init_Config_s dm_imu_config = {
         .can_config = {
@@ -74,7 +72,7 @@ void GimbalInit()
                 .MaxOut = 700,
             },
             .speed_PID = {
-                .Kp = 0.04,  // 0.05  0.02
+                .Kp = 0.03,  // 0.05  0.02
                 .Ki = 0, // 
                 .Kd = 0, //0.00001
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
@@ -84,6 +82,7 @@ void GimbalInit()
             .other_angle_feedback_ptr = &gimba_IMU_data->YawTotalAngle,//c板yaw逆时针为正//&gimbal_cmd_recv.yaw_total_angle
             // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
             .other_speed_feedback_ptr = &gimba_IMU_data->Gyro[2], //c板yaw角速度单位为rad/s
+            .speed_feedforward_ptr = &yaw_gy_feedforward,
         },
         .controller_setting_init_config = {
             .angle_feedback_source = OTHER_FEED,//OTHER_FEED
@@ -92,6 +91,7 @@ void GimbalInit()
             .close_loop_type = SPEED_LOOP, //SPEED_LOOP | ANGLE_LOOP
             .feedback_reverse_flag = FEEDBACK_DIRECTION_REVERSE, //c板陀螺仪反馈方向与电机相反！！！
             .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_REVERSE 修改
+            .feedforward_flag = SPEED_FEEDFORWARD,
         },
         .motor_type = RS05,
     };
@@ -113,7 +113,7 @@ void GimbalInit()
                 .MaxOut = 300,
             },
             .speed_PID = {
-                .Kp = 0.02,   //0.02
+                .Kp = 0.025,   //0.02
                 .Ki = 0,       //0    
                 .Kd = 0.00005,       //0.00005 
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
@@ -124,6 +124,7 @@ void GimbalInit()
             // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
             // .other_speed_feedback_ptr =&gy_re,//(&gimba_IMU_data->Gyro[0]),//&gy_re,
             .current_feedforward_ptr = &pitch_down_gravity_feedforward, // 重力补偿前馈
+            .speed_feedforward_ptr = &pitch_gy_feedforward,//补偿小陀螺时pitch漂移现象
         },
         .controller_setting_init_config = {
             .angle_feedback_source = MOTOR_FEED,
@@ -132,7 +133,7 @@ void GimbalInit()
             .close_loop_type = SPEED_LOOP | ANGLE_LOOP,
             .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_REVERSE,
             .feedback_reverse_flag=FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_REVERSE,  //FEEDBACK_DIRECTION_REVERSE
-            .feedforward_flag = CURRENT_FEEDFORWARD,
+            .feedforward_flag = CURRENT_AND_SPEED_FEEDFORWARD,
         },
         .motor_type = DM4310,
     };
@@ -367,8 +368,12 @@ void GimbalTask()
         gimbal_feedback_data.gimbal_state = GIMBAL_ALIVE;
     }
 
-    pitch_angle =-dm_imu->IMU_Driver_Data.pitch;
+    pitch_angle = -dm_imu->IMU_Driver_Data.pitch;
     pitch_gy = -(dm_imu->IMU_Driver_Data.gyro[1])*RAD_2_DEGREE;
+
+    pitch_gy_feedforward = -gimba_IMU_data->Gyro[1]*RAD_2_DEGREE;
+    yaw_gy_feedforward = -gimba_IMU_data->Gyro[0]*RAD_2_DEGREE;
+
     gimbal_feedback_data.gimbal_imu_data = *gimba_IMU_data;
     gimbal_feedback_data.yaw_motor_single_round_angle = gimba_IMU_data->Yaw;
     gimbal_feedback_data.pitch_up_angle = pitch_up_motor->measure.position;
