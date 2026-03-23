@@ -92,7 +92,6 @@ void DebugToUart6(void)
 
 
 /* ----------------------------- 热量控制实现 ----------------------------- */
-#if (SHOOT_HEAT_CTRL_ENABLE)
 static float shoot_heat_q1 = 0.0f;                 // Q1: 当前热量(内部用 float 以支持 burst 估算)
 static uint16_t shoot_heat_q0 = 0U;                // Q0: 热量上限
 static uint16_t shoot_heat_q2 = 0U;                // Q2: 二级阈值(Q0 + 100 for 17mm)
@@ -102,8 +101,8 @@ static ShootHeatState_e shoot_heat_state = SHOOT_HEAT_STATE_NORMAL;
 
 static uint32_t heat_last_ms = 0U;                 // 上次冷却结算时间戳(ms)
 static float heat_cool_acc_ms = 0.0f;              // 冷却累计时间(ms),用于按固定步长结算
-static uint32_t heat_burst_last_ms = 0U;           // 上次热量累加时间戳(ms)
-static uint8_t last_load_mode = 0U;                // 上一拍拨盘模式,用于连发模式切换检测
+static float shoot_heat_last_loader_angle = 0.0f;  // 上一拍拨盘角度
+static float shoot_heat_angle_acc = 0.0f;          // 角度累计器,累计到一发角度即计一发
 
 static inline uint8_t _ShootClampLevel(uint8_t level)
 {
@@ -196,72 +195,57 @@ static void _ShootHeatUpdateState(void)
     }
 }
 
-static void _ShootHeatAccumulateFromCmd(const Shoot_Ctrl_Cmd_s *cmd, uint32_t now_ms)
+static uint8_t _ShootHeatIsFireMode(loader_mode_e mode)
 {
-    /* 仅在发射机构允许工作的情况下估算热量增加(用于无裁判系统时的本地保护) */
+    return (mode == LOAD_1_BULLET || mode == LOAD_3_BULLET || mode == LOAD_BURSTFIRE);
+}
+
+static uint8_t _ShootHeatIsReverseMode(loader_mode_e mode)
+{
+    return (mode == LOAD_REVERSE);
+}
+
+static void _ShootHeatAccumulateFromLoader(const Shoot_Ctrl_Cmd_s *cmd, float loader_angle)
+{
+    const float angle_per_bullet = 360.0f / (float)NUM_PER_CIRCLE;
+    uint8_t fire_mode;
+    uint8_t reverse_mode;
+
     if (shoot_heat_state != SHOOT_HEAT_STATE_NORMAL)
-        return;
-
-    if (cmd->shoot_mode != SHOOT_ON)
     {
-        last_load_mode = (uint8_t)cmd->load_mode;
-        heat_burst_last_ms = now_ms;
+        shoot_heat_last_loader_angle = loader_angle;
         return;
     }
 
-    if (cmd->friction_mode != FRICTION_ON)
+    fire_mode = _ShootHeatIsFireMode(cmd->load_mode);
+    reverse_mode = _ShootHeatIsReverseMode(cmd->load_mode);
+
+    if (cmd->shoot_mode != SHOOT_ON || (!fire_mode && !reverse_mode) || (fire_mode && cmd->friction_mode != FRICTION_ON))
     {
-        last_load_mode = (uint8_t)cmd->load_mode;
-        heat_burst_last_ms = now_ms;
+        shoot_heat_last_loader_angle = loader_angle;
+        shoot_heat_angle_acc = 0.0f;
         return;
     }
 
-    uint8_t cur_mode = (uint8_t)cmd->load_mode;
+    /* 击发方向(角度减小)记为正,反转方向(角度增大)记为负。 */
+    float delta_angle = shoot_heat_last_loader_angle - loader_angle;
+    shoot_heat_last_loader_angle = loader_angle;
 
-     /* 单发/三发：引入冷却时间，允许连续触发 */
-    if (cur_mode == (uint8_t)LOAD_1_BULLET)
+    shoot_heat_angle_acc += delta_angle;
+    while (shoot_heat_angle_acc >= angle_per_bullet)
     {
-        // 经过冷却时间后才允许再次累加热量
-        if (now_ms - heat_burst_last_ms > SHOOT_SINGLE_BULLET_TIME)
-        {
-            shoot_heat_q1 += (float)SHOOT_HEAT_PER_BULLET;
-            heat_burst_last_ms = now_ms; // 重置计时器
-        }
-    }
-    else if (cur_mode == (uint8_t)LOAD_3_BULLET)
-    {
-        // 经过冷却时间后才允许再次累加热量
-        if (now_ms - heat_burst_last_ms > SHOOT_THREE_BULLET_TIME)
-        {
-            shoot_heat_q1 += 3.0f * (float)SHOOT_HEAT_PER_BULLET;
-            heat_burst_last_ms = now_ms; // 重置计时器
-        }
-    }
-    else if (cur_mode == (uint8_t)LOAD_BURSTFIRE)
-    {
-        /* 连发：按射频估算 */
-        if (last_load_mode != cur_mode)
-        {
-            heat_burst_last_ms = now_ms;
-        }
-        else
-        {
-            float dt_s = (float)(now_ms - heat_burst_last_ms) / 1000.0f;
-            heat_burst_last_ms = now_ms;
-
-            /* cmd->shoot_rate 通常是 “颗/秒” */
-            float rate = (float)cmd->shoot_rate;
-            shoot_heat_q1 += rate * dt_s * (float)SHOOT_HEAT_PER_BULLET;
-        }
-    }
-    else
-    {
-        heat_burst_last_ms = now_ms;
+        shoot_heat_q1 += (float)SHOOT_HEAT_PER_BULLET;
+        shoot_heat_angle_acc -= angle_per_bullet;
     }
 
-    last_load_mode = cur_mode;
+    while (shoot_heat_angle_acc <= -angle_per_bullet)
+    {
+        shoot_heat_q1 -= (float)SHOOT_HEAT_PER_BULLET;
+        if (shoot_heat_q1 < 0.0f)
+            shoot_heat_q1 = 0.0f;
+        shoot_heat_angle_acc += angle_per_bullet;
+    }
 
-    /* 累加后立即更新一次状态(锁定将在下一周期生效) */
     _ShootHeatUpdateState();
 }
 
@@ -284,14 +268,12 @@ void ShootHeatReset(void)
     shoot_heat_state = SHOOT_HEAT_STATE_NORMAL;
     heat_last_ms = (uint32_t)DWT_GetTimeline_ms();
     heat_cool_acc_ms = 0.0f;
-    heat_burst_last_ms = heat_last_ms;
-    last_load_mode = 0U;
+    shoot_heat_last_loader_angle = loader ? loader->measure.total_angle : 0.0f;
+    shoot_heat_angle_acc = 0.0f;
 }
-#endif
 /* --------------------------------------------------------------------------- */
 void ShootInit()
 {
-
     // 摩擦轮
     Motor_Init_Config_s friction_config = {
         .can_init_config = {
@@ -384,13 +366,43 @@ void ShootInit()
 
     shoot_pub = PubRegister("shoot_feed", sizeof(Shoot_Upload_Data_s));
     shoot_sub = SubRegister("shoot_cmd", sizeof(Shoot_Ctrl_Cmd_s));
+
+    _ShootHeatInitDefaultParams();
+    ShootHeatReset();
 }
 
 /* 机器人发射机构控制核心任务 */
 void ShootTask()
 {
+    static uint8_t heat_ctrl_last_enabled = 0U;
+    uint32_t now_ms;
+    uint8_t heat_ctrl_enabled;
+    loader_mode_e effective_load_mode;
+
     // 从cmd获取控制数据
     SubGetMessage(shoot_sub, &shoot_cmd_recv);
+
+    now_ms = (uint32_t)DWT_GetTimeline_ms();
+    heat_ctrl_enabled = (shoot_cmd_recv.game_status == 1U);
+    if (heat_ctrl_enabled)
+    {
+        if (!heat_ctrl_last_enabled)
+        {
+            ShootHeatReset();
+        }
+        _ShootHeatCoolingUpdate(now_ms);
+        _ShootHeatAccumulateFromLoader(&shoot_cmd_recv, loader->measure.total_angle);
+        _ShootHeatUpdateState();
+    }
+    else
+    {
+        if (heat_ctrl_last_enabled)
+        {
+            ShootHeatReset();
+        }
+    }
+    heat_ctrl_last_enabled = heat_ctrl_enabled;
+
     // 对shoot mode等于SHOOT_STOP的情况特殊处理,直接停止所有电机(紧急停止)
     if (shoot_cmd_recv.shoot_mode == SHOOT_OFF)
     {
@@ -410,8 +422,14 @@ void ShootTask()
     // if (hibernate_time + dead_time > DWT_GetTimeline_ms())
     //     return;
 
+    effective_load_mode = shoot_cmd_recv.load_mode;
+    if (heat_ctrl_enabled && shoot_heat_state != SHOOT_HEAT_STATE_NORMAL)
+    {
+        effective_load_mode = LOAD_STOP;
+    }
+
     // 若不在休眠状态,根据robotCMD传来的控制模式进行拨盘电机参考值设定和模式切换
-    switch (shoot_cmd_recv.load_mode)
+    switch (effective_load_mode)
     {
     // 停止拨盘
     case LOAD_STOP:
@@ -483,12 +501,12 @@ void ShootTask()
     // 反馈数据,后续可能增加应用离线监测以及卡弹反馈
     PubPushMessage(shoot_pub, (void *)&shoot_feedback_data);
 
-    f_measure=friction->motor_controller.speed_PID.Measure;
-    f_ref=friction->motor_controller.speed_PID.Ref;
-    f_pout=friction->motor_controller.current_PID.Measure;
-    f_iout=friction->motor_controller.current_PID.Ref;
-    f_dout=friction->motor_controller.current_PID.Output;
-    f_out=friction->motor_controller.speed_PID.Output;
+    f_measure=loader->motor_controller.speed_PID.Measure;
+    f_ref=loader->motor_controller.speed_PID.Ref;
+    f_pout=loader->motor_controller.current_PID.Measure;
+    f_iout=loader->motor_controller.current_PID.Ref;
+    f_dout=loader->motor_controller.current_PID.Output;
+    f_out=loader->motor_controller.speed_PID.Output;
 
     ref=friction->motor_controller.speed_PID.Ref;
     measure=(float)friction->measure.speed_aps;

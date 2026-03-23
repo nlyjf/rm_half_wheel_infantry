@@ -211,6 +211,7 @@ typedef struct
     float shoot_rate; // 连续发射的射频,unit per s,发/秒
     float actual_bullet_speed; // 实际弹速
     uint8_t robot_level; // 机器人等级,从裁判系统获取
+    uint8_t game_status; // 比赛状态,从裁判系统获取
 } Shoot_Ctrl_Cmd_s;
 
 /* ----------------gimbal/shoot/chassis发布的反馈数据----------------*/
@@ -227,7 +228,7 @@ typedef struct
     uint8_t robot_level:4;              // 机器人等级
     uint8_t robot_color:1;              // 对方机器人颜色,0为红色,1为蓝色
     uint8_t follow_complete_flag:1;
-
+    uint8_t game_status:1;              // 比赛状态
     uint16_t shooter_17mm_1_barrel_heat;// 17mm枪口热量
     uint8_t initial_speed;              // 子弹初速度（单位：dm/s）
     int8_t real_vx;     //云台系x方向速度 单位 dm/s
