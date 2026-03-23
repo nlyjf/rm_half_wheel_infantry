@@ -39,10 +39,10 @@ def modify_pid_params(target_name, kp, ki, kd):
     else:
         print(f"[!] 找不到目标 {target_name} 的有效 PID 初始化结构，无法保存文件。")
 
-def send_vofa_cmd(ser, kp, ki, kd):
-    """通过串口发送 VOFA+ JustFloat 格式的 PID 参数"""
-    # 按照 [kp, ki, kd] 的顺序打包为 float (小端)
-    data = struct.pack('<3f', kp, ki, kd)
+def send_vofa_cmd(ser, kp, ki, kd, axis_id):
+    """通过串口发送 VOFA+ JustFloat 格式的 PID 参数和轴索引"""
+    # 按照 [kp, ki, kd, axis_id] 的顺序打包为 float (小端)
+    data = struct.pack('<4f', kp, ki, kd, float(axis_id))
     # 添加 VOFA+ JustFloat 协议尾部
     tail = bytes([0x00, 0x00, 0x80, 0x7F])
     ser.write(data + tail)
@@ -114,17 +114,24 @@ def main():
     if len(sys.argv) > 2:
         com_port = sys.argv[2]
 
+    # 根据 target_name 判断当前在调哪个轴: 0: vx, 1: vy, 2: wz
+    axis_id = 2
+    if "vx" in target_name:
+        axis_id = 0
+    elif "vy" in target_name:
+        axis_id = 1
+
     # 简单的网格搜索示例，你可以根据需要调整范围
-    kp_list = [25.75, 26.0,26.25]
-    ki_list = [0.45, 0.5, 0.65]
-    kd_list = [0.0]
+    kp_list = [13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0]
+    ki_list = [0.0,]
+    kd_list = [0.01, 0.02, 0.03, 0.04, 0.05]
 
     best_score = float('inf')
     best_params = None
     tested_params = []
 
     print(f"=== 开始基于串口 (VOFA+) 的全自动 PID 调参 ===")
-    print(f"[*] 目标配置: {target_name}")
+    print(f"[*] 目标配置: {target_name} (Axis ID: {axis_id})")
     print(f"[*] 串口: {com_port} @ {BAUD_RATE}")
 
     try:
@@ -142,8 +149,8 @@ def main():
             for ki in ki_list:
                 for kd in kd_list:
                     print(f"\n[*] 正在发送参数测试: Kp={kp}, Ki={ki}, Kd={kd}")
-                    # 发送参数，下位机会自动清空历史数据并开始新一轮测试
-                    send_vofa_cmd(ser, kp, ki, kd)
+                    # 发送参数及轴信息，下位机会自动清空历史数据并开始新一轮测试
+                    send_vofa_cmd(ser, kp, ki, kd, axis_id)
 
                     # 等待测试完成并获取得分
                     print("[*] 等待下位机执行阶跃测试并返回评分...")

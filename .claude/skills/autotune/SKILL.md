@@ -27,5 +27,5 @@ description: 自动寻找最佳的底盘 PID 参数 (通过 SWD 内存直读)。
 请使用 Bash 工具执行以下命令来启动调参：
 
 ```bash
-C:\Users\44300\AppData\Local\Programs\Python\Python312\python.exe C:/Users/44300/Desktop/rm2026/half-wheel-infantry/.claude/autotune_core.py
+C:\Users\44300\AppData\Local\Programs\Python\Python312\python.exe .claude/autotune_core.py chassis_vx_pid_config COM13
 ```

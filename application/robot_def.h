@@ -168,6 +168,7 @@ typedef struct
     uint8_t vision_mode:1; // 视觉控制模式 0:关闭 1:开启
     uint8_t hole_passing_mode:1;// 过洞模式 0:非过洞 1:过洞
     uint8_t key_shift:1;
+    uint8_t friction_mode:1;//摩擦轮模式 0关闭 1开启
     uint8_t shoot_mode:3; //射击模式0:关闭1:反转2:单发3:三发4:连发
     uint8_t shoot_rate:4;
     // UI部分
@@ -211,7 +212,7 @@ typedef struct
     uint8_t chassis_level:4;
     uint8_t robot_color:1;
     uint8_t follow_complete_flag:1;
-
+    uint8_t is_game:1;
     uint16_t shooter_17mm_1_barrel_heat;
     uint8_t initial_speed;  			// 子弹初速度（单位：m/s）
     int8_t real_vx;

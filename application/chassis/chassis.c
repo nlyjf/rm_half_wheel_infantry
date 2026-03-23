@@ -34,6 +34,7 @@ static Publisher_t *chassis_pub;                    // 用于发布底盘的数�
 static Subscriber_t *chassis_sub;                   // 用于订阅底盘的控制命令
 #endif                                              // !ONE_BOARD
 
+#if ENABLE_AUTOTUNE_MODE
 /* ================= 自动调参专用变量开始 ================= */
 // 这些变量必须全局可见，以供 pyocd 抓取
 volatile uint8_t tune_finished = 0;   // 测试完成标志位：0-未完成，1-完成
@@ -44,7 +45,17 @@ volatile float tune_kd = 0.0f;        // 内存直写更新的 Kd
 static uint32_t tune_tick_counter = 0;
 static float tune_total_error = 0.0f;
 static uint8_t is_ready_for_tune = 0;
+// 新增：区分当前调参的是哪个轴 (0: vx, 1: vy, 2: wz, 3: steer_angle, 4: steer_speed, 5: steer_current)
+static uint8_t tune_axis_id = 2; // 默认 wz
+// 新增：记录下一次阶跃的极性，用于实现正反往复运动 (+1 或者 -1)
+static float tune_step_polarity = 1.0f;
+// 新增：区分自动调参模式 0=底盘PID调参, 1=调光电门零点误差, 2=舵向电机PID调参
+static uint8_t tune_mode = 0;
+// 舵向电机调参使用的暂存变量
+static float steer_target_val = 0.0f;
+static float steer_measure_val = 0.0f;
 /* ================= 自动调参专用变量结束 ================= */
+#endif
 
 static power_level_e Power_Limit_Max=POWER_LEVEL_1;//POWER_LEVEL_1
 // 舵向电机功率
@@ -61,7 +72,7 @@ static float Now_Motor_Power = 0.0f;
 static float Angle_Pitch = 0.0f;
 static float Angle_Roll = 0.0f;
 // 防单轮超速系数
-static float Wheel_Speed_Limit_Factor = 2.5f;
+static float Wheel_Speed_Limit_Factor = 0.8f;
 static float32_t ratio_x;
 static float32_t ratio_y;
 // 斜坡法向量在底盘方向向量
@@ -91,8 +102,8 @@ static float dt = 0;
 /* 用于自旋变速策略的时间变量 */
 static float t=0.3;
 static const float find_zero_speed=-4000.0f;
-static const float light_gate_error[2][2] = {
-    {-41.8f, -41.8f}, // 左轮的两种误差 [left]
+static float light_gate_error[2][2] = {
+    {-22.1f, -22.1f}, // 左轮的两种误差 [left]
     {-73.1f, -73.1f}  // 右轮的两种误差 [right]
 };
 // static const float light_gate_error[2]={-41.8f,-69.1f}; //光电门安装误差值，单位为度
@@ -105,30 +116,120 @@ static void Steer_Motor_Kinematics_Nearest_Transposition();
 // 增加VOFA+回调函数处理接收到的数据修改PID
 static void ChassisVofaCmdCallback(float *cmd_data, uint8_t cmd_num)
 {
-    // 例如：协议约定发送3个float分别为 P, I, D 参数给chassis_wz_pid
-    // 发送[Kp, Ki, Kd] 可以在VOFA+中设定一个控件发送float数组
-    if (cmd_num >= 3) {
-        // 更新底盘Z轴角速度环的PID
-        chassis_pid_wz.Kp = cmd_data[0];
-        chassis_pid_wz.Ki = cmd_data[1];
-        chassis_pid_wz.Kd = cmd_data[2];
+#if ENABLE_AUTOTUNE_MODE
+    // 例如：协议约定发送4个float分别为 P, I, D 参数以及 axis_id 给相应的PID
+    // 或者当发送5个float时，代表光电门调参/舵向电机调参模式： [cmd0, cmd1, cmd2, cmd3, mode]
+    if (cmd_num >= 5 && cmd_data[4] > 0.5f && cmd_data[4] < 1.5f) {
+        // mode = 1.0 -> 光电门调参
+        tune_mode = 1;
+
+        // 为了简化，两个边沿的误差设为一样
+        light_gate_error[left][0] = cmd_data[0];
+        light_gate_error[left][1] = cmd_data[0];
+        light_gate_error[right][0] = cmd_data[1];
+        light_gate_error[right][1] = cmd_data[1];
+
+        // 切换极性，实现正反往复
+        tune_step_polarity = -tune_step_polarity;
+
+        // 重置测试状态
+        tune_finished = 0;
+        tune_tick_counter = 0;
+        tune_total_error = 0.0f;
+        tune_score = -1.0f;
+
+    } else if (cmd_num >= 5 && cmd_data[4] > 1.5f) {
+        // mode = 2.0 -> 舵向电机调参
+        tune_mode = 2;
+        float p = cmd_data[0];
+        float i = cmd_data[1];
+        float d = cmd_data[2];
+        uint8_t axis = (uint8_t)cmd_data[3]; // 3: steer_angle, 4: steer_speed, 5: steer_current
+
+        tune_axis_id = axis;
+
+        // 我们统一同时修改两个舵向电机的PID，测试时取 left 电机作为评估标准
+        for (int m = 0; m < 2; m++) {
+            PIDInstance *target_pid = NULL;
+            if (axis == 3) {
+                target_pid = &motor_steer[m]->motor->motor_controller.angle_PID;
+                // 角度环通常只做P控，这里为了统一清零
+            } else if (axis == 4) {
+                target_pid = &motor_steer[m]->motor->motor_controller.speed_PID;
+            } else if (axis == 5) {
+                target_pid = &motor_steer[m]->motor->motor_controller.current_PID;
+            }
+
+            if (target_pid != NULL) {
+                target_pid->Kp = p;
+                target_pid->Ki = i;
+                target_pid->Kd = d;
+
+                target_pid->Iout = 0.0f;
+                target_pid->Dout = 0.0f;
+                target_pid->Pout = 0.0f;
+                target_pid->Output = 0.0f;
+                target_pid->Last_Measure = 0.0f;
+                target_pid->Measure = 0.0f;
+                target_pid->Err = 0.0f;
+                target_pid->Last_Err = 0.0f;
+                target_pid->Last_Last_Err = 0.0f;
+                target_pid->Ref = 0.0f;
+            }
+        }
+
+        tune_kp = p;
+        tune_ki = i;
+        tune_kd = d;
+
+        tune_step_polarity = -tune_step_polarity;
+        tune_finished = 0;
+        tune_tick_counter = 0;
+        tune_total_error = 0.0f;
+        tune_score = -1.0f;
+
+    } else if (cmd_num >= 4) {
+        tune_mode = 0; // PID调参模式
+        float p = cmd_data[0];
+        float i = cmd_data[1];
+        float d = cmd_data[2];
+        uint8_t axis = (uint8_t)cmd_data[3];
+
+        tune_axis_id = axis;
+        PIDInstance *target_pid = NULL;
+
+        if (axis == 0) { // vx
+            target_pid = &chassis_pid_x;
+        } else if (axis == 1) { // vy
+            target_pid = &chassis_pid_y;
+        } else { // wz
+            target_pid = &chassis_pid_wz;
+        }
+
+        // 更新对应轴的PID
+        target_pid->Kp = p;
+        target_pid->Ki = i;
+        target_pid->Kd = d;
 
         // 也可以在这里处理其他的调试变量
-        tune_kp = cmd_data[0];
-        tune_ki = cmd_data[1];
-        tune_kd = cmd_data[2];
+        tune_kp = p;
+        tune_ki = i;
+        tune_kd = d;
 
-        // 收到新的PID后，清除积分器和历史误差，保证阶跃测试环境纯净
-        chassis_pid_wz.Iout = 0.0f;
-        chassis_pid_wz.Dout = 0.0f;
-        chassis_pid_wz.Pout = 0.0f;
-        chassis_pid_wz.Output = 0.0f;
-        chassis_pid_wz.Last_Measure = 0.0f;
-        chassis_pid_wz.Measure = 0.0f;
-        chassis_pid_wz.Err = 0.0f;
-        chassis_pid_wz.Last_Err = 0.0f;
-        chassis_pid_wz.Last_Last_Err = 0.0f;
-        chassis_pid_wz.Ref = 0.0f;
+        // 收到新的PID后，清除目标PID的积分器和历史误差，保证阶跃测试环境纯净
+        target_pid->Iout = 0.0f;
+        target_pid->Dout = 0.0f;
+        target_pid->Pout = 0.0f;
+        target_pid->Output = 0.0f;
+        target_pid->Last_Measure = 0.0f;
+        target_pid->Measure = 0.0f;
+        target_pid->Err = 0.0f;
+        target_pid->Last_Err = 0.0f;
+        target_pid->Last_Last_Err = 0.0f;
+        target_pid->Ref = 0.0f;
+
+        // 切换极性，实现正反往复，保证每次测试在相反方向进行
+        tune_step_polarity = -tune_step_polarity;
 
         // 重置测试状态以进行新的测试
         tune_finished = 0;
@@ -136,6 +237,7 @@ static void ChassisVofaCmdCallback(float *cmd_data, uint8_t cmd_num)
         tune_total_error = 0.0f;
         tune_score = -1.0f;
     }
+#endif
 }
 
 //对于舵轮，我们希望在初始化阶段让舵向电机向前，并将此时设为0度
@@ -151,24 +253,24 @@ void ChassisInit()
     // };
     // power_sampling = PowerSamplingInit(&power_sampling_config);
     PID_Init_Config_s chassis_vx_pid_config = {
-        .Kp = 7,    // 0.5
-        .Ki = 0,    // 0.1
-        .Kd = 0,
+        .Kp = 13.3,    // 0.5
+        .Ki = 0.2,    // 0.1
+        .Kd = 0.0,
         .IntegralLimit = 10,
         .MaxOut = 10000,
     };
     PID_Init_Config_s chassis_vy_pid_config = {
-        .Kp = 7,  // 0.5
-        .Ki = 0,   // 0.1
-        .Kd = 0,
+        .Kp = 13.3,  // 0.5
+        .Ki = 0.2,   // 0.1
+        .Kd = 0.0,
         .IntegralLimit = 10,
         .MaxOut = 10000,
     };
     PID_Init_Config_s chassis_vz_pid_config = {
-        .Kp = 26.25,  // 0.5
-        .Ki = 0.5,   // 0.1
+        .Kp = 20,  // 0.5
+        .Ki = 1,   // 0.1
         .Kd = 0.0,
-        .IntegralLimit = 50*PI,
+        .IntegralLimit = 100*PI,
         .MaxOut = 5000*PI,
     };
     PIDInit(&chassis_pid_x , &chassis_vx_pid_config);
@@ -178,25 +280,25 @@ void ChassisInit()
         .can_init_config.can_handle = &hcan2,
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 70, 
-                .Ki = 0.0, // 0
-                .Kd = 0,
+                .Kp = 70.0, 
+                .Ki = 5.0, // 0
+                .Kd = 0.0,
                 .IntegralLimit = 6000,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .MaxOut = 16384,
             },
             .speed_PID = {
-                .Kp = 5, 
-                .Ki = 1,   // 0
+                .Kp = 5.0, 
+                .Ki = 1.0,   // 0
                 .Kd = 0.0,  // 0
                 .IntegralLimit = 2000,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .MaxOut = 16384,
             },
             .current_PID = {
-                .Kp = 1.8, // 0.4
-                .Ki = 0.0,   // 0
-                .Kd = 0.00001,
+                .Kp = 1.5, // 0.4
+                .Ki = 0.3,   // 0
+                .Kd = 0.0,
                 .IntegralLimit = 1000,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .MaxOut = 16384,
@@ -553,8 +655,8 @@ static void LimitChassisOutput()
     }
     else
     {
-        Power_Limit_Max = 100.0f;
-        cap->cap_msg_tx.refereePowerLimit = 5.0f; // 发送给电容的应是原始的裁判系统限制，让电容板处理控制
+        Power_Limit_Max = 70.0f;
+        cap->cap_msg_tx.refereePowerLimit = 75.0f; // 发送给电容的应是原始的裁判系统限制，让电容板处理控制
         cap->cap_msg_tx.refereeEnergyBuffer = referee_data->PowerHeatData.buffer_energy;
     }
     Chassis_Power_Limit();
@@ -662,6 +764,7 @@ static void Chassis_Power_Limit()
 }
 static void AutoSetPid()
 {
+#if ENABLE_AUTOTUNE_MODE
     // 检查状态，等待初始化和寻零完成，并在进入ZERO_FORCE或遥控器操作后，才开始测试
     if (chassis_cmd_recv.chassis_mode != CHASSIS_FIND_ZERO &&
         (chassis_cmd_recv.chassis_mode == CHASSIS_NO_FOLLOW))
@@ -686,36 +789,140 @@ static void AutoSetPid()
             PowerLimitDJIMotorEnable(motor_steer[left]->motor);
             PowerLimitDJIMotorEnable(motor_steer[right]->motor);
 
-            // 1. 设定阶跃目标值：固定底盘Z方向角速度 wz = 1.0 rad/s
-            // 这里我们直接修改 chassis_vx_ref, vy_ref, wz_ref。
-            // 因为 AutoSetPid 是在正常解算后被调用的，这样修改会在下一帧生效
-            // 或者我们在此处重新计算 PID 并覆盖 Taget_chassis_torque 等
+            if (tune_mode == 0) {
+                // ================== PID 调参模式 ==================
+                // 1. 设定阶跃目标值：根据当前调参的轴来设定，引入极性
+                float target_vx = 0.0f;
+                float target_vy = 0.0f;
+                float target_wz = 0.0f;
 
-            chassis_vx_ref = 0.0f;
-            chassis_vy_ref = 0.0f;
-            chassis_wz_ref = PI;
+                if (tune_axis_id == 0) {
+                    target_vx = 0.4f * tune_step_polarity;
+                } else if (tune_axis_id == 1) {
+                    target_vy = 0.4f * tune_step_polarity;
+                } else {
+                    target_wz = PI * tune_step_polarity;
+                }
 
-            // 重新计算PID
-            chassis_velocity.Taget_chassis_fx = PIDCalculate(&chassis_pid_x, chassis_velocity.Now_chassis_vx, chassis_vx_ref);
-            chassis_velocity.Taget_chassis_fy = PIDCalculate(&chassis_pid_y, chassis_velocity.Now_chassis_vy, chassis_vy_ref);
-            chassis_velocity.Taget_chassis_torque = PIDCalculate(&chassis_pid_wz, chassis_velocity.Now_chassis_wz, chassis_wz_ref);
+                chassis_vx_ref = target_vx;
+                chassis_vy_ref = target_vy;
+                chassis_wz_ref = target_wz;
 
-            // 重新进行运动学逆解以保证目标轮速和舵向正确
-            Kinematics_Inverse_Calculate();
-            // 重新进行动力学解算计算目标电流
-            Kinematics_Dynamics_Inverse_Calculate();
+                // 重新计算PID
+                chassis_velocity.Taget_chassis_fx = PIDCalculate(&chassis_pid_x, chassis_velocity.Now_chassis_vx, chassis_vx_ref);
+                chassis_velocity.Taget_chassis_fy = PIDCalculate(&chassis_pid_y, chassis_velocity.Now_chassis_vy, chassis_vy_ref);
+                chassis_velocity.Taget_chassis_torque = PIDCalculate(&chassis_pid_wz, chassis_velocity.Now_chassis_wz, chassis_wz_ref);
 
-            // 2. 计算误差代价函数 (这里使用 ITAE: 时间加权绝对误差积分)
-            // 你也可以使用 chassis_pid_wz 的误差来评估
-            float w_error = chassis_wz_ref - chassis_velocity.Now_chassis_wz;
-            if (w_error < 0.0f)
-            {
-                w_error = -w_error;
+                // 重新进行运动学逆解以保证目标轮速和舵向正确
+                Kinematics_Inverse_Calculate();
+                // 重新进行动力学解算计算目标电流
+                Kinematics_Dynamics_Inverse_Calculate();
+
+                // 2. 计算误差代价函数 (这里使用 ITAE: 时间加权绝对误差积分)
+                float axis_error = 0.0f;
+                if (tune_axis_id == 0) {
+                    axis_error = chassis_vx_ref - chassis_velocity.Now_chassis_vx;
+                } else if (tune_axis_id == 1) {
+                    axis_error = chassis_vy_ref - chassis_velocity.Now_chassis_vy;
+                } else {
+                    axis_error = chassis_wz_ref - chassis_velocity.Now_chassis_wz;
+                }
+
+                if (axis_error < 0.0f)
+                {
+                    axis_error = -axis_error;
+                }
+
+                // 计算相对时间 (测试从 tune_tick_counter=200 开始, 假设任务频率 200Hz)
+                float t = (tune_tick_counter - 200) * 0.005f;
+                tune_total_error += t * axis_error;
+            } else if (tune_mode == 1) {
+                // ================== 光电门对齐调参模式 ==================
+                // 1. 设定阶跃目标：只让底盘沿 Y 轴(前后)纯平动
+                chassis_vx_ref = 0.0f;
+                chassis_vy_ref = 0.5f * tune_step_polarity; // 0.5m/s
+                chassis_wz_ref = 0.0f;
+
+                chassis_velocity.Taget_chassis_fx = PIDCalculate(&chassis_pid_x, chassis_velocity.Now_chassis_vx, chassis_vx_ref);
+                chassis_velocity.Taget_chassis_fy = PIDCalculate(&chassis_pid_y, chassis_velocity.Now_chassis_vy, chassis_vy_ref);
+                chassis_velocity.Taget_chassis_torque = PIDCalculate(&chassis_pid_wz, chassis_velocity.Now_chassis_wz, chassis_wz_ref);
+
+                Kinematics_Inverse_Calculate();
+                Kinematics_Dynamics_Inverse_Calculate();
+
+                // 2. 评价标准：如果舵轮没对齐，跑直线时会导致底盘发生旋转或者横移。
+                // 我们通过累加 Z轴真实角速度的绝对值(即发生了不该有的旋转)
+                // 也可以加上 X轴速度(不该有的横移)的绝对值。
+                float unpredicted_wz = Chassis_IMU_data->Gyro[2]; // 真实的IMU角速度
+                if (unpredicted_wz < 0.0f) unpredicted_wz = -unpredicted_wz;
+
+                float unpredicted_vx = chassis_velocity.Now_chassis_vx;
+                if (unpredicted_vx < 0.0f) unpredicted_vx = -unpredicted_vx;
+
+                // 另外，不对齐会导致驱动轮互相“较劲”，电流和功耗会增大。可将当前总功率作为一个惩罚项。
+                float total_power = Now_Motor_Power;
+                if (total_power < 0.0f) total_power = -total_power;
+
+                // 综合代价： 主要是旋转偏差和额外功耗
+                // 权重可根据实际情况调节，先给予陀螺仪旋转较大权重
+                tune_total_error += (unpredicted_wz * 50.0f) + (unpredicted_vx * 20.0f) + (total_power * 0.1f);
+            } else if (tune_mode == 2) {
+                // ================== 舵向电机三环调参模式 ==================
+                // 为了直接测试舵向电机，我们不走底盘逆解，直接给舵向电机喂参考值
+                chassis_vx_ref = 0.0f;
+                chassis_vy_ref = 0.0f;
+                chassis_wz_ref = 0.0f;
+                // 让驱动轮保持停止，避免跑飞
+                for(int m=0; m<2; m++) {
+                    motor_wheel[m]->Target_Wheel_Current = 0;
+                    PowerLimitLKMotorSetRef(motor_wheel[m]->motor, 0);
+                }
+
+                // 取左轮测试即可
+                float error = 0.0f;
+
+                if (tune_axis_id == 3) {
+                    // 角度环阶跃：目标设为 90度 (考虑到多圈，我们以当前角度为基础 + 90度)
+                    // 由于极性存在，我们固定在 (zero + 90) 和 (zero - 90) 之间切换
+                    float target_angle = motor_steer[left]->zero_angle + 90.0f * tune_step_polarity;
+                    for(int m=0; m<2; m++) {
+                        motor_steer[m]->motor->motor_settings.outer_loop_type = ANGLE_LOOP;
+                        PowerLimitDJIMotorSetRef(motor_steer[m]->motor, target_angle);
+                    }
+
+                    steer_target_val = target_angle;
+                    steer_measure_val = motor_steer[left]->motor->measure.total_angle;
+                    error = target_angle - steer_measure_val;
+
+                } else if (tune_axis_id == 4) {
+                    // 速度环阶跃：目标设为 300度/秒 (或其他合适的速度)
+                    float target_speed = 300.0f * tune_step_polarity;
+                    for(int m=0; m<2; m++) {
+                        motor_steer[m]->motor->motor_settings.outer_loop_type = SPEED_LOOP;
+                        PowerLimitDJIMotorSetRef(motor_steer[m]->motor, target_speed);
+                    }
+
+                    steer_target_val = target_speed;
+                    steer_measure_val = motor_steer[left]->motor->measure.speed_aps;
+                    error = target_speed - steer_measure_val;
+
+                } else if (tune_axis_id == 5) {
+                    // 电流环阶跃：目标设为 2000
+                    float target_current = 2000.0f * tune_step_polarity;
+                    for(int m=0; m<2; m++) {
+                        motor_steer[m]->motor->motor_settings.outer_loop_type = CURRENT_LOOP;
+                        PowerLimitDJIMotorSetRef(motor_steer[m]->motor, target_current);
+                    }
+
+                    steer_target_val = target_current;
+                    steer_measure_val = motor_steer[left]->motor->measure.real_current;
+                    error = target_current - steer_measure_val;
+                }
+
+                if (error < 0.0f) error = -error;
+                float t = (tune_tick_counter - 200) * 0.005f;
+                tune_total_error += t * error;
             }
-
-            // 计算相对时间 (测试从 tune_tick_counter=200 开始, 假设任务频率 200Hz)
-            float t = (tune_tick_counter - 200) * 0.005f;
-            tune_total_error += t * w_error;
         }
         else if (tune_tick_counter > 600)
         {
@@ -724,18 +931,44 @@ static void AutoSetPid()
             chassis_vy_ref = 0.0f;
             chassis_wz_ref = 0.0f;
 
-            chassis_velocity.Taget_chassis_fx = PIDCalculate(&chassis_pid_x, chassis_velocity.Now_chassis_vx, chassis_vx_ref);
-            chassis_velocity.Taget_chassis_fy = PIDCalculate(&chassis_pid_y, chassis_velocity.Now_chassis_vy, chassis_vy_ref);
-            chassis_velocity.Taget_chassis_torque = PIDCalculate(&chassis_pid_wz, chassis_velocity.Now_chassis_wz, chassis_wz_ref);
+            if (tune_mode == 2) {
+                // 舵向电机恢复速度环，设定为 0 使其停止
+                for(int m=0; m<2; m++) {
+                    motor_steer[m]->motor->motor_settings.outer_loop_type = SPEED_LOOP;
+                    PowerLimitDJIMotorSetRef(motor_steer[m]->motor, 0);
+                    motor_wheel[m]->Target_Wheel_Current = 0;
+                    PowerLimitLKMotorSetRef(motor_wheel[m]->motor, 0);
+                }
+            } else {
+                chassis_velocity.Taget_chassis_fx = PIDCalculate(&chassis_pid_x, chassis_velocity.Now_chassis_vx, chassis_vx_ref);
+                chassis_velocity.Taget_chassis_fy = PIDCalculate(&chassis_pid_y, chassis_velocity.Now_chassis_vy, chassis_vy_ref);
+                chassis_velocity.Taget_chassis_torque = PIDCalculate(&chassis_pid_wz, chassis_velocity.Now_chassis_wz, chassis_wz_ref);
 
-            Kinematics_Inverse_Calculate();
-            Kinematics_Dynamics_Inverse_Calculate();
+                Kinematics_Inverse_Calculate();
+                Kinematics_Dynamics_Inverse_Calculate();
+            }
 
-            // 至少再等2秒 (到1000) 让其充分刹车，再判断角速度是否已经接近0
+            // 至少再等2秒 (到1000) 让其充分刹车，再判断对应轴的速度是否已经接近0
             if (tune_tick_counter >= 1000)
             {
-                // 如果实际角速度足够小（小于0.05 rad/s）才认为真正停稳，或者到达绝对超时(1400 = 7秒)强制结束
-                if ((chassis_velocity.Now_chassis_wz < 0.05f && chassis_velocity.Now_chassis_wz > -0.05f) || tune_tick_counter >= 1400)
+                uint8_t is_stopped = 0;
+                if (tune_mode == 2) {
+                    // 舵向电机静止判断：速度极小
+                    if (motor_steer[left]->motor->measure.speed_aps < 10 && motor_steer[left]->motor->measure.speed_aps > -10) {
+                        is_stopped = 1;
+                    }
+                } else {
+                    if (tune_axis_id == 0) {
+                        is_stopped = (chassis_velocity.Now_chassis_vx < 0.02f && chassis_velocity.Now_chassis_vx > -0.02f);
+                    } else if (tune_axis_id == 1) {
+                        is_stopped = (chassis_velocity.Now_chassis_vy < 0.02f && chassis_velocity.Now_chassis_vy > -0.02f);
+                    } else {
+                        is_stopped = (chassis_velocity.Now_chassis_wz < 0.05f && chassis_velocity.Now_chassis_wz > -0.05f);
+                    }
+                }
+
+                // 如果实际速度足够小才认为真正停稳，或者到达绝对超时(1400 = 7秒)强制结束
+                if (is_stopped || tune_tick_counter >= 1400)
                 {
                     tune_score = tune_total_error;
                     tune_finished = 1; // 此时才通知外部读取数据，进入下一组参数
@@ -743,6 +976,7 @@ static void AutoSetPid()
             }
         }
     }
+#endif
 }
 /** 
  * @brief 底盘电机使能函数,在寻零完成后调用,如果不使用寻零则在初始化后直接调用,确保电机进入可控状态
@@ -1014,10 +1248,10 @@ void ChassisTask()
 
         // 估算系统整体追踪滞后时间（秒），根据实际偏航程度微调 (一般在 0.02f ~ 0.06f 之间)
         float track_delay_time = 0.04f;
-        // 根据当前的自旋角速度，计算相位超前补偿角 (度)
-        float predict_comp_angle = chassis_wz_ref * track_delay_time * RAD_2_DEGREE;
+        // 根据底盘真实的物理角速度(rad/s)来进行补偿，而不是目标速度，以解决变速小陀螺偏航问题
+        float predict_comp_angle = chassis_velocity.Now_chassis_wz * track_delay_time * RAD_2_DEGREE;
         // 将补偿角叠加到底盘与云台的偏角上
-        float final_offset_angle = offset_angle + predict_comp_angle;
+        float final_offset_angle = offset_angle+predict_comp_angle ;
 
         cos_theta = arm_cos_f32(final_offset_angle * DEGREE_2_RAD);
         sin_theta = arm_sin_f32(final_offset_angle * DEGREE_2_RAD);
@@ -1059,7 +1293,10 @@ void ChassisTask()
     // 这里将速度单位从 m/s 转换为期望的数据缩放，假设这里乘以10变为整数
     chassis_feedback_data.real_vx = (int8_t)((chassis_velocity.Now_chassis_vx * cos_theta_back + chassis_velocity.Now_chassis_vy * sin_theta_back) * 10.0f); // 根据你的范围选择缩放
     chassis_feedback_data.real_vy = (int8_t)((-chassis_velocity.Now_chassis_vx * sin_theta_back + chassis_velocity.Now_chassis_vy * cos_theta_back) * 10.0f);
-
+    if(referee_data->GameState.game_progress == 4)
+    chassis_feedback_data.is_game=1;
+    else
+    chassis_feedback_data.is_game=0;
 
     // 默认清除可能存在的异常报错，并且确保只要系统工作DCDC就有权限介入（受上面逻辑的精细控制）
     cap->cap_msg_tx.clearError = 1;
@@ -1082,14 +1319,14 @@ void ChassisTask()
     ui_data.shoot_mode=chassis_cmd_recv.shoot_mode;
     ui_data.hole_passing_mode=chassis_cmd_recv.hole_passing_mode;
     ui_data.vision_mode=chassis_cmd_recv.vision_mode;
-
+    ui_data.friction_mode=chassis_cmd_recv.friction_mode;
     // 发送VOFA+调试数据
     if(vofa_debug != NULL) {
         float debug_data[4];
         debug_data[0] = ref; // 目标角速度
         debug_data[1] = measure; // 实际角速度
-        debug_data[2] = tune_score; // 预留一个调试数据位，暂时填0 -> 现在填调参得分
-        debug_data[3] = (float)tune_finished; // 预留一个调试数据位，暂时填0 -> 现在填调参完成标志位
+        // debug_data[2] = tune_score; // 预留一个调试数据位，暂时填0 -> 现在填调参得分
+        // debug_data[3] = (float)tune_finished; // 预留一个调试数据位，暂时填0 -> 现在填调参完成标志位
         VofaSend(vofa_debug, debug_data, 4);
     }
 
