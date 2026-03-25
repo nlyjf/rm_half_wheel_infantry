@@ -62,12 +62,14 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 25,  //15
-                .Ki = 0,   //0
+                .Kp = 20,  //15
+                .Ki = 50,   //0
                 .Kd = 0.01,  //0.01
                 .DeadBand = 0.01,
+                .CoefA = 10,
+                .CoefB = 1,
                 // .Output_LPF_RC = 1/1000.0f/(2*3.1416f), // 一阶低通滤波，截止频率1000Hz
-                .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
+                .Improve = PID_ChangingIntegrationRate | PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 100,
                 .MaxOut = 700,
             },
@@ -147,11 +149,13 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 20,    //5          50
-                .Ki = 0,    //10          0
+                .Kp = 40,    //5          50   20
+                .Ki = 10,     //10          0
                 .Kd = 0.05, //0.15 0.01   0.05
                 .DeadBand = 0.01,
-                .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
+                .CoefA = 10.0f,
+                .CoefB = 1.0f,
+                .Improve = PID_ChangingIntegrationRate | PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 100,
                 .MaxOut = 300,
             },

@@ -191,7 +191,7 @@ void RobotCMDInit()
  */
 static void VisionControl()
 {
-    shoot_cmd_send.shoot_mode = SHOOT_ON;
+    shoot_cmd_send.shoot_mode = SHOOT_OFF;
     shoot_cmd_send.friction_mode = FRICTION_ON;
     shoot_cmd_send.bullet_speed = 30; // 实际多少暂未知
     rxpack = Get_rxpack();
