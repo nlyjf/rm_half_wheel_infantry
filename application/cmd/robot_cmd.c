@@ -27,8 +27,8 @@
 // Pitch命令限位（单位度）
 #define PITCH_UP_CMD_MIN 42.0f      // 退出过洞后pitch_up最小命令角    35    -18
 #define PITCH_UP_CMD_MAX 90.0f      // 退出过洞后pitch_up最大命令角    99     50
-#define PITCH_PRESET_UP_CMD 58.0f   // 退出过洞时的pitch_up预置角      53     0
-#define PITCH_PRESET_DOWN_CMD 58.0f // 退出过洞时的pitch_down预置角
+#define PITCH_PRESET_UP_CMD 61.0f   // 退出过洞时的pitch_up预置角      61     0
+#define PITCH_PRESET_DOWN_CMD 61.0f // 退出过洞时的pitch_down预置角
 // 视觉模式下pitch命令的限幅（单位度）
 #define VISION_PITCH_CMD_MIN 42.0f //-18
 #define VISION_PITCH_CMD_MAX 90.0f // 50
@@ -436,7 +436,7 @@ static void Imageroadcontrol()
                 if (imageRoad_rc[TEMP].rc.wheel > 500)//向上超过500，打开拨盘
                 {
                     shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-                    shoot_cmd_send.shoot_rate = 5;
+                    shoot_cmd_send.shoot_rate = 8;
                 }
                 else
                 {

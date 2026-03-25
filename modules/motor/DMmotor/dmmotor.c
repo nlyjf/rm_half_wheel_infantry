@@ -47,6 +47,13 @@ static void DMMotorDecode(CANInstance *motor_can)
     DMMotorInstance *motor = (DMMotorInstance *)motor_can->id;
     DM_Motor_Measure_s *measure = &(motor->measure); // 将can实例中保存的id转换成电机实例的指针
 
+    if (motor->was_lost)
+    {
+        DMMotorSetMode(DM_CMD_MOTOR_MODE, motor); // 离线恢复后首帧补发使能，覆盖断电重上电场景
+        motor->was_lost = 0;
+        motor->lost_cnt = 0;
+    }
+
     DaemonReload(motor->motor_daemon);
 
     measure->id = rxbuff[0] & 0x0F;
@@ -76,8 +83,10 @@ static void DMMotorLostCallback(void *motor_ptr)
 {
     DMMotorInstance *motor = (DMMotorInstance *)motor_ptr;
     LOGWARNING("[dm_motor] motor %d lost\n", motor->motor_can_instace->tx_id);
-    DMMotorSetMode(DM_CMD_MOTOR_MODE, motor); // 尝试重新让电机进入控制模式
-    DWT_Delay(0.1);
+    motor->was_lost = 1;
+    if (++motor->lost_cnt % 10 == 0)
+        DMMotorSetMode(DM_CMD_MOTOR_MODE, motor); // 尝试重新让电机进入控制模式
+    // DWT_Delay(0.1);
 }
 void DMMotorCaliEncoder(DMMotorInstance *motor)
 {
@@ -131,6 +140,8 @@ DMMotorInstance *DMMotorInit(Motor_Init_Config_s *config)
     };
     motor->motor_daemon = DaemonRegister(&conf);
     motor->feedforward = 0;
+    motor->lost_cnt = 0;
+    motor->was_lost = 0;
     // DMMotorEnable(motor);
     // DWT_Delay(0.1);
     DMMotorSetMode(DM_CMD_MOTOR_MODE, motor);

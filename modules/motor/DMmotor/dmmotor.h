@@ -26,8 +26,8 @@ typedef struct
     float last_position;
     float position;         // 位置,逆时针为正（转子正视方向）,单位：°  范围-180~180°
     float torque;           // 转矩,注意方向,单位：N·s
-    float T_Mos;
-    float T_Rotor;
+    float T_Mos;            // 驱动上MOS温度
+    float T_Rotor;          // 电机内线圈温度
     
     float total_angle;   // 总角度,逆时针为正（转子正视方向）,单位：°
     int32_t total_round; // 总圈数,注意方向
@@ -58,6 +58,7 @@ typedef struct
     CANInstance *motor_can_instace;
     DaemonInstance* motor_daemon;
     uint32_t lost_cnt;
+    uint8_t was_lost;
 }DMMotorInstance;
 
 typedef enum
