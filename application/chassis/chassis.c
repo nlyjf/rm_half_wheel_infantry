@@ -72,7 +72,7 @@ static float Now_Motor_Power = 0.0f;
 static float Angle_Pitch = 0.0f;
 static float Angle_Roll = 0.0f;
 // 防单轮超速系数
-static float Wheel_Speed_Limit_Factor = 0.8f;
+static float Wheel_Speed_Limit_Factor = 1.2f;
 static float32_t ratio_x;
 static float32_t ratio_y;
 // 斜坡法向量在底盘方向向量
@@ -106,7 +106,6 @@ static float light_gate_error[2][2] = {
     {-22.1f, -22.1f}, // 左轮的两种误差 [left]
     {-73.1f, -73.1f}  // 右轮的两种误差 [right]
 };
-// static const float light_gate_error[2]={-41.8f,-69.1f}; //光电门安装误差值，单位为度
 static Chassis_Velocity_s chassis_velocity;
 
 /* 私有函数计算的中介变量,设为静态避免参数传递的开销 */
@@ -254,21 +253,21 @@ void ChassisInit()
     // power_sampling = PowerSamplingInit(&power_sampling_config);
     PID_Init_Config_s chassis_vx_pid_config = {
         .Kp = 13.3,    // 0.5
-        .Ki = 0.2,    // 0.1
+        .Ki = 0.0,    // 0.1
         .Kd = 0.0,
         .IntegralLimit = 10,
         .MaxOut = 10000,
     };
     PID_Init_Config_s chassis_vy_pid_config = {
         .Kp = 13.3,  // 0.5
-        .Ki = 0.2,   // 0.1
+        .Ki = 0.0,   // 0.1
         .Kd = 0.0,
         .IntegralLimit = 10,
         .MaxOut = 10000,
     };
     PID_Init_Config_s chassis_vz_pid_config = {
-        .Kp = 20,  // 0.5
-        .Ki = 1,   // 0.1
+        .Kp = 40,  // 0.5
+        .Ki = 0,   // 0.1
         .Kd = 0.0,
         .IntegralLimit = 100*PI,
         .MaxOut = 5000*PI,
@@ -280,8 +279,8 @@ void ChassisInit()
         .can_init_config.can_handle = &hcan2,
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 70.0, 
-                .Ki = 5.0, // 0
+                .Kp = 80.0, 
+                .Ki = 0.0, // 0
                 .Kd = 0.0,
                 .IntegralLimit = 6000,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
@@ -590,13 +589,17 @@ static void Kinematics_Dynamics_Inverse_Calculate()
         float total_target_current = pid_current + feedforward_current;
 
         // 根据当前的舵向误差减小驱动轮总发力（不仅针对PID前馈，是针对总电流限流），防止起步漂移
-        float err_rad = (motor_steer[i]->Target_Steer_Angle - motor_steer[i]->Now_Total_Steer_Angle) * DEGREE_2_RAD;
-        float cos_err = arm_cos_f32(err_rad);
-        if (cos_err < 0.0f) cos_err = 0.0f; // 安全保护，因为前面就算超过90度了也被就近转位限制在90以内
+        // float err_rad = (motor_steer[i]->Target_Steer_Angle - motor_steer[i]->Now_Total_Steer_Angle) * DEGREE_2_RAD;
+        // float cos_err = arm_cos_f32(err_rad);
+        // if (cos_err < 0.0f) cos_err = 0.0f; // 安全保护，因为前面就算超过90度了也被就近转位限制在90以内
 
-        // 当舵向未达到目标时，施加惩罚系数，让它彻底失去起步时的错误推力
-        total_target_current *= (cos_err * cos_err);
-
+        // // 当舵向未达到目标时，施加惩罚系数，让它彻底失去起步时的错误推力
+        // total_target_current *= (cos_err * cos_err);
+        if(total_target_current>=2000)
+        total_target_current=2000;
+        else if(total_target_current<=-2000)
+        total_target_current=-2000;
+        
         motor_wheel[i]->Target_Wheel_Current = total_target_current;
     }
 }
@@ -626,10 +629,6 @@ static void Steer_Motor_Kinematics_Nearest_Transposition()
         // 4. 目标舵向角设为多圈角度（度制）
         motor_steer[i]->Target_Steer_Angle = motor_steer[i]->Now_Total_Steer_Angle + tmp_delta_rad * RAD_2_DEGREE;
 
-        // 5. 驱动力衰减：根据当前的舵向误差减小轮速（先转舵，后发力）
-        // tmp_delta_rad 经过就近转位后一定在 [-PI/2, PI/2] 之间。
-        // 当误差接近 90 度时（刚转位），cos 值接近 0，轮速大幅衰减；当对齐时，cos 值为 1，全功率输出。
-        motor_wheel[i]->Target_Wheel_Omega *= arm_cos_f32(tmp_delta_rad);
     }
 }
 /**
@@ -655,10 +654,20 @@ static void LimitChassisOutput()
     }
     else
     {
-        Power_Limit_Max = 70.0f;
-        cap->cap_msg_tx.refereePowerLimit = 75.0f; // 发送给电容的应是原始的裁判系统限制，让电容板处理控制
+        Power_Limit_Max = 75.0f;
+        cap->cap_msg_tx.refereePowerLimit = 70.0f; // 发送给电容的应是原始的裁判系统限制，让电容板处理控制
+        if (chassis_cmd_recv.key_shift == 1 && cap->measure.capEnergy > 20.0f) {
+            Power_Limit_Max += 100.0f; // 提升功率上限允许底盘狂飙
+            cap->cap_msg_tx.enableDCDC = 1; // 确保放电开启
+        } else {
+            // shift为0，或者电容没电时，最大功率略低于裁判系统允许最大功率，留出安全余量
+            Power_Limit_Max -= 5.0f;
+        }
         cap->cap_msg_tx.refereeEnergyBuffer = referee_data->PowerHeatData.buffer_energy;
     }
+    // if(fabs(chassis_velocity.Now_chassis_wz)<=fabs(chassis_wz_ref)/2)
+    // {}
+    // else
     Chassis_Power_Limit();
     // 完成功率限制，单位转换后进行电机参考输入设定
     for(int i=0; i<2; i++)
@@ -693,13 +702,15 @@ static float Wheel_Power_Limit_Control(float wheel_available_power, float wheel_
         return (wheel_available_power / wheel_consume_power);
     }
 }
+float consume_power = 0.0f;
 //功率限制函数
 static void Chassis_Power_Limit()
 {
     float available_power=Power_Limit_Max;//Power_Limit_Max
-    float consume_power = 0.0f;
+    consume_power = 0.0f;
     float steer_consume_power = 0.0f;
     float wheel_consume_power = 0.0f;
+
      float steer_power_single[2], wheel_power_single[2];
      
      for(int i=0;i<2;i++)
@@ -1016,14 +1027,14 @@ static void EstimateSpeed()
     for(int i=0 ; i<2 ;i++)
     {
         float tmp_angle=0;
-        float v_wheel=0;
+        float tmp_velocity=0;
         if(motor_wheel[i]->motor->motor_settings.motor_reverse_flag==MOTOR_DIRECTION_NORMAL)
         {
-            v_wheel=motor_wheel[i]->motor->measure.speed_rads*RADIUS_WHEEL/1000.0f;//单位m/s
+            tmp_velocity=motor_wheel[i]->motor->measure.speed_rads*RADIUS_WHEEL/1000.0f;//单位m/s
         }
         else
         {
-            v_wheel=-motor_wheel[i]->motor->measure.speed_rads*RADIUS_WHEEL/1000.0f;//单位m/s
+            tmp_velocity=-motor_wheel[i]->motor->measure.speed_rads*RADIUS_WHEEL/1000.0f;//单位m/s
         }
         if(motor_steer[i]->Now_Single_Steer_Rad+PI/2<0)//舵轮当前角度映射到坐标系上
         {
@@ -1033,23 +1044,14 @@ static void EstimateSpeed()
         {
             tmp_angle=motor_steer[i]->Now_Single_Steer_Rad+PI/2;
         }
-
-        // 轮组中心相对于底盘中心的坐标 (X, Y)
-        float pos_x = Wheel_To_Core_Distance[i] * arm_cos_f32(Wheel_Azimuth[i]);
-        float pos_y = Wheel_To_Core_Distance[i] * arm_sin_f32(Wheel_Azimuth[i]);
-
-        // 将轮速分解到世界坐标系的 X, Y
-        float v_wheel_x = v_wheel * arm_cos_f32(tmp_angle);
-        float v_wheel_y = v_wheel * arm_sin_f32(tmp_angle);
-
-        // 运动学正解：剔除由底盘旋转 w_z 带来的平移速度影响
-        // V_point = V_chassis + w_z × R -> V_chassis = V_point - w_z × R
-        float v_chassis_x_contribution = v_wheel_x - (-real_wz * pos_y);
-        float v_chassis_y_contribution = v_wheel_y - ( real_wz * pos_x);
-
-        chassis_velocity.Now_chassis_vx += v_chassis_x_contribution / 2.0f;
-        chassis_velocity.Now_chassis_vy += v_chassis_y_contribution / 2.0f;
-        chassis_velocity.Now_chassis_wz -= real_wz / 2.0f; //这里为了兼容之前的逻辑，累加两次取平均
+        chassis_velocity.Now_chassis_vx += tmp_velocity * arm_cos_f32(tmp_angle) / 2;
+        chassis_velocity.Now_chassis_vy += tmp_velocity * arm_sin_f32(tmp_angle) / 2;
+        // chassis_velocity.Now_chassis_wz -= tmp_velocity*arm_sin_f32(tmp_angle)/2*arm_cos_f32(Wheel_Azimuth[i])/Wheel_To_Core_Distance[i];
+        
+        // chassis_velocity.Now_chassis_vx +=tmp_velocity*arm_cos_f32(tmp_angle)/2;
+        // chassis_velocity.Now_chassis_vy +=tmp_velocity*arm_sin_f32(tmp_angle)/2;
+        chassis_velocity.Now_chassis_wz -=Chassis_IMU_data->Gyro[2]/2;//采集两次取平均
+        // chassis_velocity.Now_chassis_wz +=tmp_velocity*arm_sin_f32(tmp_angle)/2*arm_cos_f32(Wheel_Azimuth[i])/Wheel_To_Core_Distance[i];//由电机反馈得到的底盘数据
     }
     float raw_pitch = Chassis_IMU_data->Pitch * DEGREE_2_RAD;
     if(raw_pitch <= 0) raw_pitch += PI;
@@ -1190,7 +1192,7 @@ void ChassisTask()
         {
             chassis_feedback_data.follow_complete_flag=0;
             float err_rad = err_deg * DEGREE_2_RAD;
-            const float k = 5.0f;
+            const float k = 8.0f;
             chassis_wz_ref = -k * err_rad;  // 保持原符号约定
         }
 
@@ -1206,18 +1208,19 @@ void ChassisTask()
             // chassis_wz_ref = 2.0f * PI; // 固定转速，简化测试
             float current_time_s = DWT_GetTimeline_s();
 
-            // 功率比例：将当前最大允许功率缩放到 [0.0, 1.0] 范围内（假设最高功率为200W）
-            float power_ratio = (float)Power_Limit_Max / 200.0f;
+            // 功率比例：将当前最大允许功率缩放到 [0.0, 1.0] 范围内（假设最高功率为175W(联盟赛计划)）
+            float power_ratio = (float)Power_Limit_Max / 175.0f;
 
             // 计算基础转速：随功率提升
-            float base_wz = 1.0f * PI + power_ratio * 1.0f * PI;
+            float base_wz = 1.5f * PI + power_ratio * 2.5f * PI;
 
             // 计算波动幅度：随功率提升
-            float amplitude_wz = 0.1f * PI + power_ratio * 0.2f * PI;
-
+            float amplitude_wz = 0.4f * PI + power_ratio * 0.3f * PI;
             // 计算当前自旋速度指令：基础转速 + 波动幅度 * 正弦波(周期2秒，即频率0.5Hz)
             // 2 * PI * f * t => f = 0.5Hz
-            chassis_wz_ref = base_wz + amplitude_wz * arm_sin_f32(1.0f * PI * current_time_s);
+            chassis_wz_ref =( base_wz + amplitude_wz * arm_sin_f32(1.0f * PI * current_time_s));
+            // if(fabs(chassis_velocity.Now_chassis_wz)<=PI)
+            // Power_Limit_Max+=100;
         }
         ui_data.chassis_mode = CHASSIS_ROTATE;
         break;
@@ -1245,13 +1248,12 @@ void ChassisTask()
         }
         // --- 坐标变换 ---
         float sin_theta, cos_theta;
-
         // 估算系统整体追踪滞后时间（秒），根据实际偏航程度微调 (一般在 0.02f ~ 0.06f 之间)
-        float track_delay_time = 0.04f;
+        float track_delay_time = 0.15f;
         // 根据底盘真实的物理角速度(rad/s)来进行补偿，而不是目标速度，以解决变速小陀螺偏航问题
         float predict_comp_angle = chassis_velocity.Now_chassis_wz * track_delay_time * RAD_2_DEGREE;
         // 将补偿角叠加到底盘与云台的偏角上
-        float final_offset_angle = offset_angle+predict_comp_angle ;
+        float final_offset_angle = offset_angle+predict_comp_angle;
 
         cos_theta = arm_cos_f32(final_offset_angle * DEGREE_2_RAD);
         sin_theta = arm_sin_f32(final_offset_angle * DEGREE_2_RAD);
@@ -1293,6 +1295,7 @@ void ChassisTask()
     // 这里将速度单位从 m/s 转换为期望的数据缩放，假设这里乘以10变为整数
     chassis_feedback_data.real_vx = (int8_t)((chassis_velocity.Now_chassis_vx * cos_theta_back + chassis_velocity.Now_chassis_vy * sin_theta_back) * 10.0f); // 根据你的范围选择缩放
     chassis_feedback_data.real_vy = (int8_t)((-chassis_velocity.Now_chassis_vx * sin_theta_back + chassis_velocity.Now_chassis_vy * cos_theta_back) * 10.0f);
+    chassis_feedback_data.shooter_17mm_1_barrel_heat=referee_data->PowerHeatData.shooter_17mm_1_barrel_heat;
     if(referee_data->GameState.game_progress == 4)
     chassis_feedback_data.is_game=1;
     else
@@ -1321,14 +1324,14 @@ void ChassisTask()
     ui_data.vision_mode=chassis_cmd_recv.vision_mode;
     ui_data.friction_mode=chassis_cmd_recv.friction_mode;
     // 发送VOFA+调试数据
-    if(vofa_debug != NULL) {
-        float debug_data[4];
-        debug_data[0] = ref; // 目标角速度
-        debug_data[1] = measure; // 实际角速度
-        // debug_data[2] = tune_score; // 预留一个调试数据位，暂时填0 -> 现在填调参得分
-        // debug_data[3] = (float)tune_finished; // 预留一个调试数据位，暂时填0 -> 现在填调参完成标志位
-        VofaSend(vofa_debug, debug_data, 4);
-    }
+    // if(vofa_debug != NULL) {
+    //     float debug_data[4];
+    //     debug_data[0] = ref; // 目标角速度
+    //     debug_data[1] = measure; // 实际角速度
+    //     // debug_data[2] = tune_score; // 预留一个调试数据位，暂时填0 -> 现在填调参得分
+    //     // debug_data[3] = (float)tune_finished; // 预留一个调试数据位，暂时填0 -> 现在填调参完成标志位
+    //     VofaSend(vofa_debug, debug_data, 4);
+    // }
 
     // 推送反馈消息
 #ifdef ONE_BOARD
