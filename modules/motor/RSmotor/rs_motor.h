@@ -75,6 +75,8 @@ typedef struct
     Motor_Working_Type_e last_stop_flag; // 上一次启停标志
 
     DaemonInstance* daemon;
+    uint16_t lost_cnt;
+    uint8_t was_lost;
     uint32_t feed_cnt;
     float dt;
 } RSMotorInstance;

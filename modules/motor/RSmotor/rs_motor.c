@@ -47,6 +47,13 @@ static void DecodeRSMotor(CANInstance *motor_can)
     RS_Motor_Measure_s *measure = &(motor->measure); // 将can实例中保存的id转换成电机实例的指针
 
     DaemonReload(motor->daemon);
+    if (motor->was_lost)
+    {
+        // 电机断电恢复后的第一帧反馈到来时，立即补发一次使能命令
+        RSMotorSetMode(RS_CMD_MOTOR_MODE, motor);
+        motor->was_lost = 0;
+        motor->lost_cnt = 0;
+    }
 
     measure->last_position = measure->position;
     // 解析ID
@@ -90,8 +97,13 @@ static void RSMotorLostCallback(void *motor_ptr)
     RSMotorInstance *motor = (RSMotorInstance *)motor_ptr;
     uint16_t can_bus = motor->motor_can_instance->can_handle == &hcan1 ? 1 : 2;
     LOGWARNING("[rs_motor] Motor lost, can bus [%d] , id [%d]", can_bus, motor->motor_can_instance->tx_id);
-    RSMotorSetMode(RS_CMD_MOTOR_MODE, motor); // 重新使能
-    DWT_Delay(0.1);   //不知延时后效果会不会变好
+    motor->was_lost = 1;
+    motor->lost_cnt++;
+
+    // 离线后先立即重试一次，后续每10次回调再重试一次，降低总线压力
+    if (motor->lost_cnt == 1 || (motor->lost_cnt % 10 == 0))
+        RSMotorSetMode(RS_CMD_MOTOR_MODE, motor);
+    // DWT_Delay(0.1);   //不知延时后效果会不会变好
 }
 void RSMotorChangeCanID(RSMotorInstance *motor, uint16_t can_id)
 {
