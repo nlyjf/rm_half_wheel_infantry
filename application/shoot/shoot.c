@@ -24,7 +24,6 @@ static Subscriber_t *shoot_sub;
 static Shoot_Upload_Data_s shoot_feedback_data; // shoot发布的反馈数据
 
 static Referee_Interactive_info_t ui_data; // UI数据
-static referee_info_t* referee_data;
 
 // dwt定时,计算冷却用
 static float hibernate_time = 0, dead_time = 0;
@@ -96,6 +95,8 @@ static float shoot_heat_q1 = 0.0f;                 // Q1: 当前热量(内部用
 static uint16_t shoot_heat_q0 = 0U;                // Q0: 热量上限
 static uint16_t shoot_heat_q2 = 0U;                // Q2: 二级阈值(Q0 + 100 for 17mm)
 static uint16_t shoot_heat_cool_rate = 0U;         // 每秒冷却值
+static float shoot_heat_margin = (float)SHOOT_HEAT_PER_BULLET; // 安全余量(默认预留1发)
+static float shoot_heat_burst_predict_s = 0.25f; // 连发预测窗口(s)
 
 static ShootHeatState_e shoot_heat_state = SHOOT_HEAT_STATE_NORMAL;
 
@@ -103,6 +104,7 @@ static uint32_t heat_last_ms = 0U;                 // 上次冷却结算时间�
 static float heat_cool_acc_ms = 0.0f;              // 冷却累计时间(ms),用于按固定步长结算
 static float shoot_heat_last_loader_angle = 0.0f;  // 上一拍拨盘角度
 static float shoot_heat_angle_acc = 0.0f;          // 角度累计器,累计到一发角度即计一发
+static uint32_t heat_ref_sync_last_ms = 0U;        // 上次裁判热量对齐时间(ms)
 
 static inline uint8_t _ShootClampLevel(uint8_t level)
 {
@@ -138,7 +140,7 @@ static void _ShootHeatInitDefaultParams(void)
     #endif    
     shoot_heat_q2 = (uint16_t)(shoot_heat_q0 + (uint16_t)SHOOT_HEAT_Q2_DELTA);
 }
-
+//根据时间结算热量冷却,即：降低热量值
 static void _ShootHeatCoolingUpdate(uint32_t now_ms)
 {
     if (heat_last_ms == 0U)
@@ -205,6 +207,80 @@ static uint8_t _ShootHeatIsReverseMode(loader_mode_e mode)
     return (mode == LOAD_REVERSE);
 }
 
+static float _ShootHeatGetSafeBudget(void)
+{
+    float budget = (float)shoot_heat_q0 - shoot_heat_q1 - shoot_heat_margin;
+    if (budget < 0.0f)
+        budget = 0.0f;
+    return budget;
+}
+
+static uint8_t _ShootHeatCanReserveBullets(uint8_t bullets)
+{
+    float required = (float)bullets * (float)SHOOT_HEAT_PER_BULLET;
+    return (_ShootHeatGetSafeBudget() >= required);
+}
+
+static float _ShootHeatClampBurstRate(float requested_rate)
+{
+    float limited_rate;
+    float max_rate_by_budget;
+    float max_rate_by_cool;
+
+    if (requested_rate <= 0.0f)
+        return 0.0f;
+
+    if (shoot_heat_burst_predict_s < 0.01f)
+        shoot_heat_burst_predict_s = 0.01f;
+
+    max_rate_by_budget = _ShootHeatGetSafeBudget() /
+                         ((float)SHOOT_HEAT_PER_BULLET * shoot_heat_burst_predict_s);
+    max_rate_by_cool = (float)shoot_heat_cool_rate / (float)SHOOT_HEAT_PER_BULLET;
+    if (max_rate_by_budget < max_rate_by_cool)
+        max_rate_by_budget = max_rate_by_cool;
+    limited_rate = requested_rate;
+    if (limited_rate > max_rate_by_budget)
+        limited_rate = max_rate_by_budget;
+    if (limited_rate > max_rate_by_cool)
+        limited_rate = max_rate_by_cool;
+    if (limited_rate < 0.0f)
+        limited_rate = 0.0f;
+
+    return limited_rate;
+}
+
+static uint8_t _ShootHeatTryGetRefereeQ1(float *ref_q1)
+{
+    if (ref_q1 == NULL)
+        return 0U;
+
+    // 当前工程中热量真值由cmd通道下发
+    if (shoot_cmd_recv.game_status == 1U)
+    {
+        *ref_q1 = (float)shoot_cmd_recv.rest_heat;
+        return 1U;
+    }
+
+    return 0U;
+}
+
+static void _ShootHeatRefSyncUpdate(uint32_t now_ms)
+{
+    float ref_q1;
+
+    if ((now_ms - heat_ref_sync_last_ms) < 100U)
+        return;
+
+    heat_ref_sync_last_ms = now_ms;
+    if (_ShootHeatTryGetRefereeQ1(&ref_q1))
+    {
+        if (ref_q1 < 0.0f)
+            ref_q1 = 0.0f;
+        shoot_heat_q1 = ref_q1;
+        _ShootHeatUpdateState();
+    }
+}
+
 static void _ShootHeatAccumulateFromLoader(const Shoot_Ctrl_Cmd_s *cmd, float loader_angle)
 {
     const float angle_per_bullet = 360.0f / (float)NUM_PER_CIRCLE;
@@ -267,6 +343,7 @@ void ShootHeatReset(void)
     shoot_heat_q1 = 0.0f;
     shoot_heat_state = SHOOT_HEAT_STATE_NORMAL;
     heat_last_ms = (uint32_t)DWT_GetTimeline_ms();
+    heat_ref_sync_last_ms = heat_last_ms;
     heat_cool_acc_ms = 0.0f;
     shoot_heat_last_loader_angle = loader ? loader->measure.total_angle : 0.0f;
     shoot_heat_angle_acc = 0.0f;
@@ -354,7 +431,6 @@ void ShootInit()
         .motor_type = M3508 
     };
     loader = DJIMotorInit(&loader_config);
-    //referee_data = UITaskInit(&huart6,&ui_data);
 
     // 注册 VOFA+ 串口接收回调 (利用 USART6 接收 VOFA 下发的命令)
     USART_Init_Config_s vofa_conf = {
@@ -378,12 +454,13 @@ void ShootTask()
     uint32_t now_ms;
     uint8_t heat_ctrl_enabled;
     loader_mode_e effective_load_mode;
+    float burst_rate_hz;
 
     // 从cmd获取控制数据
     SubGetMessage(shoot_sub, &shoot_cmd_recv);
 
     now_ms = (uint32_t)DWT_GetTimeline_ms();
-    heat_ctrl_enabled = (shoot_cmd_recv.game_status == 1U);
+    heat_ctrl_enabled = (uint8_t)(SHOOT_HEAT_CTRL_ENABLE && (shoot_cmd_recv.game_status == 1U));
     if (heat_ctrl_enabled)
     {
         if (!heat_ctrl_last_enabled)
@@ -392,6 +469,7 @@ void ShootTask()
         }
         _ShootHeatCoolingUpdate(now_ms);
         _ShootHeatAccumulateFromLoader(&shoot_cmd_recv, loader->measure.total_angle);
+        _ShootHeatRefSyncUpdate(now_ms); // 100ms对齐一次裁判热量，抑制估算漂移
         _ShootHeatUpdateState();
     }
     else
@@ -423,9 +501,24 @@ void ShootTask()
     //     return;
 
     effective_load_mode = shoot_cmd_recv.load_mode;
-    if (heat_ctrl_enabled && shoot_heat_state != SHOOT_HEAT_STATE_NORMAL)
+    if (heat_ctrl_enabled)
     {
-        effective_load_mode = LOAD_STOP;
+        // 发前准入: 不允许执行会导致热量越界的动作
+        if (effective_load_mode == LOAD_3_BULLET)
+        {
+            if (!_ShootHeatCanReserveBullets(3U))
+            {
+                if (_ShootHeatCanReserveBullets(1U))
+                    effective_load_mode = LOAD_1_BULLET; // 自动降级为单发
+                else
+                    effective_load_mode = LOAD_STOP;
+            }
+        }
+        else if (effective_load_mode == LOAD_1_BULLET)
+        {
+            if (!_ShootHeatCanReserveBullets(1U))
+                effective_load_mode = LOAD_STOP;
+        }
     }
 
     // 若不在休眠状态,根据robotCMD传来的控制模式进行拨盘电机参考值设定和模式切换
@@ -453,7 +546,18 @@ void ShootTask()
     // 连发模式,对速度闭环,射频后续修改为可变,目前固定为1Hz
     case LOAD_BURSTFIRE:
         DJIMotorOuterLoop(loader, SPEED_LOOP);
-        DJIMotorSetRef(loader, -shoot_cmd_recv.shoot_rate * 360 * REDUCTION_RATIO_LOADER / NUM_PER_CIRCLE);
+        burst_rate_hz = (float)shoot_cmd_recv.shoot_rate;
+        if (heat_ctrl_enabled)
+            burst_rate_hz = _ShootHeatClampBurstRate(burst_rate_hz);
+
+        if (burst_rate_hz <= 0.01f)
+        {
+            DJIMotorSetRef(loader, 0);
+        }
+        else
+        {
+            DJIMotorSetRef(loader, -burst_rate_hz * 360 * REDUCTION_RATIO_LOADER / NUM_PER_CIRCLE);
+        }
         // x颗/秒换算成速度: 已知一圈的载弹量,由此计算出1s需要转的角度,注意换算角速度(DJIMotor的速度单位是angle per second)
         break;
     // 拨盘反转,对速度闭环,后续增加卡弹检测(通过裁判系统剩余热量反馈和电机电流)

@@ -62,7 +62,7 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 20,  //15
+                .Kp = 15,  //15
                 .Ki = 50,   //0
                 .Kd = 0.01,  //0.01
                 .DeadBand = 0.01,

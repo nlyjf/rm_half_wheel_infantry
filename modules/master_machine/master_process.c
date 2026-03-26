@@ -159,8 +159,9 @@ void VisionSend()
     tmp_data[0] = 0xFF;
 
     //视觉瞄准模式，和视觉协调
-    tmp_data[1] = 0x01; 
+    // tmp_data[1] = 0x01; 
     //roll,pitch,yaw，接收到的是绝对角度，不是偏差值
+    tmp_data[1] = send_data.detect_color;  //位域不能取地址，直接赋值
     memcpy(&tmp_data[2], &send_data.roll, sizeof(send_data.roll));
     memcpy(&tmp_data[6], &send_data.pitch, sizeof(send_data.pitch));
     memcpy(&tmp_data[10], &send_data.yaw, sizeof(send_data.yaw));

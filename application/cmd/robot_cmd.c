@@ -191,7 +191,7 @@ void RobotCMDInit()
  */
 static void VisionControl()
 {
-    shoot_cmd_send.shoot_mode = SHOOT_OFF;
+    shoot_cmd_send.shoot_mode = SHOOT_ON;
     shoot_cmd_send.friction_mode = FRICTION_ON;
     shoot_cmd_send.bullet_speed = 30; // 实际多少暂未知
     rxpack = Get_rxpack();
@@ -486,20 +486,20 @@ static void imageMouseKeyset()
     switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_E] % 4) // E键设置射频
     {
     case 0:
-        shoot_cmd_send.shoot_rate = 4;
-        chassis_cmd_send.shoot_rate = 4;
-        break;
-    case 1:
         shoot_cmd_send.shoot_rate = 6;
         chassis_cmd_send.shoot_rate = 6;
         break;
-    case 2:
+    case 1:
         shoot_cmd_send.shoot_rate = 8;
         chassis_cmd_send.shoot_rate = 8;
         break;
-    default:
+    case 2:
         shoot_cmd_send.shoot_rate = 10;
         chassis_cmd_send.shoot_rate = 10;
+        break;
+    default:
+        shoot_cmd_send.shoot_rate = 12;
+        chassis_cmd_send.shoot_rate = 12;
         break;
     }
     switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_F] % 2) // F键开关摩擦轮
@@ -568,8 +568,8 @@ static void imageMouseKeyset()
     {
     case 0:
         robot_state = ROBOT_READY;
-        chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
-        gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
+        // chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+        // gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
         shoot_cmd_send.shoot_mode = SHOOT_ON;
         LOGINFO("[CMD] reinstate, robot ready");
         break;
@@ -1003,7 +1003,6 @@ void RobotCMDTask()
 
     // 复位触发：左上+右下组合键 或 Q键
     RebootComboHandler();
-
     //如果车身倾斜90度及以上，认为车翻了，急停
     if (fabs(gimbal_fetch_data.roll) >= 90.0f)
     {
