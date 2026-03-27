@@ -241,8 +241,6 @@ static float _ShootHeatClampBurstRate(float requested_rate)
     limited_rate = requested_rate;
     if (limited_rate > max_rate_by_budget)
         limited_rate = max_rate_by_budget;
-    if (limited_rate > max_rate_by_cool)
-        limited_rate = max_rate_by_cool;
     if (limited_rate < 0.0f)
         limited_rate = 0.0f;
 
