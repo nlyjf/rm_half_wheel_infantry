@@ -96,7 +96,7 @@ static uint16_t shoot_heat_q0 = 0U;                // Q0: 热量上限
 static uint16_t shoot_heat_q2 = 0U;                // Q2: 二级阈值(Q0 + 100 for 17mm)
 static uint16_t shoot_heat_cool_rate = 0U;         // 每秒冷却值
 static float shoot_heat_margin = (float)SHOOT_HEAT_PER_BULLET; // 安全余量(默认预留1发)
-static float shoot_heat_burst_predict_s = 0.25f; // 连发预测窗口(s)
+static float shoot_heat_burst_predict_s = SHOOT_HEAT_BURST_PREDICT_WINDOW_S; // 连发预测窗口(s)
 
 static ShootHeatState_e shoot_heat_state = SHOOT_HEAT_STATE_NORMAL;
 
