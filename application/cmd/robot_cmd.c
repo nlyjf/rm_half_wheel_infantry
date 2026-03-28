@@ -823,17 +823,20 @@ static void UpdateControlMode()
 static void RebootComboHandler()
 {
     static uint8_t combo_last_state = 0;
-    static uint8_t q_last_state = 0;
+    static uint16_t image_q_count_last = 0;
     uint8_t combo_now_state;
-    uint8_t q_now_state;
+    uint8_t q_trigger;
     uint8_t image_fn_l_trigger;
+    uint16_t image_q_count_now;
 
     // 左上+右下组合键（本车遥控映射下右下对应switch_is_up）
     combo_now_state = (switch_is_up(rc_data[TEMP].rc.switch_left) && switch_is_up(rc_data[TEMP].rc.switch_right));
-    q_now_state = imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_Q] || rc_data[TEMP].key_count[KEY_PRESS][Key_Q]; // Q键触发
+    image_q_count_now = imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_Q];
+    // key_count 每次按下会累加，比较计数变化可保证每次按键都触发一次
+    q_trigger = (image_q_count_now != image_q_count_last);
     image_fn_l_trigger = imageRC_key[3]; // 图传左自定义开关触发
 
-    if ((combo_now_state && !combo_last_state) || (q_now_state && !q_last_state) || image_fn_l_trigger)
+    if ((combo_now_state && !combo_last_state) || q_trigger || image_fn_l_trigger)
     {
         chassis_cmd_send.chassis_mode = CHASSIS_FIND_ZERO;
         gimbal_cmd_send.reset_seq++;
@@ -841,7 +844,7 @@ static void RebootComboHandler()
 
     imageRC_key[3] = 0; // one-shot触发，消费后清零
     combo_last_state = combo_now_state;
-    q_last_state = q_now_state;
+    image_q_count_last = image_q_count_now;
 }
 
 /* 机器人核心控制任务,1000Hz频率运行(必须高于视觉发送频率) */
