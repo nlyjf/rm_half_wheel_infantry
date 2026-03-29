@@ -322,7 +322,7 @@ void ChassisInit()
                 .Kd = 0.0,
                 .IntegralLimit = 1000,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement| PID_OutputFilter,
-                .MaxOut = 2000,
+                .MaxOut = 1999,
             },
             //@TODO: 待添加扭矩前馈
         },
@@ -570,6 +570,11 @@ static void Kinematics_Dynamics_Inverse_Calculate()
 
     // --- 4. 应用计算出的力(前馈) ---
 
+    float total_current_arr[2];
+    float pid_current_arr[2];
+    float feedforward_current_arr[2];
+    float max_abs_current = 0.0f;
+
     for (int i = 0; i < 2; i++)
     {
         // 应用比例因子，确保动力学前馈不发生打滑
@@ -588,19 +593,28 @@ static void Kinematics_Dynamics_Inverse_Calculate()
         float feedforward_current = feedforward_force * RADIUS_WHEEL / 1000.0f * TORQUE_CURRENT_COEF_LK7015;
         float total_target_current = pid_current + feedforward_current;
 
-        // 根据当前的舵向误差减小驱动轮总发力（不仅针对PID前馈，是针对总电流限流），防止起步漂移
-        // float err_rad = (motor_steer[i]->Target_Steer_Angle - motor_steer[i]->Now_Total_Steer_Angle) * DEGREE_2_RAD;
-        // float cos_err = arm_cos_f32(err_rad);
-        // if (cos_err < 0.0f) cos_err = 0.0f; // 安全保护，因为前面就算超过90度了也被就近转位限制在90以内
+        total_current_arr[i] = total_target_current;
+        pid_current_arr[i] = pid_current;
+        feedforward_current_arr[i] = feedforward_current;
 
-        // // 当舵向未达到目标时，施加惩罚系数，让它彻底失去起步时的错误推力
-        // total_target_current *= (cos_err * cos_err);
-        if(total_target_current>=2000)
-        total_target_current=2000;
-        else if(total_target_current<=-2000)
-        total_target_current=-2000;
-        
-        motor_wheel[i]->Target_Wheel_Current = total_target_current;
+        if (fabsf(total_target_current) > max_abs_current) {
+            max_abs_current = fabsf(total_target_current);
+        }
+    }
+
+    // 当其中一个轮子的目标电流超过限幅时，用同一个比例系数去缩小两个轮子的目标电流
+    // 使得最大电流刚好等于限幅，保证底盘双轮的受力比例不发生改变，避免打滑或失真
+    // 这里的限幅略小于PID限幅(1999)
+    float CURRENT_LIMIT = 1900.0f;
+    float scale = 1.0f;
+    if (max_abs_current > CURRENT_LIMIT) {
+        scale = CURRENT_LIMIT / max_abs_current;
+    }
+
+    for (int i = 0; i < 2; i++)
+    {
+        float final_current = total_current_arr[i] * scale;
+        motor_wheel[i]->Target_Wheel_Current = final_current;
     }
 }
 
@@ -641,8 +655,8 @@ static void LimitChassisOutput()
     {
         Power_Limit_Max = referee_data->GameRobotState.chassis_power_limit;
 
-        // 如果云台发来shift按下信号(1)，并且电容能量大于20%（防止没电时超功率被罚），提升最大功率使用电容能量
-        if (chassis_cmd_recv.key_shift == 1 && cap->measure.capEnergy > 20.0f) {
+        // 如果云台发来shift按下信号(1)（暂时不听云台指令），并且电容能量大于20%（防止没电时超功率被罚），提升最大功率使用电容能量
+        if (cap->measure.capEnergy > 20.0f) {
             Power_Limit_Max += 100.0f; // 提升功率上限允许底盘狂飙
             cap->cap_msg_tx.enableDCDC = 1; // 确保放电开启
         } else {
@@ -654,7 +668,7 @@ static void LimitChassisOutput()
     }
     else
     {
-        Power_Limit_Max = 75.0f;
+        Power_Limit_Max = 175.0f;
         cap->cap_msg_tx.refereePowerLimit = 70.0f; // 发送给电容的应是原始的裁判系统限制，让电容板处理控制
         if (chassis_cmd_recv.key_shift == 1 && cap->measure.capEnergy > 20.0f) {
             Power_Limit_Max += 100.0f; // 提升功率上限允许底盘狂飙
@@ -1197,30 +1211,33 @@ void ChassisTask()
         }
 
         // 速度限幅
-        if (chassis_wz_ref >  3*PI) chassis_wz_ref =  3*PI;
-        if (chassis_wz_ref < -3*PI) chassis_wz_ref = -3*PI;
+        if (chassis_wz_ref >  4*PI) chassis_wz_ref =  4*PI;
+        if (chassis_wz_ref < -4*PI) chassis_wz_ref = -4*PI;
 
         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
         break;
     case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz为基于最大允许功率的正弦变速策略
         {
             // 获取当前时间，用于计算正弦波相位
-            // chassis_wz_ref = 2.0f * PI; // 固定转速，简化测试
+            // chassis_wz_ref = -4.0f * PI; // 固定转速，简化测试
+            if(fabs(chassis_velocity.Now_chassis_wz)<=fabs(chassis_wz_ref)/5.0f)
+            Power_Limit_Max=175.0f;
             float current_time_s = DWT_GetTimeline_s();
 
             // 功率比例：将当前最大允许功率缩放到 [0.0, 1.0] 范围内（假设最高功率为175W(联盟赛计划)）
             float power_ratio = (float)Power_Limit_Max / 175.0f;
 
             // 计算基础转速：随功率提升
-            float base_wz = 1.5f * PI + power_ratio * 2.5f * PI;
+            float base_wz = 2.2f * PI + power_ratio * 1.5f * PI;
 
             // 计算波动幅度：随功率提升
-            float amplitude_wz = 0.4f * PI + power_ratio * 0.3f * PI;
+            float amplitude_wz = 0.4f * PI + power_ratio * 0.4f * PI;
             // 计算当前自旋速度指令：基础转速 + 波动幅度 * 正弦波(周期2秒，即频率0.5Hz)
             // 2 * PI * f * t => f = 0.5Hz
-            chassis_wz_ref =( base_wz + amplitude_wz * arm_sin_f32(1.0f * PI * current_time_s));
-            // if(fabs(chassis_velocity.Now_chassis_wz)<=PI)
-            // Power_Limit_Max+=100;
+            chassis_wz_ref =-( base_wz + amplitude_wz * arm_sin_f32(2.0f * PI * current_time_s));
+
+            if(fabs(chassis_velocity.Now_chassis_wz)<=PI)
+            Power_Limit_Max+=100;
         }
         ui_data.chassis_mode = CHASSIS_ROTATE;
         break;
@@ -1249,7 +1266,7 @@ void ChassisTask()
         // --- 坐标变换 ---
         float sin_theta, cos_theta;
         // 估算系统整体追踪滞后时间（秒），根据实际偏航程度微调 (一般在 0.02f ~ 0.06f 之间)
-        float track_delay_time = 0.15f;
+        float track_delay_time = 0.07f;
         // 根据底盘真实的物理角速度(rad/s)来进行补偿，而不是目标速度，以解决变速小陀螺偏航问题
         float predict_comp_angle = chassis_velocity.Now_chassis_wz * track_delay_time * RAD_2_DEGREE;
         // 将补偿角叠加到底盘与云台的偏角上
