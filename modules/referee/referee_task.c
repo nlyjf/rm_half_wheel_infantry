@@ -68,7 +68,7 @@ static uint32_t shoot_line_location[10] = {540, 960, 490, 515, 565};
 void MyUIInit()
 {
     while (!referee_recv_info->init_flag);
-    while (referee_recv_info->GameRobotState.robot_id == 0)
+    while (referee_recv_info->GameState.game_progress != 4)
         osDelay(100); // 若还未收到裁判系统数据,等待一段时间后再检查
 
     DeterminRobotID();                                            // 确定ui要发送到的目标客户端
@@ -93,7 +93,7 @@ void MyUIInit()
     UICharRefresh(&referee_recv_info->referee_id, UI_State_sta[3]);
     UICharDraw(&UI_State_sta[4], "ss4", UI_Graph_ADD, 8, UI_Color_Yellow, 15, 2, 150, 700, "hole:");
     UICharRefresh(&referee_recv_info->referee_id, UI_State_sta[4]);
-    UICharDraw(&UI_State_sta[5], "ss5", UI_Graph_ADD, 8, UI_Color_Yellow, 15, 2, 150, 650, "shoot_rate");
+    UICharDraw(&UI_State_sta[5], "ss5", UI_Graph_ADD, 8, UI_Color_Yellow, 15, 2, 150, 650, "shoot_rate(E)");
     UICharRefresh(&referee_recv_info->referee_id, UI_State_sta[5]);
     // UICharDraw(&UI_State_sta[6], "ss6", UI_Graph_ADD, 8, UI_Color_Yellow, 15, 2, 150, 600, "chassis_speed");
     // UICharRefresh(&referee_recv_info->referee_id, UI_State_sta[6]);
@@ -133,10 +133,10 @@ void MyUIInit()
     // UIGraphRefresh(&referee_recv_info->referee_id, 1, UI_state_dyn[2]);
 
     // 底盘功率显示，静态
-    UICharDraw(&UI_State_sta[5], "ss5", UI_Graph_ADD, 7, UI_Color_Green, 18, 2, 620, 230, "Power:");
+    UICharDraw(&UI_State_sta[6], "ss6", UI_Graph_ADD, 7, UI_Color_Green, 18, 2, 620, 230, "Power:");
     UICharRefresh(&referee_recv_info->referee_id, UI_State_sta[6]);
     // 能量条框
-    UIRectangleDraw(&UI_Energy[0], "ss6", UI_Graph_ADD, 7, UI_Color_Green, 2, 720, 140, 1220, 180);
+    UIRectangleDraw(&UI_Energy[0], "ss7", UI_Graph_ADD, 7, UI_Color_Green, 2, 720, 140, 1220, 180);
     UIGraphRefresh(&referee_recv_info->referee_id, 1, UI_Energy[0]);
 
     // 底盘功率显示,动态
@@ -304,7 +304,7 @@ static void MyUIRefresh(referee_info_t *referee_recv_info, Referee_Interactive_i
     if (_Interactive_data->Referee_Interactive_Flag.friction_flag == 1)
     {
         uint32_t color = _Interactive_data->friction_mode == 1 ? UI_Color_Green : UI_Color_Main;
-        UICharDraw(&UI_State_dyn[3], "sd3", UI_Graph_Change, 8, color, 15, 2, 1032, 800, _Interactive_data->friction_mode == 1 ? "on " : "off");
+        UICharDraw(&UI_State_dyn[3], "sd3", UI_Graph_Change, 8, color, 15, 2, 1050, 800, _Interactive_data->friction_mode == 1 ? "on " : "off");
         UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[3]);
         _Interactive_data->Referee_Interactive_Flag.friction_flag = 0;
     }
@@ -333,7 +333,7 @@ static void MyUIRefresh(referee_info_t *referee_recv_info, Referee_Interactive_i
     //shoot_rate
     if (_Interactive_data->Referee_Interactive_Flag.shoot_rate_flag == 1)
     {
-       UIIntDraw(&UI_state_dyn[1], "sd5", UI_Graph_Change,8,UI_Color_Main,20,2,320,650,(int)_Interactive_data->shoot_rate);
+       UIIntDraw(&UI_state_dyn[1], "sd7", UI_Graph_Change,8,UI_Color_Main,20,2,320,650,(int)_Interactive_data->shoot_rate);
        UIGraphRefresh(&referee_recv_info->referee_id, 1, UI_state_dyn[1]);
        _Interactive_data->Referee_Interactive_Flag.shoot_rate_flag = 0;
     }
