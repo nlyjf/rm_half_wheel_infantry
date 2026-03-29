@@ -34,6 +34,10 @@ static Publisher_t *chassis_pub;                    // 用于发布底盘的数�
 static Subscriber_t *chassis_sub;                   // 用于订阅底盘的控制命令
 #endif                                              // !ONE_BOARD
 
+// 智能小陀螺宏开关
+// @TODO: 联调时测试基于云台相对偏角的智能小陀螺功能，根据实际装甲板的缝隙角度（当前假设4块板缝隙在45°位置）调整danger_factor的频率和相位
+#define ENABLE_SMART_SPIN 1
+
 #if ENABLE_AUTOTUNE_MODE
 /* ================= 自动调参专用变量开始 ================= */
 // 这些变量必须全局可见，以供 pyocd 抓取
@@ -1216,28 +1220,91 @@ void ChassisTask()
 
         ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
         break;
-    case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz为基于最大允许功率的正弦变速策略
+    case CHASSIS_ROTATE: // 自旋,同时保持全向机动;当前wz为基于最大允许功率的变速策略
         {
+#if ENABLE_SMART_SPIN
+            // -------------------------------------------------------------------------
+            // 方案二：基于云台相对偏角的“智能小陀螺”
+            // 原理：当装甲板正对敌方（通常也就是云台正前方）时，极速转过；当装甲板缝隙正对敌方时，慢速转过。
+            // -------------------------------------------------------------------------
+            if(fabs(chassis_velocity.Now_chassis_wz)<=fabs(chassis_wz_ref)/5.0f)
+                Power_Limit_Max=175.0f;
+
+            // 根据不同的功率级别（受血量优先/功率优先宏影响）计算自旋上下限
+            // 满级（LEVEL_10，功率100W）时：上限 4.2 PI，下限 3.6 PI
+            // 最低级（LEVEL_1，功率45W/60W）时：进行等比例或线性插值缩放
+            // 因为Power_Limit_Max可能大于100(电容爆发时)，需在此处将其限制在计算范围或另作处理
+            // 这里将当前功率映射为 power_ratio ∈ [0.0, 1.0]，其中1.0代表满级100W
+            float current_power = (float)Power_Limit_Max;
+            if (current_power > 100.0f) current_power = 100.0f; // 计算自旋速度时视作最大100W
+
+#ifdef POWER_PRIORITY
+            // 功率优先模式：最低功率为 60W (LEVEL_1)
+            float power_ratio = (current_power - 60.0f) / (100.0f - 60.0f);
+#else
+            // 血量优先模式：最低功率为 45W (LEVEL_1)
+            float power_ratio = (current_power - 45.0f) / (100.0f - 45.0f);
+#endif
+            if (power_ratio < 0.0f) power_ratio = 0.0f;
+            if (power_ratio > 1.0f) power_ratio = 1.0f;
+
+            // 满级(ratio=1.0)时：上限 4.2 PI，下限 3.6 PI
+            // 0级(ratio=0.0)时：设定一个较低的基准，比如上限 3.0 PI，下限 2.4 PI（可根据实际测试微调）
+            float max_wz = (3.0f + 1.2f * power_ratio) * PI;
+            float min_wz = (2.4f + 1.2f * power_ratio) * PI;
+
+            float base_wz = (max_wz + min_wz) / 2.0f;
+            float amplitude_wz = (max_wz - min_wz) / 2.0f;
+
+            // 1. 获取云台相对底盘的偏角（offset_angle: -180 ~ 180度，由yaw编码器算得）
+            // 假设装甲板有4块，每90度一块。将角度映射到 0 ~ PI/2 的范围
+            float relative_rad = offset_angle * DEGREE_2_RAD;
+            float angle_mod = fmodf(fabsf(relative_rad), PI / 2.0f);
+
+            // 2. 构造危险系数 (-1 到 1)
+            // 当 angle_mod 接近 0 或 PI/2 (装甲板正对前方) 时，danger_factor 趋近 1 (危险，使用max_wz)
+            // 当 angle_mod 接近 PI/4 (缝隙对前方) 时，danger_factor 趋近 -1 (安全，使用min_wz)
+            // 注意：具体相位可能需要根据实际底盘装甲板的安装偏移角度进行微调！
+            float danger_factor = arm_cos_f32(angle_mod * 4.0f);
+
+            // 3. 计算目标转速，危险时转速快，安全（缝隙）时转速慢
+            // 符号决定了旋转方向，这里保持和原代码一致取负数
+            chassis_wz_ref = -(base_wz + amplitude_wz * danger_factor);
+
+            if(fabs(chassis_velocity.Now_chassis_wz)<=PI)
+                Power_Limit_Max+=100;
+#else
             // 获取当前时间，用于计算正弦波相位
             // chassis_wz_ref = -4.0f * PI; // 固定转速，简化测试
             if(fabs(chassis_velocity.Now_chassis_wz)<=fabs(chassis_wz_ref)/5.0f)
             Power_Limit_Max=175.0f;
             float current_time_s = DWT_GetTimeline_s();
 
-            // 功率比例：将当前最大允许功率缩放到 [0.0, 1.0] 范围内（假设最高功率为175W(联盟赛计划)）
-            float power_ratio = (float)Power_Limit_Max / 175.0f;
+            float current_power = (float)Power_Limit_Max;
+            if (current_power > 100.0f) current_power = 100.0f;
 
-            // 计算基础转速：随功率提升
-            float base_wz = 2.2f * PI + power_ratio * 1.5f * PI;
+#ifdef POWER_PRIORITY
+            float power_ratio = (current_power - 60.0f) / (100.0f - 60.0f);
+#else
+            float power_ratio = (current_power - 45.0f) / (100.0f - 45.0f);
+#endif
+            if (power_ratio < 0.0f) power_ratio = 0.0f;
+            if (power_ratio > 1.0f) power_ratio = 1.0f;
 
-            // 计算波动幅度：随功率提升
-            float amplitude_wz = 0.4f * PI + power_ratio * 0.4f * PI;
+            // 满级(ratio=1.0)时：上限 4.2 PI，下限 3.6 PI
+            float max_wz = (3.0f + 1.2f * power_ratio) * PI;
+            float min_wz = (2.4f + 1.2f * power_ratio) * PI;
+
+            float base_wz = (max_wz + min_wz) / 2.0f;
+            float amplitude_wz = (max_wz - min_wz) / 2.0f;
+
             // 计算当前自旋速度指令：基础转速 + 波动幅度 * 正弦波(周期2秒，即频率0.5Hz)
             // 2 * PI * f * t => f = 0.5Hz
             chassis_wz_ref =-( base_wz + amplitude_wz * arm_sin_f32(2.0f * PI * current_time_s));
 
             if(fabs(chassis_velocity.Now_chassis_wz)<=PI)
             Power_Limit_Max+=100;
+#endif
         }
         ui_data.chassis_mode = CHASSIS_ROTATE;
         break;
