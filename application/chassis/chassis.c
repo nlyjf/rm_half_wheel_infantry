@@ -1248,10 +1248,10 @@ void ChassisTask()
             if (power_ratio < 0.0f) power_ratio = 0.0f;
             if (power_ratio > 1.0f) power_ratio = 1.0f;
 
-            // 满级(ratio=1.0)时：上限 4.2 PI，下限 3.6 PI
+            // 满级(ratio=1.0)时：上限 4.2 PI，下限 3.2 PI
             // 0级(ratio=0.0)时：设定一个较低的基准，比如上限 3.0 PI，下限 2.4 PI（可根据实际测试微调）
             float max_wz = (3.0f + 1.2f * power_ratio) * PI;
-            float min_wz = (2.4f + 1.2f * power_ratio) * PI;
+            float min_wz = (2.0f + 1.2f * power_ratio) * PI;
 
             float base_wz = (max_wz + min_wz) / 2.0f;
             float amplitude_wz = (max_wz - min_wz) / 2.0f;
