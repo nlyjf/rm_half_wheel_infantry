@@ -683,9 +683,6 @@ static void LimitChassisOutput()
         }
         cap->cap_msg_tx.refereeEnergyBuffer = referee_data->PowerHeatData.buffer_energy;
     }
-    // if(fabs(chassis_velocity.Now_chassis_wz)<=fabs(chassis_wz_ref)/2)
-    // {}
-    // else
     Chassis_Power_Limit();
     // 完成功率限制，单位转换后进行电机参考输入设定
     for(int i=0; i<2; i++)
@@ -1332,7 +1329,7 @@ void ChassisTask()
         }
         // --- 坐标变换 ---
         float sin_theta, cos_theta;
-        // 估算系统整体追踪滞后时间（秒），根据实际偏航程度微调 (一般在 0.02f ~ 0.06f 之间)
+        // 估算系统整体追踪滞后时间(秒)
         float track_delay_time = 0.07f;
         // 根据底盘真实的物理角速度(rad/s)来进行补偿，而不是目标速度，以解决变速小陀螺偏航问题
         float predict_comp_angle = chassis_velocity.Now_chassis_wz * track_delay_time * RAD_2_DEGREE;
