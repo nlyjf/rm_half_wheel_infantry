@@ -147,6 +147,7 @@ modules/motor/motor_task.c \
 modules/Math/drv_math.c \
 modules/light_gate/light_gate.c \
 modules/oled/oled.c \
+modules/RLS/RLS.c \
 modules/encoder/zf_abs_encoder.c \
 modules/referee/crc_ref.c \
 modules/referee/imageRoad.c \
@@ -160,6 +161,7 @@ modules/message_center/message_center.c \
 modules/daemon/daemon.c \
 modules/alarm/buzzer.c \
 application/gimbal/gimbal.c \
+application/chassis/Chassis_Power_Ctrl.c \
 application/chassis/chassis.c \
 application/shoot/shoot.c \
 application/cmd/robot_cmd.c \
@@ -274,6 +276,7 @@ C_INCLUDES =  \
 -Imodules/motor \
 -Imodules/encoder \
 -Imodules/light_gate \
+-Imodules/RLS \
 -Imodules/oled \
 -Imodules/referee \
 -Imodules/remote \
@@ -285,6 +288,7 @@ C_INCLUDES =  \
 -Imodules/Math \
 -Imodules/light_gate \
 -Imodules/vofa \
+-Imodules/RLS \
 -Imodules
 
 

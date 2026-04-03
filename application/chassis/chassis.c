@@ -13,6 +13,7 @@
 
 #include "chassis.h"
 #include "vofa.h"
+#include "Chassis_Power_Ctrl.h"
 /* 根据robot_def.h中的macro自动计算的参数 */
 #define HALF_WHEEL_BASE (WHEEL_BASE / 2.0f)     // 半轴距
 #define HALF_TRACK_WIDTH (TRACK_WIDTH / 2.0f)   // 半轮距
@@ -37,6 +38,7 @@ static Subscriber_t *chassis_sub;                   // 用于订阅底盘的控�
 // 智能小陀螺宏开关
 // @TODO: 联调时测试基于云台相对偏角的智能小陀螺功能，根据实际装甲板的缝隙角度（当前假设4块板缝隙在45°位置）调整danger_factor的频率和相位
 #define ENABLE_SMART_SPIN 1
+#define ENABLE_CHASSIS_POWER_FIT 1
 
 #if ENABLE_AUTOTUNE_MODE
 /* ================= 自动调参专用变量开始 ================= */
@@ -101,10 +103,8 @@ static LightGateInstance *light_gate[2];
 static Power_Sampling_Instance *power_sampling;
 // 计算最大静摩擦力 F_max = mu * m  / 2(暂时不乘g)
 const static float max_static_friction = COEF_FRICTION * ROBOT_MASS / 2.0f;
-
-static float dt = 0;
-/* 用于自旋变速策略的时间变量 */
-static float t=0.3;
+static float power_predict = 0.0f; // 预测功率值
+static float true_power=0;
 static const float find_zero_speed=-4000.0f;
 static float light_gate_error[2][2] = {
     {-22.1f, -22.1f}, // 左轮的两种误差 [left]
@@ -370,6 +370,9 @@ void ChassisInit()
             .rx_id = 0x52, // 超级电容默认发送id,注意tx和rx在其他人看来是反的
         }};
     cap = SuperCapInit(&cap_conf); // 超级电容初始化
+#if ENABLE_CHASSIS_POWER_FIT
+    PowerCtrl_Init(); // 底盘功率自整定初始化
+#endif
     // 发布订阅初始化,如果为双板,则需要can comm来传递消息
 #ifdef CHASSIS_BOARD
     Chassis_IMU_data = INS_Init(); // 底盘IMU初始化
@@ -718,9 +721,46 @@ static float Wheel_Power_Limit_Control(float wheel_available_power, float wheel_
     }
 }
 float consume_power = 0.0f;
-//功率限制函数
+    //功率限制函数
 static void Chassis_Power_Limit()
 {
+#if ENABLE_CHASSIS_POWER_FIT
+    PowerCtrl_IO_TypeDef io;
+    io.max_chassis_power = Power_Limit_Max;
+    io.actual_power = cap->measure.chassisPower; // 从超级电容获取反馈功率
+
+    float pid_steer_err[2] = {0};
+    float pid_drive_err[2] = {0};
+    float fb_steer_vel[2] = {0};
+    float fb_steer_curr[2] = {0};
+    float fb_drive_vel[2] = {0};
+    float fb_drive_curr[2] = {0};
+    float pid_steer_out[2] = {0};
+    float pid_drive_out[2] = {0};
+
+    for(int i=0; i<2; i++) {
+        pid_steer_err[i] = motor_steer[i]->motor->motor_controller.current_PID.Err;
+        pid_drive_err[i] = motor_wheel[i]->motor->current_PID.Err;
+
+        fb_steer_vel[i] = motor_steer[i]->motor->measure.speed_aps/6.0f;
+        fb_steer_curr[i] = motor_steer[i]->motor->measure.real_current;
+
+        fb_drive_vel[i] = motor_wheel[i]->motor->measure.speed_rads*RAD_2_DEGREE/6.0f;
+        fb_drive_curr[i] = motor_wheel[i]->motor->measure.real_current;
+
+        pid_steer_out[i] = motor_steer[i]->motor->motor_controller.current_PID.Output;
+        pid_drive_out[i] = motor_wheel[i]->motor->current_PID.Output;
+    }
+
+    RLS_Process(&io,
+        pid_steer_err, pid_drive_err,
+        fb_steer_vel, fb_steer_curr,
+        fb_drive_vel, fb_drive_curr,
+        pid_steer_out, pid_drive_out
+    );
+
+    // K1, K2 已经拟合，可以通过 pyocd 抓取 PowerCtrl_Info 查看
+#endif
     float available_power=Power_Limit_Max;//Power_Limit_Max
     consume_power = 0.0f;
     float steer_consume_power = 0.0f;
@@ -1413,7 +1453,17 @@ void ChassisTask()
     //     // debug_data[3] = (float)tune_finished; // 预留一个调试数据位，暂时填0 -> 现在填调参完成标志位
     //     VofaSend(vofa_debug, debug_data, 4);
     // }
-
+    true_power=cap->measure.chassisPower;
+    power_predict = 2.743f+3.057f;
+    for(int i=0;i<2;i++)
+    {
+        power_predict+=(motor_steer[i]->motor->measure.speed_aps/6.0f/ 9.55f)*(motor_steer[i]->motor->measure.real_current*4.577e-5f);
+        power_predict+=8.87154484f*(motor_steer[i]->motor->measure.real_current*4.577e-5f)*(motor_steer[i]->motor->measure.real_current*4.577e-5f);
+        power_predict+=-1.06769121f*(motor_steer[i]->motor->measure.speed_aps/6.0f/ 9.55f)*(motor_steer[i]->motor->measure.speed_aps/6.0f/ 9.55f);
+        power_predict+=(motor_wheel[i]->motor->measure.speed_rads)*(motor_wheel[i]->motor->measure.real_current/2048.0f*33.0f);
+        power_predict+=13.5814114f*(motor_wheel[i]->motor->measure.real_current/2048.0f*33.0f)*(motor_wheel[i]->motor->measure.real_current/2048.0f*33.0f);
+        power_predict+=-2.62987661f*(motor_wheel[i]->motor->measure.speed_rads)*(motor_wheel[i]->motor->measure.speed_rads);
+    }
     // 推送反馈消息
 #ifdef ONE_BOARD
     PubPushMessage(chassis_pub, (void *)&chassis_feedback_data);
