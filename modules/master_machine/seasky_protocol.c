@@ -13,10 +13,16 @@
 //#include "seasky_protocol.h"
 #include "crc8.h"
 #include "crc16.h"
-#include "memory.h"
 #include "crc_ref.h"
-
+#include "memory.h"
+#include "daemon.h"
 RX_PACKET rx_packet;
+/*云台imu数据*/
+float current_yaw,current_pitch;
+/*提供给上层调用的控制角度*/
+float Yaw_Vision_datas[2];//差值数据级，一个数据为中间值，和一个为目标值
+float Pitch_Vision_datas[2];
+
 /*获取CRC8校验码*/
 uint8_t Get_CRC8_Check(uint8_t *pchMessage,uint16_t dwLength)
 {
@@ -168,76 +174,105 @@ float pitch_turn = 0,yaw_turn = 0,speed = 0,chassis_vx = 0,chassis_vy = 0,v_yaw=
 int shoot_mode_v = 0;
 float flag_vision = 0;
 void Get_angle(){
-    uint8_t *ptr_x, *ptr_y, *ptr_z,*ptr_vx,*ptr_vy;
-    ptr_x = (uint8_t *)&px;
-    ptr_x[0] = rx_packet.pitch1;
-    ptr_x[1] = rx_packet.pitch2;
-    ptr_y = (uint8_t *)&py;
-    ptr_y[0] = rx_packet.yaw1;
-    ptr_y[1] = rx_packet.yaw2;
-    ptr_z = (uint8_t *)&pz;
-    ptr_z[0] = rx_packet.speed1;
-    ptr_z[1] = rx_packet.speed2;
-    pitch_turn = px / 1000.0;
-    yaw_turn = py / 1000.0;
-    shoot_mode_v = pz;// / 1000.0;
-    v_yaw= pvx / 1000.0;
+    // uint8_t *ptr_x, *ptr_y, *ptr_z,*ptr_vx,*ptr_vy;
+    // ptr_x = (uint8_t *)&px;
+    // ptr_x[0] = rx_packet.pitch1;
+    // ptr_x[1] = rx_packet.pitch2;
+    // ptr_y = (uint8_t *)&py;
+    // ptr_y[0] = rx_packet.yaw1;
+    // ptr_y[1] = rx_packet.yaw2;
+    // ptr_z = (uint8_t *)&pz;
+    // ptr_z[0] = rx_packet.speed1;
+    // ptr_z[1] = rx_packet.speed2;
+    // pitch_turn = px / 1000.0;
+    // yaw_turn = py / 1000.0;
+    // shoot_mode_v = pz;// / 1000.0;
+    // v_yaw= pvx / 1000.0;
 }
 //全新的接收视觉发来的数据
-static uint8_t recive_message[17];
-static uint8_t firmode;
-static float vision_pitch,last_vision_pitch;
-static float vision_yaw,last_vision_yaw,Vision_TotalYaw,vision_distance;
-static uint8_t vision_shoot_rate;
-static float vision_yaw_rouad;//由于视觉发来的是单圈角度，需要转化为多圈角度，这个变量是圈数
+static uint8_t recive_message[16];
 //解析视觉发来的原始数据
-void get_yaw_rawdata(uint8_t * rx_buf)
-{
-    if(rx_buf[0]==0xff && Verify_CRC8_Check_Sum(rx_buf,sizeof(recive_message))){
-            memcpy(&recive_message,rx_buf,sizeof(recive_message));
+/*这里锁定为视觉数据的解析，不做数据的处理，相关数据处理转到rc_command里*/
+// void get_yaw_rawdata(uint8_t * rx_buf)
+// {
+//     /*中南版本的自瞄协议*/
+//         if(rx_buf[0]==0xff){
+//             memcpy(&recive_message,rx_buf,sizeof(recive_message));
 
-            memcpy(&firmode,&recive_message[1],sizeof(firmode));
-            memcpy(&vision_pitch,&recive_message[2],sizeof(vision_pitch));
-            memcpy(&vision_yaw,&recive_message[6],sizeof(vision_yaw));
-            memcpy(&vision_distance,&recive_message[10],sizeof(vision_distance));
-            memcpy(&vision_shoot_rate,&recive_message[14],sizeof(vision_shoot_rate));
+//             memcpy(&rx_packet.fire_mode,&recive_message[1],sizeof(rx_packet.fire_mode));
+//             memcpy(&rx_packet.pitch,&recive_message[2],sizeof(rx_packet.pitch));
+//             memcpy(&rx_packet.yaw,&recive_message[6],sizeof(rx_packet.yaw));
+//             memcpy(&rx_packet.distance,&recive_message[10],sizeof(rx_packet.distance));
 
-            last_vision_pitch = vision_pitch;
-            last_vision_yaw  = vision_yaw;
-            if(last_vision_yaw - vision_yaw < -180)
-                vision_yaw_rouad --;
-            if(last_vision_yaw - vision_yaw > 180)
-                vision_yaw_rouad ++;
-            Vision_TotalYaw = vision_yaw_rouad *360 + vision_yaw;
-        flag_vision = 1;
-    }
-}
+//             //更新数据集
+//             Yaw_Vision_datas[0] = (rx_packet.yaw + current_yaw)/2;//在目标值之间插入一个中间值使控制变得平缓
+//             Yaw_Vision_datas[1] = (rx_packet.yaw);
+
+//             Pitch_Vision_datas[0] = (rx_packet.pitch + current_pitch)/2;
+//             Pitch_Vision_datas[1] = (rx_packet.pitch);
+
+//             flag_vision = 1;
+//         }
+
+//     /*同济版本的自瞄协议*/
+//     // if(rx_buf[0] == 0x59 && rx_buf[1] == 0x51)
+//     // {
+//     //     if(Get_CRC16_Check_Sum(recive_message,20))
+//     //     {
+//     //         memcpy(&recive_message,rx_buf,sizeof(recive_message));
+
+//     //         memcpy(&rx_packet.mode,&recive_message[2],sizeof(rx_packet.mode));
+//     //         memcpy(&rx_packet.yaw,&recive_message[3],sizeof(rx_packet.yaw));
+//     //         memcpy(&rx_packet.yaw_vel,&recive_message[7],sizeof(rx_packet.yaw_vel));
+//     //         memcpy(&rx_packet.yaw_acc,&recive_message[11],sizeof(rx_packet.yaw_acc));
+
+//     //         memcpy(&rx_packet.pitch,&recive_message[15],sizeof(rx_packet.pitch));
+//     //         memcpy(&rx_packet.pitch_vel,&recive_message[19],sizeof(rx_packet.pitch_vel));
+//     //         memcpy(&rx_packet.pitch_acc,&recive_message[23],sizeof(rx_packet.pitch_acc));
+//     //     }
+//     // }
+
+// }
 //将解析得到的值传给视觉结构体
 void GetVisionData(Vision_Data* vision_angle){
-    vision_angle->flag = 1;
-    vision_angle->pitch = vision_pitch;
-    vision_angle->yaw = Vision_TotalYaw;
-    vision_angle->shoot_mode_v = firmode;
-    vision_angle->v_yaw=v_yaw;
-    vision_angle->distance=vision_distance;
-    vision_angle->shoot_rate=vision_shoot_rate;
-    flag_vision = 0;
+    // vision_angle->flag = flag_vision;
+    // vision_angle->shoot_mode_v = rx_packet.fire_mode;
+    // vision_angle->v_yaw=v_yaw;
+    // vision_angle->distance = rx_packet.distance;
+
+    // vision_angle->pitch = rx_packet.pitch;
+    // vision_angle->yaw = rx_packet.yaw;
+
+    // flag_vision = 0;
+
+
+    // if(flag_vision == 1)
+    // {
+    //     vision_angle->pitch = Pitch_Vision_datas[0];
+    //     vision_angle->yaw = Yaw_Vision_datas[0];
+    //     flag_vision = 0;
+    // }
+    // if(flag_vision == 0)
+    // {
+    //     vision_angle->pitch = Pitch_Vision_datas[1];
+    //     vision_angle->yaw = Yaw_Vision_datas[1];
+    // }
 }
-//一些外部接口
-float Get_yaw(void){
-    flag_vision=0;
-    return Vision_TotalYaw;
-}
-float Get_pitch(void){
-    flag_vision=0;
-    return vision_pitch;
-}
-int Get_shoot_mode(void){
-    return firmode;
-}
-float Get_flag(void){
-    return flag_vision;
-}
+/*同济的接口*/
+
+// //一些外部接口
+// //获取数据
+// float Get_GimbalImu_Data(float pitch, float yaw)
+// {
+//     current_pitch = pitch;
+//     current_yaw = yaw;
+// }
+// int Get_shoot_mode(void){
+//     return rx_packet.fire_mode;
+// }
+// float Get_flag(void){
+//     return flag_vision;
+// }
 RX_PACKET* Get_rxpack(void){
     return &rx_packet;
 }

@@ -48,6 +48,12 @@
 #define GYRO2GIMBAL_DIR_PITCH -1 // 陀螺仪数据相较于云台的pitch的方向,1为相同,-1为相反
 #define GYRO2GIMBAL_DIR_ROLL 1  // 陀螺仪数据相较于云台的roll的方向,1为相同,-1为相反
 
+#define PITCH_INERTIA  0.0259 //pitch转动惯量，kg/m2
+#define YAW_INERTIA 0.0164    //yaw转动惯量，kg/m2
+
+// #define PITCH_INERTIA  0 //pitch转动惯量，kg/m2
+// #define YAW_INERTIA 0    //yaw转动惯量，kg/m2
+
 // 检查是否出现主控板定义冲突,只允许一个开发板定义存在,否则编译会自动报错
 #if (defined(ONE_BOARD) && defined(CHASSIS_BOARD)) || \
     (defined(ONE_BOARD) && defined(GIMBAL_BOARD)) ||  \
@@ -190,6 +196,12 @@ typedef struct
     float pitch_down;
     float chassis_rotate_wz;
     
+    float pitch_omega_forwardvalue;/*pith轴角速度前馈，目前用于开火时的的反作用补偿*/
+    float yaw_omega_forwardvalue;/*yaw角速度前馈*/
+
+    float pitch_accel_forwardvalue;/*pith轴加速度前馈*/
+    float yaw_accel_forwardvalue;/*yaw加速度前馈*/
+
     float yaw_total_angle; // 云台的绝对yaw总角度,来自底盘反馈（逐飞编码器）
     uint8_t follow_complete_flag; // 跟随完成标志,由底盘反馈,用于过洞模式下的过渡控制
     hole_passing_mode_e hole_passing_mode;

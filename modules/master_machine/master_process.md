@@ -131,3 +131,5 @@ static void DecodeVision()
 `DecodeVision()`是解析视觉接收数据的回调函数，会在串口接收回调中被调用。如果修改通信协议，只需要更改
 
 `get_protocol_info()`。
+@2026yunqian
+现在将视觉的接收数据函数也统一进master_process里，完全抛弃seasky_protocol,方便迭代和接口获取
