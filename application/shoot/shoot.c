@@ -126,7 +126,8 @@ static void _ShootHeatInitDefaultParams(void)
             HEAT_COOL_RATE_6, HEAT_COOL_RATE_7, HEAT_COOL_RATE_8, HEAT_COOL_RATE_9, HEAT_COOL_RATE_10,
         };
 
-    uint8_t level = _ShootClampLevel((uint8_t)SHOOT_HEAT_LEVEL_DEFAULT);
+    // uint8_t level = _ShootClampLevel((uint8_t)SHOOT_HEAT_LEVEL_DEFAULT);
+    uint8_t level = shoot_cmd_recv.robot_level;
     shoot_heat_q0 = k_heat_max_table[level - 1U];
     shoot_heat_cool_rate = k_cool_rate_table[level - 1U];
     #elif COMPETITION_TYPE == RMUL

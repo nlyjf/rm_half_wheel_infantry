@@ -11,7 +11,7 @@
 #define COOL_FIRST 0    //冷却优先
 #define BURST_FIRST 1   //爆发优先
 
-#define COMPETITION_TYPE  RMUL  // 默认使用联盟赛参数
+#define COMPETITION_TYPE  RMUC  // 默认使用联盟赛参数
 #define SHOOT_MODE COOL_FIRST //比赛开始前发射机构选择的模式:爆发优先(BURST_FIRST)   冷却优先(COOL_FIRST)
 
 #if (SHOOT_MODE == BURST_FIRST)
