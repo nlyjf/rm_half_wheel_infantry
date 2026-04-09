@@ -26,6 +26,7 @@
 #ifdef CHASSIS_BOARD // 如果是底盘板,使用板载IMU获取底盘转动角速度
 #include "can_comm.h"
 #include "ins_task.h"
+extern PowerCtrl_Info_TypeDef PowerCtrl_Info[2];
 static CANCommInstance *chassis_can_comm; // 双板通信CAN comm
 static ENCODERInstance *yaw_encoder;
 static attitude_t *Chassis_IMU_data;
@@ -38,7 +39,7 @@ static Subscriber_t *chassis_sub;                   // 用于订阅底盘的控�
 // 智能小陀螺宏开关
 // @TODO: 联调时测试基于云台相对偏角的智能小陀螺功能，根据实际装甲板的缝隙角度（当前假设4块板缝隙在45°位置）调整danger_factor的频率和相位
 #define ENABLE_SMART_SPIN 1
-#define ENABLE_CHASSIS_POWER_FIT 1
+#define ENABLE_CHASSIS_POWER_FIT 0
 
 #if ENABLE_AUTOTUNE_MODE
 /* ================= 自动调参专用变量开始 ================= */
@@ -141,7 +142,7 @@ static void ChassisVofaCmdCallback(float *cmd_data, uint8_t cmd_num)
         tune_total_error = 0.0f;
         tune_score = -1.0f;
 
-    } else if (cmd_num >= 5 && cmd_data[4] > 1.5f) {
+    } else if (cmd_num >= 5 && cmd_data[4] > 1.5f && cmd_data[4] < 2.5f) {
         // mode = 2.0 -> 舵向电机调参
         tune_mode = 2;
         float p = cmd_data[0];
@@ -186,6 +187,22 @@ static void ChassisVofaCmdCallback(float *cmd_data, uint8_t cmd_num)
         tune_kd = d;
 
         tune_step_polarity = -tune_step_polarity;
+        tune_finished = 0;
+        tune_tick_counter = 0;
+        tune_total_error = 0.0f;
+        tune_score = -1.0f;
+
+    } else if (cmd_num >= 5 && cmd_data[4] > 2.5f) {
+        // mode = 3.0 -> RLS功率调参
+        tune_mode = 3;
+
+        float lamda = cmd_data[0];
+        float p_init = cmd_data[1];
+
+        // 重新初始化 RLS
+        RLS_Init(&RLS_Power_Info, 4, 1, lamda, p_init);
+
+        // 旋转模式 (这部分通常在外面被控制，这里只是清空一些测试状态)
         tune_finished = 0;
         tune_tick_counter = 0;
         tune_total_error = 0.0f;
@@ -742,11 +759,11 @@ static void Chassis_Power_Limit()
         pid_steer_err[i] = motor_steer[i]->motor->motor_controller.current_PID.Err;
         pid_drive_err[i] = motor_wheel[i]->motor->current_PID.Err;
 
-        fb_steer_vel[i] = motor_steer[i]->motor->measure.speed_aps/6.0f;
-        fb_steer_curr[i] = motor_steer[i]->motor->measure.real_current;
+        fb_steer_vel[i] = motor_steer[i]->motor->measure.speed_aps*DEGREE_2_RAD;
+        fb_steer_curr[i] = (float)motor_steer[i]->motor->measure.real_current;
 
-        fb_drive_vel[i] = motor_wheel[i]->motor->measure.speed_rads*RAD_2_DEGREE/6.0f;
-        fb_drive_curr[i] = motor_wheel[i]->motor->measure.real_current;
+        fb_drive_vel[i] = motor_wheel[i]->motor->measure.speed_rads;
+        fb_drive_curr[i] = (float)motor_wheel[i]->motor->measure.real_current;
 
         pid_steer_out[i] = motor_steer[i]->motor->motor_controller.current_PID.Output;
         pid_drive_out[i] = motor_wheel[i]->motor->current_PID.Output;
@@ -1039,6 +1056,22 @@ static void AutoSetPid()
                     tune_score = tune_total_error;
                     tune_finished = 1; // 此时才通知外部读取数据，进入下一组参数
                 }
+            }
+        }
+        else if (tune_mode == 3) {
+            // RLS功率调参模式
+            if (tune_tick_counter == 0) {
+                // 开始测试，记录当前状态，如果是旋转模式，开始收集绝对误差或积分误差
+                tune_total_error = 0.0f;
+            }
+
+            if (tune_tick_counter < 3000) { // 测试3秒钟
+                // 累计真实功率与预测功率的误差
+                float current_power_error = cap->measure.chassisPower - power_predict;
+                tune_total_error += current_power_error * current_power_error; // 平方误差和
+            } else if (tune_tick_counter >= 3000) {
+                tune_score = tune_total_error; // 把误差当做分数
+                tune_finished = 1;
             }
         }
     }
@@ -1445,24 +1478,29 @@ void ChassisTask()
     ui_data.vision_mode=chassis_cmd_recv.vision_mode;
     ui_data.friction_mode=chassis_cmd_recv.friction_mode;
     // 发送VOFA+调试数据
-    // if(vofa_debug != NULL) {
-    //     float debug_data[4];
-    //     debug_data[0] = ref; // 目标角速度
-    //     debug_data[1] = measure; // 实际角速度
-    //     // debug_data[2] = tune_score; // 预留一个调试数据位，暂时填0 -> 现在填调参得分
-    //     // debug_data[3] = (float)tune_finished; // 预留一个调试数据位，暂时填0 -> 现在填调参完成标志位
-    //     VofaSend(vofa_debug, debug_data, 4);
-    // }
+    if(vofa_debug != NULL) {
+        float debug_data[4];
+        debug_data[0] = ref; // 目标角速度
+        debug_data[1] = measure; // 实际角速度
+#if ENABLE_AUTOTUNE_MODE
+        debug_data[2] = tune_score; // 调参得分
+        debug_data[3] = (float)tune_finished; // 调参完成标志位
+#else
+        debug_data[2] = 0.0f;
+        debug_data[3] = 0.0f;
+#endif
+        VofaSend(vofa_debug, debug_data, 4);
+    }
     true_power=cap->measure.chassisPower;
     power_predict = 2.743f+3.057f;
     for(int i=0;i<2;i++)
     {
-        power_predict+=(motor_steer[i]->motor->measure.speed_aps/6.0f/ 9.55f)*(motor_steer[i]->motor->measure.real_current*4.577e-5f);
-        power_predict+=8.87154484f*(motor_steer[i]->motor->measure.real_current*4.577e-5f)*(motor_steer[i]->motor->measure.real_current*4.577e-5f);
-        power_predict+=-1.06769121f*(motor_steer[i]->motor->measure.speed_aps/6.0f/ 9.55f)*(motor_steer[i]->motor->measure.speed_aps/6.0f/ 9.55f);
-        power_predict+=(motor_wheel[i]->motor->measure.speed_rads)*(motor_wheel[i]->motor->measure.real_current/2048.0f*33.0f);
-        power_predict+=13.5814114f*(motor_wheel[i]->motor->measure.real_current/2048.0f*33.0f)*(motor_wheel[i]->motor->measure.real_current/2048.0f*33.0f);
-        power_predict+=-2.62987661f*(motor_wheel[i]->motor->measure.speed_rads)*(motor_wheel[i]->motor->measure.speed_rads);
+        power_predict+=(motor_steer[i]->motor->measure.speed_aps*DEGREE_2_RAD)*(motor_steer[i]->motor->measure.real_current/16384.0f*20.0f*0.02f);
+        power_predict+=PowerCtrl_Info[0].K1*(motor_steer[i]->motor->measure.real_current/16384.0f*20.0f*0.02f)*(motor_steer[i]->motor->measure.real_current/16384.0f*20.0f*0.02f);
+        power_predict+=PowerCtrl_Info[0].K2*(motor_steer[i]->motor->measure.speed_aps*DEGREE_2_RAD)*(motor_steer[i]->motor->measure.speed_aps*DEGREE_2_RAD);
+        power_predict+=(motor_wheel[i]->motor->measure.speed_rads)*(motor_wheel[i]->motor->measure.real_current/2048.0f*33.0f*0.28f);
+        power_predict+=PowerCtrl_Info[1].K1*(motor_wheel[i]->motor->measure.real_current/2048.0f*33.0f*0.28f)*(motor_wheel[i]->motor->measure.real_current/2048.0f*33.0f*0.28f);
+        power_predict+=PowerCtrl_Info[1].K2*(motor_wheel[i]->motor->measure.speed_rads)*(motor_wheel[i]->motor->measure.speed_rads);
     }
     // 推送反馈消息
 #ifdef ONE_BOARD

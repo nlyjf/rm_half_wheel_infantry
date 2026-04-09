@@ -95,7 +95,7 @@ void RLS_Update(RLS_Info_TypeDef *RLS)
 	RLS->Mat.Cache_Matrix[2].numRows = RLS->Mat.Cache_Matrix[1].numRows;
 	RLS->Mat.Cache_Matrix[2].numCols = RLS->Mat.P.numCols;
 	RLS->MatStatus = Matrix_Multiply(&RLS->Mat.Cache_Matrix[1], &RLS->Mat.P, &RLS->Mat.Cache_Matrix[2]);
-
+	
 		// XT(n)*P(n-1)
 	RLS->Mat.Cache_Matrix[0].numRows = RLS->Mat.XT.numRows;
 	RLS->Mat.Cache_Matrix[0].numCols = RLS->Mat.P.numCols;
@@ -140,7 +140,7 @@ void RLS_Update(RLS_Info_TypeDef *RLS)
 	{
 		RLS->Data.Cache_Matrix[0][i] = RLS->Data.Cache_Matrix[2][i] * RLS->Data.K_Denominator[0];
 	}
-
+	
 		// P(n-1) - [P(n-1)*X(n)*XT(n)*P(n-1)]/[lamda + XT(n)*P(n-1)*X(n)]
 	RLS->Mat.Cache_Matrix[1].numRows = RLS->Mat.P.numRows;
 	RLS->Mat.Cache_Matrix[1].numCols = RLS->Mat.Cache_Matrix[0].numCols;

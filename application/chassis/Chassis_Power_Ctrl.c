@@ -12,7 +12,25 @@
 // 0 = 舵向电机的参数, 1 = 行进电机的参数
 PowerCtrl_Info_TypeDef PowerCtrl_Info[2];
 RLS_Info_TypeDef RLS_Power_Info;
+LowPassFilter1p_Info_TypeDef LPF_ChassisPower;
+float LowPassFilter1p_Update(LowPassFilter1p_Info_TypeDef *LPF,float Input)
+{
+  LPF->Input = Input;
 
+  if(LPF->Initialized == 0)
+  {
+    LPF->Output = LPF->Input;
+    LPF->Initialized = 1;
+  }
+
+	/*�˲���ϵ�� = Alhpa 0< Alhpa <1 ���˲�ϵ��ԽС���˲�����Խƽ�ȣ������ͺ��Ը���
+                                   ���˲�ϵ��Խ���˲�����Խ�ӽ�ʵ��ֵ���ͺ���С�������˲����߸��� */
+	
+	//�˲�ֵ = Alhpa * ��һ����� + ��1 - Alhpa)*�������	
+  LPF->Output = LPF->Alpha * LPF->Output +(1.f - LPF->Alpha) * LPF->Input;
+	
+  return LPF->Output;
+}
 void PowerCtrl_Init(void) {
     // 舵向电机常数
     PowerCtrl_Info[0].K3 = 2.743f;
@@ -24,13 +42,13 @@ void PowerCtrl_Init(void) {
     PowerCtrl_Info[1].Err_Lower = 0.001f;
     PowerCtrl_Info[1].Err_Upper = 500.0f;
     // RLS 初始化 (如果需要在线拟合)
-    RLS_Init(&RLS_Power_Info, 4, 1, 0.99999f, 1e-5f);
+    RLS_Init(&RLS_Power_Info, 4, 1, 0.999f, 50.0f);
 
     // K1, K2 默认使用自整定得到的收敛值 (固定参数, 减少运算量)
-    RLS_Power_Info.Data.W[0] = 8.87154484f; // 舵向 K1
-    RLS_Power_Info.Data.W[1] = -1.06769121f;  // 舵向 K2
-    RLS_Power_Info.Data.W[2] = 13.5814114f; // 行进 K1
-    RLS_Power_Info.Data.W[3] = -2.62987661f;  // 行进 K2
+    RLS_Power_Info.Data.W[0] = 455.7164f; // 舵向 K1
+    RLS_Power_Info.Data.W[1] = -0.00184797309f;  // 舵向 K2
+    RLS_Power_Info.Data.W[2] = 3.18796015f; // 行进 K1
+    RLS_Power_Info.Data.W[3] = -0.00865716115f;  // 行进 K2
 }
 
 /**
@@ -61,19 +79,19 @@ void RLS_Process(PowerCtrl_IO_TypeDef *io,
     // ====== 1. 根据当前反馈预测功率 ======
     for (int i = 0; i < 2; i++) {
         // 舵向电机预测
-        PowerCtrl_Info[0].Target.Omiga[i] = (fb_steer_vel[i] / 9.55f);
-        PowerCtrl_Info[0].Target.Torque[i] = (fb_steer_curr[i] * 4.577e-5f);
-        PowerCtrl_Info[0].Target.Omiga_2[i] = powf(PowerCtrl_Info[0].Target.Omiga[i], 2.f);
-        PowerCtrl_Info[0].Target.Torque_2[i] = powf(PowerCtrl_Info[0].Target.Torque[i], 2.f);
+        PowerCtrl_Info[0].Target.Omiga[i] = (fb_steer_vel[i]);
+        PowerCtrl_Info[0].Target.Torque[i] = (fb_steer_curr[i] /16384.0f*20.0f*0.02f); // 电流转力矩的换算，具体数值根据电机参数调整
+        PowerCtrl_Info[0].Target.Omiga_2[i] = powf(PowerCtrl_Info[0].Target.Omiga[i], 2.0f);
+        PowerCtrl_Info[0].Target.Torque_2[i] = powf(PowerCtrl_Info[0].Target.Torque[i], 2.0f);
         PowerCtrl_Info[0].Target.Power_In[i] = (PowerCtrl_Info[0].K1 * PowerCtrl_Info[0].Target.Torque_2[i] +
                                                 PowerCtrl_Info[0].K2 * PowerCtrl_Info[0].Target.Omiga_2[i] +
                                                 PowerCtrl_Info[0].Target.Omiga[i] * PowerCtrl_Info[0].Target.Torque[i]);
 
         // 行进电机预测
-        PowerCtrl_Info[1].Target.Omiga[i] = (fb_drive_vel[i] / 9.55f);
-        PowerCtrl_Info[1].Target.Torque[i] = (fb_drive_curr[i]/2048.0f*33.0f);
-        PowerCtrl_Info[1].Target.Omiga_2[i] = powf(PowerCtrl_Info[1].Target.Omiga[i], 2.f);
-        PowerCtrl_Info[1].Target.Torque_2[i] = powf(PowerCtrl_Info[1].Target.Torque[i], 2.f);
+        PowerCtrl_Info[1].Target.Omiga[i] = (fb_drive_vel[i]);
+        PowerCtrl_Info[1].Target.Torque[i] = (fb_drive_curr[i]/2048.0f*33.0f*0.28f); // 电流转力矩的换算，具体数值根据电机参数调整
+        PowerCtrl_Info[1].Target.Omiga_2[i] = powf(PowerCtrl_Info[1].Target.Omiga[i], 2.0f);
+        PowerCtrl_Info[1].Target.Torque_2[i] = powf(PowerCtrl_Info[1].Target.Torque[i], 2.0f);
         PowerCtrl_Info[1].Target.Power_In[i] = (PowerCtrl_Info[1].K1 * PowerCtrl_Info[1].Target.Torque_2[i] +
                                                 PowerCtrl_Info[1].K2 * PowerCtrl_Info[1].Target.Omiga_2[i] +
                                                 PowerCtrl_Info[1].Target.Omiga[i] * PowerCtrl_Info[1].Target.Torque[i]);
@@ -202,17 +220,14 @@ void RLS_Process(PowerCtrl_IO_TypeDef *io,
     }
 #endif
     // RLS更新
+    RLS_Power_Info.Data.U[0] = PowerCtrl_Info[0].Sum.Power_Sum + PowerCtrl_Info[1].Sum.Power_Sum;
+    LowPassFilter1p_Update(&LPF_ChassisPower,io->actual_power);
     RLS_Power_Info.Data.X_mat[0] = PowerCtrl_Info[0].Sum.Torque2_Sum;
     RLS_Power_Info.Data.X_mat[1] = PowerCtrl_Info[0].Sum.Omiga2_Sum;
     RLS_Power_Info.Data.X_mat[2] = PowerCtrl_Info[1].Sum.Torque2_Sum;
     RLS_Power_Info.Data.X_mat[3] = PowerCtrl_Info[1].Sum.Omiga2_Sum;
 
-    RLS_Power_Info.Data.Y_mat[0] = io->actual_power - PowerCtrl_Info[0].K3 - PowerCtrl_Info[1].K3;
-    for(int i = 0; i < 2; i++)
-    {
-        RLS_Power_Info.Data.Y_mat[0] -= PowerCtrl_Info[0].Target.Omiga[i] * PowerCtrl_Info[0].Target.Torque[i];
-        RLS_Power_Info.Data.Y_mat[0] -= PowerCtrl_Info[1].Target.Omiga[i] * PowerCtrl_Info[1].Target.Torque[i];
-    }
+    RLS_Power_Info.Data.Y_mat[0] = LPF_ChassisPower.Output;
 
     RLS_Update(&RLS_Power_Info);
 }

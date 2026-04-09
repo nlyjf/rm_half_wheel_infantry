@@ -54,7 +54,13 @@ typedef struct {
     float output_steer[2];     // 经过功率限制后的舵向输出 (解算为力矩电流前)
     float output_drive[2];     // 经过功率限制后的行进输出 (解算为力矩电流前)
 } PowerCtrl_IO_TypeDef;
-
+typedef struct
+{
+	uint8_t Initialized;       //��ʼ����־ 0:δ��ʼ�� 1����ʼ��
+    float Input;          //��ǰ����
+    float Output;         //���
+    float Alpha;          //�˲�ϵ��
+}LowPassFilter1p_Info_TypeDef;
 extern PowerCtrl_Info_TypeDef PowerCtrl_Info[2];
 extern RLS_Info_TypeDef RLS_Power_Info;
 // 外部调用的接口函数
