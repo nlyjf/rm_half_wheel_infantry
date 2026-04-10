@@ -174,15 +174,25 @@ float PIDCalculate(PIDInstance *pid, float measure, float ref)
         // 微分先行
         if (pid->Improve & PID_Derivative_On_Measurement)
             f_Derivative_On_Measurement(pid);
+
+        // 设定值加权 (Setpoint Weighting)
+        if (pid->Improve & PID_Setpoint_Weighting)
+        {
+            pid->Pout = pid->Kp * (pid->Coef_b * pid->Ref - pid->Measure);
+            pid->Dout = pid->Kd * ((pid->Coef_c * pid->Ref - pid->Measure) - (pid->Coef_c * pid->Last_Ref - pid->Last_Measure)) / pid->dt;
+        }
+
         // 微分滤波器
         if (pid->Improve & PID_DerivativeFilter)
             f_Derivative_Filter(pid);
+
         // 积分限幅
         if (pid->Improve & PID_Integral_Limit)
             f_Integral_Limit(pid);
 
         pid->Iout += pid->ITerm;                         // 累加积分
-        pid->Output = pid->Pout + pid->Iout + pid->Dout; // 计算输出
+        pid->Output_raw = pid->Pout + pid->Iout + pid->Dout; // 计算原始输出
+        pid->Output = pid->Output_raw;                   // 默认无限幅前输出等于原始输出
 
         // 输出滤波
         if (pid->Improve & PID_OutputFilter)
@@ -190,6 +200,15 @@ float PIDCalculate(PIDInstance *pid, float measure, float ref)
 
         // 输出限幅
         f_Output_Limit(pid);
+
+        // 反向积分（Anti-Windup）
+        if (pid->Improve & PID_Anti_Windup)
+        {
+            // 如果 Ki 为 0，反向积分没有意义，为避免除以 0 的错误，直接跳过
+            if (pid->Ki != 0) {
+                pid->Iout += (pid->Output - pid->Output_raw) / pid->Ki * pid->dt;
+            }
+        }
     }
     else // 进入死区, 则清空积分和输出
     {
@@ -199,6 +218,7 @@ float PIDCalculate(PIDInstance *pid, float measure, float ref)
 
     // 保存当前数据,用于下次计算
     pid->Last_Measure = pid->Measure;
+    pid->Last_Ref = pid->Ref;
     pid->Last_Output = pid->Output;
     pid->Last_Dout = pid->Dout;
     pid->Last_Err = pid->Err;
