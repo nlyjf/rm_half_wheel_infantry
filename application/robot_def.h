@@ -192,8 +192,8 @@ typedef struct
 typedef struct
 { // 云台角度控制
     float yaw;
-    float pitch_up;
     float pitch_down;
+    float abs_pitch;//相对于机体坐标系的pitch
     float chassis_rotate_wz;
     
     float pitch_omega_forwardvalue;/*pith轴角速度前馈，目前用于开火时的的反作用补偿*/
@@ -243,10 +243,8 @@ typedef struct
     uint8_t game_status:1;              // 比赛状态
     uint16_t shooter_17mm_1_barrel_heat;// 17mm枪口热量
     uint8_t initial_speed;              // 子弹初速度（单位：dm/s）
-    int8_t real_vx;     //云台系x方向速度 单位 dm/s
-    int8_t real_vy;     //云台系y方向速度 单位 dm/s
-    // uint8_t real_vx;
-    // uint8_t real_vy;
+    int8_t real_vx;     //云台系x方向速度 除以10后单位 m/s
+    int8_t real_vy;     //云台系y方向速度 除以10后单位 m/s
     // float real_wz;
 
     // float yaw_total_angle; // 云台的yaw总角度反馈(逐飞编码器)
