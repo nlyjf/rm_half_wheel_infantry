@@ -190,17 +190,17 @@ typedef struct
 
 // cmd发布的云台控制数据,由gimbal订阅
 typedef struct
-{ // 云台角度控制
-    float yaw;
-    float pitch_down;
-    float abs_pitch;//相对于机体坐标系的pitch
+{ // 云台角度控制参考
+    float yaw_ref;        // 世界系目标yaw角度
+    float pitch_down_ref; // 下pitch目标角度,仅用于收纳/展开等机构位姿控制
+    float pitch_ref;      // 相对于云台基座的目标pitch角度
     float chassis_rotate_wz;
-    
-    float pitch_omega_forwardvalue;/*pith轴角速度前馈，目前用于开火时的的反作用补偿*/
-    float yaw_omega_forwardvalue;/*yaw角速度前馈*/
 
-    float pitch_accel_forwardvalue;/*pith轴加速度前馈*/
-    float yaw_accel_forwardvalue;/*yaw加速度前馈*/
+    float pitch_ref_dot;  // pitch目标角速度
+    float yaw_ref_dot;    // yaw目标角速度
+
+    float pitch_ref_ddot; // pitch目标角加速度
+    float yaw_ref_ddot;   // yaw目标角加速度
 
     float yaw_total_angle; // 云台的绝对yaw总角度,来自底盘反馈（逐飞编码器）
     uint8_t follow_complete_flag; // 跟随完成标志,由底盘反馈,用于过洞模式下的过渡控制
