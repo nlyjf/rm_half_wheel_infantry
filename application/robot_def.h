@@ -201,6 +201,7 @@ typedef struct
 
     float pitch_ref_ddot; // pitch目标角加速度
     float yaw_ref_ddot;   // yaw目标角加速度
+    uint8_t manual_direct_ref_derivatives; // 1:允许更直接使用ref导数/加速度前馈(视觉), 0:仍跟随整形ref_dot但对直接导数更保守
 
     float yaw_total_angle; // 云台的绝对yaw总角度,来自底盘反馈（逐飞编码器）
     uint8_t follow_complete_flag; // 跟随完成标志,由底盘反馈,用于过洞模式下的过渡控制
@@ -257,6 +258,7 @@ typedef struct
     float yaw_motor_single_round_angle;
     float pitch_up_angle;
     float pitch_down_angle;
+    float pitch_base_relative_angle; // 相对云台基座的pitch实际测量值
     Gimbal_State_e gimbal_state;   // 云台存活状态
     float roll; // 车身roll角,用于判断是否翻车
 
