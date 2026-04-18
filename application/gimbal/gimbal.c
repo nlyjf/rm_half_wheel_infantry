@@ -58,7 +58,7 @@ static float yaw_ref_dot_deg_s; // 两轴拆分判断，避免手动pitch震荡�
 #define PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF 6.0f
 #define PITCH_UP_GRAVITY_FF 0.525f
 #define PITCH_DOWN_DEPLOY_REF 57.0f
-#define PITCH_UP_IK_OFFSET_DEG 6.7f
+#define PITCH_UP_IK_OFFSET_DEG -27.9f
 // ==========================================
 // DH运动学正解计算所需变量
 // ==========================================
@@ -376,6 +376,7 @@ void GimbalTask()
 
     float yaw_world_target_deg = yaw_motor->motor_controller.angle_PID.Measure; // 世界系yaw目标角度
     uint8_t yaw_enable_mit = 0;
+    uint8_t pitch_control_enabled = gimbal_cmd_recv.pitch_control_enabled;
 
     // 根据控制模式进行参考切换和过渡:
     // - yaw_ref / yaw_ref_dot / yaw_ref_ddot 对应世界系yaw参考轨迹
@@ -399,27 +400,38 @@ void GimbalTask()
         // RSMotorOuterLoop(yaw_motor, ANGLE_LOOP); // 手动MIT不再需要调用传统PID循环
         yaw_world_target_deg = gimbal_cmd_recv.yaw_ref;
         yaw_enable_mit = 1;
-        pitch_down_joint_target_deg = gimbal_cmd_recv.pitch_down_ref;
-        pitch_down_enable_mit = 1;
 
-        DMMotorEnable(pitch_down_motor);
-        DMMotorEnable(pitch_up_motor);
-
-        if(gimbal_cmd_recv.hole_passing_mode == HOLE_PASSING_ON)
+        if (pitch_control_enabled)
         {
-            // 过洞模式下下pitch仍执行机构位姿目标；上pitch继续承接pitch_ref瞄准语义
-            pitch_up_joint_target_deg = map_pitch_ref_to_pitch_up_joint(gimbal_cmd_recv.pitch_ref, pitch_down_joint_target_deg);
-            pitch_up_enable_mit = 1;
+            pitch_down_joint_target_deg = gimbal_cmd_recv.pitch_down_ref;
+            pitch_down_enable_mit = 1;
+
+            DMMotorEnable(pitch_down_motor);
+            DMMotorEnable(pitch_up_motor);
+
+            if(gimbal_cmd_recv.hole_passing_mode == HOLE_PASSING_ON)
+            {
+                // 过洞模式下下pitch仍执行机构位姿目标；上pitch继续承接pitch_ref瞄准语义
+                pitch_up_joint_target_deg = map_pitch_ref_to_pitch_up_joint(gimbal_cmd_recv.pitch_ref, pitch_down_joint_target_deg);
+                pitch_up_enable_mit = 1;
+            }
+            else
+            {
+                hole_passing_ready = 0;//非过洞模式,重置过洞准备标志
+
+                // GYRO模式核心: yaw_ref跟踪世界系yaw; pitch_ref跟踪相对云台基座的pitch
+                // 非过洞状态下下pitch虽然主要保持展开位姿，但实际关节角仍可能与标称展开位有常值偏差；
+                // 因此这里按当前下pitch实际角度参与逆解，减少由固定部署位假设引入的常值pitch偏差。
+                pitch_up_joint_target_deg = map_pitch_ref_to_pitch_up_joint(gimbal_cmd_recv.pitch_ref, pitch_down_motor->measure.position);
+                pitch_up_enable_mit = 1;
+            }
         }
         else
         {
-            hole_passing_ready = 0;//非过洞模式,重置过洞准备标志
-
-            // GYRO模式核心: yaw_ref跟踪世界系yaw; pitch_ref跟踪相对云台基座的pitch
-            // 非过洞状态下下pitch虽然主要保持展开位姿，但实际关节角仍可能与标称展开位有常值偏差；
-            // 因此这里按当前下pitch实际角度参与逆解，减少由固定部署位假设引入的常值pitch偏差。
-            pitch_up_joint_target_deg = map_pitch_ref_to_pitch_up_joint(gimbal_cmd_recv.pitch_ref, pitch_down_motor->measure.position);
-            pitch_up_enable_mit = 1;
+            DMMotorStop(pitch_down_motor);
+            DMMotorStop(pitch_up_motor);
+            pitch_down_enable_mit = 0;
+            pitch_up_enable_mit = 0;
         }
         break;
     // 云台自由模式,使用编码器反馈,底盘和云台分离,仅云台旋转
@@ -429,17 +441,27 @@ void GimbalTask()
         yaw_world_target_deg = gimbal_cmd_recv.yaw_ref;
         yaw_enable_mit = 1;
 
-        DMMotorEnable(pitch_down_motor);
-        DMMotorEnable(pitch_up_motor);
+        if (pitch_control_enabled)
+        {
+            DMMotorEnable(pitch_down_motor);
+            DMMotorEnable(pitch_up_motor);
 
-        pitch_down_joint_target_deg = gimbal_cmd_recv.pitch_down_ref;
-        pitch_down_enable_mit = 1;
+            pitch_down_joint_target_deg = gimbal_cmd_recv.pitch_down_ref;
+            pitch_down_enable_mit = 1;
 
-        // FREE模式下仍保持相同语义:
-        // yaw_ref 是世界系yaw参考; pitch_ref 是相对云台基座的pitch参考
-        // 这里同样按当前下pitch实际角度参与逆解，减少固定展开位假设导致的常值pitch偏差。
-        pitch_up_joint_target_deg = map_pitch_ref_to_pitch_up_joint(gimbal_cmd_recv.pitch_ref, pitch_down_motor->measure.position);
-        pitch_up_enable_mit = 1;
+            // FREE模式下仍保持相同语义:
+            // yaw_ref 是世界系yaw参考; pitch_ref 是相对云台基座的pitch参考
+            // 这里同样按当前下pitch实际角度参与逆解，减少固定展开位假设导致的常值pitch偏差。
+            pitch_up_joint_target_deg = map_pitch_ref_to_pitch_up_joint(gimbal_cmd_recv.pitch_ref, pitch_down_motor->measure.position);
+            pitch_up_enable_mit = 1;
+        }
+        else
+        {
+            DMMotorStop(pitch_down_motor);
+            DMMotorStop(pitch_up_motor);
+            pitch_down_enable_mit = 0;
+            pitch_up_enable_mit = 0;
+        }
         break;
     default:
         yaw_enable_mit = 0;
@@ -513,7 +535,7 @@ void GimbalTask()
         float target_speed = pitch_ref_speed_valid ? pitch_ref_dot_deg_s : target_speed_planner;
 
         // 3. 调用封装好的 MIT 阻抗控制公式
-        float mit_kp = 0.11f;
+        float mit_kp = 0.115f;
         float mit_kd = 0.012f;
         // 角度环改用编码器关节角，速度环继续使用 IMU 的 pitch 角速度，避免动态欧拉角误差进入位置误差项。
         float pitch_up_joint_meas_deg = pitch_up_motor->measure.position;
@@ -554,8 +576,8 @@ void GimbalTask()
         float target_speed_yaw = yaw_ref_speed_valid ? yaw_ref_dot_deg_s : target_speed_planner_yaw;
 
         // 2. 准备 MIT 公式参数
-        float mit_kp_yaw = 0.09f; // 需要调试
-        float mit_kd_yaw = 0.014f; // 需要调试
+        float mit_kp_yaw = 0.07f; // 需要调试
+        float mit_kd_yaw = 0.017f; // 需要调试
 
         // 注意 IMU 反馈极性可能与电机相反，确保减去的是同向真实角速度
         // yaw_ref / yaw_ref_dot / yaw_ref_ddot 均以世界系yaw定义

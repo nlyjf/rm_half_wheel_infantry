@@ -205,6 +205,7 @@ typedef struct
 
     float yaw_total_angle; // 云台的绝对yaw总角度,来自底盘反馈（逐飞编码器）
     uint8_t follow_complete_flag; // 跟随完成标志,由底盘反馈,用于过洞模式下的过渡控制
+    uint8_t pitch_control_enabled; // 1:允许pitch电机使能并输出, 0:保持上下pitch失能
     hole_passing_mode_e hole_passing_mode;
     gimbal_mode_e gimbal_mode;
 

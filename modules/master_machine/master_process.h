@@ -103,6 +103,7 @@ typedef struct
     float v_z;
     float bullet_speed;
     uint32_t bullet_count;
+    uint8_t aim_color:1;
 } Vision_Send_s;
 
 extern RX_PACKET rx_packet;

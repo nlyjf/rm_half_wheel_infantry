@@ -30,7 +30,7 @@
 #define PITCH_REF_CMD_MIN -15.0f       // pitch_ref最小命令角
 #define PITCH_REF_CMD_MAX 29.0f        // pitch_ref最大命令角
 #define PITCH_PRESET_REF_CMD 0.0f      // 退出过洞时的pitch_ref预置角
-#define PITCH_PRESET_DOWN_CMD 57.0f    // 退出过洞时的pitch_down_ref预置角
+#define PITCH_PRESET_DOWN_CMD 63.0f    // 退出过洞时的pitch_down_ref预置角
 // 视觉模式下pitch命令的限幅（单位度）
 #define VISION_PITCH_CMD_MIN 42.0f //-18
 #define VISION_PITCH_CMD_MAX 90.0f // 50
@@ -83,6 +83,7 @@ static uint8_t gimbal_ref_seeded;
 static float clamp(float value, float min, float max);
 static float EstimatePitchRefFromFeedback(void);
 static void ZeroGimbalReferenceDerivatives(void);
+static void ZeroPitchReferenceDerivatives(void);
 static void SeedGimbalReferencesFromFeedbackIfNeeded(void);
 static void InvalidateGimbalReferenceSeed(void);
 static float align_yaw_to_same_turn(float target_yaw, float ref_yaw_total);
@@ -91,6 +92,12 @@ static void BeginManualGimbalRefUpdate(void);
 static void ShapeReferenceAxis(RefShapeState_s *state, float raw_pos_deg, float raw_vel_rad_s, float raw_acc_rad_s2,
                                float max_vel_deg_s, float max_acc_deg_s2);
 static void ApplyGimbalReferenceShaping(void);
+static float StepTowards(float current, float target, float max_step);
+static void HandleHolePassingControl(void);
+static void ResetHolePassingControlState(void);
+static void InitializeHolePassingEntry(void);
+static void InitializeHolePassingExit(void);
+static uint8_t HolePassingRedeployReady(void);
 
 /* 参考整形层:
  * - yaw_ref* 以世界系yaw为原始输入
@@ -105,7 +112,7 @@ static void ApplyGimbalReferenceShaping(void);
 #define PITCH_REF_MAX_VEL_DEG_S  480.0f
 #define PITCH_REF_MAX_ACC_DEG_S2 4800.0f
 #define REF_POS_LOCK_ERR_DEG     0.05f
-#define REF_VEL_LOCK_ERR_DEG_S   0.5f
+#define REF_VEL_LOCKERR_DEG_S   0.5f
 #define REF_ACC_BLEND_RATIO      0.7f
 #define REF_POS_CORR_GAIN        20.0f
 #define REF_POS_CORR_RATIO       0.5f
@@ -124,10 +131,30 @@ static void ApplyGimbalReferenceShaping(void);
 #define RC_MOUSE_YAW_REF_VEL_PER_COUNT_DEG_S        (500.0f / 660.0f)
 #define RC_MOUSE_PITCH_REF_VEL_PER_COUNT_DEG_S      (260.0f / 660.0f)
 #define HOLE_PASSING_YAW_REF_VEL_PER_COUNT_DEG_S    0.36f
+#define HOLE_PITCH_DOWN_RETRACT_VEL_DEG_S           150.0f
+#define HOLE_PITCH_DOWN_REDEPLOY_VEL_DEG_S          150.0f
+#define HOLE_PITCH_DISABLE_RATIO                    0.5f
+#define HOLE_PITCH_REDEPLOY_READY_ERR_DEG           1.0f
+#define HOLE_PITCH_REF_READY_ERR_DEG                1.0f
 
 // 最新反馈：pitch手感已更接近目标，本轮继续只提高 yaw 侧参考速度。
 
 static uint8_t gimbal_manual_direct_ref_derivatives; // 手动模式下仍发布整形后的ref_dot,该标志只控制是否更激进启用直接导数/加速度前馈
+
+typedef enum
+{
+    HOLE_CTRL_IDLE = 0,
+    HOLE_CTRL_WAIT_FOLLOW,
+    HOLE_CTRL_RETRACT_KEEP_LEVEL,
+    HOLE_CTRL_PITCH_DISABLED_HOLD,
+    HOLE_CTRL_EXIT_REDEPLOY,
+} HolePassingCtrlState_e;
+
+static HolePassingCtrlState_e hole_ctrl_state = HOLE_CTRL_IDLE;
+static hole_passing_mode_e hole_passing_mode_last = HOLE_PASSING_OFF;
+static float hole_entry_pitch_down_angle_deg = 0.0f;
+static float hole_entry_pitch_ref_deg = 0.0f;
+static float hole_pitch_disable_threshold_deg = 0.0f;
 
 static void SetVisionGimbalDerivativeMode(void)
 {
@@ -152,6 +179,12 @@ static void ZeroGimbalReferenceDerivatives(void)
     gimbal_cmd_send.yaw_ref_dot = 0.0f;
     gimbal_cmd_send.pitch_ref_dot = 0.0f;
     gimbal_cmd_send.yaw_ref_ddot = 0.0f;
+    gimbal_cmd_send.pitch_ref_ddot = 0.0f;
+}
+
+static void ZeroPitchReferenceDerivatives(void)
+{
+    gimbal_cmd_send.pitch_ref_dot = 0.0f;
     gimbal_cmd_send.pitch_ref_ddot = 0.0f;
 }
 
@@ -225,6 +258,148 @@ static void ApplyManualHolePassingYawVelocity(int16_t yaw_input)
     ApplyManualYawOnlyVelocity(-yaw_input * HOLE_PASSING_YAW_REF_VEL_PER_COUNT_DEG_S);
 }
 
+static float StepTowards(float current, float target, float max_step)
+{
+    float delta = target - current;
+
+    if (delta > max_step)
+        return current + max_step;
+    if (delta < -max_step)
+        return current - max_step;
+    return target;
+}
+
+static void ResetHolePassingControlState(void)
+{
+    hole_ctrl_state = HOLE_CTRL_IDLE;
+    hole_passing_mode_last = HOLE_PASSING_OFF;
+    hole_entry_pitch_down_angle_deg = 0.0f;
+    hole_entry_pitch_ref_deg = 0.0f;
+    hole_pitch_disable_threshold_deg = 0.0f;
+    gimbal_cmd_send.pitch_control_enabled = 1;
+}
+
+static void InitializeHolePassingEntry(void)
+{
+    SeedGimbalReferencesFromFeedbackIfNeeded();
+    ZeroGimbalReferenceDerivatives();
+    hole_ctrl_state = HOLE_CTRL_WAIT_FOLLOW;
+    hole_entry_pitch_down_angle_deg = gimbal_fetch_data.pitch_down_angle;
+    hole_entry_pitch_ref_deg = gimbal_cmd_send.pitch_ref;
+    hole_pitch_disable_threshold_deg = hole_entry_pitch_down_angle_deg * HOLE_PITCH_DISABLE_RATIO;
+    gimbal_cmd_send.pitch_control_enabled = 1;
+    gimbal_cmd_send.pitch_ref = hole_entry_pitch_ref_deg;
+    gimbal_cmd_send.pitch_down_ref = hole_entry_pitch_down_angle_deg;
+    ZeroPitchReferenceDerivatives();
+}
+
+static void InitializeHolePassingExit(void)
+{
+    InvalidateGimbalReferenceSeed();
+    SeedGimbalReferencesFromFeedbackIfNeeded();
+    ZeroGimbalReferenceDerivatives();
+    hole_ctrl_state = HOLE_CTRL_EXIT_REDEPLOY;
+    gimbal_cmd_send.pitch_control_enabled = 1;
+}
+
+static uint8_t HolePassingRedeployReady(void)
+{
+    return fabsf(gimbal_fetch_data.pitch_down_angle - PITCH_PRESET_DOWN_CMD) <= HOLE_PITCH_REDEPLOY_READY_ERR_DEG
+        && fabsf(gimbal_fetch_data.pitch_base_relative_angle - PITCH_PRESET_REF_CMD) <= HOLE_PITCH_REF_READY_ERR_DEG;
+}
+
+static void HandleHolePassingControl(void)
+{
+    if (gimbal_cmd_send.gimbal_mode == GIMBAL_ZERO_FORCE)
+    {
+        ResetHolePassingControlState();
+        return;
+    }
+
+    if (gimbal_cmd_send.hole_passing_mode != hole_passing_mode_last)
+    {
+        if (gimbal_cmd_send.hole_passing_mode == HOLE_PASSING_ON)
+        {
+            InitializeHolePassingEntry();
+        }
+        else
+        {
+            InitializeHolePassingExit();
+        }
+        hole_passing_mode_last = gimbal_cmd_send.hole_passing_mode;
+    }
+
+    if (gimbal_cmd_send.hole_passing_mode == HOLE_PASSING_ON)
+    {
+        switch (hole_ctrl_state)
+        {
+        case HOLE_CTRL_IDLE:
+            hole_ctrl_state = HOLE_CTRL_WAIT_FOLLOW;
+            gimbal_cmd_send.pitch_control_enabled = 1;
+            break;
+        case HOLE_CTRL_WAIT_FOLLOW:
+            gimbal_cmd_send.pitch_control_enabled = 1;
+            gimbal_cmd_send.pitch_ref = hole_entry_pitch_ref_deg;
+            gimbal_cmd_send.pitch_down_ref = hole_entry_pitch_down_angle_deg;
+            ZeroPitchReferenceDerivatives();
+            if (gimbal_cmd_send.follow_complete_flag)
+            {
+                hole_ctrl_state = HOLE_CTRL_RETRACT_KEEP_LEVEL;
+            }
+            break;
+        case HOLE_CTRL_RETRACT_KEEP_LEVEL:
+            gimbal_cmd_send.pitch_control_enabled = 1;
+            gimbal_cmd_send.pitch_ref = 0.0f;
+            ZeroPitchReferenceDerivatives();
+            gimbal_cmd_send.pitch_down_ref = StepTowards(gimbal_cmd_send.pitch_down_ref, 0.0f,
+                                                         HOLE_PITCH_DOWN_RETRACT_VEL_DEG_S * CMD_REF_DT);
+
+            if (gimbal_fetch_data.pitch_down_angle <= hole_pitch_disable_threshold_deg)
+            {
+                gimbal_cmd_send.pitch_control_enabled = 0;
+                ZeroPitchReferenceDerivatives();
+                hole_ctrl_state = HOLE_CTRL_PITCH_DISABLED_HOLD;
+            }
+            break;
+        case HOLE_CTRL_PITCH_DISABLED_HOLD:
+            gimbal_cmd_send.pitch_control_enabled = 0;
+            ZeroPitchReferenceDerivatives();
+            break;
+        case HOLE_CTRL_EXIT_REDEPLOY:
+            gimbal_cmd_send.pitch_control_enabled = 1;
+            gimbal_cmd_send.pitch_ref = 0.0f;
+            break;
+        default:
+            break;
+        }
+        return;
+    }
+
+    switch (hole_ctrl_state)
+    {
+    case HOLE_CTRL_EXIT_REDEPLOY:
+        gimbal_cmd_send.pitch_control_enabled = 1;
+        gimbal_cmd_send.pitch_down_ref = StepTowards(gimbal_cmd_send.pitch_down_ref, PITCH_PRESET_DOWN_CMD,
+                                                     HOLE_PITCH_DOWN_REDEPLOY_VEL_DEG_S * CMD_REF_DT);
+        gimbal_cmd_send.pitch_ref = PITCH_PRESET_REF_CMD;
+        ZeroPitchReferenceDerivatives();
+        if (HolePassingRedeployReady())
+        {
+            hole_ctrl_state = HOLE_CTRL_IDLE;
+        }
+        break;
+    case HOLE_CTRL_IDLE:
+    case HOLE_CTRL_WAIT_FOLLOW:
+    case HOLE_CTRL_RETRACT_KEEP_LEVEL:
+    case HOLE_CTRL_PITCH_DISABLED_HOLD:
+    default:
+        gimbal_cmd_send.pitch_control_enabled = 1;
+        gimbal_cmd_send.pitch_down_ref = PITCH_PRESET_DOWN_CMD;
+        hole_ctrl_state = HOLE_CTRL_IDLE;
+        break;
+    }
+}
+
 static Vision_Data Vision_angle;
 static Robot_Status_e robot_state;                                      // 机器人整体工作状态
 static PIDRefs *pid_refs;
@@ -232,9 +407,6 @@ float flag_vision_ = 0;
 int shoot_mode_vision = 0;
 int lost_time = 0;
 RX_PACKET *rxpack;
-
-static uint8_t first_non_hole_passing_set = 0; // 首次退出过洞模式时的俯仰预置标志
-static uint8_t non_hole_passing_ready = 0;     // 非过洞模式完成标志
 
 static void ShapeReferenceAxis(RefShapeState_s *state, float raw_pos_deg, float raw_vel_rad_s, float raw_acc_rad_s2,
                                float max_vel_deg_s, float max_acc_deg_s2)
@@ -279,8 +451,8 @@ static void ShapeReferenceAxis(RefShapeState_s *state, float raw_pos_deg, float 
     state->vel_deg_s = clamp(state->vel_deg_s, -max_vel_deg_s, max_vel_deg_s);
     state->acc_deg_s2 = desired_acc_deg_s2;
 
-    if (fabsf(pos_error_deg) < REF_POS_LOCK_ERR_DEG && fabsf(state->vel_deg_s) < REF_VEL_LOCK_ERR_DEG_S
-        && fabsf(raw_vel_deg_s) < REF_VEL_LOCK_ERR_DEG_S)
+    if (fabsf(pos_error_deg) < REF_POS_LOCK_ERR_DEG && fabsf(state->vel_deg_s) < REF_VEL_LOCKERR_DEG_S
+        && fabsf(raw_vel_deg_s) < REF_VEL_LOCKERR_DEG_S)
     {
         state->pos_deg = raw_pos_deg;
         state->vel_deg_s = 0.0f;
@@ -319,9 +491,6 @@ static void ApplyGimbalReferenceShaping(void)
     }
 
     gimbal_cmd_send.pitch_ref = clamp(gimbal_cmd_send.pitch_ref, PITCH_REF_CMD_MIN, PITCH_REF_CMD_MAX);
-
-    if (gimbal_cmd_send.hole_passing_mode == HOLE_PASSING_OFF)
-        gimbal_cmd_send.pitch_down_ref = PITCH_PRESET_DOWN_CMD;
 
     gimbal_cmd_send.pitch_down_ref = clamp(gimbal_cmd_send.pitch_down_ref, 0.0f, PITCH_PRESET_DOWN_CMD);
 
@@ -434,6 +603,8 @@ void RobotCMDInit()
     yaw_ref_shape_state.initialized = 0;
     pitch_ref_shape_state.initialized = 0;
     gimbal_ref_seeded = 0;
+    ResetHolePassingControlState();
+    gimbal_cmd_send.pitch_control_enabled = 1;
     robot_state = ROBOT_READY; // 启动时机器人进入工作模式,后续加入所有应用初始化完成之后再进入
 }
 
@@ -661,8 +832,7 @@ static void Imageroadcontrol()
             imageRC_key[3] = 0;
             imageRC_key[4] = 0;
 
-            first_non_hole_passing_set = 0; // 重置标志，方便下次退出过洞时预置俯仰角
-            non_hole_passing_ready = 0;     // 重置非过洞模式完成标志
+            ResetHolePassingControlState();
             gimbal_cmd_send.yaw_ref = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
         }
         else
@@ -858,8 +1028,7 @@ static void imageMouseKeyset()
         shoot_cmd_send.friction_mode = FRICTION_OFF;
         shoot_cmd_send.load_mode = LOAD_STOP;
 
-        first_non_hole_passing_set = 0; // 重置标志，方便下次退出过洞时预置俯仰角
-        non_hole_passing_ready = 0;     // 重置非过洞模式完成标志
+        ResetHolePassingControlState();
         InvalidateGimbalReferenceSeed();
         gimbal_cmd_send.yaw_ref = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
         LOGERROR("[CMD] emergency stop!");
@@ -1142,63 +1311,6 @@ void RobotCMDTask()
     // - pitch_ref / pitch_ref_dot / pitch_ref_ddot 对应相对云台基座的pitch参考轨迹
     // - pitch_down_ref 仅用于下pitch收纳/展开等机构位姿控制
     // 后续还需要把视觉/手动输入进一步整形成连续参考轨迹，但字段语义已固定为 ref/ref_dot/ref_ddot。
-    if (gimbal_cmd_send.gimbal_mode != GIMBAL_ZERO_FORCE)
-    {
-        if (gimbal_cmd_send.hole_passing_mode == HOLE_PASSING_ON) // 过洞模式
-        {
-            // 只有当底盘跟随云台完成（车头正对前方）时，才开始执行收缩过洞动作
-            if (chassis_fetch_data.follow_complete_flag)
-            {
-                // 过洞模式软着陆逻辑：
-                // 如果当前下pitch较高，则按一定速度控制它下降（前半段有控制）
-                // 当它下降到一定角度（比如25度）以下时，直接将其设为0并让重力使其自然落下（或者在此处不干预，依靠电机0力矩或小刚度）
-                if (gimbal_fetch_data.pitch_down_angle > 25.0f)
-                {
-                    // 缓慢下降
-                    gimbal_cmd_send.pitch_down_ref -= 0.3f; // 调整这个值控制下降速度
-                }
-                else
-                {
-                    // 后半段直接设为0
-                    gimbal_cmd_send.pitch_down_ref = 0.0f; // 下pitch收起
-                }
-
-                gimbal_cmd_send.pitch_ref = 0.0f; // 上pitch相对云台基座为0度(水平)
-            }
-
-            first_non_hole_passing_set = 0; // 重置标志，方便下次退出过洞时预置俯仰角
-            non_hole_passing_ready = 0;     // 重置非过洞模式完成标志
-        }
-        else if (gimbal_cmd_send.hole_passing_mode == HOLE_PASSING_OFF) // 非过洞模式
-        {
-            gimbal_cmd_send.pitch_down_ref = PITCH_PRESET_DOWN_CMD;
-            if (!first_non_hole_passing_set)
-            {
-                if (non_hole_passing_ready == 0)
-                {
-                    // DWT_Delay(0.01f);
-                    gimbal_cmd_send.pitch_ref = PITCH_PRESET_REF_CMD;
-                }
-                else
-                {
-                    non_hole_passing_ready = 0;
-                    first_non_hole_passing_set = 1;
-                }
-            }
-            if (fabsf(gimbal_fetch_data.pitch_down_angle - PITCH_PRESET_DOWN_CMD) <= 1.0f)
-            {
-                non_hole_passing_ready = 1;
-            }
-            if (gimbal_cmd_send.pitch_ref > PITCH_REF_CMD_MAX)
-            {
-                gimbal_cmd_send.pitch_ref = PITCH_REF_CMD_MAX;
-            }
-            else if (gimbal_cmd_send.pitch_ref < PITCH_REF_CMD_MIN)
-            {
-                gimbal_cmd_send.pitch_ref = PITCH_REF_CMD_MIN;
-            }
-        }
-    }
 
     // 左中 遥控器控制
     if (switch_is_mid(rc_data[TEMP].rc.switch_left))
@@ -1252,12 +1364,16 @@ void RobotCMDTask()
     // 左侧开关状态为[下],(@todo或视觉未识别到目标),急停
     else if (switch_is_down(rc_data[TEMP].rc.switch_left))
     {
-        first_non_hole_passing_set = 0; // 重置标志，方便下次退出过洞时预置俯仰角
-        non_hole_passing_ready = 0;     // 重置非过洞模式完成标志
+        ResetHolePassingControlState();
         InvalidateGimbalReferenceSeed();
         gimbal_cmd_send.yaw_ref = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
 
         robot_state = ROBOT_STOP;
+        gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
+        gimbal_cmd_send.pitch_control_enabled = 1;
+        ZeroGimbalReferenceDerivatives();
+        gimbal_cmd_send.pitch_down_ref = gimbal_fetch_data.pitch_down_angle;
+        gimbal_cmd_send.pitch_ref = EstimatePitchRefFromFeedback();
         gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
         chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
         shoot_cmd_send.shoot_mode = SHOOT_OFF;
@@ -1267,9 +1383,11 @@ void RobotCMDTask()
     }
     if (gimbal_fetch_data.gimbal_state == GIMBAL_DEAD) // 云台死了，正常情况下是被断电或者被打死了
     {
+        ResetHolePassingControlState();
         InvalidateGimbalReferenceSeed();
         gimbal_cmd_send.yaw_ref = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
         gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
+        gimbal_cmd_send.pitch_control_enabled = 1;
         chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;      //!!!
     }
     // EmergencyHandler(); // 处理模块离线和遥控器急停等紧急情况
@@ -1278,6 +1396,7 @@ void RobotCMDTask()
 
     // 跟随完成标志,由底盘上传,给云台用来判断是否完成跟随,以便进行下一步动作(比如过洞时调整俯仰角)
     gimbal_cmd_send.follow_complete_flag = chassis_fetch_data.follow_complete_flag;
+    HandleHolePassingControl();
     // 机器人等级和发射机构当前热量数据
     shoot_cmd_send.robot_level = chassis_fetch_data.robot_level;
     shoot_cmd_send.rest_heat = (uint8_t)chassis_fetch_data.shooter_17mm_1_barrel_heat;
@@ -1312,8 +1431,7 @@ void RobotCMDTask()
         shoot_cmd_send.shoot_mode = SHOOT_OFF;
         shoot_cmd_send.friction_mode = FRICTION_OFF;
 
-        first_non_hole_passing_set = 0; // 重置标志，方便下次退出过洞时预置俯仰角
-        non_hole_passing_ready = 0;     // 重置非过洞模式完成标志
+        ResetHolePassingControlState();
         InvalidateGimbalReferenceSeed();
         gimbal_cmd_send.yaw_ref = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
     }
