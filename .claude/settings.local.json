@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mingw32-make:*)",
+      "Bash(PYTHONIOENCODING=utf-8 python:*)",
+      "Bash(python:*)"
+    ]
+  }
+}

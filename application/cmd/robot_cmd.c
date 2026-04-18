@@ -27,7 +27,7 @@
 // pitch_ref 命令限位（单位度，相对云台基座）
 // #define PITCH_REF_CMD_MIN -18.0f      // 退出过洞后pitch_ref最小命令角
 // #define PITCH_REF_CMD_MAX 50.0f       // 退出过洞后pitch_ref最大命令角
-#define PITCH_REF_CMD_MIN -19.0f       // pitch_ref最小命令角
+#define PITCH_REF_CMD_MIN -15.0f       // pitch_ref最小命令角
 #define PITCH_REF_CMD_MAX 29.0f        // pitch_ref最大命令角
 #define PITCH_PRESET_REF_CMD 0.0f      // 退出过洞时的pitch_ref预置角
 #define PITCH_PRESET_DOWN_CMD 57.0f    // 退出过洞时的pitch_down_ref预置角
@@ -52,8 +52,6 @@ static Chassis_Upload_Data_s chassis_fetch_data; // 从底盘应用接收的反�
 
 RC_ctrl_t *rc_data;                        // 遥控器数据,初始化时返回
 static Vision_Recv_s *vision_recv_data;    // 视觉接收数据指针,初始化时返回
-static Vision_Send_s vision_send_data;     // 视觉发送数据
-
 static ImageRoad_RC_t *imageRoad_rc;       // 图传链路
 static uint8_t imageRC_Scan(uint8_t mode);//图传遥控器按键扫描
 static uint8_t imageRC_key[5] = {0};//图传遥控器按键
@@ -77,6 +75,7 @@ static Publisher_t *shoot_cmd_pub;             // 发射控制消息发布者
 static Subscriber_t *shoot_feed_sub;           // 发射反馈信息订阅者
 static Shoot_Ctrl_Cmd_s shoot_cmd_send;        // 传递给发射的控制信息
 static Shoot_Upload_Data_s shoot_fetch_data;   // 从发射获取的反馈信息
+static Work_Mode_e vision_send_mode;
 static RefShapeState_s yaw_ref_shape_state;
 static RefShapeState_s pitch_ref_shape_state;
 static uint8_t gimbal_ref_seeded;
@@ -301,6 +300,8 @@ static void ShapeReferenceAxis(RefShapeState_s *state, float raw_pos_deg, float 
 
 static void ApplyGimbalReferenceShaping(void)
 {
+    uint8_t bypass_visual_pitch_pos_shaping;
+
     if (gimbal_cmd_send.gimbal_mode == GIMBAL_ZERO_FORCE)
     {
         InvalidateGimbalReferenceSeed();
@@ -327,10 +328,22 @@ static void ApplyGimbalReferenceShaping(void)
     if (gimbal_cmd_send.gimbal_mode != GIMBAL_GYRO_MODE && gimbal_cmd_send.gimbal_mode != GIMBAL_FREE_MODE)
         ZeroGimbalReferenceDerivatives();
 
+    bypass_visual_pitch_pos_shaping = gimbal_cmd_send.manual_direct_ref_derivatives;
+
     ShapeReferenceAxis(&yaw_ref_shape_state, gimbal_cmd_send.yaw_ref, gimbal_cmd_send.yaw_ref_dot, gimbal_cmd_send.yaw_ref_ddot,
                        YAW_REF_MAX_VEL_DEG_S, YAW_REF_MAX_ACC_DEG_S2);
-    ShapeReferenceAxis(&pitch_ref_shape_state, gimbal_cmd_send.pitch_ref, gimbal_cmd_send.pitch_ref_dot, gimbal_cmd_send.pitch_ref_ddot,
-                       PITCH_REF_MAX_VEL_DEG_S, PITCH_REF_MAX_ACC_DEG_S2);
+    if (!bypass_visual_pitch_pos_shaping)
+    {
+        ShapeReferenceAxis(&pitch_ref_shape_state, gimbal_cmd_send.pitch_ref, gimbal_cmd_send.pitch_ref_dot, gimbal_cmd_send.pitch_ref_ddot,
+                           PITCH_REF_MAX_VEL_DEG_S, PITCH_REF_MAX_ACC_DEG_S2);
+    }
+    else
+    {
+        pitch_ref_shape_state.pos_deg = gimbal_cmd_send.pitch_ref;
+        pitch_ref_shape_state.vel_deg_s = gimbal_cmd_send.pitch_ref_dot * RAD_2_DEGREE;
+        pitch_ref_shape_state.acc_deg_s2 = gimbal_cmd_send.pitch_ref_ddot * RAD_2_DEGREE;
+        pitch_ref_shape_state.initialized = 1;
+    }
 
     gimbal_cmd_send.yaw_ref = yaw_ref_shape_state.pos_deg;
     gimbal_cmd_send.yaw_ref_dot = yaw_ref_shape_state.vel_deg_s * DEGREE_2_RAD;
@@ -456,45 +469,54 @@ void RobotCMDInit()
  */
 static void VisionControl()
 {
+    static uint16_t shoot_lost_time = 0;
+
+    if (vision_send_mode == VISION_MODE_IDLE)
+    {
+        vision_send_mode = VISION_MODE_AUTO_AIM;
+    }
     shoot_cmd_send.shoot_mode = SHOOT_ON;
     shoot_cmd_send.friction_mode = FRICTION_ON;
-    shoot_cmd_send.bullet_speed = 30; // 实际多少暂未知
+    if (shoot_cmd_send.bullet_speed == BULLET_SPEED_NONE)
+    {
+        shoot_cmd_send.bullet_speed = SMALL_AMU_25;
+    }
     SetVisionGimbalDerivativeMode();
     SeedGimbalReferencesFromFeedbackIfNeeded();
     ZeroGimbalReferenceDerivatives();
-        /*如果识别到了目标*/
-        if(vision_recv_data->appear == 1){
-            /*这里进行视觉数据的相关处理，视觉发来的是单圈角度yaw，这里处理成完整角度*/
-            gimbal_cmd_send.pitch_ref = vision_recv_data->pitch;
-            gimbal_cmd_send.yaw_ref = align_yaw_to_same_turn(vision_recv_data->yaw, gimbal_fetch_data.gimbal_imu_data.YawTotalAngle);
-            float target_yaw = align_yaw_to_same_turn(vision_recv_data->target_yaw, gimbal_fetch_data.gimbal_imu_data.YawTotalAngle);
-             /*处理前馈*/
-            gimbal_cmd_send.pitch_ref_dot = vision_recv_data->v_pitch;
-            gimbal_cmd_send.pitch_ref_ddot = vision_recv_data->a_pitch;
-            gimbal_cmd_send.yaw_ref_dot = vision_recv_data->v_yaw;
-            gimbal_cmd_send.yaw_ref_ddot = vision_recv_data->a_yaw;
-            float shoot_lost_time;
 
-                if(fabsf(gimbal_fetch_data.pitch_base_relative_angle - vision_recv_data->target_pitch) < vision_recv_data->enable_pitch_diff
-                  &&  fabsf(gimbal_fetch_data.gimbal_imu_data.YawTotalAngle - target_yaw) < vision_recv_data->enable_yaw_diff)
-                // if(vision_recv_data->detect_color == 1)
-                {
-                    shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-                    shoot_cmd_send.shoot_rate = vision_recv_data->shoot_rate;
-                    shoot_lost_time = 2;
-                    
-                }
-                if(shoot_lost_time > 0)
-                {
-                    shoot_lost_time--;
-                }
-                else{
-                    shoot_cmd_send.load_mode = LOAD_STOP;
-                }
-            }
-        else{
-            shoot_cmd_send.load_mode = LOAD_STOP;
+    if (vision_recv_data->appear == 1)
+    {
+        float target_yaw;
+
+        shoot_cmd_send.shoot_rate = vision_recv_data->shoot_rate;
+        gimbal_cmd_send.pitch_ref = vision_recv_data->pitch;
+        gimbal_cmd_send.yaw_ref = align_yaw_to_same_turn(vision_recv_data->yaw, gimbal_fetch_data.gimbal_imu_data.YawTotalAngle);
+        target_yaw = align_yaw_to_same_turn(vision_recv_data->target_yaw, gimbal_fetch_data.gimbal_imu_data.YawTotalAngle);
+
+        gimbal_cmd_send.pitch_ref_dot = vision_recv_data->v_pitch;
+        gimbal_cmd_send.pitch_ref_ddot = vision_recv_data->a_pitch;
+        gimbal_cmd_send.yaw_ref_dot = vision_recv_data->v_yaw;
+        gimbal_cmd_send.yaw_ref_ddot = vision_recv_data->a_yaw;
+
+        if (fabsf(gimbal_fetch_data.pitch_base_relative_angle - vision_recv_data->target_pitch) < fabs(vision_recv_data->enable_pitch_diff)
+            && fabsf(gimbal_fetch_data.gimbal_imu_data.YawTotalAngle - target_yaw) < fabs(vision_recv_data->enable_yaw_diff))
+        {
+            shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+            shoot_lost_time = VISION_SHOOT_HOLD_TICKS;
+            return;
         }
+    }
+
+    if (shoot_lost_time > 0U)
+    {
+        shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+        shoot_lost_time--;
+    }
+    else
+    {
+        shoot_cmd_send.load_mode = LOAD_STOP;
+    }
 }
 
 /**
@@ -671,7 +693,6 @@ static void Imageroadcontrol()
                 {
                     shoot_cmd_send.shoot_mode = SHOOT_ON;
                     shoot_cmd_send.friction_mode = FRICTION_ON;
-                    shoot_cmd_send.bullet_speed = 30; 
                     // 将超出200后的滚轮差值映射为摩擦轮的额外转速输入(微调量)
                     // 滚轮最大值为660, 差值(0~460) * 20 = 0~9200左右的偏移量, 你可自己修改这个20的系数
                     shoot_cmd_send.friction_speed_offset = imageRoad_rc[TEMP].rc.wheel* 3;
@@ -719,12 +740,12 @@ static void imageMouseKeyset()
     switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_Z] % 3) // Z键设置弹速
     {
     case 0:
-        shoot_cmd_send.bullet_speed = SMALL_AMU_30;
-        ui_data.bullet_speed = 30;
+        shoot_cmd_send.bullet_speed = SMALL_AMU_25;
+        ui_data.bullet_speed = 25;
         break;
     case 1:
-        shoot_cmd_send.bullet_speed = SMALL_AMU_18;
-        ui_data.bullet_speed = 18;
+        shoot_cmd_send.bullet_speed = SMALL_AMU_20;
+        ui_data.bullet_speed = 20;
         break;
     default:
         shoot_cmd_send.bullet_speed = SMALL_AMU_15;
@@ -758,6 +779,14 @@ static void imageMouseKeyset()
     default:
         shoot_cmd_send.friction_mode = FRICTION_OFF;
         break;
+    }
+    if (imageRoad_rc[TEMP].key[KEY_PRESS].c)
+    {
+        vision_send_mode = VISION_MODE_SMALL_BUFF;
+    }
+    else if (imageRoad_rc[TEMP].key[KEY_PRESS].v)
+    {
+        vision_send_mode = VISION_MODE_BIG_BUFF;
     }
     // switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_C] % 4) // C键设置底盘速度
     // {
@@ -874,12 +903,12 @@ static void MouseKeySet()
         ui_data.bullet_speed = 15;
         break;
     case 1:
-        shoot_cmd_send.bullet_speed = SMALL_AMU_18;
-        ui_data.bullet_speed = 18;
+        shoot_cmd_send.bullet_speed = SMALL_AMU_20;
+        ui_data.bullet_speed = 20;
         break;
     default:
-        shoot_cmd_send.bullet_speed = SMALL_AMU_30;
-        ui_data.bullet_speed = 30;
+        shoot_cmd_send.bullet_speed = SMALL_AMU_25;
+        ui_data.bullet_speed = 25;
         break;
     }
     switch (rc_data[TEMP].key_count[KEY_PRESS][Key_E] % 4) // E键设置射频
@@ -917,6 +946,14 @@ static void MouseKeySet()
         ui_data.friction_mode = FRICTION_ON;
         ui_data.shoot_mode = SHOOT_ON;
         break;
+    }
+    if (rc_data[TEMP].key[KEY_PRESS].c)
+    {
+        vision_send_mode = VISION_MODE_SMALL_BUFF;
+    }
+    else if (rc_data[TEMP].key[KEY_PRESS].v)
+    {
+        vision_send_mode = VISION_MODE_BIG_BUFF;
     }
     // switch (rc_data[TEMP].key_count[KEY_PRESS][Key_C] % 4) // C键设置底盘速度
     // {
@@ -1085,6 +1122,7 @@ void RobotCMDTask()
     SubGetMessage(shoot_feed_sub, &shoot_fetch_data);
     SubGetMessage(gimbal_feed_sub, &gimbal_fetch_data);
     // gimbal_cmd_send. = chassis_fetch_data.yaw_total_angle;
+    vision_send_mode = VISION_MODE_IDLE;
     // 根据gimbal的反馈值计算云台和底盘正方向的夹角,不需要传参,通过static私有变量完成
     // CalcOffsetAngle();
     if(imageRoad_rc[TEMP].rc.mode_sw==1 || imageRoad_rc[TEMP].rc.mode_sw==0)//开启图传遥控器控制
@@ -1236,6 +1274,8 @@ void RobotCMDTask()
     }
     // EmergencyHandler(); // 处理模块离线和遥控器急停等紧急情况
 
+    float vision_bullet_speed;
+
     // 跟随完成标志,由底盘上传,给云台用来判断是否完成跟随,以便进行下一步动作(比如过洞时调整俯仰角)
     gimbal_cmd_send.follow_complete_flag = chassis_fetch_data.follow_complete_flag;
     // 机器人等级和发射机构当前热量数据
@@ -1243,9 +1283,13 @@ void RobotCMDTask()
     shoot_cmd_send.rest_heat = (uint8_t)chassis_fetch_data.shooter_17mm_1_barrel_heat;
     shoot_cmd_send.actual_bullet_speed = chassis_fetch_data.initial_speed / 10.0f; // 速度单位转换为m/s
     shoot_cmd_send.game_status = chassis_fetch_data.game_status;
-    
+    vision_bullet_speed = shoot_cmd_send.actual_bullet_speed > 0.0f ? shoot_cmd_send.actual_bullet_speed : (float)shoot_cmd_send.bullet_speed;
+
     // 设置视觉发送数据
-    VisionSet_Speed_Colour(24.5f,chassis_fetch_data.robot_color);
+    VisionSetMode(vision_send_mode);
+    VisionSet_Speed_Colour(vision_bullet_speed, chassis_fetch_data.robot_color);
+    VisionSetBodySpeed(chassis_fetch_data.real_vx / 10.0f, chassis_fetch_data.real_vy / 10.0f, 0.0f);
+    VisionSetBulletCount(shoot_fetch_data.bullet_count);
     if (gimbal_cmd_send.pitch_ref > PITCH_REF_CMD_MAX)
     {
         gimbal_cmd_send.pitch_ref = PITCH_REF_CMD_MAX;

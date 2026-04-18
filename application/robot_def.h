@@ -268,8 +268,8 @@ typedef struct
 {
     uint8_t rest_heat;           // 剩余枪口热量
     Bullet_Speed_e bullet_speed; // 弹速限制
+    uint32_t bullet_count;       // 累计发弹数
 } Shoot_Upload_Data_s;
-
 #pragma pack() // 开启字节对齐,结束前面的#pragma pack(1)
 
 #endif // !ROBOT_DEF_H

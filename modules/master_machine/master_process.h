@@ -3,8 +3,15 @@
 
 #include "bsp_usart.h"
 #include "seasky_protocol.h"
-#define VISION_RECV_SIZE 28u // 当前为固定值,36字节
-#define VISION_SEND_SIZE 32u
+
+#define VISION_RECV_SIZE 50u
+#define VISION_SEND_SIZE 56u
+#define VISION_RECV_CRC_DATA_LEN 48u
+#define VISION_SEND_CRC_DATA_LEN 54u
+#define VISION_RECV_CRC_OFFSET VISION_RECV_CRC_DATA_LEN
+#define VISION_SEND_CRC_OFFSET VISION_SEND_CRC_DATA_LEN
+#define VISION_RECV_CMD_ID 0x01u
+#define VISION_SEND_CMD_ID 0x02u
 
 #pragma pack(1)
 typedef enum
@@ -36,19 +43,21 @@ typedef enum
 
 typedef struct
 {
-	uint8_t appear;//当前是否认为目标出现，有效，应该是开火逻辑，字节为5
-   uint8_t shoot_rate;//射频，不知道为什么要上位机给出，也许是用于优化发射逻辑，字节为6
-   float pitch;//最终控制pitch，角度值，字节7-10
-   float yaw;//最终控制yaw，字节11-14
-   float target_yaw;//期望命中角，字节15-18
-   float target_pitch;//期望命中角，字节19-22
-   float enable_yaw_diff;//当前yaw与目标yaw的允许误差，不知道是死区还是什么，字节23-26
-   float enable_pitch_diff;//字节27-30
-   float v_yaw;//yaw速度前馈，字节31-34
-   float v_pitch;//字节35-38
-   float a_yaw;
-   float a_pitch;
-   uint8_t detect_color;//当前敌方颜色，0=red，1=blue，字节39
+    uint8_t cmd_ID;
+    uint32_t time_stamp;
+    uint8_t appear;
+    uint8_t shoot_rate;
+    float yaw;
+    float pitch;
+    float target_yaw;
+    float target_pitch;
+    float enable_yaw_diff;
+    float enable_pitch_diff;
+    float v_yaw;
+    float v_pitch;
+    float a_yaw;
+    float a_pitch;
+    uint8_t detect_color;
 } Vision_Recv_s;
 
 
@@ -61,9 +70,10 @@ typedef enum
 
 typedef enum
 {
-	VISION_MODE_AIM = 0,
-	VISION_MODE_SMALL_BUFF = 1,
-	VISION_MODE_BIG_BUFF = 2
+	VISION_MODE_IDLE = 0,
+	VISION_MODE_AUTO_AIM = 1,
+	VISION_MODE_SMALL_BUFF = 2,
+	VISION_MODE_BIG_BUFF = 3
 } Work_Mode_e;
 
 typedef enum
@@ -72,34 +82,34 @@ typedef enum
 	BIG_AMU_10 = 10,
 	SMALL_AMU_15 = 15,
 	BIG_AMU_16 = 16,
-	SMALL_AMU_18 = 18,
-	SMALL_AMU_30 = 30,
+	SMALL_AMU_20 = 20,
+	SMALL_AMU_25 = 25,
 } Bullet_Speed_e;
 /*这是发送给视觉的数据的发送结构体*/
 typedef struct
 {
-	// 按完整发送帧 tmp_data 计数: [0-1]=帧头, [2-3]=长度, [4]=cmd_ID, [63-64]=CRC16
-	uint8_t cmd_ID;//包类型标识，应为0x02，字节4
-	uint32_t time_stamp;//发送端时间戳，通过dwt获取，字节5-8
-	float yaw;//当前角度，字节9-12
-	float pitch;//当前角度，字节13-16
-	float roll;//当前角度，字节17-20
-	float pitch_down;//下pitch角度，字节21-24
-	float ins_sum;//ins相关累计量，不知道是啥，字节25-28
-	float yaw_vel;//yaw的角速度，字节29-32
-	float pitch_vel;//pitch的角速度，字节33-36
-	float roll_vel;//roll的角速度，字节37-40
-	float v_x;//车体的x方向平动速度，字节41-44
-	float v_y;//车体的y方向平动速度，字节45-48
-	float v_z;//车体的z方向平动速度，字节49-52
-	float bullet_speed;//当前弹速，正式上场时建议从裁判系统获取，字节53-56
-	float controller_delay;//控制器延迟，未知，也许是pid系统收敛到目标的时间，字节57-60
-	uint8_t manual_reset_count;//未知，字节61，重置预测器
-	uint8_t detect_color;//敌方装甲板，0=red，1=blue，字节62
+    uint8_t cmd_ID;
+    uint32_t time_stamp;
+    uint8_t mode;
+    float yaw;
+    float pitch;
+    float pitch_down;
+    float roll;
+    float yaw_vel;
+    float pitch_vel;
+    float roll_vel;
+    float v_x;
+    float v_y;
+    float v_z;
+    float bullet_speed;
+    uint32_t bullet_count;
 } Vision_Send_s;
 
-
 extern RX_PACKET rx_packet;
+
+void VisionSetBodySpeed(float v_x, float v_y, float v_z);
+void VisionSetBulletCount(uint32_t bullet_count);
+void VisionSetMode(Work_Mode_e mode);
 
 #pragma pack()
 

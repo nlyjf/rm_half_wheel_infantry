@@ -58,7 +58,7 @@ static float yaw_ref_dot_deg_s; // 两轴拆分判断，避免手动pitch震荡�
 #define PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF 6.0f
 #define PITCH_UP_GRAVITY_FF 0.525f
 #define PITCH_DOWN_DEPLOY_REF 57.0f
-
+#define PITCH_UP_IK_OFFSET_DEG 6.7f
 // ==========================================
 // DH运动学正解计算所需变量
 // ==========================================
@@ -106,7 +106,7 @@ static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_do
     // 当前仍沿用原有几何标定关系:
     // fk_pitch = (180 - pitch_down_joint) + (1.0 * pitch_up_joint - 182.4)
     // => pitch_up_joint = pitch_ref + pitch_down_joint + 2.4
-    return pitch_ref_deg + pitch_down_joint_deg + 2.4f;
+    return pitch_ref_deg + pitch_down_joint_deg + PITCH_UP_IK_OFFSET_DEG;
 }
 
 static float map_pitch_ref_to_pitch_up_joint_deployed(float pitch_ref_deg)
@@ -114,7 +114,7 @@ static float map_pitch_ref_to_pitch_up_joint_deployed(float pitch_ref_deg)
     // 用户已经确认：展开状态附近下pitch基本固定、上pitch可覆盖全部瞄准区间。
     // 因此在非过洞/展开状态下，优先使用固定展开位姿 PITCH_DOWN_DEPLOY_REF 进行映射，
     // 进一步削弱下pitch在主瞄准链中的参与。
-    return pitch_ref_deg + PITCH_DOWN_DEPLOY_REF + 2.4f;
+    return pitch_ref_deg + PITCH_DOWN_DEPLOY_REF + PITCH_UP_IK_OFFSET_DEG;
 }
 
 // 辅助函数: 手动 MIT 阻抗控制力矩计算
@@ -416,8 +416,9 @@ void GimbalTask()
             hole_passing_ready = 0;//非过洞模式,重置过洞准备标志
 
             // GYRO模式核心: yaw_ref跟踪世界系yaw; pitch_ref跟踪相对云台基座的pitch
-            // 用户已确认展开状态下下pitch基本固定，因此非过洞时直接按固定展开位姿映射到上pitch关节
-            pitch_up_joint_target_deg = map_pitch_ref_to_pitch_up_joint_deployed(gimbal_cmd_recv.pitch_ref);
+            // 非过洞状态下下pitch虽然主要保持展开位姿，但实际关节角仍可能与标称展开位有常值偏差；
+            // 因此这里按当前下pitch实际角度参与逆解，减少由固定部署位假设引入的常值pitch偏差。
+            pitch_up_joint_target_deg = map_pitch_ref_to_pitch_up_joint(gimbal_cmd_recv.pitch_ref, pitch_down_motor->measure.position);
             pitch_up_enable_mit = 1;
         }
         break;
@@ -436,8 +437,8 @@ void GimbalTask()
 
         // FREE模式下仍保持相同语义:
         // yaw_ref 是世界系yaw参考; pitch_ref 是相对云台基座的pitch参考
-        // 展开状态附近优先视为“上pitch单轴瞄准”，直接按固定展开位姿映射
-        pitch_up_joint_target_deg = map_pitch_ref_to_pitch_up_joint_deployed(gimbal_cmd_recv.pitch_ref);
+        // 这里同样按当前下pitch实际角度参与逆解，减少固定展开位假设导致的常值pitch偏差。
+        pitch_up_joint_target_deg = map_pitch_ref_to_pitch_up_joint(gimbal_cmd_recv.pitch_ref, pitch_down_motor->measure.position);
         pitch_up_enable_mit = 1;
         break;
     default:
@@ -512,8 +513,8 @@ void GimbalTask()
         float target_speed = pitch_ref_speed_valid ? pitch_ref_dot_deg_s : target_speed_planner;
 
         // 3. 调用封装好的 MIT 阻抗控制公式
-        float mit_kp = 0.125f;
-        float mit_kd = 0.025f;
+        float mit_kp = 0.11f;
+        float mit_kd = 0.012f;
         // 角度环改用编码器关节角，速度环继续使用 IMU 的 pitch 角速度，避免动态欧拉角误差进入位置误差项。
         float pitch_up_joint_meas_deg = pitch_up_motor->measure.position;
 
@@ -553,8 +554,8 @@ void GimbalTask()
         float target_speed_yaw = yaw_ref_speed_valid ? yaw_ref_dot_deg_s : target_speed_planner_yaw;
 
         // 2. 准备 MIT 公式参数
-        float mit_kp_yaw = 0.1f; // 需要调试
-        float mit_kd_yaw = 0.055f; // 需要调试
+        float mit_kp_yaw = 0.09f; // 需要调试
+        float mit_kd_yaw = 0.014f; // 需要调试
 
         // 注意 IMU 反馈极性可能与电机相反，确保减去的是同向真实角速度
         // yaw_ref / yaw_ref_dot / yaw_ref_ddot 均以世界系yaw定义

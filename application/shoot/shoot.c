@@ -105,7 +105,9 @@ static float heat_cool_acc_ms = 0.0f;              // 冷却累计时间(ms),用
 static float shoot_heat_last_loader_angle = 0.0f;  // 上一拍拨盘角度
 static float shoot_heat_angle_acc = 0.0f;          // 角度累计器,累计到一发角度即计一发
 static uint32_t heat_ref_sync_last_ms = 0U;        // 上次裁判热量对齐时间(ms)
-
+static float shoot_bullet_count_last_loader_angle = 0.0f; // 发弹计数上一拍拨盘角度
+static float shoot_bullet_count_angle_acc = 0.0f;         // 发弹计数角度累计器
+static uint32_t shoot_bullet_count = 0U;                 // 累计发弹数
 static inline uint8_t _ShootClampLevel(uint8_t level)
 {
     if (level < 1U) return 1U;
@@ -206,6 +208,35 @@ static uint8_t _ShootHeatIsFireMode(loader_mode_e mode)
 static uint8_t _ShootHeatIsReverseMode(loader_mode_e mode)
 {
     return (mode == LOAD_REVERSE);
+}
+
+static void _ShootBulletCountUpdate(const Shoot_Ctrl_Cmd_s *cmd, float loader_angle)
+{
+    const float angle_per_bullet = 360.0f / (float)NUM_PER_CIRCLE;
+    float delta_angle;
+    uint8_t fire_mode;
+
+    fire_mode = _ShootHeatIsFireMode(cmd->load_mode);
+    if (cmd->shoot_mode != SHOOT_ON || !fire_mode || cmd->friction_mode != FRICTION_ON)
+    {
+        shoot_bullet_count_last_loader_angle = loader_angle;
+        shoot_bullet_count_angle_acc = 0.0f;
+        return;
+    }
+
+    delta_angle = shoot_bullet_count_last_loader_angle - loader_angle;
+    shoot_bullet_count_last_loader_angle = loader_angle;
+    if (delta_angle <= 0.0f)
+    {
+        return;
+    }
+
+    shoot_bullet_count_angle_acc += delta_angle;
+    while (shoot_bullet_count_angle_acc >= angle_per_bullet)
+    {
+        shoot_bullet_count++;
+        shoot_bullet_count_angle_acc -= angle_per_bullet;
+    }
 }
 
 static float _ShootHeatGetSafeBudget(void)
@@ -346,6 +377,8 @@ void ShootHeatReset(void)
     heat_cool_acc_ms = 0.0f;
     shoot_heat_last_loader_angle = loader ? loader->measure.total_angle : 0.0f;
     shoot_heat_angle_acc = 0.0f;
+    shoot_bullet_count_last_loader_angle = loader ? loader->measure.total_angle : 0.0f;
+    shoot_bullet_count_angle_acc = 0.0f;
 }
 /* --------------------------------------------------------------------------- */
 void ShootInit()
@@ -459,6 +492,7 @@ void ShootTask()
     SubGetMessage(shoot_sub, &shoot_cmd_recv);
 
     now_ms = (uint32_t)DWT_GetTimeline_ms();
+    _ShootBulletCountUpdate(&shoot_cmd_recv, loader->measure.total_angle);
     heat_ctrl_enabled = (uint8_t)(SHOOT_HEAT_CTRL_ENABLE && (shoot_cmd_recv.game_status == 1U));
     if (heat_ctrl_enabled)
     {
@@ -581,11 +615,11 @@ void ShootTask()
             DJIMotorSetRef(friction, 38000); //
             // ui_data.bullet_speed = SMALL_AMU_15;
             break;
-        case SMALL_AMU_18:
+        case SMALL_AMU_20:
             DJIMotorSetRef(friction, 40000); //实际为20.8m/s左右
             // ui_data.bullet_speed = SMALL_AMU_18;
             break;
-        case SMALL_AMU_30:
+        case SMALL_AMU_25:
             DJIMotorSetRef(friction, 46000);//想要25m/s,实际未知
             // ui_data.bullet_speed = SMALL_AMU_30;
             break;
@@ -600,6 +634,10 @@ void ShootTask()
         ui_data.friction_mode = FRICTION_OFF;
     }
 
+
+    shoot_feedback_data.rest_heat = shoot_cmd_recv.rest_heat;
+    shoot_feedback_data.bullet_speed = shoot_cmd_recv.bullet_speed;
+    shoot_feedback_data.bullet_count = shoot_bullet_count;
 
     // 反馈数据,后续可能增加应用离线监测以及卡弹反馈
     PubPushMessage(shoot_pub, (void *)&shoot_feedback_data);

@@ -9,10 +9,14 @@
  *
  */
 #include "master_process.h"
-#include "seasky_protocol.h"
 #include "daemon.h"
 #include "bsp_log.h"
 #include "robot_def.h"
+#include "bsp_dwt.h"
+
+#ifdef VISION_USE_UART
+#include "seasky_protocol.h"
+#endif
 
 /*储存视觉发来的数据*/
 static Vision_Recv_s recv_data;
@@ -23,8 +27,6 @@ static USARTInstance *vision_usart_instance;
 
 /*储存视觉发来的数据*/
 static uint8_t *vis_recv_buff;
-//该数组用于存储视觉发来的数据
-static uint8_t recive_message[54];
 
 void VisionSetAltitude(float yaw, float pitch, float roll, float pitch_down)
 {
@@ -41,8 +43,25 @@ void VisionSetGimbalSpeed(float v_pitch,float v_yaw,float v_roll)
 }
 void VisionSet_Speed_Colour(float speed, uint8_t colour)
 {
+    UNUSED(colour);
     send_data.bullet_speed = speed;
-    send_data.detect_color = colour;
+}
+
+void VisionSetMode(Work_Mode_e mode)
+{
+    send_data.mode = (uint8_t)mode;
+}
+
+void VisionSetBodySpeed(float v_x, float v_y, float v_z)
+{
+    send_data.v_x = v_x;
+    send_data.v_y = v_y;
+    send_data.v_z = v_z;
+}
+
+void VisionSetBulletCount(uint32_t bullet_count)
+{
+    send_data.bullet_count = bullet_count;
 }
 /**
  * @brief 离线回调函数,将在daemon.c中被daemon task调用
@@ -129,19 +148,105 @@ void VisionSend()
 
 #include "bsp_usb.h"
 #include "crc_ref.h"
-static uint8_t *vis_recv_buff;
-static uint8_t send_buff[VISION_SEND_SIZE];
-//存储发个视觉的原始数据
-static uint8_t tmp_data[65] = {0};//59位数据，尾部两位checksum，一位帧头0xa5,一位帧头0x5a,两位数据总长度
-static uint8_t check_sum = 0;//crc校验
-static uint16_t rx_size; 
+
+static uint16_t rx_size;
+
 // 视觉回调函数
 static void DecodeVision(uint16_t recv_len)
 {
-    // TODO: code to resolve flag_register;
     rx_size = recv_len;
+    if (rx_size != VISION_RECV_SIZE)
+    {
+        return;
+    }
     VisionRecive(vis_recv_buff);
 }
+
+static void VisionCopyFloatToBuf(uint8_t *buf, uint16_t offset, float value)
+{
+    memcpy(&buf[offset], &value, sizeof(value));
+}
+
+static void VisionCopyU32ToBuf(uint8_t *buf, uint16_t offset, uint32_t value)
+{
+    memcpy(&buf[offset], &value, sizeof(value));
+}
+
+static float VisionReadFloatFromBuf(const uint8_t *buf, uint16_t offset)
+{
+    float value;
+    memcpy(&value, &buf[offset], sizeof(value));
+    return value;
+}
+
+static uint32_t VisionReadU32FromBuf(const uint8_t *buf, uint16_t offset)
+{
+    uint32_t value;
+    memcpy(&value, &buf[offset], sizeof(value));
+    return value;
+}
+
+static void VisionLoadRecvData(const uint8_t *rx_buf)
+{
+    recv_data.cmd_ID = rx_buf[0];
+    recv_data.time_stamp = VisionReadU32FromBuf(rx_buf, 1);
+    recv_data.appear = rx_buf[5];
+    recv_data.shoot_rate = rx_buf[6];
+    recv_data.yaw = VisionReadFloatFromBuf(rx_buf, 7);
+    recv_data.pitch = VisionReadFloatFromBuf(rx_buf, 11);
+    recv_data.target_yaw = VisionReadFloatFromBuf(rx_buf, 15);
+    recv_data.target_pitch = VisionReadFloatFromBuf(rx_buf, 19);
+    recv_data.enable_yaw_diff = VisionReadFloatFromBuf(rx_buf, 23);
+    recv_data.enable_pitch_diff = VisionReadFloatFromBuf(rx_buf, 27);
+    recv_data.v_yaw = VisionReadFloatFromBuf(rx_buf, 31);
+    recv_data.v_pitch = VisionReadFloatFromBuf(rx_buf, 35);
+    recv_data.a_yaw = VisionReadFloatFromBuf(rx_buf, 39);
+    recv_data.a_pitch = VisionReadFloatFromBuf(rx_buf, 43);
+    recv_data.detect_color = rx_buf[47];
+}
+
+static void VisionPackSendData(uint8_t *tx_buf)
+{
+    memset(tx_buf, 0, VISION_SEND_SIZE);
+    send_data.cmd_ID = VISION_SEND_CMD_ID;
+    send_data.time_stamp = (uint32_t)DWT_GetTimeline_ms();
+
+    tx_buf[0] = send_data.cmd_ID;
+    VisionCopyU32ToBuf(tx_buf, 1, send_data.time_stamp);
+    tx_buf[5] = send_data.mode;
+    VisionCopyFloatToBuf(tx_buf, 6, send_data.yaw);
+    VisionCopyFloatToBuf(tx_buf, 10, send_data.pitch);
+    VisionCopyFloatToBuf(tx_buf, 14, send_data.pitch_down);
+    VisionCopyFloatToBuf(tx_buf, 18, send_data.roll);
+    VisionCopyFloatToBuf(tx_buf, 22, send_data.yaw_vel);
+    VisionCopyFloatToBuf(tx_buf, 26, send_data.pitch_vel);
+    VisionCopyFloatToBuf(tx_buf, 30, send_data.roll_vel);
+    VisionCopyFloatToBuf(tx_buf, 34, send_data.v_x);
+    VisionCopyFloatToBuf(tx_buf, 38, send_data.v_y);
+    VisionCopyFloatToBuf(tx_buf, 42, send_data.v_z);
+    VisionCopyFloatToBuf(tx_buf, 46, send_data.bullet_speed);
+    VisionCopyU32ToBuf(tx_buf, 50, send_data.bullet_count);
+    Append_CRC16_Check_Sum(tx_buf, VISION_SEND_SIZE);
+}
+
+static uint8_t VisionRecvPacketValid(const uint8_t *rx_buf)
+{
+    if (rx_size != VISION_RECV_SIZE)
+    {
+        return 0;
+    }
+    if (rx_buf[0] != VISION_RECV_CMD_ID)
+    {
+        return 0;
+    }
+    if (!Verify_CRC16_Check_Sum((uint8_t *)rx_buf, VISION_RECV_SIZE))
+    {
+        return 0;
+    }
+    return 1;
+}
+
+static uint8_t send_buff[VISION_SEND_SIZE];
 
 /* 视觉通信初始化 */
 Vision_Recv_s *VisionInit(UART_HandleTypeDef *_handle)
@@ -149,6 +254,7 @@ Vision_Recv_s *VisionInit(UART_HandleTypeDef *_handle)
     UNUSED(_handle); // 仅为了消除警告
     USB_Init_Config_s conf = {.rx_cbk = DecodeVision};
     vis_recv_buff = USBInit(conf);
+    send_data.mode = VISION_MODE_IDLE;
 
     // 为master process注册daemon,用于判断视觉通信是否离线
     Daemon_Init_Config_s daemon_conf = {
@@ -163,79 +269,19 @@ Vision_Recv_s *VisionInit(UART_HandleTypeDef *_handle)
 
 void VisionSend()
 {
-    send_data.cmd_ID = 0x02;
-    // 单字节字段直接赋值
-    tmp_data[0]=0xa5;
-    tmp_data[1]=0x5a;
-    uint16_t p_length = sizeof(send_data);
-    memcpy(&tmp_data[2],&p_length,2);
-    tmp_data[4] = send_data.cmd_ID;
-    tmp_data[61] = send_data.manual_reset_count;
-    tmp_data[62] = send_data.detect_color;
-
-    memcpy(&tmp_data[5], &send_data.time_stamp, sizeof(send_data.time_stamp));
-    memcpy(&tmp_data[9], &send_data.yaw, sizeof(send_data.yaw));
-    memcpy(&tmp_data[13], &send_data.pitch, sizeof(send_data.pitch));
-    memcpy(&tmp_data[17], &send_data.roll, sizeof(send_data.roll));
-    memcpy(&tmp_data[21], &send_data.pitch_down, sizeof(send_data.pitch_down));
-    memcpy(&tmp_data[25], &send_data.ins_sum, sizeof(send_data.ins_sum));
-    memcpy(&tmp_data[29], &send_data.yaw_vel, sizeof(send_data.yaw_vel));
-    memcpy(&tmp_data[33], &send_data.pitch_vel, sizeof(send_data.pitch_vel));
-    memcpy(&tmp_data[37], &send_data.roll_vel, sizeof(send_data.roll_vel));
-    memcpy(&tmp_data[41], &send_data.v_x, sizeof(send_data.v_x));
-    memcpy(&tmp_data[45], &send_data.v_y, sizeof(send_data.v_y));
-    memcpy(&tmp_data[49], &send_data.v_z, sizeof(send_data.v_z));
-    memcpy(&tmp_data[53], &send_data.bullet_speed, sizeof(send_data.bullet_speed));
-    memcpy(&tmp_data[57], &send_data.controller_delay, sizeof(send_data.controller_delay));
-    Append_CRC16_Check_Sum(tmp_data,sizeof(tmp_data));
-    USBTransmit(tmp_data, sizeof(tmp_data));
+    VisionPackSendData(send_buff);
+    USBTransmit(send_buff, VISION_SEND_SIZE);
 }
-static float vision_yaw,last_vision_yaw,Vision_TotalYaw;
-static float vision_yaw_rouad;
-static float data_size;
+
 //对视觉发来的数据进行处理
 void VisionRecive(uint8_t * rx_buf)
 {
-        /*武科的电控接收协议*/
-    memcpy(recive_message,rx_buf,54);
-    if(Verify_CRC16_Check_Sum(rx_buf,54))
+    if (!VisionRecvPacketValid(rx_buf))
     {
-        if(rx_buf[0] == 0xA5 && rx_buf[1]== 0x5A)
-        {
-            // 基础字段（1字节）
-            rx_packet.cmd_ID = rx_buf[4];
-            rx_packet.appear = rx_buf[9];
-            rx_packet.shoot_rate = rx_buf[10];
-            rx_packet.detect_color = rx_buf[51];  // 确认缓冲区大小是否足够
-
-            memcpy(&rx_packet.time_stamp, &rx_buf[5], sizeof(rx_packet.time_stamp));
-            memcpy(&rx_packet.pitch, &rx_buf[11], sizeof(rx_packet.pitch));
-            memcpy(&rx_packet.yaw, &rx_buf[15], sizeof(rx_packet.yaw));
-            memcpy(&rx_packet.target_yaw, &rx_buf[19], sizeof(rx_packet.target_yaw));
-            memcpy(&rx_packet.target_pitch, &rx_buf[23], sizeof(rx_packet.target_pitch));
-            memcpy(&rx_packet.enable_yaw_diff, &rx_buf[27], sizeof(rx_packet.enable_yaw_diff));
-            memcpy(&rx_packet.enable_pitch_diff, &rx_buf[31], sizeof(rx_packet.enable_pitch_diff));
-            memcpy(&rx_packet.v_yaw, &rx_buf[35], sizeof(rx_packet.v_yaw));
-            memcpy(&rx_packet.v_pitch, &rx_buf[39], sizeof(rx_packet.v_pitch));
-            memcpy(&rx_packet.a_yaw, &rx_buf[43], sizeof(rx_packet.a_yaw));
-            memcpy(&rx_packet.a_pitch, &rx_buf[47], sizeof(rx_packet.a_pitch));
-            /*喂狗*/
-            DaemonReload(vision_daemon_instance);
-
-            recv_data.enable_pitch_diff = rx_packet.enable_pitch_diff;
-            recv_data.enable_yaw_diff = rx_packet.enable_yaw_diff;
-            recv_data.pitch = rx_packet.pitch;
-            recv_data.target_pitch = rx_packet.target_pitch;
-            recv_data.target_yaw = rx_packet.target_yaw;
-            recv_data.v_pitch = rx_packet.v_pitch;
-            recv_data.v_yaw = rx_packet.v_yaw;
-            recv_data.a_yaw = rx_packet.a_yaw;
-            recv_data.a_pitch = rx_packet.a_pitch;
-            recv_data.yaw = rx_packet.yaw;
-            recv_data.appear = rx_packet.appear;
-            recv_data.shoot_rate = rx_packet.shoot_rate;
-            recv_data.detect_color = rx_packet.detect_color;
-        }
+        return;
     }
+
+    VisionLoadRecvData(rx_buf);
+    DaemonReload(vision_daemon_instance);
 }
 #endif // VISION_USE_VCP
