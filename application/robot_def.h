@@ -48,10 +48,10 @@
 #define GYRO2GIMBAL_DIR_PITCH -1 // 陀螺仪数据相较于云台的pitch的方向,1为相同,-1为相反
 #define GYRO2GIMBAL_DIR_ROLL 1  // 陀螺仪数据相较于云台的roll的方向,1为相同,-1为相反
 
-#define PITCH_INERTIA  0.0259 //pitch转动惯量，kg/m2
-#define YAW_INERTIA 0.0164    //yaw转动惯量，kg/m2
+// #define PITCH_INERTIA  0.0259 //pitch转动惯量，kg/m2
+#define YAW_INERTIA 0.0264    //yaw转动惯量，kg/m2
 
-// #define PITCH_INERTIA  0 //pitch转动惯量，kg/m2
+#define PITCH_INERTIA  0 //pitch转动惯量，kg/m2
 // #define YAW_INERTIA 0    //yaw转动惯量，kg/m2
 
 // 检查是否出现主控板定义冲突,只允许一个开发板定义存在,否则编译会自动报错

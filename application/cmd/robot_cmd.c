@@ -231,6 +231,14 @@ static void VisionControl()
         }
 }
 
+static void VisionControl_Exit()
+{
+    gimbal_cmd_send.pitch_omega_forwardvalue = 0;
+    gimbal_cmd_send.pitch_accel_forwardvalue = 0;
+    gimbal_cmd_send.yaw_omega_forwardvalue = 0;
+    gimbal_cmd_send.yaw_accel_forwardvalue = 0;
+}
+
 /**
  * @brief 控制输入为遥控器(调试时)的模式和控制量设置
  *
@@ -392,6 +400,7 @@ static void Imageroadcontrol()
             }
             else  // 关闭过洞模式,并且重置yaw为当前角度
             {
+                VisionControl_Exit();
                 gimbal_cmd_send.yaw -= 0.0006f * (float)imageRoad_rc[TEMP].rc.rocker_l_;
                 gimbal_cmd_send.pitch_up += 0.0004f * (float)imageRoad_rc[TEMP].rc.rocker_l1;
 

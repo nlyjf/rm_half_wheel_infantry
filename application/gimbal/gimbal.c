@@ -68,7 +68,7 @@ void GimbalInit()
                 .Kp = 15,  //15
                 .Ki = 50,   //0
                 .Kd = 0.01,  //0.01
-                .DeadBand = 0.01,
+                .DeadBand = 0.1,
                 .CoefA = 10,
                 .CoefB = 1,
                 // .Output_LPF_RC = 1/1000.0f/(2*3.1416f), // 一阶低通滤波，截止频率1000Hz
@@ -82,7 +82,7 @@ void GimbalInit()
                 .Kd = 0, //0.00001
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 5.5,
-                .MaxOut = 2,//5.5 3 降低yaw速度环输出上限,为了防止yaw老是堵转过流
+                .MaxOut = 4,//5.5 3 降低yaw速度环输出上限,为了防止yaw老是堵转过流
             },
             .other_angle_feedback_ptr = &gimba_IMU_data->YawTotalAngle,//c板yaw逆时针为正//&gimbal_cmd_recv.yaw_total_angle
             // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
@@ -114,6 +114,7 @@ void GimbalInit()
                 .Kp = 25,   //16      50
                 .Ki = 0,    //0       0
                 .Kd = 0.05,  //0.05   0.05
+                .DeadBand = 0.1,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 100,
                 .MaxOut = 300,
@@ -155,8 +156,8 @@ void GimbalInit()
             .angle_PID = {
                 .Kp = 40,    //5          50   20
                 .Ki = 10,     //10          0
-                .Kd = 0.05, //0.15 0.01   0.05
-                .DeadBand = 0.01,
+                .Kd = 0.0, //0.15 0.01   0.05
+                .DeadBand = 0.1,
                 .CoefA = 10.0f,
                 .CoefB = 1.0f,
                 .Improve = PID_ChangingIntegrationRate | PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
@@ -192,7 +193,7 @@ void GimbalInit()
     yaw_motor = RSMotorInit(&yaw_config);
     pitch_down_motor = DMMotorInit(&pitch_down_config);
     pitch_up_motor = DMMotorInit(&pitch_up_config);
-
+    RSMotorCaliEncoder(yaw_motor);
     // pitch_down_motor->pos_limit_enable = 1;
     pitch_down_motor->pos_limit_min = 10.0f; // 下限,单位度    机械限位0度
     pitch_down_motor->pos_limit_max = 75.0f;  // 上限,单位度   机械限位80度 
@@ -381,9 +382,10 @@ void GimbalTask()
     pitch_gy = -(dm_imu->IMU_Driver_Data.gyro[1])*RAD_2_DEGREE;
 
     pitch_gy_feedforward = -gimba_IMU_data->Gyro[1]*RAD_2_DEGREE;
-    yaw_gy_feedforward = -gimba_IMU_data->Gyro[2]*RAD_2_DEGREE 
-                         + gimbal_cmd_recv.yaw_omega_forwardvalue * RAD_2_DEGREE;
-    yaw_torque_feedforward = -gimbal_cmd_recv.yaw_accel_forwardvalue * YAW_INERTIA;
+    // yaw_gy_feedforward = -gimba_IMU_data->Gyro[2]*RAD_2_DEGREE 
+    //                      + gimbal_cmd_recv.yaw_omega_forwardvalue * RAD_2_DEGREE;
+    yaw_gy_feedforward = gimbal_cmd_recv.yaw_omega_forwardvalue * RAD_2_DEGREE;
+    yaw_torque_feedforward = gimbal_cmd_recv.yaw_accel_forwardvalue * YAW_INERTIA;
     pitch_up_feedforward = gimbal_cmd_recv.pitch_omega_forwardvalue * RAD_2_DEGREE;
     pitch_up_total_feedforward = pitch_up_gravity_feedforward + gimbal_cmd_recv.pitch_accel_forwardvalue * PITCH_INERTIA;
 

@@ -23,8 +23,8 @@
 #define RS_P_MAX  12.57f
 #define RS_V_MIN  (-50.0f)  //  rad/s
 #define RS_V_MAX  50.0f
-#define RS_T_MIN  (-5.5f)   //  N·m
-#define RS_T_MAX  5.5f
+#define RS_T_MIN  (-14.0f)   //  N·m
+#define RS_T_MAX  14.0f
 
 #define RS_KP_MAX 100.0f
 #define RS_KD_MAX 5.0f
