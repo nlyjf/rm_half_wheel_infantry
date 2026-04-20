@@ -25,13 +25,21 @@
 #define PTICH_HORIZON_ANGLE (PITCH_HORIZON_ECD * ECD_ANGLE_COEF_DJI) // pitch水平时电机的角度,0-360
 
 // pitch_ref 命令限位（单位度，相对云台基座）
-// #define PITCH_REF_CMD_MIN -18.0f      // 退出过洞后pitch_ref最小命令角
-// #define PITCH_REF_CMD_MAX 50.0f       // 退出过洞后pitch_ref最大命令角
-#define PITCH_REF_CMD_MIN -15.0f       // pitch_ref最小命令角
-#define PITCH_REF_CMD_MAX 29.0f        // pitch_ref最大命令角
+// 约定：展开状态下上 pitch 水平时：
+//   - 下关节（pitch_down）= 57.0°
+//   - 上关节（pitch_up）  = 68.96°
+// 且“上关节绝对角”可用行程约 ±45°（可调）。
+// 因为用户确认限幅对象为“上关节绝对角”，因此 pitch_ref 的上下限需按 IK 映射换算得到。
+#define PITCH_DOWN_DEPLOY_REF_CMD 57.0f
+#define PITCH_UP_HORIZONTAL_JOINT_CMD_DEG 68.96f
+#define PITCH_UP_JOINT_RANGE_DEG 20.0f
+#define PITCH_UP_JOINT_LIMIT_MIN (PITCH_UP_HORIZONTAL_JOINT_CMD_DEG - PITCH_UP_JOINT_RANGE_DEG)
+#define PITCH_UP_JOINT_LIMIT_MAX (PITCH_UP_HORIZONTAL_JOINT_CMD_DEG + PITCH_UP_JOINT_RANGE_DEG)
+
 #define PITCH_PRESET_REF_CMD 0.0f      // 退出过洞时的pitch_ref预置角
-#define PITCH_PRESET_DOWN_CMD 63.0f    // 退出过洞时的pitch_down_ref预置角
-// 视觉模式下pitch命令的限幅（单位度）
+#define PITCH_PRESET_DOWN_CMD 57.0f    // 退出过洞时的pitch_down_ref预置角
+#define PITCH_UP_IK_OFFSET_CMD (PITCH_UP_HORIZONTAL_JOINT_CMD_DEG - PITCH_DOWN_DEPLOY_REF_CMD)
+
 #define VISION_PITCH_CMD_MIN 42.0f //-18
 #define VISION_PITCH_CMD_MAX 90.0f // 50
 // 视觉触发后发射保持时长（RobotCMDTask约500Hz，50tick约100ms）
@@ -81,6 +89,8 @@ static RefShapeState_s pitch_ref_shape_state;
 static uint8_t gimbal_ref_seeded;
 
 static float clamp(float value, float min, float max);
+static float GetPitchRefCmdMin(void);
+static float GetPitchRefCmdMax(void);
 static float EstimatePitchRefFromFeedback(void);
 static void ZeroGimbalReferenceDerivatives(void);
 static void ZeroPitchReferenceDerivatives(void);
@@ -168,12 +178,25 @@ static void SetConservativeManualDerivativeMode(void)
     gimbal_cmd_send.manual_direct_ref_derivatives = 0;
 }
 
+static float GetPitchRefCmdMin(void)
+{
+    // 用户确认：限幅对象为“上pitch关节绝对角”。
+    // gimbal 侧 IK: pitch_up_joint = pitch_ref + pitch_down_joint + PITCH_UP_IK_OFFSET_DEG
+    // 因此 pitch_ref 的可用范围应由上关节绝对上下限反推得到。
+    // 非过洞/展开附近：下关节主要保持展开角（固定值），减少下pitch参与瞄准链。
+    return PITCH_UP_JOINT_LIMIT_MIN - PITCH_DOWN_DEPLOY_REF_CMD - PITCH_UP_IK_OFFSET_CMD;
+}
+
+static float GetPitchRefCmdMax(void)
+{
+    return PITCH_UP_JOINT_LIMIT_MAX - PITCH_DOWN_DEPLOY_REF_CMD - PITCH_UP_IK_OFFSET_CMD;
+}
+
 static float EstimatePitchRefFromFeedback(void)
 {
     return clamp(gimbal_fetch_data.pitch_base_relative_angle,
-                 PITCH_REF_CMD_MIN, PITCH_REF_CMD_MAX);
+                 GetPitchRefCmdMin(), GetPitchRefCmdMax());
 }
-
 static void ZeroGimbalReferenceDerivatives(void)
 {
     gimbal_cmd_send.yaw_ref_dot = 0.0f;
@@ -490,7 +513,7 @@ static void ApplyGimbalReferenceShaping(void)
             yaw_ref_shape_state.initialized ? yaw_ref_shape_state.pos_deg : gimbal_fetch_data.gimbal_imu_data.YawTotalAngle);
     }
 
-    gimbal_cmd_send.pitch_ref = clamp(gimbal_cmd_send.pitch_ref, PITCH_REF_CMD_MIN, PITCH_REF_CMD_MAX);
+    gimbal_cmd_send.pitch_ref = clamp(gimbal_cmd_send.pitch_ref, GetPitchRefCmdMin(), GetPitchRefCmdMax());
 
     gimbal_cmd_send.pitch_down_ref = clamp(gimbal_cmd_send.pitch_down_ref, 0.0f, PITCH_PRESET_DOWN_CMD);
 
@@ -518,7 +541,7 @@ static void ApplyGimbalReferenceShaping(void)
     gimbal_cmd_send.yaw_ref_dot = yaw_ref_shape_state.vel_deg_s * DEGREE_2_RAD;
     gimbal_cmd_send.yaw_ref_ddot = yaw_ref_shape_state.acc_deg_s2 * DEGREE_2_RAD;
 
-    gimbal_cmd_send.pitch_ref = clamp(pitch_ref_shape_state.pos_deg, PITCH_REF_CMD_MIN, PITCH_REF_CMD_MAX);
+    gimbal_cmd_send.pitch_ref = clamp(pitch_ref_shape_state.pos_deg, GetPitchRefCmdMin(), GetPitchRefCmdMax());
     gimbal_cmd_send.pitch_ref_dot = pitch_ref_shape_state.vel_deg_s * DEGREE_2_RAD;
     gimbal_cmd_send.pitch_ref_ddot = pitch_ref_shape_state.acc_deg_s2 * DEGREE_2_RAD;
 }
@@ -1409,13 +1432,13 @@ void RobotCMDTask()
     VisionSet_Speed_Colour(vision_bullet_speed, chassis_fetch_data.robot_color);
     VisionSetBodySpeed(chassis_fetch_data.real_vx / 10.0f, chassis_fetch_data.real_vy / 10.0f, 0.0f);
     VisionSetBulletCount(shoot_fetch_data.bullet_count);
-    if (gimbal_cmd_send.pitch_ref > PITCH_REF_CMD_MAX)
+    if (gimbal_cmd_send.pitch_ref > GetPitchRefCmdMax())
     {
-        gimbal_cmd_send.pitch_ref = PITCH_REF_CMD_MAX;
+        gimbal_cmd_send.pitch_ref = GetPitchRefCmdMax();
     }
-    else if (gimbal_cmd_send.pitch_ref < PITCH_REF_CMD_MIN)
+    else if (gimbal_cmd_send.pitch_ref < GetPitchRefCmdMin())
     {
-        gimbal_cmd_send.pitch_ref = PITCH_REF_CMD_MIN;
+        gimbal_cmd_send.pitch_ref = GetPitchRefCmdMin();
     }
 
     // 对 yaw_ref/pitch_ref 及其导数进行统一整形,让视觉/手动输入都先变成连续参考轨迹

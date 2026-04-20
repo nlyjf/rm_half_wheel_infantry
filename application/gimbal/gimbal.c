@@ -58,7 +58,10 @@ static float yaw_ref_dot_deg_s; // 两轴拆分判断，避免手动pitch震荡�
 #define PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF 6.0f
 #define PITCH_UP_GRAVITY_FF 0.525f
 #define PITCH_DOWN_DEPLOY_REF 57.0f
-#define PITCH_UP_IK_OFFSET_DEG -27.9f
+#define PITCH_UP_HORIZONTAL_JOINT_DEG 68.96f
+#define PITCH_UP_IK_OFFSET_DEG (PITCH_UP_HORIZONTAL_JOINT_DEG - PITCH_DOWN_DEPLOY_REF)
+#define PITCH_UP_DH_SLOPE 1.0f
+#define PITCH_UP_DH_OFFSET_DEG (PITCH_UP_IK_OFFSET_DEG - 180.0f)
 // ==========================================
 // DH运动学正解计算所需变量
 // ==========================================
@@ -103,12 +106,12 @@ static void calculate_forward_kinematics(float q1, float q2, float q3, float* x,
 // 辅助函数: 运动学逆解 (IK)
 static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_down_joint_deg)
 {
-    // 当前仍沿用原有几何标定关系:
-    // fk_pitch = (180 - pitch_down_joint) + (1.0 * pitch_up_joint - 182.4)
-    // => pitch_up_joint = pitch_ref + pitch_down_joint + 2.4
+    // 统一 FK/IK 标定关系：
+    // fk_pitch = (180 - pitch_down_joint) + (PITCH_UP_DH_SLOPE * pitch_up_joint + PITCH_UP_DH_OFFSET_DEG)
+    // 当前 slope 固定为 1.0，因此：
+    // pitch_up_joint = pitch_ref + pitch_down_joint + PITCH_UP_IK_OFFSET_DEG
     return pitch_ref_deg + pitch_down_joint_deg + PITCH_UP_IK_OFFSET_DEG;
 }
-
 static float map_pitch_ref_to_pitch_up_joint_deployed(float pitch_ref_deg)
 {
     // 用户已经确认：展开状态附近下pitch基本固定、上pitch可覆盖全部瞄准区间。
@@ -644,12 +647,8 @@ void GimbalTask()
     float q_dh2_deg = 180.0f - motor1_deg;
     dh_q2_rad = q_dh2_deg * DEGREE_2_RAD;
 
-    // 上Pitch: 两点法标定参数
-    // 修正: 经过实车极限位置数据拟合，斜率 k 实际上严格等于 1.0 (完美1:1传动)
-    // 截距 b 调整为 -182.4，使得展开和收纳姿态下均能贴合 IMU 真实读数
-    float k_m2 = 1.0f;
-    float b_m2 = -182.4f;
-    float q_dh3_deg = k_m2 * motor2_deg + b_m2;
+    // 上Pitch: 与 IK 共用同一套标定参数，避免只改一边导致 FK/IK 不一致
+    float q_dh3_deg = PITCH_UP_DH_SLOPE * motor2_deg + PITCH_UP_DH_OFFSET_DEG;
     dh_q3_rad = q_dh3_deg * DEGREE_2_RAD;
 
     // 3. 计算正解末端坐标和解析出来的末端Pitch
