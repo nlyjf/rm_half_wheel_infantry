@@ -457,6 +457,9 @@ void ShootTask()
 
     // 从cmd获取控制数据
     SubGetMessage(shoot_sub, &shoot_cmd_recv);
+    
+    // robot_level 在比赛中会变化,热量上限和冷却速率需在任务中实时刷新
+    _ShootHeatInitDefaultParams();
 
     now_ms = (uint32_t)DWT_GetTimeline_ms();
     heat_ctrl_enabled = (uint8_t)(SHOOT_HEAT_CTRL_ENABLE && (shoot_cmd_recv.game_status == 1U));
@@ -485,13 +488,11 @@ void ShootTask()
     {
         DJIMotorStop(friction);
         DJIMotorStop(loader);
-        ui_data.shoot_mode = SHOOT_OFF;
     }
     else // 恢复运行
     {
         DJIMotorEnable(friction);
         DJIMotorEnable(loader);
-        ui_data.shoot_mode = SHOOT_ON;
     }
 
     // 如果上一次触发单发或3发指令的时间加上不应期仍然大于当前时间(尚未休眠完毕),直接返回即可
