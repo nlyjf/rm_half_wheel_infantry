@@ -194,57 +194,49 @@ static void VisionControl()
     shoot_cmd_send.shoot_mode = SHOOT_ON;
     shoot_cmd_send.friction_mode = FRICTION_ON;
     shoot_cmd_send.bullet_speed = 30; // 实际多少暂未知
-    rxpack = Get_rxpack();
-    flag_vision_ = Get_flag();
-    if (flag_vision_ == 1)
-    {
-        GetVisionData(&Vision_angle);
-        if(Vision_angle.distance==-1)
-        {
-            shoot_cmd_send.load_mode = LOAD_STOP;
-            lost_time = 0;
-            return;
-        }
-        shoot_mode_vision = Vision_angle.shoot_mode_v;
-        gimbal_cmd_send.pitch_up = Vision_angle.pitch + gimbal_fetch_data.pitch_down_angle;
-        gimbal_cmd_send.yaw = align_yaw_to_same_turn(Vision_angle.yaw, gimbal_fetch_data.gimbal_imu_data.YawTotalAngle);
-        if (shoot_mode_vision == 1)
-        {
-            shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-            shoot_cmd_send.shoot_rate = (float)Vision_angle.shoot_rate;
-            // shoot_cmd_send.shoot_rate = 8;
-            lost_time = VISION_SHOOT_HOLD_TICKS;
-        }
-        else if (lost_time > 0)
-        {
-            shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-            lost_time--;
-        }
-        else
-        {
-            shoot_cmd_send.load_mode = LOAD_STOP;
-        }
-    }
-    else
-    {
-        if (lost_time > 0)
-        {
-            shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-            lost_time--;
-        }
-        else
-        {
+    gimbal_cmd_send.yaw_omega_forwardvalue = 0;
+    gimbal_cmd_send.pitch_omega_forwardvalue = 0;
+        /*如果识别到了目标*/
+        if(vision_recv_data->appear == 1){
+            /*这里进行视觉数据的相关处理，视觉发来的是单圈角度yaw，这里处理成完整角度*/
+            gimbal_cmd_send.pitch_up = vision_recv_data->pitch + gimbal_fetch_data.pitch_down_angle;
+            gimbal_cmd_send.yaw  = align_yaw_to_same_turn(vision_recv_data->yaw,gimbal_fetch_data.gimbal_imu_data.Yaw);
+            float target_yaw = align_yaw_to_same_turn(vision_recv_data->target_yaw,gimbal_fetch_data.gimbal_imu_data.Yaw);
+             /*处理前馈*/
+            gimbal_cmd_send.pitch_omega_forwardvalue = vision_recv_data->v_pitch;
+            gimbal_cmd_send.pitch_accel_forwardvalue = vision_recv_data->a_pitch;
+            gimbal_cmd_send.yaw_omega_forwardvalue = vision_recv_data->v_yaw;
+            gimbal_cmd_send.yaw_accel_forwardvalue = vision_recv_data->a_yaw;
+            float shoot_lost_time;
+
+                if(fabsf((gimbal_fetch_data.pitch_up_angle - gimbal_fetch_data.pitch_down_angle) - vision_recv_data->target_pitch) < vision_recv_data->enable_pitch_diff
+                  &&  fabsf(gimbal_fetch_data.gimbal_imu_data.YawTotalAngle - target_yaw) < vision_recv_data->enable_yaw_diff)
+                // if(vision_recv_data->detect_color == 1)
+                {
+                    shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+                    shoot_cmd_send.shoot_rate = vision_recv_data->shoot_rate;
+                    shoot_lost_time = 2;
+                    
+                }
+                if(shoot_lost_time > 0)
+                {
+                    shoot_lost_time--;
+                }
+                else{
+                    shoot_cmd_send.load_mode = LOAD_STOP;
+                }
+            }
+        else{
             shoot_cmd_send.load_mode = LOAD_STOP;
         }
-    }
-    if (gimbal_cmd_send.pitch_up > VISION_PITCH_CMD_MAX)
-    {
-        gimbal_cmd_send.pitch_up = VISION_PITCH_CMD_MAX;
-    }
-    else if (gimbal_cmd_send.pitch_up < VISION_PITCH_CMD_MIN)
-    {
-        gimbal_cmd_send.pitch_up = VISION_PITCH_CMD_MIN;
-    }
+}
+
+static void VisionControl_Exit()
+{
+    gimbal_cmd_send.pitch_omega_forwardvalue = 0;
+    gimbal_cmd_send.pitch_accel_forwardvalue = 0;
+    gimbal_cmd_send.yaw_omega_forwardvalue = 0;
+    gimbal_cmd_send.yaw_accel_forwardvalue = 0;
 }
 
 /**
@@ -408,6 +400,7 @@ static void Imageroadcontrol()
             }
             else  // 关闭过洞模式,并且重置yaw为当前角度
             {
+                VisionControl_Exit();
                 gimbal_cmd_send.yaw -= 0.0006f * (float)imageRoad_rc[TEMP].rc.rocker_l_;
                 gimbal_cmd_send.pitch_up += 0.0004f * (float)imageRoad_rc[TEMP].rc.rocker_l1;
 
@@ -1001,9 +994,16 @@ void RobotCMDTask()
     shoot_cmd_send.game_status = chassis_fetch_data.game_status;
     
     // 设置视觉发送数据
-    VisionSetFlag(chassis_fetch_data.robot_color, chassis_fetch_data.initial_speed,
-                  chassis_fetch_data.real_vx, chassis_fetch_data.real_vy);
-
+    VisionSet_Speed_Colour(24.5f,chassis_fetch_data.robot_color);
+    if (gimbal_cmd_send.pitch_up > PITCH_UP_CMD_MAX)
+    {
+        gimbal_cmd_send.pitch_up = PITCH_UP_CMD_MAX;
+    }
+    else if (gimbal_cmd_send.pitch_up < PITCH_UP_CMD_MIN)
+    {
+        gimbal_cmd_send.pitch_up = PITCH_UP_CMD_MIN;
+    }
+              
     // 复位触发：左上+右下组合键 或 Q键
     RebootComboHandler();
     //如果车身倾斜90度及以上，认为车翻了，急停
