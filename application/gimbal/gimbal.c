@@ -31,7 +31,7 @@ static Chassis_Upload_Data_s chassis_feedback_data;
 static BMI088Instance *bmi088; // 云台IMU
 static DM_IMU_Instance_s *dm_imu; // DM_IMU实例指针
 static float pitch_down_gravity_feedforward; // 用于存储下pitch重力补偿前馈值
-static float pitch_up_gravity_feedforward;;  // 用于存储上pitch重力补偿前馈值
+static float pitch_up_gravity_feedforward;  // 用于存储上pitch重力补偿前馈值
 static float vision_pitch_base_relative_deg;  // 当前发送给视觉的总体 pitch（上pitch相对云台基座）
 static float vision_roll;   // 当前发送给视觉的roll角度
 
@@ -65,10 +65,10 @@ static float pitch_base_relative_gyro_filtered_deg_s;
 #define PITCH_UP_GRAVITY_FF 0.525f
 #define PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG (gimbal_cmd_recv.pitch_base_relative_zero_offset_deg)
 #define PITCH_UP_DH_SLOPE 1.0f
-#define PITCH_UP_DH_OFFSET_DEG (PITCH_UP_IK_OFFSET_DEG - 180.0f)
+// DH 偏置继续使用机构几何常量；不要与 base-relative pitch 标定偏置混用。
+#define PITCH_UP_DH_OFFSET_DEG (PITCH_UP_GEOMETRY_OFFSET_DEG - 180.0f)
 
 static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_down_joint_deg);
-static float map_pitch_ref_to_pitch_up_joint_deployed(float pitch_ref_deg);
 
 
 // ==========================================
@@ -115,20 +115,12 @@ static void calculate_forward_kinematics(float q1, float q2, float q3, float* x,
 // 辅助函数: 运动学逆解 (IK)
 static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_down_joint_deg)
 {
-    // 统一 FK/IK 标定关系：
-    // fk_pitch = (180 - pitch_down_joint) + (PITCH_UP_DH_SLOPE * pitch_up_joint + PITCH_UP_DH_OFFSET_DEG)
-    // 当前 slope 固定为 1.0，因此：
-    // pitch_up_joint = pitch_ref + pitch_down_joint + PITCH_UP_IK_OFFSET_DEG
-    return pitch_ref_deg + pitch_down_joint_deg + PITCH_UP_IK_OFFSET_DEG;
+    // 这里使用的是 base-relative pitch 坐标定义，不是机构几何常量 PITCH_UP_GEOMETRY_OFFSET_DEG：
+    // gimbal_base_relative_pitch_meas = pitch_up_joint - pitch_down_joint - PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG - zero_offset
+    // 因此若希望 pitch_ref 与 gimbal_base_relative_pitch_meas 处于同一坐标系，则：
+    // pitch_up_joint_target = pitch_ref + pitch_down_joint + PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG + zero_offset
+    return pitch_ref_deg + pitch_down_joint_deg + PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG + PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
 }
-static float map_pitch_ref_to_pitch_up_joint_deployed(float pitch_ref_deg)
-{
-    // 用户已经确认：展开状态附近下pitch基本固定、上pitch可覆盖全部瞄准区间。
-    // 因此在非过洞/展开状态下，优先使用固定展开位姿 PITCH_DOWN_DEPLOY_REF 进行映射，
-    // 进一步削弱下pitch在主瞄准链中的参与。
-    return pitch_ref_deg + PITCH_DOWN_DEPLOY_REF + PITCH_UP_IK_OFFSET_DEG;
-}
-
 // 辅助函数: 手动 MIT 阻抗控制力矩计算
 static float calculate_mit_torque(float measure_pos, float target_pos, float measure_vel, float target_vel, float kp, float kd, float t_ff)
 {
@@ -408,11 +400,8 @@ void GimbalTask()
     uint8_t yaw_enable_mit = 0;
     uint8_t pitch_control_enabled = gimbal_cmd_recv.pitch_control_enabled;
 
-    // 根据控制模式进行参考切换和过渡:
-    // - yaw_ref / yaw_ref_dot / yaw_ref_ddot 对应世界系yaw参考轨迹
-    // - pitch_ref / pitch_ref_dot / pitch_ref_ddot 对应相对云台基座的pitch参考轨迹
-    // - pitch_down_ref 仅用于下pitch收纳/展开等机构位姿控制
-    // gimbal层只消费这些参考，不再区分其来源是视觉还是人工控制。
+    // 共享参考字段语义见 robot_def.h 中 Gimbal_Ctrl_Cmd_s 的接口说明。
+    // 这里根据模式消费这些参考并完成控制切换。
     switch (gimbal_cmd_recv.gimbal_mode)
     {
     // 停止
@@ -512,9 +501,9 @@ void GimbalTask()
         gimbal_feedback_data.gimbal_state = GIMBAL_ALIVE;
     }
     // 当前控制使用双pitch编码器反解得到的 base-relative pitch 角度（即上pitch相对云台基座），避免依赖 DM IMU 的 pitch 姿态。
-    // 其中独立零偏用于把“水平姿态”对齐到 0 度，不影响 IK 常量本身。
+    // 这里减去的是 base-relative 测量链的机械偏置与零偏；机构几何常量 PITCH_UP_GEOMETRY_OFFSET_DEG 不参与此测量定义。
     gimbal_base_relative_pitch_meas = pitch_up_motor->measure.position - pitch_down_motor->measure.position
-                                      - PITCH_UP_IK_OFFSET_DEG - PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
+                                      - PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG - PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
     pitch_base_relative_angle_deg = gimbal_base_relative_pitch_meas;
     pitch_base_relative_gyro_deg_s = -(dm_imu->IMU_Driver_Data.gyro[1]) * RAD_2_DEGREE; // 相对云台基座的pitch角速度当前仍使用DM IMU
     vision_pitch_base_relative_deg = gimbal_base_relative_pitch_meas;

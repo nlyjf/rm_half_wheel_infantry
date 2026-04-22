@@ -20,57 +20,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-// 私有宏,自动将编码器转换成角度值
-#define YAW_ALIGN_ANGLE (YAW_CHASSIS_ALIGN_ECD * ECD_ANGLE_COEF_DJI) // 对齐时的角度,0-360
-#define PTICH_HORIZON_ANGLE (PITCH_HORIZON_ECD * ECD_ANGLE_COEF_DJI) // pitch水平时电机的角度,0-360
-
-// 展开 + 上pitch水平 标定辅助
-//
-// 统一语义：
-// - pitch_ref 表示“相对云台底座”的目标 pitch。
-// - gimbal_base_relative_pitch_meas 表示“相对云台底座”的实际 pitch。
-// - 本段宏只用于标定这个实际 pitch 测量值的零偏。
-//
-// gimbal 侧测量公式：
-// gimbal_base_relative_pitch_meas = 上pitch反馈 - 下pitch反馈 - 机械偏置 - 零偏标定值
-//
-// 使用方法：
-// 1) 让云台处于“伸展 + 上pitch水平”姿态。
-// 2) 把该姿态下的下pitch电机反馈填到 PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG。
-// 3) 把该姿态下的上pitch电机反馈填到 PITCH_CALIB_DEPLOY_LEVEL_PITCH_UP_FEEDBACK_DEG。
-// 4) 把当前固定机械偏置填到 PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG。
-// 5) 把该姿态下希望最终得到的“相对云台底座 pitch 测量值”填到
-//    PITCH_BASE_RELATIVE_CALIB_TARGET_MEAS_DEG。
-//    - 若希望这个姿态标成 0°，这里填 0.0f。
-//    - 若希望这个姿态标成 3.5°，这里填 3.5f。
-// 6) PITCH_BASE_RELATIVE_ZERO_OFFSET_CALIB_RESULT_DEG 会自动给出零偏标定结果。
-//
-// 推导：
-// target_meas = 上pitch反馈 - 下pitch反馈 - 机械偏置 - 零偏标定值
-// => 零偏标定值 = 上pitch反馈 - 下pitch反馈 - 机械偏置 - target_meas
-//
-// 当前这组默认数据对应：77.14 - 63.74 - 0.0 - 3.5 = 9.90 deg
-// 后续你自己标定时，只需要改下面 4 个输入宏即可。
-#define PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG     63.74f // 伸展状态下下pitch电机实测反馈
-#define PITCH_CALIB_DEPLOY_LEVEL_PITCH_UP_FEEDBACK_DEG 77.14f // 伸展状态下上pitch水平时的上pitch电机实测反馈
-#define PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG      4.34f   // 当前使用的机械偏置（例如 gimbal 侧的 IK 偏置）
-#define PITCH_BASE_RELATIVE_CALIB_TARGET_MEAS_DEG      0.0f   // 该标定姿态下期望 gimbal_base_relative_pitch_meas
-#define PITCH_BASE_RELATIVE_MEAS_BIAS_DEG \
-    ((PITCH_CALIB_DEPLOY_LEVEL_PITCH_UP_FEEDBACK_DEG) - \
-     (PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG) - \
-     (PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG))
-#define PITCH_BASE_RELATIVE_ZERO_OFFSET_CALIB_RESULT_DEG \
-    ((PITCH_BASE_RELATIVE_MEAS_BIAS_DEG) - (PITCH_BASE_RELATIVE_CALIB_TARGET_MEAS_DEG))
-
-// pitch_ref 命令限位（单位度，相对云台基座）
-// 这些限位直接定义在 cmd 层的 pitch_ref 坐标下：
-//   - pitch_ref = 0 对应“展开且水平”姿态
-//   - 上下限独立配置，当前先使用等效的 +20° / -20°
-// 注意：gimbal 侧仍保留独立的 IK 映射与电机绝对角安全限位，
-// 这里仅定义“用户可下发的 pitch_ref 命令包络”。
-#define PITCH_REF_CMD_LIMIT_UPPER_DEG 30.0f
-#define PITCH_REF_CMD_LIMIT_LOWER_DEG -15.0f
-
 #define PITCH_PRESET_REF_CMD 0.0f      // 退出过洞时的pitch_ref预置角
 #define PITCH_PRESET_DOWN_CMD 59.012f   // 退出过洞时的pitch_down_ref预置角
 
@@ -702,27 +651,6 @@ void RobotCMDInit()
  *        单圈绝对角度的范围是0~360,说明文档中有图示
  *
  */
-// static void CalcOffsetAngle()
-// {
-//     // 别名angle提高可读性,不然太长了不好看,虽然基本不会动这个函数
-//     static float angle;
-//     angle = gimbal_fetch_data.yaw_motor_single_round_angle; // 从云台获取的当前yaw电机单圈角度
-// #if YAW_ECD_GREATER_THAN_4096                               // 如果大于180度
-//     if (angle > YAW_ALIGN_ANGLE && angle <= 180.0f + YAW_ALIGN_ANGLE)
-//         chassis_cmd_send.offset_angle = angle - YAW_ALIGN_ANGLE;
-//     else if (angle > 180.0f + YAW_ALIGN_ANGLE)
-//         chassis_cmd_send.offset_angle = angle - YAW_ALIGN_ANGLE - 360.0f;
-//     else
-//         chassis_cmd_send.offset_angle = angle - YAW_ALIGN_ANGLE;
-// #else // 小于180度
-//     if (angle > YAW_ALIGN_ANGLE)
-//         chassis_cmd_send.offset_angle = angle - YAW_ALIGN_ANGLE;
-//     else if (angle <= YAW_ALIGN_ANGLE && angle >= YAW_ALIGN_ANGLE - 180.0f)
-//         chassis_cmd_send.offset_angle = angle - YAW_ALIGN_ANGLE;
-//     else
-//         chassis_cmd_send.offset_angle = angle - YAW_ALIGN_ANGLE + 360.0f;
-// #endif
-// }
 /**
  * @brief 由视觉来控制云台，前提是保证键鼠以及遥控器不会影响云台数据
  *
@@ -1328,11 +1256,8 @@ void RobotCMDTask()
 
     // robot_state = ROBOT_READY;
     // chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
-    // 当前命令语义：
-    // - yaw_ref / yaw_ref_dot / yaw_ref_ddot 对应世界系yaw参考轨迹
-    // - pitch_ref / pitch_ref_dot / pitch_ref_ddot 对应相对云台基座的pitch参考轨迹
-    // - pitch_down_ref 仅用于下pitch收纳/展开等机构位姿控制
-    // 后续还需要把视觉/手动输入进一步整形成连续参考轨迹，但字段语义已固定为 ref/ref_dot/ref_ddot。
+    // 当前命令字段语义见 robot_def.h 中 Gimbal_Ctrl_Cmd_s 的共享接口说明。
+    // 这里仅负责根据输入来源生成并发布这些参考轨迹。
 
     // 左中 遥控器控制
     if (switch_is_mid(rc_data[TEMP].rc.switch_left))

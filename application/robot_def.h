@@ -33,8 +33,34 @@
 #define PITCH_MIN_ANGLE 0           // 云台竖直方向最小角度 (注意反馈如果是陀螺仪，则填写陀螺仪的角度)
 #define PITCH_DOWN_DEPLOY_REF 57.012f         // 展开状态下下pitch目标角
 #define PITCH_UP_HORIZONTAL_JOINT_DEG 62.2f   // 展开且上pitch水平时的上pitch关节角
-#define PITCH_UP_IK_OFFSET_DEG (PITCH_UP_HORIZONTAL_JOINT_DEG - PITCH_DOWN_DEPLOY_REF)
+// 机构几何常量：仅描述“展开位姿 + 上pitch水平”时上下pitch关节的几何差值，仅用于 DH/FK/IK 关系。
+// 不参与 base-relative pitch 测量零偏标定；base-relative 坐标定义使用下面的 PITCH_BASE_RELATIVE_* 宏。
+#define PITCH_UP_GEOMETRY_OFFSET_DEG (PITCH_UP_HORIZONTAL_JOINT_DEG - PITCH_DOWN_DEPLOY_REF)
 
+// base-relative pitch 标定输入/推导（控制链/测量链统一使用这一套宏）
+// 注意：这里的机械偏置服务于 base-relative pitch 测量/控制坐标定义，
+// 不等同于上面的机构几何差值 PITCH_UP_GEOMETRY_OFFSET_DEG。
+#define PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG     63.74f // 伸展状态下下pitch电机实测反馈
+#define PITCH_CALIB_DEPLOY_LEVEL_PITCH_UP_FEEDBACK_DEG 77.14f // 伸展状态下上pitch水平时的上pitch电机实测反馈
+#define PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG      4.34f  // base-relative pitch 测量/控制链使用的机械偏置
+#define PITCH_BASE_RELATIVE_CALIB_TARGET_MEAS_DEG      0.0f   // 该标定姿态下期望 gimbal_base_relative_pitch_meas
+
+// 推导：
+// target_meas = 上pitch反馈 - 下pitch反馈 - 机械偏置 - 零偏标定值
+// => 零偏标定值 = 上pitch反馈 - 下pitch反馈 - 机械偏置 - target_meas
+// 以当前默认输入宏为例：77.14 - 63.74 - 4.34 - 0.0 = 9.06 deg
+#define PITCH_BASE_RELATIVE_MEAS_BIAS_DEG \
+    ((PITCH_CALIB_DEPLOY_LEVEL_PITCH_UP_FEEDBACK_DEG) - \
+     (PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG) - \
+     (PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG))
+#define PITCH_BASE_RELATIVE_ZERO_OFFSET_CALIB_RESULT_DEG \
+    ((PITCH_BASE_RELATIVE_MEAS_BIAS_DEG) - (PITCH_BASE_RELATIVE_CALIB_TARGET_MEAS_DEG))
+
+// pitch_ref 命令包络（单位度，相对云台基座）
+// - pitch_ref = 0 对应“展开且水平”姿态
+// - 这里定义的是 app 层共享的 pitch_ref 输入包络；gimbal 侧仍保留独立的 IK 映射与电机绝对角安全限位
+#define PITCH_REF_CMD_LIMIT_UPPER_DEG 30.0f
+#define PITCH_REF_CMD_LIMIT_LOWER_DEG -15.0f
 
 // 发射参数
 #define ONE_BULLET_DELTA_ANGLE 30    // 发射一发弹丸拨盘转动的距离,由机械设计图纸给出
@@ -194,6 +220,13 @@ typedef struct
 } Chassis_Ctrl_Cmd_s;
 
 // cmd发布的云台控制数据,由gimbal订阅
+// 这是 cmd/gimbal 间关于参考轨迹语义的唯一共享接口：
+// - yaw_ref / yaw_ref_dot / yaw_ref_ddot 对应世界系 yaw 参考轨迹
+// - pitch_ref / pitch_ref_dot / pitch_ref_ddot 对应相对云台基座的 pitch 参考轨迹
+// - pitch_down_ref 仅用于下pitch收纳/展开等机构位姿控制，不承担总体瞄准 pitch 语义
+// - pitch_base_relative_zero_offset_deg 为 cmd 下发给 gimbal 的 base-relative pitch 测量零偏结果；
+//   与 PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG 一起定义测量/控制链坐标，不等同于机构几何常量 PITCH_UP_GEOMETRY_OFFSET_DEG
+// - gimbal 层只消费这些共享参考，不区分其来源是视觉还是人工控制
 typedef struct
 { // 云台角度控制参考
     float yaw_ref;        // 世界系目标yaw角度
