@@ -158,6 +158,8 @@ modules/can_comm/can_comm.c \
 modules/message_center/message_center.c \
 modules/daemon/daemon.c \
 modules/alarm/buzzer.c \
+modules/debug_uart6/debug_uart6.c \
+modules/sys_id/sys_id.c \
 application/gimbal/gimbal.c \
 application/chassis/chassis.c \
 application/shoot/shoot.c \
@@ -282,6 +284,8 @@ C_INCLUDES =  \
 -Imodules/message_center \
 -Imodules/daemon \
 -Imodules/alarm \
+-Imodules/debug_uart6 \
+-Imodules/sys_id \
 -Imodules/Math \
 -Imodules/light_gate \
 -Imodules 

@@ -13,6 +13,7 @@
 #include "master_process.h"
 #include "shoot.h"
 #include "daemon.h"
+#include "debug_uart6.h"
 #include "HT04.h"
 #include "rs_motor.h"
 #include "buzzer.h"
@@ -24,12 +25,14 @@ osThreadId robotTaskHandle;
 osThreadId motorTaskHandle;
 osThreadId daemonTaskHandle;
 osThreadId uiTaskHandle;
+osThreadId debugTaskHandle;
 
 void StartINSTASK(void const *argument);
 void StartMOTORTASK(void const *argument);
 void StartDAEMONTASK(void const *argument);
 void StartROBOTTASK(void const *argument);
 void StartUITASK(void const *argument);
+void StartDEBUGTASK(void const *argument);
 
 /**
  * @brief 初始化机器人任务,所有持续运行的任务都在这里初始化
@@ -52,6 +55,9 @@ void OSTaskInit()
 
     osThreadDef(uitask, StartUITASK, osPriorityNormal, 0, 512);
     uiTaskHandle = osThreadCreate(osThread(uitask), NULL);
+
+    osThreadDef(debugtask, StartDEBUGTASK, osPriorityNormal, 0, 256);
+    debugTaskHandle = osThreadCreate(osThread(debugtask), NULL);
 
     HTMotorControlInit(); // 没有注册HT电机则不会执行
 
@@ -138,7 +144,19 @@ __attribute__((noreturn)) void StartUITASK(void const *argument)
     {
         // 每给裁判系统发送一包数据会挂起一次,详见UITask函数的refereeSend()
         // UITask();
-        DebugToUart6(); // 串口发送调试数据
         osDelay(1); // 即使没有任何UI需要刷新,也挂起一次,防止卡在UITask中无法切换
+    }
+}
+
+__attribute__((noreturn)) void StartDEBUGTASK(void const *argument)
+{
+    (void)argument;
+
+    DebugUart6_Init(3, 1, 1);
+
+    for (;;)
+    {
+        DebugUart6_SendOnce();
+        osDelay((uint32_t)DebugUart6_GetPeriodMs());
     }
 }

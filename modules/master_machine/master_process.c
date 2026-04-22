@@ -28,16 +28,16 @@ static USARTInstance *vision_usart_instance;
 /*储存视觉发来的数据*/
 static uint8_t *vis_recv_buff;
 
-void VisionSetAltitude(float yaw, float pitch, float roll, float pitch_down)
+void VisionSetAltitude(float yaw, float pitch_base_relative, float roll, float pitch_down)
 {
     send_data.yaw = yaw;
-    send_data.pitch = pitch;
+    send_data.pitch_base_relative = pitch_base_relative;
     send_data.roll = roll;
     send_data.pitch_down = pitch_down;
 }
-void VisionSetGimbalSpeed(float v_pitch,float v_yaw,float v_roll)
+void VisionSetGimbalSpeed(float v_pitch_base_relative, float v_yaw, float v_roll)
 {
-    send_data.pitch_vel = v_pitch;
+    send_data.pitch_base_relative_vel = v_pitch_base_relative;
     send_data.yaw_vel = v_yaw;
     send_data.roll_vel = v_roll;
 }
@@ -93,9 +93,9 @@ static void DecodeVision()
 {
     uint16_t flag_register;
     DaemonReload(vision_daemon_instance); // 喂狗
-    get_protocol_info(vision_usart_instance->recv_buff, &flag_register, (uint8_t *)&recv_data.pitch);
+    get_protocol_info(vision_usart_instance->recv_buff, &flag_register, (uint8_t *)&recv_data.pitch_base_relative);
     // TODO: code to resolve flag_register;
-    get_recv_data(vis_recv_buff,(uint8_t *)&recv_data.pitch);
+    get_recv_data(vis_recv_buff, (uint8_t *)&recv_data.pitch_base_relative);
 }
 
 Vision_Recv_s *VisionInit(UART_HandleTypeDef *_handle)
@@ -193,17 +193,24 @@ static void VisionLoadRecvData(const uint8_t *rx_buf)
     recv_data.appear = rx_buf[5];
     recv_data.shoot_rate = rx_buf[6];
     recv_data.yaw = VisionReadFloatFromBuf(rx_buf, 7);
-    recv_data.pitch = VisionReadFloatFromBuf(rx_buf, 11);
+    recv_data.pitch_base_relative = VisionReadFloatFromBuf(rx_buf, 11);
     recv_data.target_yaw = VisionReadFloatFromBuf(rx_buf, 15);
-    recv_data.target_pitch = VisionReadFloatFromBuf(rx_buf, 19);
+    recv_data.target_pitch_base_relative = VisionReadFloatFromBuf(rx_buf, 19);
     recv_data.enable_yaw_diff = VisionReadFloatFromBuf(rx_buf, 23);
     recv_data.enable_pitch_diff = VisionReadFloatFromBuf(rx_buf, 27);
     recv_data.v_yaw = VisionReadFloatFromBuf(rx_buf, 31);
-    recv_data.v_pitch = VisionReadFloatFromBuf(rx_buf, 35);
+    recv_data.v_pitch_base_relative = VisionReadFloatFromBuf(rx_buf, 35);
     recv_data.a_yaw = VisionReadFloatFromBuf(rx_buf, 39);
-    recv_data.a_pitch = VisionReadFloatFromBuf(rx_buf, 43);
+    recv_data.a_pitch_base_relative = VisionReadFloatFromBuf(rx_buf, 43);
     recv_data.detect_color = rx_buf[47];
 }
+
+/*
+ * VCP 固定长度协议的线序保持不变：
+ * - 字节 11-14 仍承载视觉发来的“总体 pitch”
+ * - 字节 19-22 / 35-38 / 43-46 仍分别承载目标 pitch、速度前馈、加速度前馈
+ * 但这些量的语义统一为“上 pitch 相对云台基座”。
+ */
 
 static void VisionPackSendData(uint8_t *tx_buf)
 {
@@ -215,11 +222,11 @@ static void VisionPackSendData(uint8_t *tx_buf)
     VisionCopyU32ToBuf(tx_buf, 1, send_data.time_stamp);
     tx_buf[5] = send_data.mode;
     VisionCopyFloatToBuf(tx_buf, 6, send_data.yaw);
-    VisionCopyFloatToBuf(tx_buf, 10, send_data.pitch);
+    VisionCopyFloatToBuf(tx_buf, 10, send_data.pitch_base_relative);
     VisionCopyFloatToBuf(tx_buf, 14, send_data.pitch_down);
     VisionCopyFloatToBuf(tx_buf, 18, send_data.roll);
     VisionCopyFloatToBuf(tx_buf, 22, send_data.yaw_vel);
-    VisionCopyFloatToBuf(tx_buf, 26, send_data.pitch_vel);
+    VisionCopyFloatToBuf(tx_buf, 26, send_data.pitch_base_relative_vel);
     VisionCopyFloatToBuf(tx_buf, 30, send_data.roll_vel);
     VisionCopyFloatToBuf(tx_buf, 34, send_data.v_x);
     VisionCopyFloatToBuf(tx_buf, 38, send_data.v_y);
@@ -228,6 +235,18 @@ static void VisionPackSendData(uint8_t *tx_buf)
     VisionCopyU32ToBuf(tx_buf, 50, send_data.bullet_count);
     Append_CRC16_Check_Sum(tx_buf, VISION_SEND_SIZE);
 }
+
+/*
+ * 发给视觉的固定长度 VCP 包也保持原字节布局：
+ * - 字节 10-13 的裸 pitch 现在明确表示“上 pitch 相对云台基座”
+ * - 字节 26-29 的裸 pitch_vel 明确表示同一语义下的角速度
+ * - pitch_down 继续单独表示下关节机构位姿角
+ */
+
+/*
+ * 注意：这里的注释保留了线协议中的裸字段名，用来说明视觉端字节位定义；
+ * 机器人内部结构体/变量命名已经全部收敛到 pitch_base_relative*。
+ */
 
 static uint8_t VisionRecvPacketValid(const uint8_t *rx_buf)
 {

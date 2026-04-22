@@ -5,7 +5,12 @@
  * @version beta
  * @date 2024-10-21
  *
- *
+ * 说明：本模块里未显式带 fk_/pose_/end_effector_ 前缀的总体 pitch，统一表示“上 pitch 相对云台基座”。
+ */
+
+/*
+ * VisionAngle / GetVision* / GetMeasure 的 pitch_base_relative 参数
+ * 都采用“上 pitch 相对云台基座”的语义，而不是 FK 末端姿态 pitch。
  */
 
 #ifndef VISION_H
@@ -26,7 +31,7 @@
 // } vision_Controller_s;
 
 typedef struct {
-    float pitch;
+    float pitch_base_relative;
     float yaw;
 } VisionAngle;
 
@@ -36,9 +41,9 @@ typedef struct {
 } PIDRefs;
 
 extern uint8_t vision_fire_flag;
-void GetVision(float yaw, float pitch);
-void GetMeasure(float yaw, float pitch);
-void GetVision_data(float yaw, float pitch);
+void GetVision(float yaw, float pitch_base_relative);
+void GetMeasure(float yaw, float pitch_base_relative);
+void GetVision_data(float yaw, float pitch_base_relative);
 void vision_to_init();
 PIDRefs vision_to_control();
 

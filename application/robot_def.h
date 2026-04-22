@@ -31,6 +31,10 @@
 #define PITCH_HORIZON_ECD 3412      // 云台处于水平位置时编码器值,若对云台有机械改动需要修改
 #define PITCH_MAX_ANGLE 0           // 云台竖直方向最大角度 (注意反馈如果是陀螺仪，则填写陀螺仪的角度)
 #define PITCH_MIN_ANGLE 0           // 云台竖直方向最小角度 (注意反馈如果是陀螺仪，则填写陀螺仪的角度)
+#define PITCH_DOWN_DEPLOY_REF 57.012f         // 展开状态下下pitch目标角
+#define PITCH_UP_HORIZONTAL_JOINT_DEG 62.2f   // 展开且上pitch水平时的上pitch关节角
+#define PITCH_UP_IK_OFFSET_DEG (PITCH_UP_HORIZONTAL_JOINT_DEG - PITCH_DOWN_DEPLOY_REF)
+
 
 // 发射参数
 #define ONE_BULLET_DELTA_ANGLE 30    // 发射一发弹丸拨盘转动的距离,由机械设计图纸给出
@@ -88,6 +92,7 @@ typedef enum
     GIMBAL_ALIVE = 0,    // 云台正常
     GIMBAL_DEAD,         // 云台死亡
 } Gimbal_State_e;
+
 
 // 底盘模式设置
 /**
@@ -193,13 +198,14 @@ typedef struct
 { // 云台角度控制参考
     float yaw_ref;        // 世界系目标yaw角度
     float pitch_down_ref; // 下pitch目标角度,仅用于收纳/展开等机构位姿控制
-    float pitch_ref;      // 相对于云台基座的目标pitch角度
+    float pitch_ref;      // 相对云台基座的目标总体pitch角度（即上pitch相对云台基座）
+    float pitch_base_relative_zero_offset_deg; // 相对云台基座pitch测量零偏标定值
     float chassis_rotate_wz;
 
-    float pitch_ref_dot;  // pitch目标角速度
+    float pitch_ref_dot;  // 相对云台基座的总体pitch目标角速度
     float yaw_ref_dot;    // yaw目标角速度
 
-    float pitch_ref_ddot; // pitch目标角加速度
+    float pitch_ref_ddot; // 相对云台基座的总体pitch目标角加速度
     float yaw_ref_ddot;   // yaw目标角加速度
     uint8_t manual_direct_ref_derivatives; // 1:允许更直接使用ref导数/加速度前馈(视觉), 0:仍跟随整形ref_dot但对直接导数更保守
 

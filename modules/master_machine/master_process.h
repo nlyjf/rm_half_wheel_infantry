@@ -47,18 +47,26 @@ typedef struct
     uint32_t time_stamp;
     uint8_t appear;
     uint8_t shoot_rate;
-    float yaw;
-    float pitch;
-    float target_yaw;
-    float target_pitch;
+    float yaw;                         // 视觉给出的世界系 yaw
+    float pitch_base_relative;         // 视觉给出的总体 pitch：上 pitch 相对云台基座
+    float target_yaw;                  // 视觉预测的目标世界系 yaw
+    float target_pitch_base_relative;  // 视觉预测的目标总体 pitch：上 pitch 相对云台基座
     float enable_yaw_diff;
-    float enable_pitch_diff;
+    float enable_pitch_diff;           // 与 target_pitch_base_relative 配套的允许误差
     float v_yaw;
-    float v_pitch;
+    float v_pitch_base_relative;       // base-relative pitch 角速度前馈
     float a_yaw;
-    float a_pitch;
+    float a_pitch_base_relative;       // base-relative pitch 角加速度前馈
     uint8_t detect_color;
 } Vision_Recv_s;
+
+/*
+ * 说明：
+ * - 结构体字段名使用机器人内部统一语义；
+ * - 固定长度 VCP/UART 协议在线路上的裸字段名仍可能叫 pitch / target_pitch / v_pitch / a_pitch；
+ * - 它们在本工程中都解释为“上 pitch 相对云台基座”。
+ */
+
 
 
 typedef enum
@@ -91,12 +99,12 @@ typedef struct
     uint8_t cmd_ID;
     uint32_t time_stamp;
     uint8_t mode;
-    float yaw;
-    float pitch;
-    float pitch_down;
+    float yaw;                      // 发给视觉的世界系 yaw
+    float pitch_base_relative;      // 发给视觉的总体 pitch：上 pitch 相对云台基座
+    float pitch_down;               // 下 pitch 机构位姿角
     float roll;
     float yaw_vel;
-    float pitch_vel;
+    float pitch_base_relative_vel;  // 发给视觉的 base-relative pitch 角速度
     float roll_vel;
     float v_x;
     float v_y;
@@ -105,6 +113,12 @@ typedef struct
     uint32_t bullet_count;
     uint8_t aim_color:1;
 } Vision_Send_s;
+
+/*
+ * 固定长度视觉发送包的字节位不变；其中线协议里的裸 pitch / pitch_vel
+ * 现在统一映射为本结构体里的 pitch_base_relative / pitch_base_relative_vel。
+ */
+
 
 extern RX_PACKET rx_packet;
 
@@ -132,19 +146,20 @@ void VisionRecive(uint8_t * rx_buf);
 /**
  * @brief 设置发送数据的姿态部分
  *
- * @param yaw
- * @param pitch
- * @param roll
- * @param pitch_down
+ * @param yaw 世界系 yaw
+ * @param pitch_base_relative 上 pitch 相对云台基座的角度
+ * @param roll 车体/IMU roll
+ * @param pitch_down 下 pitch 机构位姿角
  */
-void VisionSetAltitude(float yaw, float pitch, float roll, float pitch_down);
+void VisionSetAltitude(float yaw, float pitch_base_relative, float roll, float pitch_down);
 /**
  * @brief 设置发送数据的云台速度
  *
- * @param v_pitch
- * @param v_yaw
+ * @param v_pitch_base_relative 上 pitch 相对云台基座的角速度
+ * @param v_yaw 世界系 yaw 角速度
+ * @param v_roll roll 角速度
  */
-void VisionSetGimbalSpeed(float v_pitch,float v_yaw,float v_roll);
+void VisionSetGimbalSpeed(float v_pitch_base_relative,float v_yaw,float v_roll);
 /**
  * @brief 设置发送数据的速度和检测颜色部分
  *

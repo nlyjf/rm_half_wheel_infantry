@@ -53,20 +53,20 @@ void update_referee_data()
     // }
 }
 
-void GetMeasure(float yaw, float pitch)
+void GetMeasure(float yaw, float pitch_base_relative)
 {
-    // vision_angle.pitch = pitch;
+    // vision_angle.pitch_base_relative = pitch_base_relative;
     // vision_angle.yaw = yaw;
 }
-void GetVision(float yaw, float pitch){
+void GetVision(float yaw, float pitch_base_relative){
 //     refs.pid_ref_y = yaw;
-//     refs.pid_ref_p = pitch;
+//     refs.pid_ref_p = pitch_base_relative;
 }
 
 // 初始化视觉模块和裁判系统
 void vision_to_init()
 {   
-//     vision_angle.pitch = 0;
+//     vision_angle.pitch_base_relative = 0;
 //     vision_angle.yaw = 0;
 //     refs.pid_ref_p = 0;
 //     refs.pid_ref_y = 0;
@@ -101,7 +101,7 @@ PIDRefs vision_to_control()
     // if(rxpack->tracking && flag_vision_ ==1){
     //     GetVisionData(&Vision_angle);
     //     refs.pid_ref_y = PIDCalculate(&vision_PID, Vision_angle.yaw, 0);
-    //     refs.pid_ref_p = PIDCalculate(&vision_PID, Vision_angle.pitch, 0);
+    //     refs.pid_ref_p = PIDCalculate(&vision_PID, Vision_angle.pitch_base_relative, 0);
     //     rxpack->tracking = 0;
     // }
         // // 更新裁判系统数据
