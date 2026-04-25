@@ -163,3 +163,8 @@ void Get_Imageroadcontrol(ImageRoad_RC_t* RC_ctrl)
 {
     memcpy(RC_ctrl,imageRoad_rc,2*sizeof(ImageRoad_RC_t));
 }
+
+uint8_t ImageRoadIsOnline(void)
+{
+    return DaemonIsOnline(imageRoad_daemon);
+}

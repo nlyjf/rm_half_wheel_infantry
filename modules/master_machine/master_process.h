@@ -5,9 +5,9 @@
 #include "seasky_protocol.h"
 
 #define VISION_RECV_SIZE 50u
-#define VISION_SEND_SIZE 56u
+#define VISION_SEND_SIZE 57u
 #define VISION_RECV_CRC_DATA_LEN 48u
-#define VISION_SEND_CRC_DATA_LEN 54u
+#define VISION_SEND_CRC_DATA_LEN 55u
 #define VISION_RECV_CRC_OFFSET VISION_RECV_CRC_DATA_LEN
 #define VISION_SEND_CRC_OFFSET VISION_SEND_CRC_DATA_LEN
 #define VISION_RECV_CMD_ID 0x01u
@@ -47,6 +47,10 @@ typedef struct
     uint32_t time_stamp;
     uint8_t appear;
     uint8_t shoot_rate;
+    // Unit contract for vision RX:
+    // yaw / pitch_base_relative / target_yaw / target_pitch_base_relative: deg.
+    // v_yaw / v_pitch_base_relative: rad/s.
+    // a_yaw / a_pitch_base_relative: rad/s^2.
     float yaw;                         // 视觉给出的世界系 yaw
     float pitch_base_relative;         // 视觉给出的总体 pitch：上 pitch 相对云台基座
     float target_yaw;                  // 视觉预测的目标世界系 yaw
@@ -99,6 +103,11 @@ typedef struct
     uint8_t cmd_ID;
     uint32_t time_stamp;
     uint8_t mode;
+    // Unit contract for vision TX:
+    // yaw / pitch_base_relative / pitch_down / roll: deg.
+    // yaw_vel / pitch_base_relative_vel / roll_vel: rad/s.
+    // v_x / v_y / v_z: m/s.
+    // bullet_speed: m/s.
     float yaw;                      // 发给视觉的世界系 yaw
     float pitch_base_relative;      // 发给视觉的总体 pitch：上 pitch 相对云台基座
     float pitch_down;               // 下 pitch 机构位姿角
@@ -111,7 +120,7 @@ typedef struct
     float v_z;
     float bullet_speed;
     uint32_t bullet_count;
-    uint8_t aim_color:1;
+    uint8_t aim_color;
 } Vision_Send_s;
 
 /*
@@ -122,6 +131,7 @@ typedef struct
 
 extern RX_PACKET rx_packet;
 
+// v_x / v_y / v_z are chassis/body linear velocities in m/s.
 void VisionSetBodySpeed(float v_x, float v_y, float v_z);
 void VisionSetBulletCount(uint32_t bullet_count);
 void VisionSetMode(Work_Mode_e mode);
@@ -159,6 +169,7 @@ void VisionSetAltitude(float yaw, float pitch_base_relative, float roll, float p
  * @param v_yaw 世界系 yaw 角速度
  * @param v_roll roll 角速度
  */
+// v_pitch_base_relative / v_yaw / v_roll are angular rates in rad/s.
 void VisionSetGimbalSpeed(float v_pitch_base_relative,float v_yaw,float v_roll);
 /**
  * @brief 设置发送数据的速度和检测颜色部分

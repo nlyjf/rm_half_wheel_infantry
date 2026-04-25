@@ -69,7 +69,6 @@ __attribute__((noreturn)) void StartINSTASK(void const *argument)
     static float ins_start;
     static float ins_dt;
     INS_Init(); // 确保BMI088被正确初始化.
-    LOGINFO("[freeRTOS] INS Task Start");
     for (;;)
     {
         // 1kHz
@@ -87,7 +86,6 @@ __attribute__((noreturn)) void StartMOTORTASK(void const *argument)
 {
     static float motor_dt;
     static float motor_start;
-    LOGINFO("[freeRTOS] MOTOR Task Start");
     for (;;)
     {
         motor_start = DWT_GetTimeline_ms();
@@ -104,7 +102,6 @@ __attribute__((noreturn)) void StartDAEMONTASK(void const *argument)
     static float daemon_dt;
     static float daemon_start;
     BuzzerInit();
-    LOGINFO("[freeRTOS] Daemon Task Start");
     for (;;)
     {
         // 100Hz
@@ -122,7 +119,6 @@ __attribute__((noreturn)) void StartROBOTTASK(void const *argument)
 {
     static float robot_dt;
     static float robot_start;
-    LOGINFO("[freeRTOS] ROBOT core Task Start");
     // 500Hz,若有额外的控制任务如平衡步兵可能需要提升至1kHz
     for (;;)
     {
@@ -137,9 +133,7 @@ __attribute__((noreturn)) void StartROBOTTASK(void const *argument)
 
 __attribute__((noreturn)) void StartUITASK(void const *argument)
 {
-    LOGINFO("[freeRTOS] UI Task Start");
     MyUIInit();
-    LOGINFO("[freeRTOS] UI Init Done, communication with ref has established");
     for (;;)
     {
         // 每给裁判系统发送一包数据会挂起一次,详见UITask函数的refereeSend()
@@ -152,11 +146,8 @@ __attribute__((noreturn)) void StartDEBUGTASK(void const *argument)
 {
     (void)argument;
 
-    DebugUart6_Init(3, 1, 1);
-
     for (;;)
     {
-        DebugUart6_SendOnce();
-        osDelay((uint32_t)DebugUart6_GetPeriodMs());
+        osDelay(1000);
     }
 }

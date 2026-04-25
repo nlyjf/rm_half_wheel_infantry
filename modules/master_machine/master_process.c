@@ -43,8 +43,8 @@ void VisionSetGimbalSpeed(float v_pitch_base_relative, float v_yaw, float v_roll
 }
 void VisionSet_Speed_Colour(float speed, uint8_t colour)
 {
-    UNUSED(colour);
     send_data.bullet_speed = speed;
+    send_data.aim_color = colour;
 }
 
 void VisionSetMode(Work_Mode_e mode)
@@ -188,6 +188,8 @@ static uint32_t VisionReadU32FromBuf(const uint8_t *buf, uint16_t offset)
 
 static void VisionLoadRecvData(const uint8_t *rx_buf)
 {
+    // Vision RX unit contract:
+    // position fields are deg; angular velocity/acceleration fields are rad/s and rad/s^2.
     recv_data.cmd_ID = rx_buf[0];
     recv_data.time_stamp = VisionReadU32FromBuf(rx_buf, 1);
     recv_data.appear = rx_buf[5];
@@ -233,6 +235,7 @@ static void VisionPackSendData(uint8_t *tx_buf)
     VisionCopyFloatToBuf(tx_buf, 42, send_data.v_z);
     VisionCopyFloatToBuf(tx_buf, 46, send_data.bullet_speed);
     VisionCopyU32ToBuf(tx_buf, 50, send_data.bullet_count);
+    tx_buf[54] = send_data.aim_color;
     Append_CRC16_Check_Sum(tx_buf, VISION_SEND_SIZE);
 }
 

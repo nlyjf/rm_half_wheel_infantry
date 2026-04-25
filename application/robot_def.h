@@ -36,7 +36,6 @@
 // 机构几何常量：仅描述“展开位姿 + 上pitch水平”时上下pitch关节的几何差值，仅用于 DH/FK/IK 关系。
 // 不参与 base-relative pitch 测量零偏标定；base-relative 坐标定义使用下面的 PITCH_BASE_RELATIVE_* 宏。
 #define PITCH_UP_GEOMETRY_OFFSET_DEG (PITCH_UP_HORIZONTAL_JOINT_DEG - PITCH_DOWN_DEPLOY_REF)
-
 // base-relative pitch 标定输入/推导（控制链/测量链统一使用这一套宏）
 // 注意：这里的机械偏置服务于 base-relative pitch 测量/控制坐标定义，
 // 不等同于上面的机构几何差值 PITCH_UP_GEOMETRY_OFFSET_DEG。
@@ -78,11 +77,13 @@
 #define GYRO2GIMBAL_DIR_PITCH -1 // 陀螺仪数据相较于云台的pitch的方向,1为相同,-1为相反
 #define GYRO2GIMBAL_DIR_ROLL 1  // 陀螺仪数据相较于云台的roll的方向,1为相同,-1为相反
 
-#define PITCH_INERTIA  0.0259 //pitch转动惯量，kg/m2
-#define YAW_INERTIA 0.0164    //yaw转动惯量，kg/m2
+#define PITCH_INERTIA  0.0132f //pitch转动惯量，kg*m^2
+#define YAW_INERTIA 0.0198f    //yaw转动惯量，kg*m^2
+#define PITCH_REF_MAX_VEL_DEG_S 480.0f
+#define PITCH_REF_MAX_ACC_DEG_S2 2000.0f
+#define YAW_REF_MAX_VEL_DEG_S 720.0f
+#define YAW_REF_MAX_ACC_DEG_S2 1100.0f
 
-// #define PITCH_INERTIA  0 //pitch转动惯量，kg/m2
-// #define YAW_INERTIA 0    //yaw转动惯量，kg/m2
 
 // 检查是否出现主控板定义冲突,只允许一个开发板定义存在,否则编译会自动报错
 #if (defined(ONE_BOARD) && defined(CHASSIS_BOARD)) || \
@@ -229,6 +230,10 @@ typedef struct
 // - gimbal 层只消费这些共享参考，不区分其来源是视觉还是人工控制
 typedef struct
 { // 云台角度控制参考
+    // Unit contract shared by cmd and gimbal:
+    // yaw_ref / pitch_ref / pitch_down_ref: deg.
+    // yaw_ref_dot / pitch_ref_dot: rad/s.
+    // yaw_ref_ddot / pitch_ref_ddot: rad/s^2.
     float yaw_ref;        // 世界系目标yaw角度
     float pitch_down_ref; // 下pitch目标角度,仅用于收纳/展开等机构位姿控制
     float pitch_ref;      // 相对云台基座的目标总体pitch角度（即上pitch相对云台基座）

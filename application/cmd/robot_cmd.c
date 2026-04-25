@@ -1,4 +1,4 @@
-// app
+﻿// app
 #include "robot_def.h"
 #include "robot_cmd.h"
 #include "vision.h"
@@ -25,6 +25,8 @@
 
 // 视觉触发后发射保持时长（RobotCMDTask约500Hz，50tick约100ms）
 #define VISION_SHOOT_HOLD_TICKS 50
+#define VISION_DEFAULT_BULLET_SPEED 20.0f
+#define VISION_MIN_VALID_BULLET_SPEED 13.0f
 
 /* cmd应用包含的模块实例指针和交互信息存储*/
 #ifdef GIMBAL_BOARD // 对双板的兼容,条件编译
@@ -44,7 +46,31 @@ static Vision_Recv_s *vision_recv_data;    // 视觉接收数据指针,初始化
 static ImageRoad_RC_t *imageRoad_rc;       // 图传链路
 static uint8_t imageRC_Scan(uint8_t mode);//图传遥控器按键扫描
 static uint8_t imageRC_key[4] = {0};//图传遥控器按键
-
+static gimbal_mode_e image_mode0_hold_gimbal_mode = GIMBAL_ZERO_FORCE;
+static chassis_mode_e image_mode0_hold_chassis_mode = CHASSIS_ZERO_FORCE;
+static hole_passing_mode_e image_mode0_hold_hole_passing_mode = HOLE_PASSING_OFF;
+static uint8_t image_mode0_hold_pitch_control_enabled = 1;
+static uint8_t image_mode0_hold_vision_enabled = 0;
+static uint8_t image_hold_state_valid = 0;
+static uint8_t image_vision_toggle_enabled = 0;
+/**
+ * mode = 1:支持连按,即一直是按下的值
+ * mode = 0:不支持连按
+ * */
+uint8_t imageRC_Scan(uint8_t mode)
+{
+    static uint8_t key_up=1;//按键按松开标志
+    if(mode)key_up=1;  //支持连按
+    if(key_up&&(imageRoad_rc[TEMP].rc.pause||imageRoad_rc[TEMP].rc.trigger||imageRoad_rc[TEMP].rc.fn_l||imageRoad_rc[TEMP].rc.fn_r))
+    {
+        key_up=0;
+        if(imageRoad_rc[TEMP].rc.pause)return 1;
+        else if(imageRoad_rc[TEMP].rc.trigger)return 2;
+        else if(imageRoad_rc[TEMP].rc.fn_l)return 3;
+        else if(imageRoad_rc[TEMP].rc.fn_r)return 4;
+    }else if(!imageRoad_rc[TEMP].rc.pause&&!imageRoad_rc[TEMP].rc.trigger&&!imageRoad_rc[TEMP].rc.fn_l&&!imageRoad_rc[TEMP].rc.fn_r)key_up=1;
+    return 0;// 无按键按下
+}
 static referee_info_t *referee_data;       // 用于获取裁判系统的数据
 static Referee_Interactive_info_t ui_data; // UI数据
 
@@ -92,6 +118,9 @@ static void ResetHolePassingControlState(void);
 static void InitializeHolePassingEntry(void);
 static void InitializeHolePassingExit(void);
 static uint8_t HolePassingRedeployReady(void);
+static uint8_t ImageRoadMode0HoldActive(void);
+static uint8_t ApplyImageRoadVisionToggleState(uint8_t enabled);
+static void ApplyImageRoadHeldReference(uint8_t vision_enabled);
 
 /* 参考整形层:
  * - yaw_ref* 以世界系yaw为原始输入
@@ -101,10 +130,6 @@ static uint8_t HolePassingRedeployReady(void);
  */
 
 #define CMD_REF_DT               0.002f
-#define YAW_REF_MAX_VEL_DEG_S    720.0f
-#define YAW_REF_MAX_ACC_DEG_S2   7200.0f
-#define PITCH_REF_MAX_VEL_DEG_S  480.0f
-#define PITCH_REF_MAX_ACC_DEG_S2 4800.0f
 #define REF_POS_LOCK_ERR_DEG     0.05f
 #define REF_VEL_LOCKERR_DEG_S   0.5f
 #define REF_ACC_BLEND_RATIO      0.7f
@@ -335,6 +360,12 @@ static uint8_t HolePassingRedeployReady(void)
         && fabsf(gimbal_fetch_data.pitch_base_relative_angle - PITCH_PRESET_REF_CMD) <= HOLE_PITCH_REF_READY_ERR_DEG;
 }
 
+static uint8_t ImageRoadMode0HoldActive(void)
+{
+    return (ImageRoadIsOnline() && imageRoad_rc[TEMP].rc.mode_sw == 0)
+        || (!ImageRoadIsOnline() && image_hold_state_valid);
+}
+
 static void HandleHolePassingControl(void)
 {
     if (gimbal_cmd_send.gimbal_mode == GIMBAL_ZERO_FORCE)
@@ -343,17 +374,10 @@ static void HandleHolePassingControl(void)
         return;
     }
 
-    if (imageRoad_rc[TEMP].rc.mode_sw == 0)
+    if (ImageRoadMode0HoldActive())
     {
-        // 图传水平开关拨到 0 时，主动进入收缩姿态，避免落回非过洞默认展开位。
-        hole_ctrl_state = HOLE_CTRL_IDLE;
-        hole_passing_mode_last = HOLE_PASSING_OFF;
-        gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
-        gimbal_cmd_send.pitch_control_enabled = 1;
-        gimbal_cmd_send.pitch_ref = 0.0f;
-        gimbal_cmd_send.pitch_down_ref = StepTowards(gimbal_cmd_send.pitch_down_ref, 0.0f,
-                                                     HOLE_PITCH_DOWN_RETRACT_VEL_DEG_S * CMD_REF_DT);
-        ZeroPitchReferenceDerivatives();
+        // 图传水平开关拨到 0 时，保持拨到 0 前的 pitch 机构状态：
+        // 已伸展则继续保持伸展，已失能则继续保持失能，不在这里强制收缩/复位。
         return;
     }
 
@@ -509,7 +533,7 @@ static void ShapeReferenceAxis(RefShapeState_s *state, float raw_pos_deg, float 
 
 static void ApplyGimbalReferenceShaping(void)
 {
-    uint8_t bypass_visual_pitch_pos_shaping;
+    uint8_t bypass_direct_ref_derivatives;
 
     if (gimbal_cmd_send.gimbal_mode == GIMBAL_ZERO_FORCE)
     {
@@ -534,11 +558,21 @@ static void ApplyGimbalReferenceShaping(void)
     if (gimbal_cmd_send.gimbal_mode != GIMBAL_GYRO_MODE && gimbal_cmd_send.gimbal_mode != GIMBAL_FREE_MODE)
         ZeroGimbalReferenceDerivatives();
 
-    bypass_visual_pitch_pos_shaping = gimbal_cmd_send.manual_direct_ref_derivatives;
+    bypass_direct_ref_derivatives = gimbal_cmd_send.manual_direct_ref_derivatives;
 
-    ShapeReferenceAxis(&yaw_ref_shape_state, gimbal_cmd_send.yaw_ref, gimbal_cmd_send.yaw_ref_dot, gimbal_cmd_send.yaw_ref_ddot,
-                       YAW_REF_MAX_VEL_DEG_S, YAW_REF_MAX_ACC_DEG_S2);
-    if (!bypass_visual_pitch_pos_shaping)
+    if (!bypass_direct_ref_derivatives)
+    {
+        ShapeReferenceAxis(&yaw_ref_shape_state, gimbal_cmd_send.yaw_ref, gimbal_cmd_send.yaw_ref_dot, gimbal_cmd_send.yaw_ref_ddot,
+                           YAW_REF_MAX_VEL_DEG_S, YAW_REF_MAX_ACC_DEG_S2);
+    }
+    else
+    {
+        yaw_ref_shape_state.pos_deg = gimbal_cmd_send.yaw_ref;
+        yaw_ref_shape_state.vel_deg_s = gimbal_cmd_send.yaw_ref_dot * RAD_2_DEGREE;
+        yaw_ref_shape_state.acc_deg_s2 = gimbal_cmd_send.yaw_ref_ddot * RAD_2_DEGREE;
+        yaw_ref_shape_state.initialized = 1;
+    }
+    if (!bypass_direct_ref_derivatives)
     {
         ShapeReferenceAxis(&pitch_ref_shape_state, gimbal_cmd_send.pitch_ref, gimbal_cmd_send.pitch_ref_dot, gimbal_cmd_send.pitch_ref_ddot,
                            PITCH_REF_MAX_VEL_DEG_S, PITCH_REF_MAX_ACC_DEG_S2);
@@ -655,18 +689,76 @@ void RobotCMDInit()
  * @brief 由视觉来控制云台，前提是保证键鼠以及遥控器不会影响云台数据
  *
  */
-static void VisionControl()
+static uint8_t VisionControl()
 {
-    static uint8_t logged_once = 0;
+    vision_send_mode = VISION_MODE_AUTO_AIM;
+    SeedGimbalReferencesFromFeedbackIfNeeded();
 
-    if (!logged_once)
+    if (!vision_recv_data->appear)
     {
-        LOGINFO("[CMD] VisionControl temporarily disabled in current build");
-        logged_once = 1;
+        SetConservativeManualDerivativeMode();
+        return 0;
     }
 
-    vision_send_mode = VISION_MODE_IDLE;
+    SetVisionGimbalDerivativeMode();
+
+    // Vision protocol units:
+    // target_yaw / target_pitch_base_relative: deg.
+    // v_yaw / v_pitch_base_relative: rad/s.
+    // a_yaw / a_pitch_base_relative: rad/s^2.
+    gimbal_cmd_send.yaw_ref = align_yaw_to_same_turn(
+        vision_recv_data->target_yaw,
+        yaw_ref_shape_state.initialized ? yaw_ref_shape_state.pos_deg : gimbal_fetch_data.gimbal_imu_data.YawTotalAngle);
+    gimbal_cmd_send.pitch_ref = clamp(
+        vision_recv_data->target_pitch_base_relative,
+        GetPitchRefCmdMin(), GetPitchRefCmdMax());
+
+    gimbal_cmd_send.yaw_ref_dot = vision_recv_data->v_yaw;
+    gimbal_cmd_send.pitch_ref_dot = vision_recv_data->v_pitch_base_relative;
+
+    gimbal_cmd_send.yaw_ref_ddot = vision_recv_data->a_yaw;
+    gimbal_cmd_send.pitch_ref_ddot = vision_recv_data->a_pitch_base_relative;
+
+    shoot_cmd_send.shoot_mode = SHOOT_ON;
+    shoot_cmd_send.friction_mode = FRICTION_ON;
+    ui_data.shoot_mode = SHOOT_ON;
+    ui_data.friction_mode = FRICTION_ON;
+
+    return 1;
+}
+
+static uint8_t ApplyImageRoadVisionToggleState(uint8_t enabled)
+{
+    if (enabled)
+    {
+        uint8_t vision_target_valid = VisionControl();
+        chassis_cmd_send.vision_mode = vision_target_valid ? VISION_ON : VISION_OFF;
+        ui_data.vision_mode = vision_target_valid ? VISION_ON : VISION_OFF;
+        return vision_target_valid;
+    }
+    else
+    {
+        chassis_cmd_send.vision_mode = VISION_OFF;
+        ui_data.vision_mode = VISION_OFF;
+        vision_send_mode = VISION_MODE_IDLE;
+        return 0;
+    }
+}
+
+static void ApplyImageRoadHeldReference(uint8_t vision_enabled)
+{
+    if (vision_enabled)
+    {
+        ApplyImageRoadVisionToggleState(1);
+        return;
+    }
+
+    ApplyImageRoadVisionToggleState(0);
+    SetConservativeManualDerivativeMode();
     ZeroGimbalReferenceDerivatives();
+    gimbal_cmd_send.yaw_ref = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
+    gimbal_cmd_send.pitch_ref = EstimatePitchRefFromFeedback();
+    gimbal_cmd_send.pitch_down_ref = gimbal_fetch_data.pitch_down_angle;
 }
 
 /**
@@ -772,11 +864,18 @@ static void Imageroadcontrol()
 {
     if (imageRoad_rc[TEMP].rc.mode_sw == 0)
     {
-        // mode_sw 为 0 时清除扳机锁存状态
+        // mode_sw 为 0 时，保持拨到 0 前图传遥控器最后一次确定下来的状态。
+        // 这样：
+        // - 若拨到 0 前是失能，则继续失能；
+        // - 若拨到 0 前是伸展/有力，则继续保持该姿态；
+        // 不再因为其它分支把云台重新拉回“有力收缩”。
         imageRC_key[2] = 0;
-        SeedGimbalReferencesFromFeedbackIfNeeded();
-        ZeroGimbalReferenceDerivatives();
-        gimbal_cmd_send.yaw_ref = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
+        gimbal_cmd_send.gimbal_mode = image_mode0_hold_gimbal_mode;
+        chassis_cmd_send.chassis_mode = image_mode0_hold_chassis_mode;
+        gimbal_cmd_send.hole_passing_mode = image_mode0_hold_hole_passing_mode;
+        gimbal_cmd_send.pitch_control_enabled = image_mode0_hold_pitch_control_enabled;
+        ApplyImageRoadHeldReference(image_mode0_hold_vision_enabled);
+        return;
     }
 
     if(imageRoad_rc[TEMP].rc.mode_sw==1)
@@ -794,6 +893,7 @@ static void Imageroadcontrol()
                 imageRC_key[3] = 1;              //左自定义开关，触发一次复位!!!
                 break;
             case 4:
+                image_vision_toggle_enabled = !image_vision_toggle_enabled;
                 break;
             default:
                 break;
@@ -808,6 +908,8 @@ static void Imageroadcontrol()
         shoot_cmd_send.friction_mode = FRICTION_OFF;
         shoot_cmd_send.load_mode = LOAD_STOP;
         shoot_cmd_send.friction_speed_offset = 0;
+        image_vision_toggle_enabled = 0;
+        ApplyImageRoadVisionToggleState(0);
         // 不清除 imageRC_key[2], 该位在 mode_sw == 0 时统一清除
         imageRC_key[0] = 0;
         imageRC_key[1] = 0;
@@ -837,14 +939,29 @@ static void Imageroadcontrol()
             gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
             gimbal_cmd_send.pitch_control_enabled = 1;
 
-            ApplyManualGimbalVelocityFromImageRoadRc(imageRoad_rc[TEMP].rc.rocker_l_, imageRoad_rc[TEMP].rc.rocker_l1);
+            uint8_t image_vision_active = 0;
+            if (image_vision_toggle_enabled)
+            {
+                image_vision_active = ApplyImageRoadVisionToggleState(1);
+                if (!image_vision_active)
+                {
+                    ApplyManualGimbalVelocityFromImageRoadRc(imageRoad_rc[TEMP].rc.rocker_l_, imageRoad_rc[TEMP].rc.rocker_l1);
+                }
+            }
+            else
+            {
+                ApplyManualGimbalVelocityFromImageRoadRc(imageRoad_rc[TEMP].rc.rocker_l_, imageRoad_rc[TEMP].rc.rocker_l1);
+                ApplyImageRoadVisionToggleState(0);
+            }
 
             // 摩擦轮等功能同样暂时屏蔽，只留云台底盘可控
-            shoot_cmd_send.shoot_mode = SHOOT_OFF;
-            shoot_cmd_send.friction_mode = FRICTION_OFF;
-            shoot_cmd_send.load_mode = LOAD_STOP;
+            if (!image_vision_active)
+            {
+                shoot_cmd_send.shoot_mode = SHOOT_OFF;
+                shoot_cmd_send.friction_mode = FRICTION_OFF;
+                shoot_cmd_send.load_mode = LOAD_STOP;
+            }
             shoot_cmd_send.friction_speed_offset = 0;
-            vision_send_mode = VISION_MODE_IDLE;
         }
 
     }
@@ -966,7 +1083,6 @@ static void imageMouseKeyset()
         // chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
         // gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
         shoot_cmd_send.shoot_mode = SHOOT_ON;
-        LOGINFO("[CMD] reinstate, robot ready");
         break;
     default:
         robot_state = ROBOT_STOP;
@@ -995,8 +1111,7 @@ static void imageMouseKeyset()
     }
     if (imageRoad_rc[TEMP].mouse.press_r) // 右键开启自瞄
     {
-        VisionControl();//视觉模式自动开摩擦轮
-        chassis_cmd_send.vision_mode = VISION_ON;
+        chassis_cmd_send.vision_mode = VisionControl() ? VISION_ON : VISION_OFF;
     }
      else
     {
@@ -1130,7 +1245,6 @@ static void MouseKeySet()
     case 0:
         robot_state = ROBOT_READY;
         shoot_cmd_send.shoot_mode = SHOOT_ON;
-        LOGINFO("[CMD] reinstate, robot ready");
         break;
     default:
         robot_state = ROBOT_STOP;
@@ -1155,8 +1269,7 @@ static void MouseKeySet()
     }
     if (rc_data[TEMP].mouse.press_r) // 右键
     {
-        VisionControl();
-        ui_data.vision_mode = VISION_ON;
+        ui_data.vision_mode = VisionControl() ? VISION_ON : VISION_OFF;
     }
      else if(!rc_data[TEMP].mouse.press_l)
     {
@@ -1192,7 +1305,6 @@ static void EmergencyHandler()
         // chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
         // gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
         shoot_cmd_send.shoot_mode = SHOOT_ON;
-        LOGINFO("[CMD] reinstate, robot ready");
     }
 }
 
@@ -1244,14 +1356,29 @@ void RobotCMDTask()
     ui_data.vision_mode = VISION_OFF;
     // 根据gimbal的反馈值计算云台和底盘正方向的夹角,不需要传参,通过static私有变量完成
     // CalcOffsetAngle();
-    if(imageRoad_rc[TEMP].rc.mode_sw==1 || imageRoad_rc[TEMP].rc.mode_sw==0)//开启图传遥控器控制
+    if (ImageRoadIsOnline())
     {
-        Imageroadcontrol();
+        if(imageRoad_rc[TEMP].rc.mode_sw==1 || imageRoad_rc[TEMP].rc.mode_sw==0)//开启图传遥控器控制
+        {
+            Imageroadcontrol();
 
+        }
+        else if(imageRoad_rc[TEMP].rc.mode_sw==2)//拨到右端，开启键鼠控制
+        {
+            imageMouseKeyset();
+        }
     }
-    else if(imageRoad_rc[TEMP].rc.mode_sw==2)//拨到右端，开启键鼠控制
+    else if (image_hold_state_valid)
     {
-        imageMouseKeyset();
+        // 图传掉线时保持最后一次有效图传状态，不再继续消费陈旧 mode_sw / 摇杆值。
+        ZeroGimbalReferenceDerivatives();
+        gimbal_cmd_send.gimbal_mode = image_mode0_hold_gimbal_mode;
+        chassis_cmd_send.chassis_mode = image_mode0_hold_chassis_mode;
+        gimbal_cmd_send.hole_passing_mode = image_mode0_hold_hole_passing_mode;
+        gimbal_cmd_send.pitch_control_enabled = image_mode0_hold_pitch_control_enabled;
+        ApplyImageRoadHeldReference(image_mode0_hold_vision_enabled);
+        chassis_cmd_send.vx = 0.0f;
+        chassis_cmd_send.vy = 0.0f;
     }
 
     // robot_state = ROBOT_READY;
@@ -1259,74 +1386,78 @@ void RobotCMDTask()
     // 当前命令字段语义见 robot_def.h 中 Gimbal_Ctrl_Cmd_s 的共享接口说明。
     // 这里仅负责根据输入来源生成并发布这些参考轨迹。
 
-    // 左中 遥控器控制
-    if (switch_is_mid(rc_data[TEMP].rc.switch_left))
+    // 普通遥控器仅在图传未在线且没有可保持的图传状态时接管。
+    if (!ImageRoadIsOnline() && !image_hold_state_valid)
     {
-        RemoteControlSet();
-    }
-    // 左上 过洞模式
-    else if (switch_is_up(rc_data[TEMP].rc.switch_left))
-    {
-        // 跟随模式
-        chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
-        gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
-        ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
-        // //自由模式
-        // chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
-        // gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
-        // ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
-
-        chassis_cmd_send.vy = 8.0f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
-        chassis_cmd_send.vx = 8.0f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
-        ApplyManualHolePassingYawVelocity(rc_data[TEMP].rc.rocker_l_);
-        if (switch_is_mid(rc_data[TEMP].rc.switch_right)) // 右侧开关拨中，过洞模式
+        // 左中 遥控器控制
+        if (switch_is_mid(rc_data[TEMP].rc.switch_left))
         {
-            gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
-        };
-        // if(switch_is_up(rc_data[TEMP].rc.switch_right))  //右侧开关拨下，打弹
-        // {
-        //     shoot_cmd_send.shoot_mode = SHOOT_ON;
-        //     shoot_cmd_send.friction_mode = FRICTION_ON;
-        //     shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-        //     shoot_cmd_send.shoot_rate = 6;
-        //     shoot_cmd_send.bullet_speed = 18;
-        // }
-        // if(switch_is_mid(rc_data[TEMP].rc.switch_right))  //右侧开关拨中，不打弹
-        // {
-        //     shoot_cmd_send.shoot_mode = SHOOT_OFF;
-        // }
+            RemoteControlSet();
+        }
+        // 左上 过洞模式
+        else if (switch_is_up(rc_data[TEMP].rc.switch_left))
+        {
+            // 跟随模式
+            chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+            gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
+            ui_data.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
+            // //自由模式
+            // chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
+            // gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
+            // ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
 
-        // MouseKeySet();
+            chassis_cmd_send.vy = 8.0f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
+            chassis_cmd_send.vx = 8.0f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
+            ApplyManualHolePassingYawVelocity(rc_data[TEMP].rc.rocker_l_);
+            if (switch_is_mid(rc_data[TEMP].rc.switch_right)) // 右侧开关拨中，过洞模式
+            {
+                gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON;
+            };
+            // if(switch_is_up(rc_data[TEMP].rc.switch_right))  //右侧开关拨下，打弹
+            // {
+            //     shoot_cmd_send.shoot_mode = SHOOT_ON;
+            //     shoot_cmd_send.friction_mode = FRICTION_ON;
+            //     shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+            //     shoot_cmd_send.shoot_rate = 6;
+            //     shoot_cmd_send.bullet_speed = 18;
+            // }
+            // if(switch_is_mid(rc_data[TEMP].rc.switch_right))  //右侧开关拨中，不打弹
+            // {
+            //     shoot_cmd_send.shoot_mode = SHOOT_OFF;
+            // }
 
-        // if(switch_is_down(rc_data[TEMP].rc.switch_right))  //左右侧开关同时拨上，开启自瞄
-        // {
-        //     VisionControl();//目前关闭了摩擦轮和拨盘
-        // }
-        // else if(switch_is_mid(rc_data[TEMP].rc.switch_right))  //右侧开关拨中，不打弹
-        // {
-        //     VisionControl();//目前关闭了摩擦轮和拨盘
-        //     shoot_cmd_send.friction_mode = FRICTION_OFF;
-        // }
-    }
-    // 左侧开关状态为[下],(@todo或视觉未识别到目标),急停
-    else if (switch_is_down(rc_data[TEMP].rc.switch_left))
-    {
-        ResetHolePassingControlState();
-        InvalidateGimbalReferenceSeed();
-        gimbal_cmd_send.yaw_ref = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
+            // MouseKeySet();
 
-        robot_state = ROBOT_STOP;
-        gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
-        gimbal_cmd_send.pitch_control_enabled = 1;
-        ZeroGimbalReferenceDerivatives();
-        gimbal_cmd_send.pitch_down_ref = gimbal_fetch_data.pitch_down_angle;
-        gimbal_cmd_send.pitch_ref = EstimatePitchRefFromFeedback();
-        gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
-        chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
-        shoot_cmd_send.shoot_mode = SHOOT_OFF;
-        shoot_cmd_send.friction_mode = FRICTION_OFF;
-        shoot_cmd_send.load_mode = LOAD_STOP;
-        LOGERROR("[CMD] emergency stop!");
+            // if(switch_is_down(rc_data[TEMP].rc.switch_right))  //左右侧开关同时拨上，开启自瞄
+            // {
+            //     VisionControl();//目前关闭了摩擦轮和拨盘
+            // }
+            // else if(switch_is_mid(rc_data[TEMP].rc.switch_right))  //右侧开关拨中，不打弹
+            // {
+            //     VisionControl();//目前关闭了摩擦轮和拨盘
+            //     shoot_cmd_send.friction_mode = FRICTION_OFF;
+            // }
+        }
+        // 左侧开关状态为[下],(@todo或视觉未识别到目标),急停
+        else if (switch_is_down(rc_data[TEMP].rc.switch_left))
+        {
+            ResetHolePassingControlState();
+            InvalidateGimbalReferenceSeed();
+            gimbal_cmd_send.yaw_ref = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
+
+            robot_state = ROBOT_STOP;
+            gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
+            gimbal_cmd_send.pitch_control_enabled = 1;
+            ZeroGimbalReferenceDerivatives();
+            gimbal_cmd_send.pitch_down_ref = gimbal_fetch_data.pitch_down_angle;
+            gimbal_cmd_send.pitch_ref = EstimatePitchRefFromFeedback();
+            gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
+            chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
+            shoot_cmd_send.shoot_mode = SHOOT_OFF;
+            shoot_cmd_send.friction_mode = FRICTION_OFF;
+            shoot_cmd_send.load_mode = LOAD_STOP;
+            LOGERROR("[CMD] emergency stop!");
+        }
     }
     if (gimbal_fetch_data.gimbal_state == GIMBAL_DEAD) // 云台死了，正常情况下是被断电或者被打死了
     {
@@ -1351,7 +1482,9 @@ void RobotCMDTask()
     shoot_cmd_send.rest_heat = (uint8_t)chassis_fetch_data.shooter_17mm_1_barrel_heat;
     shoot_cmd_send.actual_bullet_speed = chassis_fetch_data.initial_speed / 10.0f; // 速度单位转换为m/s
     shoot_cmd_send.game_status = chassis_fetch_data.game_status;
-    vision_bullet_speed = shoot_cmd_send.actual_bullet_speed > 0.0f ? shoot_cmd_send.actual_bullet_speed : (float)shoot_cmd_send.bullet_speed;
+    vision_bullet_speed = shoot_cmd_send.actual_bullet_speed >= VISION_MIN_VALID_BULLET_SPEED
+                              ? shoot_cmd_send.actual_bullet_speed
+                              : VISION_DEFAULT_BULLET_SPEED;
 
     // 设置视觉发送数据
     VisionSetMode(vision_send_mode);
@@ -1385,6 +1518,23 @@ void RobotCMDTask()
         gimbal_cmd_send.yaw_ref = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
     }
 
+    // 图传水平开关拨到 0 时，需要保持“上一完整控制周期最终定下来的状态”。
+    // 因此锁存在整帧逻辑末尾更新，避免提前记录到未完成/将被后续分支覆盖的中间态。
+    if (ImageRoadIsOnline() && imageRoad_rc[TEMP].rc.mode_sw != 0)
+    {
+        image_mode0_hold_gimbal_mode = gimbal_cmd_send.gimbal_mode;
+        image_mode0_hold_chassis_mode = chassis_cmd_send.chassis_mode;
+        image_mode0_hold_hole_passing_mode = gimbal_cmd_send.hole_passing_mode;
+        image_mode0_hold_pitch_control_enabled = gimbal_cmd_send.pitch_control_enabled;
+        image_mode0_hold_vision_enabled = image_vision_toggle_enabled;
+        image_hold_state_valid = 1;
+    }
+
+    if (ImageRoadIsOnline() && imageRoad_rc[TEMP].rc.mode_sw == 0)
+    {
+        image_hold_state_valid = 1;
+    }
+
     // UI部分
     chassis_cmd_send.hole_passing_mode = gimbal_cmd_send.hole_passing_mode; // 过洞模式
     chassis_cmd_send.shoot_rate = (uint8_t)shoot_cmd_send.shoot_rate; // 射频
@@ -1402,22 +1552,3 @@ void RobotCMDTask()
     PubPushMessage(shoot_cmd_pub, (void *)&shoot_cmd_send);
     PubPushMessage(gimbal_cmd_pub, (void *)&gimbal_cmd_send);
 }
-/**
- * mode = 1:支持连按,即一直是按下的值
- * mode = 0:不支持连按
- * */
-uint8_t imageRC_Scan(uint8_t mode)
-{
-    static uint8_t key_up=1;//按键按松开标志
-    if(mode)key_up=1;  //支持连按
-    if(key_up&&(imageRoad_rc[TEMP].rc.pause||imageRoad_rc[TEMP].rc.trigger||imageRoad_rc[TEMP].rc.fn_l||imageRoad_rc[TEMP].rc.fn_r))
-    {
-        key_up=0;
-        if(imageRoad_rc[TEMP].rc.pause)return 1;
-        else if(imageRoad_rc[TEMP].rc.trigger)return 2;
-        else if(imageRoad_rc[TEMP].rc.fn_l)return 3;
-        else if(imageRoad_rc[TEMP].rc.fn_r)return 4;
-    }else if(!imageRoad_rc[TEMP].rc.pause&&!imageRoad_rc[TEMP].rc.trigger&&!imageRoad_rc[TEMP].rc.fn_l&&!imageRoad_rc[TEMP].rc.fn_r)key_up=1;
-    return 0;// 无按键按下
-}
-

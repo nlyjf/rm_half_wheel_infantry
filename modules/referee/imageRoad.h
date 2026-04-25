@@ -66,5 +66,6 @@ typedef struct
 
 ImageRoad_RC_t *ImageRoadTaskInit(UART_HandleTypeDef *imageRoad_usart_handle);
 void Get_Imageroadcontrol(ImageRoad_RC_t* RC_ctrl);
+uint8_t ImageRoadIsOnline(void);
 
 #endif
