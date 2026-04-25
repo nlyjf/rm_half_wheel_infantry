@@ -149,6 +149,8 @@ static void ApplyImageRoadHeldReference(uint8_t vision_enabled);
 #define IMAGE_MOUSE_PITCH_REF_VEL_PER_COUNT_DEG_S   (460.0f / 660.0f)
 #define RC_MOUSE_YAW_REF_VEL_PER_COUNT_DEG_S        (500.0f / 660.0f)
 #define RC_MOUSE_PITCH_REF_VEL_PER_COUNT_DEG_S      (260.0f / 660.0f)
+#define IMAGEROAD_RC_FRICTION_WHEEL_THRESHOLD       300
+#define IMAGEROAD_RC_LOAD_WHEEL_THRESHOLD           600
 #define HOLE_PASSING_YAW_REF_VEL_PER_COUNT_DEG_S    0.36f
 #define HOLE_PITCH_DOWN_RETRACT_VEL_DEG_S           150.0f
 #define HOLE_PITCH_DOWN_REDEPLOY_VEL_DEG_S          150.0f
@@ -761,6 +763,30 @@ static void ApplyImageRoadHeldReference(uint8_t vision_enabled)
     gimbal_cmd_send.pitch_down_ref = gimbal_fetch_data.pitch_down_angle;
 }
 
+static void ApplyImageRoadRcWheelShootControl(uint8_t vision_active)
+{
+    int16_t wheel = imageRoad_rc[TEMP].rc.wheel;
+    uint8_t friction_on = vision_active || (wheel > IMAGEROAD_RC_FRICTION_WHEEL_THRESHOLD);
+    uint8_t load_on = wheel > IMAGEROAD_RC_LOAD_WHEEL_THRESHOLD;
+
+    if (friction_on)
+    {
+        shoot_cmd_send.shoot_mode = SHOOT_ON;
+        shoot_cmd_send.friction_mode = FRICTION_ON;
+        ui_data.shoot_mode = SHOOT_ON;
+        ui_data.friction_mode = FRICTION_ON;
+    }
+    else
+    {
+        shoot_cmd_send.shoot_mode = SHOOT_OFF;
+        shoot_cmd_send.friction_mode = FRICTION_OFF;
+        ui_data.shoot_mode = SHOOT_OFF;
+        ui_data.friction_mode = FRICTION_OFF;
+    }
+
+    shoot_cmd_send.load_mode = (friction_on && load_on) ? LOAD_BURSTFIRE : LOAD_STOP;
+}
+
 /**
  * @brief 控制输入为遥控器(调试时)的模式和控制量设置
  *
@@ -955,12 +981,8 @@ static void Imageroadcontrol()
             }
 
             // 摩擦轮等功能同样暂时屏蔽，只留云台底盘可控
-            if (!image_vision_active)
-            {
-                shoot_cmd_send.shoot_mode = SHOOT_OFF;
-                shoot_cmd_send.friction_mode = FRICTION_OFF;
-                shoot_cmd_send.load_mode = LOAD_STOP;
-            }
+            // 图传遥控拨轮：大于300开启摩擦轮，大于600开启拨盘。
+            ApplyImageRoadRcWheelShootControl(image_vision_active);
             shoot_cmd_send.friction_speed_offset = 0;
         }
 
