@@ -21,7 +21,7 @@
 #include <stdlib.h>
 #include <time.h>
 #define PITCH_PRESET_REF_CMD 0.0f      // 退出过洞时的pitch_ref预置角
-#define PITCH_PRESET_DOWN_CMD 59.012f   // 退出过洞时的pitch_down_ref预置角
+#define PITCH_PRESET_DOWN_CMD 57.012f   // 退出过洞时的pitch_down_ref预置角
 
 // 视觉触发后发射保持时长（RobotCMDTask约500Hz，50tick约100ms）
 #define VISION_SHOOT_HOLD_TICKS 50
