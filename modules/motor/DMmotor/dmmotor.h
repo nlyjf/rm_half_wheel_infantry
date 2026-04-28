@@ -11,8 +11,8 @@
 #define ECD_ANGLE_COEF_DM 0.043945f     // (360/8192),将编码器值转化为角度制
 #define REDUCTION_RATIO_DM 10           // 自身减速比
 
-#define DM_P_MIN  (-3.14f)
-#define DM_P_MAX  3.14f
+#define DM_P_MIN  (-3.14159f)
+#define DM_P_MAX  3.14159f
 #define DM_V_MIN  (-30.0f)
 #define DM_V_MAX  30.0f
 #define DM_T_MIN  (-10.0f)
