@@ -62,8 +62,8 @@ static float pitch_base_relative_gyro_filtered_deg_s;
 static float yaw_test_center_deg;
 static uint8_t yaw_test_center_initialized;
 static uint8_t yaw_local_sine_test_active;
-static float yaw_kp_tunable = 0.12f;
-static float yaw_kd_tunable = 0.05f;
+static float yaw_kp_tunable = 0.08f;
+static float yaw_kd_tunable = 0.033f;
 
 #define PITCH_DOWN_SELF_GRAVITY_FF 1.6f
 #define PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF 6.0f

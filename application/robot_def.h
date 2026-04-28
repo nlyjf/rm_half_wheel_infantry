@@ -39,8 +39,8 @@
 // base-relative pitch 标定输入/推导（控制链/测量链统一使用这一套宏）
 // 注意：这里的机械偏置服务于 base-relative pitch 测量/控制坐标定义，
 // 不等同于上面的机构几何差值 PITCH_UP_GEOMETRY_OFFSET_DEG。
-#define PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG     57.2105408f // 伸展状态下下pitch电机实测反馈
-#define PITCH_CALIB_DEPLOY_LEVEL_PITCH_UP_FEEDBACK_DEG 118.629349f // 伸展状态下上pitch水平时的上pitch电机实测反馈
+#define PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG     73.54f // 伸展状态下下pitch电机实测反馈
+#define PITCH_CALIB_DEPLOY_LEVEL_PITCH_UP_FEEDBACK_DEG 116.03f // 伸展状态下上pitch水平时的上pitch电机实测反馈
 #define PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG      4.34f  // base-relative pitch 测量/控制链使用的机械偏置
 #define PITCH_BASE_RELATIVE_CALIB_TARGET_MEAS_DEG      0.0f   // 该标定姿态下期望 gimbal_base_relative_pitch_meas
 
@@ -78,7 +78,7 @@
 #define GYRO2GIMBAL_DIR_ROLL 1  // 陀螺仪数据相较于云台的roll的方向,1为相同,-1为相反
 
 #define PITCH_INERTIA  0.0132f //pitch转动惯量，kg*m^2
-#define YAW_INERTIA 0.0198f    //yaw转动惯量，kg*m^2
+#define YAW_INERTIA 0.0088f    //yaw转动惯量，kg*m^2
 #define PITCH_REF_MAX_VEL_DEG_S 480.0f
 #define PITCH_REF_MAX_ACC_DEG_S2 2000.0f
 #define YAW_REF_MAX_VEL_DEG_S 720.0f
@@ -126,7 +126,7 @@ typedef enum
  * @brief 后续考虑修改为云台跟随底盘,而不是让底盘去追云台,云台的惯量比底盘小.
  *
  */
-typedef enum
+typedef enum : uint8_t
 {
     CHASSIS_ZERO_FORCE = 0,    // 电流零输入
     CHASSIS_FIND_ZERO,         // 零点查找
@@ -134,8 +134,6 @@ typedef enum
     CHASSIS_NO_FOLLOW,         // 不跟随，允许全向平移
     CHASSIS_FOLLOW_GIMBAL_YAW, // 跟随模式，底盘叠加角度环控制
 } chassis_mode_e;
-
-// typedef uint8_t chassis_mode_e;
 
 // 过洞模式设置
 typedef enum
