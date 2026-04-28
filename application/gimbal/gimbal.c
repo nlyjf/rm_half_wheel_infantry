@@ -738,9 +738,12 @@ void GimbalTask()
 
         // === YAW 轴力矩环(电流环) 开环正弦测试 ===
         float current_time_s = now_ms * 0.001f;
-        float test_amplitude = 0.2f; // 正弦波幅值 (Nm)，由于开环，从小开测
+        float test_amplitude = 0.2f; // 正弦波幅值 (Nm)，从小开测
         float test_freq_hz = 1.0f;   // 频率 1Hz
         mit_torque_cmd_yaw = test_amplitude * sinf(2.0f * 3.14159265f * test_freq_hz * current_time_s);
+
+        // 为了使得输出波形幅值就是 test_amplitude，并且考虑电机的 0.636 衰减系数，进行补偿：
+        mit_torque_cmd_yaw *= 1.57f;
         // ========================================
 
         // 使用 debug_uart6 发送 yaw 设定电流和实际测量电流

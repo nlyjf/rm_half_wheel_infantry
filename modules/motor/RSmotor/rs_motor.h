@@ -155,4 +155,9 @@ void RSMotorControlInit(void);
  */
 void RSMotorSetMode(RSMotor_Mode_e cmd, RSMotorInstance *motor);
 
+/**
+ * @brief 使用MIT协议发送控制数据
+ */
+void RSMotorMITControl(RSMotorInstance *motor, float position, float velocity, float kp, float kd, float torque);
+
 #endif // !RS_MOTOR_H

@@ -240,15 +240,11 @@ void RSMotorTask(void const *argument)
             PIDReset(&motor->motor_controller.speed_PID);
             PIDReset(&motor->motor_controller.current_PID);
 
-            tmp = float_to_uint(0, RS_T_MIN, RS_T_MAX, 12);
+            set = 0.0f;
         }
-            
-        // 打包数据
-        memset(motor_can->tx_buff, 0, 8);
-        motor_can->tx_buff[6] = (tmp >> 8) & 0x0F;
-        motor_can->tx_buff[7] = tmp & 0xff;
 
-        CANTransmit(motor_can, 1);
+        // 使用正确的MIT包装函数发送纯力矩，避免因 memset(0) 导致位置/速度处于下边界触发电机内部带延迟的异常滤波
+        RSMotorMITControl(motor, 0.0f, 0.0f, 0.0f, 0.0f, set);
 
         osDelay(1); // 1000Hz
     }
