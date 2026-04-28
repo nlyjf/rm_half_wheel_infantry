@@ -10,6 +10,7 @@
 #include "vision.h"
 #include "DM_IMU.h"
 #include "bsp_dwt.h"
+#include "debug_uart6.h"    // 引入 UART6 上位机发送支持
 #include "math.h"           // 正弦测试需要 sinf/cosf
 #include <string.h>
 #include "FreeRTOS.h"      // FreeRTOS 任务接口
@@ -289,9 +290,9 @@ void GimbalInit()
             .speed_feedback_source = OTHER_FEED,//OTHER_FEED 
             .outer_loop_type = OPEN_LOOP, //ANGLE_LOOP
             .close_loop_type = OPEN_LOOP, //SPEED_LOOP | ANGLE_LOOP
-            .feedback_reverse_flag = FEEDBACK_DIRECTION_REVERSE, //c板陀螺仪反馈方向与电机相反！！！
+            .feedback_reverse_flag = FEEDBACK_DIRECTION_NORMAL, // 取消倒置，避免正反馈或干扰
             .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_REVERSE 修改
-            .feedforward_flag = CURRENT_AND_SPEED_FEEDFORWARD,
+            .feedforward_flag = FEEDFORWARD_NONE, // 禁用底层前馈，避免解引用 NULL 导致输出乱发散
         },
         .motor_type = RS05,
     };
@@ -386,6 +387,9 @@ void GimbalInit()
     yaw_motor = RSMotorInit(&yaw_config);
     pitch_down_motor = DMMotorInit(&pitch_down_config);
     pitch_up_motor = DMMotorInit(&pitch_up_config);
+
+    // 初始化上位机发送支持 (2个float，发送无接收)
+    DebugUart6_Init(2, 2, 0);
 
     // pitch_down_motor->pos_limit_enable = 1;
     pitch_down_motor->pos_limit_min = 0.0f; // 下限,单位度    机械限位0度
@@ -667,8 +671,8 @@ void GimbalTask()
         }
 
         // 3. 调用封装好的 MIT 阻抗控制公式
-        float mit_kp = 0.115f;
-        float mit_kd = 0.012f;
+        float mit_kp = 0.0f;
+        float mit_kd = 0.0f;
 
         // 角度环改用编码器关节角，速度环继续使用 IMU 的 pitch 角速度，避免动态欧拉角误差进入位置误差项。
         float pitch_up_joint_meas_deg = pitch_up_motor->measure.position;
@@ -719,8 +723,8 @@ void GimbalTask()
         float yaw_rate_deg_s = gimba_IMU_data->Gyro[2] * RAD_2_DEGREE;
 
         // 2. 准备 MIT 公式参数
-        float mit_kp_yaw = yaw_kp_tunable;
-        float mit_kd_yaw = yaw_kd_tunable;
+        float mit_kp_yaw = 0.0f;
+        float mit_kd_yaw = 0.0f;
 
         // 注意 IMU 反馈极性可能与电机相反，确保减去的是同向真实角速度
         // yaw_ref / yaw_ref_dot / yaw_ref_ddot 均以世界系yaw定义
@@ -731,6 +735,20 @@ void GimbalTask()
         );
         yaw_target_pos_dbg_deg = yaw_world_target_deg;
         yaw_angle_feedback_dbg_deg = gimba_IMU_data->YawTotalAngle;
+
+        // === YAW 轴力矩环(电流环) 开环正弦测试 ===
+        float current_time_s = now_ms * 0.001f;
+        float test_amplitude = 0.2f; // 正弦波幅值 (Nm)，由于开环，从小开测
+        float test_freq_hz = 1.0f;   // 频率 1Hz
+        mit_torque_cmd_yaw = test_amplitude * sinf(2.0f * 3.14159265f * test_freq_hz * current_time_s);
+        // ========================================
+
+        // 使用 debug_uart6 发送 yaw 设定电流和实际测量电流
+        float dbg_floats[2];
+        dbg_floats[0] = mit_torque_cmd_yaw;                // 发送设定的电流(力矩)值
+        dbg_floats[1] = yaw_motor->measure.torque;         // 电机反馈的实际电流(力矩)测量值
+        DebugUart6_SetFloats(dbg_floats, 2);               // 写入缓存
+        DebugUart6_SendOnce();                             // 触发 UART 发送
 
         // 5. 输出给 RS 电机 (确保外环是开环/力矩模式)
         RSMotorSetRef(yaw_motor, mit_torque_cmd_yaw);
@@ -765,8 +783,8 @@ void GimbalTask()
         float total_feedforward_m1 = pitch_down_gravity_feedforward - upper_pitch_dynamic_coupling;
 
         // 3. 计算力矩
-        float mit_kp_m1 = 0.7; // 需要调试
-        float mit_kd_m1 = 0.04; // 需要调试
+        float mit_kp_m1 = 0.0; // 需要调试
+        float mit_kd_m1 = 0.0; // 需要调试
         float mit_torque_cmd_m1 = calculate_mit_torque(
             pitch_down_motor->measure.position, pitch_down_joint_target_deg,
             pitch_down_motor->measure.velocity, target_speed_m1,
