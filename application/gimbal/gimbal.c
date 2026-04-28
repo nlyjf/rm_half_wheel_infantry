@@ -736,22 +736,40 @@ void GimbalTask()
         yaw_target_pos_dbg_deg = yaw_world_target_deg;
         yaw_angle_feedback_dbg_deg = gimba_IMU_data->YawTotalAngle;
 
-        // === YAW 轴力矩环(电流环) 开环正弦测试 ===
+        // === YAW 轴速度环正弦测试 ===
+        // 启用 kd 参数进行速度环调试
+        // 注意：如果电机单向旋转，可能是IMU极性与电机极性不一致
         float current_time_s = now_ms * 0.001f;
-        float test_amplitude = 0.2f; // 正弦波幅值 (Nm)，从小开测
-        float test_freq_hz = 1.0f;   // 频率 1Hz
-        mit_torque_cmd_yaw = test_amplitude * sinf(2.0f * 3.14159265f * test_freq_hz * current_time_s);
+        float test_amplitude_vel = 30.0f;  // 正弦速度幅值 (°/s)
+        float test_freq_hz = 0.5f;         // 频率 Hz，降低频率便于观察
+        float sine_velocity_cmd = test_amplitude_vel * sinf(2.0f * 3.14159265f * test_freq_hz * current_time_s);
 
-        // 为了使得输出波形幅值就是 test_amplitude，并且考虑电机的 0.636 衰减系数，进行补偿：
-        mit_torque_cmd_yaw *= 1.57f;
+        // MIT速度环参数
+        mit_kp_yaw = 0.0f;    // 位置环kp暂时关闭
+        mit_kd_yaw = 0.5f;   // 速度环kd
+
+        // IMU Gyro[2] 极性校正
+        // 如果电机正转时 IMU Gyro[2] 为负，需要取反
+        // 当前假设：IMU Gyro[2] 与电机正转方向相反，所以取反
+        float yaw_rate_corrected = -yaw_rate_deg_s;  // 极性校正后的角速度
+
+        // 重新计算MIT力矩指令（使用正弦速度作为目标速度）
+        // 公式: torque = kd * (target_vel - measure_vel)
+        mit_torque_cmd_yaw = calculate_mit_torque(
+            gimba_IMU_data->YawTotalAngle, yaw_world_target_deg,  // 位置项（kp=0时不生效）
+            yaw_rate_corrected, sine_velocity_cmd,                 // 速度项（kd生效，使用校正后的角速度）
+            mit_kp_yaw, mit_kd_yaw, 0.0f                           // 前馈暂时关闭
+        );
+
         // ========================================
-
-        // 使用 debug_uart6 发送 yaw 设定电流和实际测量电流
-        float dbg_floats[2];
-        dbg_floats[0] = mit_torque_cmd_yaw;                // 发送设定的电流(力矩)值
-        dbg_floats[1] = yaw_motor->measure.torque;         // 电机反馈的实际电流(力矩)测量值
-        DebugUart6_SetFloats(dbg_floats, 2);               // 写入缓存
-        DebugUart6_SendOnce();                             // 触发 UART 发送
+        // 使用 debug_uart6 发送速度设定值和速度反馈值
+        float dbg_floats[4];
+        dbg_floats[0] = sine_velocity_cmd;                     // 发送设定的速度值 (°/s)
+        dbg_floats[1] = yaw_rate_corrected;                    // IMU反馈的实际角速度 (°/s，已校正极性)
+        dbg_floats[2] = mit_torque_cmd_yaw;                    // 发送的力矩指令 (Nm)
+        dbg_floats[3] = yaw_motor->measure.torque;             // 电机反馈力矩 (Nm)
+        DebugUart6_SetFloats(dbg_floats, 4);                   // 写入缓存
+        DebugUart6_SendOnce();                                 // 触发 UART 发送
 
         // 5. 输出给 RS 电机 (确保外环是开环/力矩模式)
         RSMotorSetRef(yaw_motor, mit_torque_cmd_yaw);
