@@ -21,36 +21,36 @@
 // #define CHASSIS_BOARD //底盘板
 // #define GIMBAL_BOARD  //云台板
 
-#define VISION_USE_VCP  // 使用虚拟串口发送视觉数据
-//#define VISION_USE_UART // 使用串口发送视觉数据
+#define VISION_USE_VCP // 使用虚拟串口发送视觉数据
+// #define VISION_USE_UART // 使用串口发送视觉数据
 
 /* 机器人重要参数定义,注意根据不同机器人进行修改,浮点数需要以.0或f结尾,无符号以u结尾 */
 // 云台参数
-#define YAW_CHASSIS_ALIGN_ECD 5980  // 云台和底盘对齐指向相同方向时的电机编码器值,若对云台有机械改动需要修改 2711  //2711 //5210
-#define YAW_ECD_GREATER_THAN_4096 1 //0 // ALIGN_ECD值是否大于4096,是为1,否为0;用于计算云台偏转角度
-#define PITCH_HORIZON_ECD 3412      // 云台处于水平位置时编码器值,若对云台有机械改动需要修改
-#define PITCH_MAX_ANGLE 0           // 云台竖直方向最大角度 (注意反馈如果是陀螺仪，则填写陀螺仪的角度)
-#define PITCH_MIN_ANGLE 0           // 云台竖直方向最小角度 (注意反馈如果是陀螺仪，则填写陀螺仪的角度)
-#define PITCH_DOWN_DEPLOY_REF 57.012f         // 展开状态下下pitch目标角
-#define PITCH_UP_HORIZONTAL_JOINT_DEG 62.2f   // 展开且上pitch水平时的上pitch关节角
+#define YAW_CHASSIS_ALIGN_ECD 5980          // 云台和底盘对齐指向相同方向时的电机编码器值,若对云台有机械改动需要修改 2711  //2711 //5210
+#define YAW_ECD_GREATER_THAN_4096 1         // 0 // ALIGN_ECD值是否大于4096,是为1,否为0;用于计算云台偏转角度
+#define PITCH_HORIZON_ECD 3412              // 云台处于水平位置时编码器值,若对云台有机械改动需要修改
+#define PITCH_MAX_ANGLE 0                   // 云台竖直方向最大角度 (注意反馈如果是陀螺仪，则填写陀螺仪的角度)
+#define PITCH_MIN_ANGLE 0                   // 云台竖直方向最小角度 (注意反馈如果是陀螺仪，则填写陀螺仪的角度)
+#define PITCH_DOWN_DEPLOY_REF 57.012f       // 展开状态下下pitch目标角
+#define PITCH_UP_HORIZONTAL_JOINT_DEG 62.2f // 展开且上pitch水平时的上pitch关节角
 // 机构几何常量：仅描述“展开位姿 + 上pitch水平”时上下pitch关节的几何差值，仅用于 DH/FK/IK 关系。
 // 不参与 base-relative pitch 测量零偏标定；base-relative 坐标定义使用下面的 PITCH_BASE_RELATIVE_* 宏。
 #define PITCH_UP_GEOMETRY_OFFSET_DEG (PITCH_UP_HORIZONTAL_JOINT_DEG - PITCH_DOWN_DEPLOY_REF)
 // base-relative pitch 标定输入/推导（控制链/测量链统一使用这一套宏）
 // 注意：这里的机械偏置服务于 base-relative pitch 测量/控制坐标定义，
 // 不等同于上面的机构几何差值 PITCH_UP_GEOMETRY_OFFSET_DEG。
-#define PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG     73.54f // 伸展状态下下pitch电机实测反馈
+#define PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG 73.54f      // 伸展状态下下pitch电机实测反馈
 #define PITCH_CALIB_DEPLOY_LEVEL_PITCH_UP_FEEDBACK_DEG 116.03f // 伸展状态下上pitch水平时的上pitch电机实测反馈
-#define PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG      4.34f  // base-relative pitch 测量/控制链使用的机械偏置
-#define PITCH_BASE_RELATIVE_CALIB_TARGET_MEAS_DEG      0.0f   // 该标定姿态下期望 gimbal_base_relative_pitch_meas
+#define PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG 4.34f        // base-relative pitch 测量/控制链使用的机械偏置
+#define PITCH_BASE_RELATIVE_CALIB_TARGET_MEAS_DEG 0.0f         // 该标定姿态下期望 gimbal_base_relative_pitch_meas
 
 // 推导：
 // target_meas = 上pitch反馈 - 下pitch反馈 - 机械偏置 - 零偏标定值
 // => 零偏标定值 = 上pitch反馈 - 下pitch反馈 - 机械偏置 - target_meas
 // 以当前默认输入宏为例：77.14 - 63.74 - 4.34 - 0.0 = 9.06 deg
-#define PITCH_BASE_RELATIVE_MEAS_BIAS_DEG \
+#define PITCH_BASE_RELATIVE_MEAS_BIAS_DEG               \
     ((PITCH_CALIB_DEPLOY_LEVEL_PITCH_UP_FEEDBACK_DEG) - \
-     (PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG) - \
+     (PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG) -     \
      (PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG))
 #define PITCH_BASE_RELATIVE_ZERO_OFFSET_CALIB_RESULT_DEG \
     ((PITCH_BASE_RELATIVE_MEAS_BIAS_DEG) - (PITCH_BASE_RELATIVE_CALIB_TARGET_MEAS_DEG))
@@ -66,24 +66,23 @@
 #define REDUCTION_RATIO_LOADER 25.6f // 新拨盘转一圈3508电机转25.6圈
 #define NUM_PER_CIRCLE 12            // 拨盘一圈的装载量
 // 机器人底盘修改的参数,单位为mm(毫米)
-#define WHEEL_BASE 376.5857439              // 纵向轴距(前进后退方向)
-#define TRACK_WIDTH 376.5857439             // 横向轮距(左右平移方向)
+#define WHEEL_BASE 376.5857439      // 纵向轴距(前进后退方向)
+#define TRACK_WIDTH 376.5857439     // 横向轮距(左右平移方向)
 #define CENTER_GIMBAL_OFFSET_X 0    // 云台旋转中心距底盘几何中心的距离,前后方向,云台位于正中心时默认设为0
 #define CENTER_GIMBAL_OFFSET_Y 0    // 云台旋转中心距底盘几何中心的距离,左右方向,云台位于正中心时默认设为0
-#define RADIUS_WHEEL 105             // 轮子半径
+#define RADIUS_WHEEL 105            // 轮子半径
 #define REDUCTION_RATIO_WHEEL 19.0f // 电机减速比,因为编码器量测的是转子的速度而不是输出轴的速度故需进行转换
 
-#define GYRO2GIMBAL_DIR_YAW 1   // 陀螺仪数据相较于云台的yaw的方向,1为相同,-1为相反
+#define GYRO2GIMBAL_DIR_YAW 1    // 陀螺仪数据相较于云台的yaw的方向,1为相同,-1为相反
 #define GYRO2GIMBAL_DIR_PITCH -1 // 陀螺仪数据相较于云台的pitch的方向,1为相同,-1为相反
-#define GYRO2GIMBAL_DIR_ROLL 1  // 陀螺仪数据相较于云台的roll的方向,1为相同,-1为相反
+#define GYRO2GIMBAL_DIR_ROLL 1   // 陀螺仪数据相较于云台的roll的方向,1为相同,-1为相反
 
-#define PITCH_INERTIA  0.0132f //pitch转动惯量，kg*m^2
-#define YAW_INERTIA 0.0088f    //yaw转动惯量，kg*m^2
+#define PITCH_INERTIA 0.0132f // pitch转动惯量，kg*m^2
+#define YAW_INERTIA 0.0088f   // yaw转动惯量，kg*m^2
 #define PITCH_REF_MAX_VEL_DEG_S 480.0f
 #define PITCH_REF_MAX_ACC_DEG_S2 2000.0f
 #define YAW_REF_MAX_VEL_DEG_S 720.0f
 #define YAW_REF_MAX_ACC_DEG_S2 1100.0f
-
 
 // 检查是否出现主控板定义冲突,只允许一个开发板定义存在,否则编译会自动报错
 #if (defined(ONE_BOARD) && defined(CHASSIS_BOARD)) || \
@@ -116,10 +115,9 @@ typedef enum
 // 云台状态枚举
 typedef enum
 {
-    GIMBAL_ALIVE = 0,    // 云台正常
-    GIMBAL_DEAD,         // 云台死亡
+    GIMBAL_ALIVE = 0, // 云台正常
+    GIMBAL_DEAD,      // 云台死亡
 } Gimbal_State_e;
-
 
 // 底盘模式设置
 /**
@@ -138,8 +136,8 @@ typedef enum : uint8_t
 // 过洞模式设置
 typedef enum
 {
-    HOLE_PASSING_OFF = 0,  // 不在过洞模式
-    HOLE_PASSING_ON,       // 在过洞模式
+    HOLE_PASSING_OFF = 0, // 不在过洞模式
+    HOLE_PASSING_ON,      // 在过洞模式
 } hole_passing_mode_e;
 
 // 云台模式设置
@@ -150,18 +148,19 @@ typedef enum
     GIMBAL_GYRO_MODE,      // 云台陀螺仪反馈模式,反馈值为陀螺仪pitch,total_yaw_angle,底盘可以为小陀螺和跟随模式
 } gimbal_mode_e;
 
-//云台具体控制模式
+// 云台具体控制模式
 typedef enum
 {
-    GIMBAL_CONTROL_REMOTE,  // 遥控器拨杆控制云台
-    GIMBAL_CONTROL_MOUSE,   // 鼠标控制云台
-    GIMBAL_CONTROL_VISION   // 视觉控制云台
+    GIMBAL_CONTROL_REMOTE, // 遥控器拨杆控制云台
+    GIMBAL_CONTROL_MOUSE,  // 鼠标控制云台
+    GIMBAL_CONTROL_VISION  // 视觉控制云台
 } GimbalControlMode_e;
 
-typedef enum{
+typedef enum
+{
     VISION_OFF,
     VISION_ON
-}vision_mode_e;
+} vision_mode_e;
 
 // 发射模式设置
 typedef enum
@@ -214,7 +213,7 @@ typedef struct
     uint8_t hole_passing_mode : 1; // 过洞模式 (0:非过洞 1:过洞)
     uint8_t key_shift : 1;         // 用于按住shift键实现超功率,暂未实现
     uint8_t friction_mode : 1;     // 摩擦轮模式,用于UI显示当前是否在发射(θ关闭1开启)
-    uint8_t load_mode : 3;        // 拨盘模式(对应其枚举值)//射击模式e:关闭1:反转2:单发3:三发4:连发
+    uint8_t load_mode : 3;         // 拨盘模式(对应其枚举值)//射击模式e:关闭1:反转2:单发3:三发4:连发
     uint8_t shoot_rate : 4;        // 射频
     // uint8_t heat;                  // 当前热量   10倍后的值
 } Chassis_Ctrl_Cmd_s;
@@ -233,21 +232,21 @@ typedef struct
     // yaw_ref / pitch_ref / pitch_down_ref: deg.
     // yaw_ref_dot / pitch_ref_dot: rad/s.
     // yaw_ref_ddot / pitch_ref_ddot: rad/s^2.
-    float yaw_ref;        // 世界系目标yaw角度
-    float pitch_down_ref; // 下pitch目标角度,仅用于收纳/展开等机构位姿控制
-    float pitch_ref;      // 相对云台基座的目标总体pitch角度（即上pitch相对云台基座）
+    float yaw_ref;                             // 世界系目标yaw角度
+    float pitch_down_ref;                      // 下pitch目标角度,仅用于收纳/展开等机构位姿控制
+    float pitch_ref;                           // 相对云台基座的目标总体pitch角度（即上pitch相对云台基座）
     float pitch_base_relative_zero_offset_deg; // 相对云台基座pitch测量零偏标定值
     float chassis_rotate_wz;
 
-    float pitch_ref_dot;  // 相对云台基座的总体pitch目标角速度
-    float yaw_ref_dot;    // yaw目标角速度
+    float pitch_ref_dot; // 相对云台基座的总体pitch目标角速度
+    float yaw_ref_dot;   // yaw目标角速度
 
-    float pitch_ref_ddot; // 相对云台基座的总体pitch目标角加速度
-    float yaw_ref_ddot;   // yaw目标角加速度
+    float pitch_ref_ddot;                  // 相对云台基座的总体pitch目标角加速度
+    float yaw_ref_ddot;                    // yaw目标角加速度
     uint8_t manual_direct_ref_derivatives; // 1:允许更直接使用ref导数/加速度前馈(视觉), 0:仍跟随整形ref_dot但对直接导数更保守
 
-    float yaw_total_angle; // 云台的绝对yaw总角度,来自底盘反馈（逐飞编码器）
-    uint8_t follow_complete_flag; // 跟随完成标志,由底盘反馈,用于过洞模式下的过渡控制
+    float yaw_total_angle;         // 云台的绝对yaw总角度,来自底盘反馈（逐飞编码器）
+    uint8_t follow_complete_flag;  // 跟随完成标志,由底盘反馈,用于过洞模式下的过渡控制
     uint8_t pitch_control_enabled; // 1:允许pitch电机使能并输出, 0:保持上下pitch失能
     hole_passing_mode_e hole_passing_mode;
     gimbal_mode_e gimbal_mode;
@@ -262,13 +261,13 @@ typedef struct
     loader_mode_e load_mode;
     lid_mode_e lid_mode;
     friction_mode_e friction_mode;
-    Bullet_Speed_e bullet_speed; // 弹速枚举
+    Bullet_Speed_e bullet_speed;   // 弹速枚举
     int32_t friction_speed_offset; // 摩擦轮速度微调偏移量,来自遥控器等
-    uint8_t rest_heat; // 当前热量
-    float shoot_rate;  // 连续发射的射频,unit per s,发/秒
-    float actual_bullet_speed; // 实际弹速
-    uint8_t robot_level; // 机器人等级,从裁判系统获取
-    uint8_t game_status; // 比赛状态,从裁判系统获取
+    uint8_t rest_heat;             // 当前热量
+    float shoot_rate;              // 连续发射的射频,unit per s,发/秒
+    float actual_bullet_speed;     // 实际弹速
+    uint8_t robot_level;           // 机器人等级,从裁判系统获取
+    uint8_t game_status;           // 比赛状态,从裁判系统获取
 } Shoot_Ctrl_Cmd_s;
 
 /* ----------------gimbal/shoot/chassis发布的反馈数据----------------*/
@@ -282,19 +281,18 @@ typedef struct
 #if defined(CHASSIS_BOARD) || defined(GIMBAL_BOARD) // 非单板的时候底盘还将imu数据回传(若有必要)
     // attitude_t chassis_imu_data;
 #endif
-    uint8_t robot_level:4;              // 机器人等级
-    uint8_t robot_color:1;              // 对方机器人颜色,0为红色,1为蓝色
-    uint8_t follow_complete_flag:1;
-    uint8_t game_status:1;              // 比赛状态
-    uint16_t shooter_17mm_1_barrel_heat;// 17mm枪口热量
-    uint8_t initial_speed;              // 子弹初速度（单位：dm/s）
-    int8_t real_vx;     //云台系x方向速度 除以10后单位 m/s
-    int8_t real_vy;     //云台系y方向速度 除以10后单位 m/s
+    uint8_t robot_level : 4; // 机器人等级
+    uint8_t robot_color : 1; // 对方机器人颜色,0为红色,1为蓝色
+    uint8_t follow_complete_flag : 1;
+    uint8_t game_status : 1;             // 比赛状态
+    uint16_t shooter_17mm_1_barrel_heat; // 17mm枪口热量
+    uint8_t initial_speed;               // 子弹初速度（单位：dm/s）
+    int8_t real_vx;                      // 云台系x方向速度 除以10后单位 m/s
+    int8_t real_vy;                      // 云台系y方向速度 除以10后单位 m/s
     // float real_wz;
 
     // float yaw_total_angle; // 云台的yaw总角度反馈(逐飞编码器)
 } Chassis_Upload_Data_s;
-
 
 typedef struct
 {
@@ -303,8 +301,8 @@ typedef struct
     float pitch_up_angle;
     float pitch_down_angle;
     float pitch_base_relative_angle; // 相对云台基座的pitch实际测量值
-    Gimbal_State_e gimbal_state;   // 云台存活状态
-    float roll; // 车身roll角,用于判断是否翻车
+    Gimbal_State_e gimbal_state;     // 云台存活状态
+    float roll;                      // 车身roll角,用于判断是否翻车
 
 } Gimbal_Upload_Data_s;
 
