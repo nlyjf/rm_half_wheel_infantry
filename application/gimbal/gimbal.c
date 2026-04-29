@@ -63,17 +63,32 @@ static float pitch_base_relative_gyro_filtered_deg_s;
 static float yaw_test_center_deg;
 static uint8_t yaw_test_center_initialized;
 static uint8_t yaw_local_sine_test_active;
-static float yaw_kp_tunable = 0.08f;
-static float yaw_kd_tunable = 0.033f;
+static uint8_t yaw_sine_test_profile_index;
+static float yaw_sine_test_profile_start_s;
+static float yaw_static_kick_until_s;
+static float yaw_static_kick_cooldown_until_s;
+static float yaw_static_stuck_since_s;
+static int8_t yaw_static_kick_dir;
 
 #define PITCH_DOWN_SELF_GRAVITY_FF 1.6f
 #define PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF 6.0f
-#define PITCH_UP_GRAVITY_FF 0.9780f
+#define PITCH_UP_GRAVITY_FF 0.9080f
+#ifndef YAW_FRICTION_FEEDFORWARD
 #define YAW_FRICTION_FEEDFORWARD 0.0f
+#endif
 #define YAW_TARGET_SPEED_PLANNER_RATIO 1.0f
-#define YAW_LOCAL_SINE_TEST_ENABLE 0
-#define YAW_LOCAL_SINE_TEST_AMPLITUDE_DEG 5.0f
-#define YAW_LOCAL_SINE_TEST_FREQUENCY_HZ 2.0f
+#define YAW_MIT_KP 0.0f
+#define YAW_MIT_KD 0.0f
+#define YAW_IDENTIFIED_INERTIA 0.006f
+#define YAW_DYNAMIC_FRICTION_FEEDFORWARD 0.030f
+#define YAW_STATIC_FRICTION_KICK 0.14f
+#define YAW_STATIC_FRICTION_SPEED_THRESHOLD_DEG_S 2.0f
+#define YAW_STATIC_FRICTION_REF_THRESHOLD_DEG_S 8.0f
+#define YAW_STATIC_FRICTION_KICK_DURATION_S 0.06f
+#define YAW_STATIC_FRICTION_STUCK_CONFIRM_S 0.03f
+#define YAW_STATIC_FRICTION_RETRY_COOLDOWN_S 0.12f
+#define YAW_LOCAL_SINE_TEST_ENABLE 1
+#define YAW_LOCAL_SINE_TEST_CYCLES_PER_PROFILE 3.0f
 #define GIMBAL_CONTROL_DT_S 0.002f
 #define PITCH_DOWN_REF_MAX_VEL_DEG_S 240.0f
 #define PITCH_DOWN_REF_MAX_ACC_DEG_S2 1200.0f
@@ -85,6 +100,21 @@ static float yaw_kd_tunable = 0.033f;
 static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_down_joint_deg);
 static void ApplyYawLocalSineTest(void);
 
+typedef struct
+{
+    float amplitude_deg;
+    float frequency_hz;
+} YawSineTestProfile_s;
+
+static const YawSineTestProfile_s yaw_sine_test_profiles[] = {
+    {5.0f, 0.3f},
+    {5.0f, 0.5f},
+    {5.0f, 0.8f},
+    {8.0f, 0.5f},
+    {12.0f, 0.5f},
+};
+
+#define YAW_SINE_TEST_PROFILE_COUNT (sizeof(yaw_sine_test_profiles) / sizeof(yaw_sine_test_profiles[0]))
 
 // ==========================================
 // DH运动学正解计算所需变量
@@ -146,29 +176,56 @@ static void ApplyYawLocalSineTest(void)
         return;
     }
 
-    const float omega_cmd = 2.0f * 3.1415926f * YAW_LOCAL_SINE_TEST_FREQUENCY_HZ;
-    float omega = omega_cmd;
-    if (YAW_LOCAL_SINE_TEST_AMPLITUDE_DEG > 1e-6f)
+    if (gimbal_cmd_recv.gimbal_mode != GIMBAL_GYRO_MODE && gimbal_cmd_recv.gimbal_mode != GIMBAL_FREE_MODE)
     {
-        float omega_limit = sqrtf(YAW_REF_MAX_ACC_DEG_S2 / YAW_LOCAL_SINE_TEST_AMPLITUDE_DEG);
+        yaw_test_center_initialized = 0;
+        yaw_sine_test_profile_index = 0;
+        return;
+    }
+
+    const YawSineTestProfile_s *profile = &yaw_sine_test_profiles[yaw_sine_test_profile_index];
+    const float now_s = now_ms * 0.001f;
+    const float omega_cmd = 2.0f * 3.1415926f * profile->frequency_hz;
+    float omega = omega_cmd;
+    if (profile->amplitude_deg > 1e-6f)
+    {
+        float omega_limit = sqrtf(YAW_REF_MAX_ACC_DEG_S2 / profile->amplitude_deg);
         if (isfinite(omega_limit) && omega_limit > 0.0f && omega > omega_limit)
         {
             omega = omega_limit;
         }
     }
-    const float phase = omega * (now_ms * 0.001f);
 
     if (!yaw_test_center_initialized)
     {
         yaw_test_center_deg = gimba_IMU_data->YawTotalAngle;
+        yaw_sine_test_profile_start_s = now_s;
         yaw_test_center_initialized = 1;
     }
 
-    sine_value = sinf(phase);
-    gimbal_cmd_recv.yaw_ref = yaw_test_center_deg + YAW_LOCAL_SINE_TEST_AMPLITUDE_DEG * sine_value;
-    gimbal_cmd_recv.yaw_ref_dot = YAW_LOCAL_SINE_TEST_AMPLITUDE_DEG * omega * cosf(phase) * DEGREE_2_RAD;
+    float elapsed_s = now_s - yaw_sine_test_profile_start_s;
+    float phase = omega * elapsed_s;
+    if (phase >= 2.0f * 3.1415926f * YAW_LOCAL_SINE_TEST_CYCLES_PER_PROFILE)
     {
-        float yaw_ref_ddot_deg_s2 = -YAW_LOCAL_SINE_TEST_AMPLITUDE_DEG * omega * omega * sine_value;
+        yaw_sine_test_profile_index++;
+        if (yaw_sine_test_profile_index >= YAW_SINE_TEST_PROFILE_COUNT)
+        {
+            yaw_sine_test_profile_index = 0;
+        }
+
+        profile = &yaw_sine_test_profiles[yaw_sine_test_profile_index];
+        yaw_test_center_deg = gimba_IMU_data->YawTotalAngle;
+        yaw_sine_test_profile_start_s = now_s;
+        elapsed_s = 0.0f;
+        omega = 2.0f * 3.1415926f * profile->frequency_hz;
+        phase = 0.0f;
+    }
+
+    sine_value = sinf(phase);
+    gimbal_cmd_recv.yaw_ref = yaw_test_center_deg + profile->amplitude_deg * sine_value;
+    gimbal_cmd_recv.yaw_ref_dot = profile->amplitude_deg * omega * cosf(phase) * DEGREE_2_RAD;
+    {
+        float yaw_ref_ddot_deg_s2 = -profile->amplitude_deg * omega * omega * sine_value;
         if (yaw_ref_ddot_deg_s2 > YAW_REF_MAX_ACC_DEG_S2)
         {
             yaw_ref_ddot_deg_s2 = YAW_REF_MAX_ACC_DEG_S2;
@@ -389,7 +446,7 @@ void GimbalInit()
     pitch_up_motor = DMMotorInit(&pitch_up_config);
 
     // 初始化上位机发送支持 (2个float，发送无接收)
-    DebugUart6_Init(2, 2, 0);
+    DebugUart6_Init(4, 2, 0);
 
     // pitch_down_motor->pos_limit_enable = 1;
     pitch_down_motor->pos_limit_min = 0.0f; // 下限,单位度    机械限位0度
@@ -620,7 +677,8 @@ void GimbalTask()
 
     // Acceleration feedforward uses the identified inertia and the shared physical accel limit.
     pitch_base_relative_gyro_feedforward = -gimba_IMU_data->Gyro[1] * RAD_2_DEGREE;
-    yaw_gy_feedforward = -gimba_IMU_data->Gyro[2] * RAD_2_DEGREE + (yaw_ref_speed_valid ? yaw_ref_dot_deg_s : 0.0f);
+    float yaw_rate_for_friction_ff_deg_s = -gimba_IMU_data->Gyro[2] * RAD_2_DEGREE;
+    yaw_gy_feedforward = yaw_rate_for_friction_ff_deg_s + (yaw_ref_speed_valid ? yaw_ref_dot_deg_s : 0.0f);
     pitch_up_feedforward = pitch_ref_speed_valid ? pitch_ref_dot_deg_s : 0.0f;
     pitch_torque_feedforward = PITCH_INERTIA * (pitch_ref_ddot_deg_s2 * DEGREE_2_RAD);
     yaw_torque_feedforward = 0.0f;
@@ -628,21 +686,67 @@ void GimbalTask()
 
     if (yaw_ref_speed_valid)
     {
-        if (yaw_ref_dot_deg_s > 0.0f)
+        float now_s = now_ms * 0.001f;
+        float yaw_ref_speed_abs_deg_s = fabsf(yaw_ref_dot_deg_s);
+        if (yaw_ref_speed_abs_deg_s > YAW_STATIC_FRICTION_REF_THRESHOLD_DEG_S)
         {
-            yaw_torque_feedforward += YAW_FRICTION_FEEDFORWARD;
+            int8_t yaw_ref_dir = (yaw_ref_dot_deg_s > 0.0f) ? 1 : -1;
+            uint8_t yaw_static_stuck = fabsf(yaw_rate_for_friction_ff_deg_s) < YAW_STATIC_FRICTION_SPEED_THRESHOLD_DEG_S;
+            if (yaw_static_stuck)
+            {
+                if (yaw_static_stuck_since_s <= 0.0f)
+                {
+                    yaw_static_stuck_since_s = now_s;
+                }
+
+                uint8_t yaw_static_confirmed = (now_s - yaw_static_stuck_since_s) >= YAW_STATIC_FRICTION_STUCK_CONFIRM_S;
+                uint8_t yaw_static_direction_changed = yaw_ref_dir != yaw_static_kick_dir;
+                uint8_t yaw_static_retry_ready = now_s >= yaw_static_kick_cooldown_until_s;
+                if ((yaw_static_direction_changed || yaw_static_confirmed) && yaw_static_retry_ready)
+                {
+                    yaw_static_kick_dir = yaw_ref_dir;
+                    yaw_static_kick_until_s = now_s + YAW_STATIC_FRICTION_KICK_DURATION_S;
+                    yaw_static_kick_cooldown_until_s = now_s + YAW_STATIC_FRICTION_KICK_DURATION_S + YAW_STATIC_FRICTION_RETRY_COOLDOWN_S;
+                }
+            }
+            else
+            {
+                yaw_static_stuck_since_s = 0.0f;
+            }
+
+            float yaw_friction_ff = YAW_DYNAMIC_FRICTION_FEEDFORWARD;
+            if (yaw_static_kick_dir == yaw_ref_dir && now_s < yaw_static_kick_until_s)
+            {
+                yaw_friction_ff = YAW_STATIC_FRICTION_KICK;
+            }
+
+            yaw_torque_feedforward += yaw_ref_dir * yaw_friction_ff;
         }
-        else if (yaw_ref_dot_deg_s < 0.0f)
+        else
         {
-            yaw_torque_feedforward -= YAW_FRICTION_FEEDFORWARD;
+            yaw_static_kick_dir = 0;
+            yaw_static_kick_until_s = 0.0f;
+            yaw_static_kick_cooldown_until_s = 0.0f;
+            yaw_static_stuck_since_s = 0.0f;
         }
     }
     else if (fabsf(yaw_gy_feedforward) > 0.01f)
     {
-        yaw_torque_feedforward += (yaw_gy_feedforward > 0.0f) ? YAW_FRICTION_FEEDFORWARD : -YAW_FRICTION_FEEDFORWARD;
+        yaw_static_kick_dir = 0;
+        yaw_static_kick_until_s = 0.0f;
+        yaw_static_kick_cooldown_until_s = 0.0f;
+        yaw_static_stuck_since_s = 0.0f;
+        yaw_torque_feedforward += (yaw_gy_feedforward > 0.0f) ? YAW_DYNAMIC_FRICTION_FEEDFORWARD : -YAW_DYNAMIC_FRICTION_FEEDFORWARD;
+    }
+    else
+    {
+        yaw_static_kick_dir = 0;
+        yaw_static_kick_until_s = 0.0f;
+        yaw_static_kick_cooldown_until_s = 0.0f;
+        yaw_static_stuck_since_s = 0.0f;
     }
 
-    yaw_torque_feedforward += YAW_INERTIA * (yaw_ref_ddot_deg_s2 * DEGREE_2_RAD);
+    yaw_torque_feedforward += YAW_IDENTIFIED_INERTIA * (yaw_ref_ddot_deg_s2 * DEGREE_2_RAD);
 
     // ==========================================================
     // 速度规划器 (共用辅助函数逻辑，去除限幅对速度规划的影响)
@@ -723,8 +827,8 @@ void GimbalTask()
         float yaw_rate_deg_s = gimba_IMU_data->Gyro[2] * RAD_2_DEGREE;
 
         // 2. 准备 MIT 公式参数
-        float mit_kp_yaw = 0.0f;
-        float mit_kd_yaw = 0.0f;
+        float mit_kp_yaw = YAW_MIT_KP;
+        float mit_kd_yaw = YAW_MIT_KD;
 
         // 注意 IMU 反馈极性可能与电机相反，确保减去的是同向真实角速度
         // yaw_ref / yaw_ref_dot / yaw_ref_ddot 均以世界系yaw定义
@@ -739,6 +843,9 @@ void GimbalTask()
         // === YAW 轴速度环正弦测试 ===
         // 启用 kd 参数进行速度环调试
         // 注意：如果电机单向旋转，可能是IMU极性与电机极性不一致
+        float sine_velocity_cmd = target_speed_yaw;
+        float yaw_rate_corrected = -yaw_rate_deg_s;
+#if 0
         float current_time_s = now_ms * 0.001f;
         float test_amplitude_vel = 30.0f;  // 正弦速度幅值 (°/s)
         float test_freq_hz = 0.5f;         // 频率 Hz，降低频率便于观察
@@ -763,6 +870,7 @@ void GimbalTask()
 
         // ========================================
         // 使用 debug_uart6 发送速度设定值和速度反馈值
+#endif
         float dbg_floats[4];
         dbg_floats[0] = sine_velocity_cmd;                     // 发送设定的速度值 (°/s)
         dbg_floats[1] = yaw_rate_corrected;                    // IMU反馈的实际角速度 (°/s，已校正极性)
