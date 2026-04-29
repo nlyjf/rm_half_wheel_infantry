@@ -12,6 +12,7 @@
 #include "bsp_dwt.h"
 #include "debug_uart6.h"    // 引入 UART6 上位机发送支持
 #include "math.h"           // 正弦测试需要 sinf/cosf
+#include "sys_id.h"         // 系统辨识扫频接口
 #include <string.h>
 #include "FreeRTOS.h"      // FreeRTOS 任务接口
 #include "task.h"          // 任务时间基准
@@ -80,8 +81,8 @@ static int8_t yaw_static_kick_dir;
 #define YAW_MIT_KP 0.0f
 #define YAW_MIT_KD 0.0f
 #define YAW_IDENTIFIED_INERTIA 0.006f
-#define YAW_DYNAMIC_FRICTION_FEEDFORWARD 0.030f
-#define YAW_STATIC_FRICTION_KICK 0.14f
+#define YAW_DYNAMIC_FRICTION_FEEDFORWARD 0.059f
+#define YAW_STATIC_FRICTION_KICK        0.059f
 #define YAW_STATIC_FRICTION_SPEED_THRESHOLD_DEG_S 2.0f
 #define YAW_STATIC_FRICTION_REF_THRESHOLD_DEG_S 8.0f
 #define YAW_STATIC_FRICTION_KICK_DURATION_S 0.06f
@@ -89,6 +90,16 @@ static int8_t yaw_static_kick_dir;
 #define YAW_STATIC_FRICTION_RETRY_COOLDOWN_S 0.12f
 #define YAW_LOCAL_SINE_TEST_ENABLE 1
 #define YAW_LOCAL_SINE_TEST_CYCLES_PER_PROFILE 3.0f
+
+// === Yaw 力矩扫频（摩擦力标定，使用 sys_id 模块） ===
+// sys_id 输出力矩指令 (Nm)，直接作为 MIT 前馈
+// 0.5 Nm: 1Hz 下峰值速度 ~760 deg/s ≈ 2rps，肉眼可见
+#define YAW_TORQUE_SWEEP_ENABLE 1
+#define YAW_SWEEP_TORQUE_AMP_NM 0.5f
+#define YAW_SWEEP_FREQ_START_HZ 1.0f
+#define YAW_SWEEP_FREQ_END_HZ 80.0f
+#define YAW_SWEEP_DURATION_S 60.0f
+
 #define GIMBAL_CONTROL_DT_S 0.002f
 #define PITCH_DOWN_REF_MAX_VEL_DEG_S 240.0f
 #define PITCH_DOWN_REF_MAX_ACC_DEG_S2 1200.0f
@@ -456,6 +467,21 @@ void GimbalInit()
     // pitch_up_motor->pos_limit_min = -10.0f;
     // pitch_up_motor->pos_limit_max = 90.0f;
 
+    // === 初始化 yaw 力矩扫频辨识（sys_id），幅值 0.08 Nm ===
+    {
+        SysId_Config_t sys_cfg = {
+            .start_freq = YAW_SWEEP_FREQ_START_HZ,
+            .end_freq = YAW_SWEEP_FREQ_END_HZ,
+            .amplitude = YAW_SWEEP_TORQUE_AMP_NM,   // 力矩幅值 (Nm)
+            .duration = YAW_SWEEP_DURATION_S,
+            .sample_rate = 500.0f,
+            .max_angle = 6.2832f,   // ±360° rad
+            .min_angle = -6.2832f,
+            .start_angle = 0.0f,
+        };
+        SysId_Init(&sys_cfg);
+    }
+
     //vision_to_init();
     gimbal_pub = PubRegister("gimbal_feed", sizeof(Gimbal_Upload_Data_s));
     gimbal_sub = SubRegister("gimbal_cmd", sizeof(Gimbal_Ctrl_Cmd_s));
@@ -472,7 +498,9 @@ void GimbalTask()
     SubGetMessage(gimbal_sub, &gimbal_cmd_recv);
     // 获取底盘上报数据，主要用于视觉模式下的坐标变换
     SubGetMessage(chassis_feedback_sub, &chassis_feedback_data);
+#if !YAW_TORQUE_SWEEP_ENABLE
     ApplyYawLocalSineTest();
+#endif
 
     gimbal_base_relative_pitch_meas = pitch_up_motor->measure.position - pitch_down_motor->measure.position
                                       - PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG - PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
@@ -684,6 +712,50 @@ void GimbalTask()
     yaw_torque_feedforward = 0.0f;
     pitch_up_total_feedforward = pitch_up_gravity_feedforward + pitch_torque_feedforward;
 
+#if YAW_TORQUE_SWEEP_ENABLE
+    {
+        static uint32_t sweep_start_delay_ms = 0;
+        uint8_t in_sweep_mode = (gimbal_cmd_recv.gimbal_mode == GIMBAL_GYRO_MODE ||
+                                 gimbal_cmd_recv.gimbal_mode == GIMBAL_FREE_MODE);
+
+        if (!in_sweep_mode)
+        {
+            sweep_start_delay_ms = 0;
+            if (SysId_GetState() != SYSID_STATE_IDLE) SysId_Stop();
+        }
+        else
+        {
+            SysId_State_e s = SysId_GetState();
+
+            if (s == SYSID_STATE_IDLE || s == SYSID_STATE_DONE)
+            {
+                sweep_start_delay_ms = now_ms;        // 记录进入扫频的时刻
+                SysId_SetState(SYSID_STATE_PREPARE);   // 先进入 PREPARE 等待
+            }
+
+            if (s == SYSID_STATE_PREPARE)
+            {
+                // 等待 5 秒后再开始扫频，避免触碰干扰
+                if (now_ms - sweep_start_delay_ms >= 5000)
+                {
+                    SysId_SetState(SYSID_STATE_SWEEP);
+                    s = SysId_GetState();
+                }
+                // 等待期间 yaw_torque_feedforward 保持为 0，电机自由
+            }
+
+            if (s == SYSID_STATE_SWEEP)
+            {
+                yaw_torque_feedforward = SysId_Update(
+                    gimba_IMU_data->Yaw * DEGREE_2_RAD,  // Yaw(°) → rad
+                    gimba_IMU_data->Gyro[2],              // 角速度 (rad/s)
+                    0.0f,                                  // yaw 无重力补偿
+                    GIMBAL_CONTROL_DT_S
+                );
+            }
+        }
+    }
+#else
     if (yaw_ref_speed_valid)
     {
         float now_s = now_ms * 0.001f;
@@ -747,6 +819,7 @@ void GimbalTask()
     }
 
     yaw_torque_feedforward += YAW_IDENTIFIED_INERTIA * (yaw_ref_ddot_deg_s2 * DEGREE_2_RAD);
+#endif
 
     // ==========================================================
     // 速度规划器 (共用辅助函数逻辑，去除限幅对速度规划的影响)
@@ -872,10 +945,20 @@ void GimbalTask()
         // 使用 debug_uart6 发送速度设定值和速度反馈值
 #endif
         float dbg_floats[4];
+#if YAW_TORQUE_SWEEP_ENABLE
+        {
+            SysId_Instance_t *id = SysId_GetInstance();
+            dbg_floats[0] = id->current_freq;                    // 当前扫频频率 (Hz)
+            dbg_floats[1] = -gimba_IMU_data->Gyro[2] * RAD_2_DEGREE; // IMU反馈角速度 (°/s，校正极性)
+            dbg_floats[2] = id->output_cmd;                      // 扫频力矩指令 (Nm)
+            dbg_floats[3] = yaw_motor->measure.torque;           // 电机反馈力矩 (Nm)
+        }
+#else
         dbg_floats[0] = sine_velocity_cmd;                     // 发送设定的速度值 (°/s)
         dbg_floats[1] = yaw_rate_corrected;                    // IMU反馈的实际角速度 (°/s，已校正极性)
         dbg_floats[2] = mit_torque_cmd_yaw;                    // 发送的力矩指令 (Nm)
         dbg_floats[3] = yaw_motor->measure.torque;             // 电机反馈力矩 (Nm)
+#endif
         DebugUart6_SetFloats(dbg_floats, 4);                   // 写入缓存
         DebugUart6_SendOnce();                                 // 触发 UART 发送
 
