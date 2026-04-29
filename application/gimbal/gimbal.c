@@ -35,10 +35,10 @@ static float vision_pitch_base_relative_deg; // 当前发送给视觉的总体 p
 static float vision_roll;                    // 当前发送给视觉的roll角度
 
 // 说明:
-// - gimbal_cmd_recv.yaw_ref* 采用世界系yaw语义
-// - gimbal_cmd_recv.pitch_ref* 采用相对云台基座的pitch语义
-// - 发给视觉的裸 pitch / pitch_vel 也统一为相对云台基座的pitch语义
-// - 若仍需引用 FK 末端姿态 pitch，必须显式写成 fk_pose_pitch_*
+// gimbal_cmd_recv.yaw_ref* 采用世界系yaw语义
+// gimbal_cmd_recv.pitch_ref* 采用相对云台基座的pitch语义
+// 发给视觉的裸 pitch / pitch_vel 也统一为相对云台基座的pitch语义
+// 若仍需引用 FK 末端姿态 pitch，必须显式写成 fk_pose_pitch_*
 static float gimbal_base_relative_pitch_meas; // 相对云台基座的pitch测量值(当前由双pitch编码器角度反解)
 
 static float yaw_ref, yaw_measure, yaw_pout, yaw_dout, yaw_out;
@@ -109,7 +109,7 @@ static int8_t yaw_static_kick_dir;
 #define YAW_1HZ_KD_TEST_ENABLE 1
 #define YAW_1HZ_KD_AMP_DEG 5.0f
 #define YAW_1HZ_KD_FREQ_HZ 1.0f
-#define YAW_1HZ_KD_MIT_KP 0.0f
+#define YAW_1HZ_KD_MIT_KP 0.05f
 #define YAW_1HZ_KD_MIT_KD 0.02f
 
 #define GIMBAL_CONTROL_DT_S 0.002f
@@ -981,18 +981,20 @@ void GimbalTask()
         // 注意 IMU 反馈极性可能与电机相反，确保减去的是同向真实角速度
         // yaw_ref / yaw_ref_dot / yaw_ref_ddot 均以世界系yaw定义
         float mit_measure_vel_yaw = yaw_rate_deg_s;
+        float mit_measure_pos_yaw = gimba_IMU_data->YawTotalAngle;
 #if YAW_1HZ_KD_TEST_ENABLE
         if (yaw_1hz_test_active)
         {
             mit_measure_vel_yaw = -yaw_rate_deg_s; // 极性校正: Gyro[2] 与电机方向相反
+            mit_measure_pos_yaw = -gimba_IMU_data->YawTotalAngle; // 极性校正: YawTotalAngle 与电机方向相反
         }
 #endif
         float mit_torque_cmd_yaw = calculate_mit_torque(
-            gimba_IMU_data->YawTotalAngle, yaw_world_target_deg,
+            mit_measure_pos_yaw, yaw_world_target_deg,
             mit_measure_vel_yaw, target_speed_yaw,
             mit_kp_yaw, mit_kd_yaw, yaw_torque_feedforward);
         yaw_target_pos_dbg_deg = yaw_world_target_deg;
-        yaw_angle_feedback_dbg_deg = gimba_IMU_data->YawTotalAngle;
+        yaw_angle_feedback_dbg_deg = mit_measure_pos_yaw;
 
         // === YAW 轴速度环正弦测试 ===
         // 启用 kd 参数进行速度环调试
