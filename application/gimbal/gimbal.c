@@ -890,14 +890,6 @@ void GimbalTask()
     yaw_torque_feedforward += YAW_IDENTIFIED_INERTIA * (yaw_ref_ddot_deg_s2 * DEGREE_2_RAD);
 #endif
 
-#if YAW_1HZ_KD_TEST_ENABLE
-    if (yaw_1hz_test_active)
-    {
-        // Override feedforward: pure inertial term, no friction compensation
-        yaw_torque_feedforward = YAW_IDENTIFIED_INERTIA * (yaw_ref_ddot_deg_s2 * DEGREE_2_RAD);
-    }
-#endif
-
     // ==========================================================
     // 速度规划器 (共用辅助函数逻辑，去除限幅对速度规划的影响)
     // ==========================================================
