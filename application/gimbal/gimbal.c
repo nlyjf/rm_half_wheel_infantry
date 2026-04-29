@@ -64,6 +64,9 @@ static float yaw_test_center_deg;
 static uint8_t yaw_test_center_initialized;
 static uint8_t yaw_local_sine_test_active;
 static uint8_t yaw_sine_test_profile_index;
+static float yaw_1hz_test_start_s;
+static uint8_t yaw_1hz_test_active;
+static float yaw_1hz_test_center_deg;
 static float yaw_sine_test_profile_start_s;
 static float yaw_static_kick_until_s;
 static float yaw_static_kick_cooldown_until_s;
@@ -88,7 +91,7 @@ static int8_t yaw_static_kick_dir;
 #define YAW_STATIC_FRICTION_KICK_DURATION_S 0.06f
 #define YAW_STATIC_FRICTION_STUCK_CONFIRM_S 0.03f
 #define YAW_STATIC_FRICTION_RETRY_COOLDOWN_S 0.12f
-#define YAW_LOCAL_SINE_TEST_ENABLE 1
+#define YAW_LOCAL_SINE_TEST_ENABLE 0 // disabled, using 1Hz kd test
 #define YAW_LOCAL_SINE_TEST_CYCLES_PER_PROFILE 3.0f
 
 // === Yaw 位置轨迹扫频（轨迹跟踪测试） ===
@@ -97,11 +100,17 @@ static int8_t yaw_static_kick_dir;
 // tau_ff = J * acc_ref, kp=kd=0 纯前馈控制
 // 对比 vel_ref 与 IMU 实际速度评估跟踪效果
 // 幅值 0.04 rad (~2.3deg): 5Hz tau~0.24Nm, ~27Hz 饱和到 +-5.5Nm
-#define YAW_TORQUE_SWEEP_ENABLE 1
+#define YAW_TORQUE_SWEEP_ENABLE 0 // disabled, using 1Hz kd test
 #define YAW_SWEEP_POS_AMP_RAD 0.04f
 #define YAW_SWEEP_FREQ_START_HZ 1.0f
 #define YAW_SWEEP_FREQ_END_HZ 80.0f
 #define YAW_SWEEP_DURATION_S 60.0f
+// === Yaw 1Hz fixed sine + kd test ===
+#define YAW_1HZ_KD_TEST_ENABLE 1
+#define YAW_1HZ_KD_AMP_DEG 5.0f
+#define YAW_1HZ_KD_FREQ_HZ 1.0f
+#define YAW_1HZ_KD_MIT_KP 0.0f
+#define YAW_1HZ_KD_MIT_KD 0.02f
 
 #define GIMBAL_CONTROL_DT_S 0.002f
 #define PITCH_DOWN_REF_MAX_VEL_DEG_S 240.0f
@@ -506,6 +515,43 @@ void GimbalTask()
     ApplyYawLocalSineTest();
 #endif
 
+#if YAW_1HZ_KD_TEST_ENABLE
+    {
+        uint8_t in_test_mode = (gimbal_cmd_recv.gimbal_mode == GIMBAL_GYRO_MODE ||
+                                gimbal_cmd_recv.gimbal_mode == GIMBAL_FREE_MODE);
+        if (!in_test_mode)
+        {
+            yaw_1hz_test_active = 0;
+            yaw_1hz_test_start_s = 0.0f;
+        }
+        else
+        {
+            if (!yaw_1hz_test_active)
+            {
+                yaw_1hz_test_center_deg = gimba_IMU_data->YawTotalAngle;
+                yaw_1hz_test_start_s = now_ms * 0.001f;
+                yaw_1hz_test_active = 1;
+            }
+
+            float t = now_ms * 0.001f - yaw_1hz_test_start_s;
+            float omega = 2.0f * 3.14159265f * YAW_1HZ_KD_FREQ_HZ;
+            float phase = omega * t;
+            float sin_v = sinf(phase);
+            float cos_v = cosf(phase);
+
+            float pos_ref_deg = yaw_1hz_test_center_deg + YAW_1HZ_KD_AMP_DEG * sin_v;
+            float vel_ref_deg_s = YAW_1HZ_KD_AMP_DEG * omega * cos_v;
+            float acc_ref_deg_s2 = -YAW_1HZ_KD_AMP_DEG * omega * omega * sin_v;
+
+            gimbal_cmd_recv.yaw_ref = pos_ref_deg;
+            gimbal_cmd_recv.yaw_ref_dot = vel_ref_deg_s * DEGREE_2_RAD;
+            gimbal_cmd_recv.yaw_ref_ddot = acc_ref_deg_s2 * DEGREE_2_RAD;
+
+            yaw_local_sine_test_active = 1;
+        }
+    }
+#endif
+
     gimbal_base_relative_pitch_meas = pitch_up_motor->measure.position - pitch_down_motor->measure.position - PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG - PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
     pitch_base_relative_angle_deg = gimbal_base_relative_pitch_meas;
     pitch_base_relative_gyro_deg_s = -(dm_imu->IMU_Driver_Data.gyro[1]) * RAD_2_DEGREE;
@@ -844,6 +890,14 @@ void GimbalTask()
     yaw_torque_feedforward += YAW_IDENTIFIED_INERTIA * (yaw_ref_ddot_deg_s2 * DEGREE_2_RAD);
 #endif
 
+#if YAW_1HZ_KD_TEST_ENABLE
+    if (yaw_1hz_test_active)
+    {
+        // Override feedforward: pure inertial term, no friction compensation
+        yaw_torque_feedforward = YAW_IDENTIFIED_INERTIA * (yaw_ref_ddot_deg_s2 * DEGREE_2_RAD);
+    }
+#endif
+
     // ==========================================================
     // 速度规划器 (共用辅助函数逻辑，去除限幅对速度规划的影响)
     // ==========================================================
@@ -924,12 +978,26 @@ void GimbalTask()
         // 2. 准备 MIT 公式参数
         float mit_kp_yaw = YAW_MIT_KP;
         float mit_kd_yaw = YAW_MIT_KD;
+#if YAW_1HZ_KD_TEST_ENABLE
+        if (yaw_1hz_test_active)
+        {
+            mit_kp_yaw = YAW_1HZ_KD_MIT_KP;
+            mit_kd_yaw = YAW_1HZ_KD_MIT_KD;
+        }
+#endif
 
         // 注意 IMU 反馈极性可能与电机相反，确保减去的是同向真实角速度
         // yaw_ref / yaw_ref_dot / yaw_ref_ddot 均以世界系yaw定义
+        float mit_measure_vel_yaw = yaw_rate_deg_s;
+#if YAW_1HZ_KD_TEST_ENABLE
+        if (yaw_1hz_test_active)
+        {
+            mit_measure_vel_yaw = -yaw_rate_deg_s; // 极性校正: Gyro[2] 与电机方向相反
+        }
+#endif
         float mit_torque_cmd_yaw = calculate_mit_torque(
             gimba_IMU_data->YawTotalAngle, yaw_world_target_deg,
-            yaw_rate_deg_s, target_speed_yaw,
+            mit_measure_vel_yaw, target_speed_yaw,
             mit_kp_yaw, mit_kd_yaw, yaw_torque_feedforward);
         yaw_target_pos_dbg_deg = yaw_world_target_deg;
         yaw_angle_feedback_dbg_deg = gimba_IMU_data->YawTotalAngle;
@@ -975,10 +1043,22 @@ void GimbalTask()
             dbg_floats[3] = yaw_motor->measure.torque;               // 电机反馈力矩 (Nm)
         }
 #else
-        dbg_floats[0] = sine_velocity_cmd;         // 发送设定的速度值 (°/s)
-        dbg_floats[1] = yaw_rate_corrected;        // IMU反馈的实际角速度 (°/s，已校正极性)
-        dbg_floats[2] = mit_torque_cmd_yaw;        // 发送的力矩指令 (Nm)
-        dbg_floats[3] = yaw_motor->measure.torque; // 电机反馈力矩 (Nm)
+#if YAW_1HZ_KD_TEST_ENABLE
+        if (yaw_1hz_test_active)
+        {
+            dbg_floats[0] = -gimbal_cmd_recv.yaw_ref;      // 位置设定 (deg)
+            dbg_floats[1] = gimba_IMU_data->YawTotalAngle; // 位置反馈 (deg)
+            dbg_floats[2] = sine_velocity_cmd;             // 速度设定 (deg/s)
+            dbg_floats[3] = yaw_rate_corrected;            // 速度反馈 (deg/s)
+        }
+        else
+#endif
+        {
+            dbg_floats[0] = sine_velocity_cmd;         // 发送设定的速度值 (°/s)
+            dbg_floats[1] = yaw_rate_corrected;        // IMU反馈的实际角速度 (°/s，已校正极性)
+            dbg_floats[2] = mit_torque_cmd_yaw;        // 发送的力矩指令 (Nm)
+            dbg_floats[3] = yaw_motor->measure.torque; // 电机反馈力矩 (Nm)
+        }
 #endif
         DebugUart6_SetFloats(dbg_floats, 4); // 写入缓存
         DebugUart6_SendOnce();               // 触发 UART 发送
