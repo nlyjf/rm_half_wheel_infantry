@@ -76,13 +76,13 @@ static int8_t yaw_static_kick_dir;
 
 #define PITCH_DOWN_SELF_GRAVITY_FF 1.6f
 #define PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF 6.0f
-#define PITCH_UP_GRAVITY_FF 0.9080f
+#define PITCH_UP_GRAVITY_FF 0.7000f
 #ifndef YAW_FRICTION_FEEDFORWARD
 #define YAW_FRICTION_FEEDFORWARD 0.0f
 #endif
 #define YAW_TARGET_SPEED_PLANNER_RATIO 1.0f
-#define YAW_MIT_KP 0.0f
-#define YAW_MIT_KD 0.0f
+#define YAW_MIT_KP 0.05f
+#define YAW_MIT_KD 0.02f
 #define YAW_IDENTIFIED_INERTIA 0.006f
 #define YAW_DYNAMIC_FRICTION_FEEDFORWARD 0.059f
 #define YAW_STATIC_FRICTION_KICK 0.059f
@@ -106,7 +106,7 @@ static int8_t yaw_static_kick_dir;
 #define YAW_SWEEP_FREQ_END_HZ 80.0f
 #define YAW_SWEEP_DURATION_S 60.0f
 // === Yaw 1Hz fixed sine + kd test ===
-#define YAW_1HZ_KD_TEST_ENABLE 1
+#define YAW_1HZ_KD_TEST_ENABLE 0
 #define YAW_1HZ_KD_AMP_DEG 5.0f
 #define YAW_1HZ_KD_FREQ_HZ 1.0f
 #define YAW_1HZ_KD_MIT_KP 0.05f
@@ -980,15 +980,9 @@ void GimbalTask()
 
         // 注意 IMU 反馈极性可能与电机相反，确保减去的是同向真实角速度
         // yaw_ref / yaw_ref_dot / yaw_ref_ddot 均以世界系yaw定义
-        float mit_measure_vel_yaw = yaw_rate_deg_s;
-        float mit_measure_pos_yaw = gimba_IMU_data->YawTotalAngle;
-#if YAW_1HZ_KD_TEST_ENABLE
-        if (yaw_1hz_test_active)
-        {
-            mit_measure_vel_yaw = -yaw_rate_deg_s; // 极性校正: Gyro[2] 与电机方向相反
-            mit_measure_pos_yaw = -gimba_IMU_data->YawTotalAngle; // 极性校正: YawTotalAngle 与电机方向相反
-        }
-#endif
+        // IMU Gyro[2] 与电机方向相反，YawTotalAngle 同理，取反修正
+        float mit_measure_vel_yaw = -yaw_rate_deg_s;
+        float mit_measure_pos_yaw = -gimba_IMU_data->YawTotalAngle;
         float mit_torque_cmd_yaw = calculate_mit_torque(
             mit_measure_pos_yaw, yaw_world_target_deg,
             mit_measure_vel_yaw, target_speed_yaw,
@@ -1040,10 +1034,10 @@ void GimbalTask()
 #if YAW_1HZ_KD_TEST_ENABLE
         if (yaw_1hz_test_active)
         {
-            dbg_floats[0] = -gimbal_cmd_recv.yaw_ref;      // 位置设定 (deg)
-            dbg_floats[1] = gimba_IMU_data->YawTotalAngle; // 位置反馈 (deg)
-            dbg_floats[2] = sine_velocity_cmd;             // 速度设定 (deg/s)
-            dbg_floats[3] = yaw_rate_corrected;            // 速度反馈 (deg/s)
+            dbg_floats[0] = gimbal_cmd_recv.yaw_ref;    // 位置设定 (deg)
+            dbg_floats[1] = yaw_angle_feedback_dbg_deg; // 位置反馈 (deg, 已校正极性)
+            dbg_floats[2] = sine_velocity_cmd;          // 速度设定 (deg/s)
+            dbg_floats[3] = yaw_rate_corrected;         // 速度反馈 (deg/s)
         }
         else
 #endif
