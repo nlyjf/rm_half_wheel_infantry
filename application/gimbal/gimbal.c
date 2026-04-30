@@ -72,6 +72,9 @@ static float yaw_static_kick_until_s;
 static float yaw_static_kick_cooldown_until_s;
 static float yaw_sweep_vel_ref_dps; // 扫频模式瞬时速度参考 (°/s)，供 debug 输出
 static float yaw_static_stuck_since_s;
+static uint8_t pitch_2hz_test_active;
+static float pitch_2hz_test_start_s;
+static float pitch_2hz_test_center_deg;
 static int8_t yaw_static_kick_dir;
 
 #define PITCH_DOWN_SELF_GRAVITY_FF 1.6f
@@ -114,9 +117,16 @@ static int8_t yaw_static_kick_dir;
 #define YAW_1HZ_KD_MIT_KP 0.05f
 #define YAW_1HZ_KD_MIT_KD 0.02f
 
+// === Pitch 2Hz sine + kd test ===
+#define PITCH_2HZ_KD_TEST_ENABLE 1
+#define PITCH_2HZ_KD_AMP_DEG 8.0f   // 振幅
+#define PITCH_2HZ_KD_FREQ_HZ 2.0f
+#define PITCH_2HZ_KD_MIT_KP 0.0f
+#define PITCH_2HZ_KD_MIT_KD 0.025f
+
 // === Pitch Up 扭矩扫频（惯量/摩擦辨识） ===
 // 在重力补偿基础上叠加变频正弦扭矩, SysId 输出 = excitation + gravity_comp
-#define PITCH_UP_SWEEP_ENABLE 1
+#define PITCH_UP_SWEEP_ENABLE 0
 #define PITCH_UP_SWEEP_AMP_NM 0.40f
 #define PITCH_UP_SWEEP_FREQ_START_HZ 1.0f
 #define PITCH_UP_SWEEP_FREQ_END_HZ 20.0f
@@ -821,6 +831,48 @@ void GimbalTask()
         }
     }
 #endif
+#if PITCH_2HZ_KD_TEST_ENABLE
+    // === Pitch 2Hz sine + kd test ===
+    {
+        uint8_t in_test_mode = (gimbal_cmd_recv.gimbal_mode == GIMBAL_GYRO_MODE ||
+                                gimbal_cmd_recv.gimbal_mode == GIMBAL_FREE_MODE);
+        if (!in_test_mode)
+        {
+            pitch_2hz_test_active = 0;
+            pitch_2hz_test_start_s = 0.0f;
+        }
+        else
+        {
+            if (!pitch_2hz_test_active)
+            {
+                pitch_2hz_test_center_deg = gimbal_base_relative_pitch_meas;
+                pitch_2hz_test_start_s = now_ms * 0.001f;
+                pitch_2hz_test_active = 1;
+            }
+
+            float t = now_ms * 0.001f - pitch_2hz_test_start_s;
+            float omega = 2.0f * 3.14159265f * PITCH_2HZ_KD_FREQ_HZ;
+            float phase = omega * t;
+            float sin_v = sinf(phase);
+            float cos_v = cosf(phase);
+
+            float pos_ref_deg = pitch_2hz_test_center_deg + PITCH_2HZ_KD_AMP_DEG * sin_v;
+            float vel_ref_deg_s = PITCH_2HZ_KD_AMP_DEG * omega * cos_v;
+            float acc_ref_deg_s2 = -PITCH_2HZ_KD_AMP_DEG * omega * omega * sin_v;
+
+            gimbal_cmd_recv.pitch_ref = pos_ref_deg;
+            gimbal_cmd_recv.pitch_ref_dot = vel_ref_deg_s * DEGREE_2_RAD;
+            gimbal_cmd_recv.pitch_ref_ddot = acc_ref_deg_s2 * DEGREE_2_RAD;
+            gimbal_cmd_recv.manual_direct_ref_derivatives = 1;
+
+            // Recompute derivatives & torque FF (computed before test at ~L740)
+            pitch_ref_dot_deg_s = gimbal_cmd_recv.pitch_ref_dot * RAD_2_DEGREE;
+            float test_accel_deg_s2 = gimbal_cmd_recv.pitch_ref_ddot * RAD_2_DEGREE;
+            pitch_torque_feedforward = PITCH_INERTIA * (test_accel_deg_s2 * DEGREE_2_RAD);
+            pitch_up_total_feedforward = pitch_up_gravity_feedforward + pitch_torque_feedforward;
+        }
+    }
+#endif
 #if YAW_TORQUE_SWEEP_ENABLE
     {
         static uint32_t sweep_start_delay_ms = 0;
@@ -982,6 +1034,13 @@ void GimbalTask()
         // 3. 调用封装好的 MIT 阻抗控制公式
         float mit_kp = 0.0f;
         float mit_kd = 0.0f;
+#if PITCH_2HZ_KD_TEST_ENABLE
+        if (pitch_2hz_test_active)
+        {
+            mit_kp = PITCH_2HZ_KD_MIT_KP;
+            mit_kd = PITCH_2HZ_KD_MIT_KD;
+        }
+#endif
 
         // 角度环改用编码器关节角，速度环继续使用 IMU 的 pitch 角速度，避免动态欧拉角误差进入位置误差项。
         float pitch_up_joint_meas_deg = pitch_up_motor->measure.position;
@@ -1106,6 +1165,16 @@ void GimbalTask()
             dbg_floats[1] = yaw_angle_feedback_dbg_deg; // 位置反馈 (deg, 已校正极性)
             dbg_floats[2] = sine_velocity_cmd;          // 速度设定 (deg/s)
             dbg_floats[3] = yaw_rate_corrected;         // 速度反馈 (deg/s)
+        }
+        else
+#endif
+#if PITCH_2HZ_KD_TEST_ENABLE
+        if (pitch_2hz_test_active)
+        {
+            dbg_floats[0] = gimbal_cmd_recv.pitch_ref;               // 位置设定 (deg)
+            dbg_floats[1] = gimbal_base_relative_pitch_meas;         // 位置反馈 (deg)
+            dbg_floats[2] = pitch_ref_dot_deg_s;                     // 速度设定 (deg/s)
+            dbg_floats[3] = pitch_base_relative_gyro_filtered_deg_s; // 速度反馈 (deg/s)
         }
         else
 #endif
