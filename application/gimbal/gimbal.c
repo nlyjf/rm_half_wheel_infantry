@@ -121,8 +121,8 @@ static int8_t yaw_static_kick_dir;
 #define PITCH_2HZ_KD_TEST_ENABLE 1
 #define PITCH_2HZ_KD_AMP_DEG 8.0f // 振幅
 #define PITCH_2HZ_KD_FREQ_HZ 2.0f
-#define PITCH_2HZ_KD_MIT_KP 0.00f
-#define PITCH_2HZ_KD_MIT_KD 0.0f
+#define PITCH_2HZ_KD_MIT_KP 0.024f
+#define PITCH_2HZ_KD_MIT_KD 0.025f
 #define PITCH_FF_SCALE 1.00f // 惯性前馈比例 (0.0~1.0)
 
 // === Pitch Up 扭矩扫频（惯量/摩擦辨识） ===
