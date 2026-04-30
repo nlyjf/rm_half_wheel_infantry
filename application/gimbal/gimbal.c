@@ -118,12 +118,14 @@ static int8_t yaw_static_kick_dir;
 #define YAW_1HZ_KD_MIT_KD 0.02f
 
 // === Pitch 2Hz sine + kd test ===
-#define PITCH_2HZ_KD_TEST_ENABLE 1
+#define PITCH_2HZ_KD_TEST_ENABLE 0
 #define PITCH_2HZ_KD_AMP_DEG 8.0f // 振幅
 #define PITCH_2HZ_KD_FREQ_HZ 2.0f
 #define PITCH_2HZ_KD_MIT_KP 0.024f
 #define PITCH_2HZ_KD_MIT_KD 0.025f
 #define PITCH_FF_SCALE 1.00f // 惯性前馈比例 (0.0~1.0)
+#define PITCH_UP_MIT_KP 0.05f  // 正常模式（非测试）下的 pitch MIT kp
+#define PITCH_UP_MIT_KD 0.025f // 正常模式下的 pitch MIT kd
 
 // === Pitch Up 扭矩扫频（惯量/摩擦辨识） ===
 // 在重力补偿基础上叠加变频正弦扭矩, SysId 输出 = excitation + gravity_comp
@@ -573,7 +575,7 @@ void GimbalTask()
     }
 #endif
 
-    gimbal_base_relative_pitch_meas = pitch_up_motor->measure.position - pitch_down_motor->measure.position - PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG - PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
+    gimbal_base_relative_pitch_meas = pitch_up_motor->measure.total_angle - pitch_down_motor->measure.position - PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG - PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
     pitch_base_relative_angle_deg = gimbal_base_relative_pitch_meas;
     pitch_base_relative_gyro_deg_s = -(dm_imu->IMU_Driver_Data.gyro[1]) * RAD_2_DEGREE;
     pitch_base_relative_gyro_filtered_deg_s = 0.3f * pitch_base_relative_gyro_deg_s + 0.7f * pitch_base_relative_gyro_filtered_deg_s;
@@ -611,11 +613,11 @@ void GimbalTask()
     // 更新重力补偿前馈值
     pitch_down_gravity_feedforward = calculate_pitch_down_gravity_feedforward(
         pitch_down_motor->measure.position,
-        pitch_up_motor->measure.position);
+        pitch_up_motor->measure.total_angle);
     pitch_up_gravity_feedforward = PITCH_UP_GRAVITY_FF * cosf(gimbal_base_relative_pitch_meas * DEGREE_2_RAD); // 上pitch重力补偿前馈
 
     // 提取状态控制相关的局部变量
-    float pitch_up_joint_target_deg = pitch_up_motor->measure.position; // 上pitch关节目标角度(由pitch_ref映射得到)
+    float pitch_up_joint_target_deg = pitch_up_motor->measure.total_angle; // 上pitch关节目标角度(由pitch_ref映射得到)
     uint8_t pitch_up_enable_mit = 0;                                    // 是否执行上pitch的MIT力矩输出
 
     float pitch_down_joint_target_deg = pitch_down_motor->measure.position; // 下pitch关节目标角度(仅用于收纳/展开等机构位姿)
@@ -727,7 +729,7 @@ void GimbalTask()
     }
     // 当前控制使用双pitch编码器反解得到的 base-relative pitch 角度（即上pitch相对云台基座），避免依赖 DM IMU 的 pitch 姿态。
     // 这里减去的是 base-relative 测量链的机械偏置与零偏；机构几何常量 PITCH_UP_GEOMETRY_OFFSET_DEG 不参与此测量定义。
-    gimbal_base_relative_pitch_meas = pitch_up_motor->measure.position - pitch_down_motor->measure.position - PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG - PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
+    gimbal_base_relative_pitch_meas = pitch_up_motor->measure.total_angle - pitch_down_motor->measure.position - PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG - PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
     pitch_base_relative_angle_deg = gimbal_base_relative_pitch_meas;
     pitch_base_relative_gyro_deg_s = -(dm_imu->IMU_Driver_Data.gyro[1]) * RAD_2_DEGREE; // 相对云台基座的pitch角速度当前仍使用DM IMU
     vision_pitch_base_relative_deg = gimbal_base_relative_pitch_meas;
@@ -1033,8 +1035,8 @@ void GimbalTask()
         }
 
         // 3. 调用封装好的 MIT 阻抗控制公式
-        float mit_kp = 0.0f;
-        float mit_kd = 0.0f;
+        float mit_kp = PITCH_UP_MIT_KP;
+        float mit_kd = PITCH_UP_MIT_KD;
 #if PITCH_2HZ_KD_TEST_ENABLE
         if (pitch_2hz_test_active)
         {
@@ -1044,7 +1046,7 @@ void GimbalTask()
 #endif
 
         // 角度环改用编码器关节角，速度环继续使用 IMU 的 pitch 角速度，避免动态欧拉角误差进入位置误差项。
-        float pitch_up_joint_meas_deg = pitch_up_motor->measure.position;
+        float pitch_up_joint_meas_deg = pitch_up_motor->measure.total_angle;
 
         // pitch_up_total_feedforward 已通过 DM 电机控制器的 current_feedforward_ptr 注入，
         // 这里的 MIT 力矩只保留位置/速度误差项，避免前馈被重复叠加后在向下运动时顶出异响和振荡。
@@ -1152,7 +1154,7 @@ void GimbalTask()
         if (SysId_GetState() != SYSID_STATE_IDLE)
         {
             SysId_Instance_t *id = SysId_GetInstance();
-            dbg_floats[0] = pitch_up_motor->measure.position;        // 上pitch编码器原始角度 (deg)，避免下pitch运动污染
+            dbg_floats[0] = pitch_up_motor->measure.total_angle;        // 上pitch编码器原始角度 (deg)，避免下pitch运动污染
             dbg_floats[1] = pitch_base_relative_gyro_filtered_deg_s; // 上pitch IMU速度 (°/s)
             dbg_floats[2] = pitch_up_total_feedforward;              // 总前馈力矩 (Nm)
             dbg_floats[3] = id->current_freq;                        // 扫频频率 (Hz)，非扫频时为0
@@ -1238,7 +1240,7 @@ void GimbalTask()
     // ==========================================================
     // 1. 获取传感器原始数据
     float motor1_deg = pitch_down_motor->measure.position; // 下Pitch
-    float motor2_deg = pitch_up_motor->measure.position;   // 上Pitch
+    float motor2_deg = pitch_up_motor->measure.total_angle;   // 上Pitch
     float imu_yaw_rad = gimba_IMU_data->Yaw;               // Yaw 弧度
 
     // 2. 将电机角度转换为 DH 角度 (物理映射)
@@ -1261,7 +1263,7 @@ void GimbalTask()
 
     gimbal_feedback_data.gimbal_imu_data = *gimba_IMU_data;
     gimbal_feedback_data.yaw_motor_single_round_angle = gimba_IMU_data->Yaw;
-    gimbal_feedback_data.pitch_up_angle = pitch_up_motor->measure.position;
+    gimbal_feedback_data.pitch_up_angle = pitch_up_motor->measure.total_angle;
     gimbal_feedback_data.pitch_down_angle = pitch_down_motor->measure.position;
     gimbal_feedback_data.pitch_base_relative_angle = gimbal_base_relative_pitch_meas;
     gimbal_feedback_data.roll = vision_roll;

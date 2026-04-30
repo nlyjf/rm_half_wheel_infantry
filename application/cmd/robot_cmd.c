@@ -264,7 +264,7 @@ static void ApplyManualYawOnlyVelocity(float yaw_vel_deg_s)
 
 static void ApplyManualGimbalVelocityFromRc(int16_t yaw_input, int16_t pitch_input)
 {
-    ApplyManualGimbalVelocity(-yaw_input * RC_YAW_REF_VEL_PER_COUNT_DEG_S,
+    ApplyManualGimbalVelocity(yaw_input * RC_YAW_REF_VEL_PER_COUNT_DEG_S,
                               pitch_input * RC_PITCH_REF_VEL_PER_COUNT_DEG_S);
 }
 
