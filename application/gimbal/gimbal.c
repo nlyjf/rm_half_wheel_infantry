@@ -79,9 +79,9 @@ static int8_t yaw_static_kick_dir;
 
 #define PITCH_DOWN_SELF_GRAVITY_FF 1.6f
 #define PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF 6.0f
-#define PITCH_UP_GRAVITY_FF 0.8850f  // 最终标定值：扫频零速残差0.0018 Nm（prepare段验证，3-12s零速bin最优）
-#define PITCH_COULOMB_FF 0.02f       // 库仑摩擦前馈 Nm，扫频分析显示<0.01，留小值补偿
-#define PITCH_VISCOUS_FF 0.02f       // 粘性摩擦前馈 Nm/(rad/s)，同上
+#define PITCH_UP_GRAVITY_FF 0.8850f // 最终标定值：扫频零速残差0.0018 Nm（prepare段验证，3-12s零速bin最优）
+#define PITCH_COULOMB_FF 0.02f      // 库仑摩擦前馈 Nm，扫频分析显示<0.01，留小值补偿
+#define PITCH_VISCOUS_FF 0.02f      // 粘性摩擦前馈 Nm/(rad/s)，同上
 #ifndef YAW_FRICTION_FEEDFORWARD
 #define YAW_FRICTION_FEEDFORWARD 0.0f
 #endif
@@ -119,10 +119,11 @@ static int8_t yaw_static_kick_dir;
 
 // === Pitch 2Hz sine + kd test ===
 #define PITCH_2HZ_KD_TEST_ENABLE 1
-#define PITCH_2HZ_KD_AMP_DEG 8.0f   // 振幅
+#define PITCH_2HZ_KD_AMP_DEG 8.0f // 振幅
 #define PITCH_2HZ_KD_FREQ_HZ 2.0f
-#define PITCH_2HZ_KD_MIT_KP 0.0f
-#define PITCH_2HZ_KD_MIT_KD 0.025f
+#define PITCH_2HZ_KD_MIT_KP 0.00f
+#define PITCH_2HZ_KD_MIT_KD 0.0f
+#define PITCH_FF_SCALE 1.00f // 惯性前馈比例 (0.0~1.0)
 
 // === Pitch Up 扭矩扫频（惯量/摩擦辨识） ===
 // 在重力补偿基础上叠加变频正弦扭矩, SysId 输出 = excitation + gravity_comp
@@ -782,7 +783,7 @@ void GimbalTask()
     else if (pitch_vel_ref_deg_s < -1.0f)
         pitch_friction_ff = -PITCH_COULOMB_FF + PITCH_VISCOUS_FF * (pitch_vel_ref_deg_s * DEGREE_2_RAD);
     // 惯性 + 摩擦前馈
-    pitch_torque_feedforward = PITCH_INERTIA * (pitch_ref_ddot_deg_s2 * DEGREE_2_RAD) + pitch_friction_ff;
+    pitch_torque_feedforward = PITCH_FF_SCALE * PITCH_INERTIA * (pitch_ref_ddot_deg_s2 * DEGREE_2_RAD) + pitch_friction_ff;
     yaw_torque_feedforward = 0.0f;
     pitch_up_total_feedforward = pitch_up_gravity_feedforward + pitch_torque_feedforward;
 
@@ -868,7 +869,7 @@ void GimbalTask()
             // Recompute derivatives & torque FF (computed before test at ~L740)
             pitch_ref_dot_deg_s = gimbal_cmd_recv.pitch_ref_dot * RAD_2_DEGREE;
             float test_accel_deg_s2 = gimbal_cmd_recv.pitch_ref_ddot * RAD_2_DEGREE;
-            pitch_torque_feedforward = PITCH_INERTIA * (test_accel_deg_s2 * DEGREE_2_RAD);
+            pitch_torque_feedforward = PITCH_FF_SCALE * PITCH_INERTIA * (test_accel_deg_s2 * DEGREE_2_RAD);
             pitch_up_total_feedforward = pitch_up_gravity_feedforward + pitch_torque_feedforward;
         }
     }
@@ -1169,7 +1170,7 @@ void GimbalTask()
         else
 #endif
 #if PITCH_2HZ_KD_TEST_ENABLE
-        if (pitch_2hz_test_active)
+            if (pitch_2hz_test_active)
         {
             dbg_floats[0] = gimbal_cmd_recv.pitch_ref;               // 位置设定 (deg)
             dbg_floats[1] = gimbal_base_relative_pitch_meas;         // 位置反馈 (deg)
