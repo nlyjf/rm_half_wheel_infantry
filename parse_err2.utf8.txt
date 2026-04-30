@@ -1,0 +1,23 @@
+mingw32-make : application/gimbal/gimbal.c: In function 'GimbalTask':
+所在位置 行:1 字符: 1
++ mingw32-make > error2.log 2>&1 ; python -c "import re; e=re.findall(r ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (application/gim...n 'GimbalTask': 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+application/gimbal/gimbal.c:136 'Gimbal_Ctrl_Cmd_s' has no member na
+med 'yaw'
+  136 |         DJIMotorSetRef(yaw_motor, gimbal_cmd_recv.yaw); // yaw鍜宲itch浼氬湪
+robot_cmd涓鐞嗗ソ澶氬湀鍜屽崟鍦?      |                                                 
+ ^
+application/gimbal/gimbal.c:137 'Gimbal_Ctrl_Cmd_s' has no member na
+med 'pitch'
+  137 |         DJIMotorSetRef(pitch_motor, gimbal_cmd_recv.pitch);
+      |                                                    ^
+application/gimbal/gimbal.c:147 'Gimbal_Ctrl_Cmd_s' has no member na
+med 'yaw'
+  147 |         DJIMotorSetRef(yaw_motor, gimbal_cmd_recv.yaw); // yaw鍜宲itch浼氬湪
+robot_cmd涓鐞嗗ソ澶氬湀鍜屽崟鍦?      |                                                 
+ ^
+application/gimbal/gimbal.c:148 'Gimbal_Ctrl_Cmd_s' has no member na

@@ -117,7 +117,7 @@ void ShootTask()
     // 从cmd获取控制数据
     SubGetMessage(shoot_sub, &shoot_cmd_recv);
     // 对shoot mode等于SHOOT_STOP的情况特殊处理,直接停止所有电机(紧急停止)
-    if (shoot_cmd_recv.shoot_mode == SHOOT_OFF)
+    if (shoot_cmd_recv.load_mode == SHOOT_OFF)
     {
         DJIMotorStop(friction_l);
         DJIMotorStop(friction_r);

@@ -1,0 +1,36 @@
+typedef enum
+{
+    ROBOT_STOP = 0,
+    ROBOT_READY,
+} Robot_Status_e;
+
+// 搴旂敤鐘舵€?typedef enum
+{
+    APP_OFFLINE = 0,
+    APP_ONLINE,
+    APP_ERROR,
+} App_Status_e;
+
+// 浜戝彴鐘舵€佹灇涓?typedef enum
+{
+    GIMBAL_ALIVE = 0, // 浜戝彴姝ｅ父
+    GIMBAL_DEAD,      // 浜戝彴姝讳骸
+} Gimbal_State_e;
+
+// 搴曠洏妯″紡璁剧疆
+/**
+ * @brief 鍚庣画鑰冭檻淇敼涓轰簯鍙拌窡闅忓簳鐩?鑰屼笉鏄搴曠洏鍘昏拷浜戝彴,浜戝彴鐨勬儻閲忔瘮搴曠洏灏?
+ *
+ */
+typedef enum : uint8_t
+{
+    CHASSIS_ZERO_FORCE = 0,    // 鐢垫祦闆惰緭鍏?    CHASSIS_FIND_ZERO,         // 闆剁偣鏌ユ壘
+    CHASSIS_ROTATE,            // 灏忛檧铻烘ā寮?    CHASSIS_NO_FOLLOW,         // 涓嶈窡闅忥紝鍏佽鍏ㄥ悜骞崇Щ
+    CHASSIS_FOLLOW_GIMBAL_YAW, // 璺熼殢妯″紡锛屽簳鐩樺彔鍔犺搴︾幆鎺у埗
+} chassis_mode_e;
+
+// 杩囨礊妯″紡璁剧疆
+typedef enum
+{
+    HOLE_PASSING_OFF = 0, // 涓嶅湪杩囨礊妯″紡
+    HOLE_PASSING_ON,      // 鍦ㄨ繃娲炴ā寮?} hole_passing_mode_e;

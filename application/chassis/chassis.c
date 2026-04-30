@@ -1436,7 +1436,7 @@ void ChassisTask()
         // 根据裁判系统的反馈数据和电容数据对输出限幅并设定闭环参考值
         LimitChassisOutput();
     }
-    chassis_feedback_data.chassis_level=referee_data->GameRobotState.robot_level;
+    chassis_feedback_data.robot_level=referee_data->GameRobotState.robot_level;
     // // 我方颜色id小于7是红色,大于7是蓝色,注意这里发送的是对方的颜色, 0:red , 1:blue
     chassis_feedback_data.robot_color=referee_data->GameRobotState.robot_id > 7 ? 0 : 1;
     chassis_feedback_data.shooter_17mm_1_barrel_heat = referee_data->PowerHeatData.shooter_17mm_1_barrel_heat;
@@ -1451,9 +1451,9 @@ void ChassisTask()
     chassis_feedback_data.real_vy = (int8_t)((-chassis_velocity.Now_chassis_vx * sin_theta_back + chassis_velocity.Now_chassis_vy * cos_theta_back) * 10.0f);
     chassis_feedback_data.shooter_17mm_1_barrel_heat=referee_data->PowerHeatData.shooter_17mm_1_barrel_heat;
     if(referee_data->GameState.game_progress == 4)
-    chassis_feedback_data.is_game=1;
+    chassis_feedback_data.game_status=1;
     else
-    chassis_feedback_data.is_game=0;
+    chassis_feedback_data.game_status=0;
 
     // 默认清除可能存在的异常报错，并且确保只要系统工作DCDC就有权限介入（受上面逻辑的精细控制）
     cap->cap_msg_tx.clearError = 1;
@@ -1473,7 +1473,7 @@ void ChassisTask()
     ref= chassis_pid_wz.Ref;
     measure=chassis_pid_wz.Measure;
     ui_data.shoot_rate=chassis_cmd_recv.shoot_rate;
-    ui_data.shoot_mode=chassis_cmd_recv.shoot_mode;
+    ui_data.shoot_mode=chassis_cmd_recv.load_mode;
     ui_data.hole_passing_mode=chassis_cmd_recv.hole_passing_mode;
     ui_data.vision_mode=chassis_cmd_recv.vision_mode;
     ui_data.friction_mode=chassis_cmd_recv.friction_mode;

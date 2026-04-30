@@ -21,5 +21,15 @@
     "makefile.makefilePath": "C:\\Users\\44300\\Desktop\\rm2026\\half-wheel-infantry",
     "python-envs.defaultEnvManager": "ms-python.python:system",
     "C_Cpp.default.compilerPath": "arm-none-eabi-gcc",
-    "cortex-debug.armToolchainPath": "arm-none-eabi-gcc"
+    "cortex-debug.armToolchainPath": "C:\\msys64\\mingw64\\bin",
+    "chat.tools.terminal.autoApprove": {
+        "/^Get-Command arm-none-eabi-gdb\\.exe \\| Select-Object -ExpandProperty Source$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^Get-Command arm-none-eabi-gcc\\.exe \\| Select-Object -ExpandProperty Source$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
 }

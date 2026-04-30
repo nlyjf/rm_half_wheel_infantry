@@ -152,6 +152,19 @@ typedef struct
     float chassis_power_mx;
 } Chassis_Power_Data_s;
 
+// 云台状态枚举
+typedef enum
+{
+    GIMBAL_ALIVE = 0, // 云台正常
+    GIMBAL_DEAD,      // 云台死亡
+} Gimbal_State_e;
+
+typedef enum
+{
+    HOLE_PASSING_OFF = 0, // 不在过洞模式
+    HOLE_PASSING_ON,      // 在过洞模式
+} hole_passing_mode_e;
+
 /* ----------------CMD应用发布的控制数据,应当由gimbal/chassis/shoot订阅---------------- */
 /**
  * @brief 对于双板情况,遥控器和pc在云台,裁判系统在底盘
@@ -161,29 +174,41 @@ typedef struct
 typedef struct
 {
     // 控制部分
-    int16_t vx;           // 前进方向速度
-    int16_t vy;           // 横移方向速度
-    // float offset_angle; // 底盘和归中位置的夹角
+    int16_t vx;         // 前进方向速度
+    int16_t vy;         // 横移方向速度
+    float offset_angle; // 底盘和归中位置的夹角
     chassis_mode_e chassis_mode;
-    uint8_t vision_mode:1; // 视觉控制模式 0:关闭 1:开启
-    uint8_t hole_passing_mode:1;// 过洞模式 0:非过洞 1:过洞
-    uint8_t key_shift:1;
-    uint8_t friction_mode:1;//摩擦轮模式 0关闭 1开启
-    uint8_t shoot_mode:3; //射击模式0:关闭1:反转2:单发3:三发4:连发
-    uint8_t shoot_rate:4;
     // UI部分
-    //  ...
-
+    uint8_t vision_mode : 1;       // 视觉控制模式:(关闭1:开启
+    uint8_t hole_passing_mode : 1; // 过洞模式 (0:非过洞1:过洞)
+    uint8_t key_shift : 1;         // 用于按住shift键实现超功率,暂未实现
+    uint8_t friction_mode : 1;     // 摩擦轮模式 
+    uint8_t load_mode : 3;         // 拨盘模式
+    uint8_t shoot_rate : 4;        // 射频
 } Chassis_Ctrl_Cmd_s;
 
 // cmd发布的云台控制数据,由gimbal订阅
 typedef struct
-{ // 云台角度控制
-    float yaw;
-    float pitch;
+{ // 云台角度控制参考
+    float yaw_ref;                             // 世界系目标yaw角度
+    float pitch_down_ref;                      // 下pitch目标角度,仅用于收纳/展开等机构位控
+    float pitch_ref;                           // 相对云台基座的目标总体pitch角度
+    float pitch_base_relative_zero_offset_deg; // 相对云台基座pitch测量零偏标定值
     float chassis_rotate_wz;
 
+    float pitch_ref_dot; // 相对云台基座的总体pitch目标角速度
+    float yaw_ref_dot;   // yaw目标角速度
+
+    float pitch_ref_ddot;                  // 相对云台基座的总体pitch目标角加速度
+    float yaw_ref_ddot;                    // yaw目标角加速度
+    uint8_t manual_direct_ref_derivatives; // 1:允许更直接使用ref导数(视觉), 0:仍跟随整形ref_dot但对直接导数更保守
+    float yaw_total_angle;         // 云台的绝对yaw总角度,来自底盘反馈
+    uint8_t follow_complete_flag;  // 跟随完成标志
+    uint8_t pitch_control_enabled; // 1:允许pitch电机使能并输出, 0:保持上下pitch失能
+    hole_passing_mode_e hole_passing_mode;
     gimbal_mode_e gimbal_mode;
+
+    uint8_t reset_seq; // 重置序号,触发一次自增一次,订阅方通过序号变化执行一次重置动作
 } Gimbal_Ctrl_Cmd_s;
 
 // cmd发布的发射控制数据,由shoot订阅
@@ -209,18 +234,14 @@ typedef struct
 #if defined(CHASSIS_BOARD) || defined(GIMBAL_BOARD) // 非单板的时候底盘还将imu数据回传(若有必要)
     // attitude_t chassis_imu_data;
 #endif
-    uint8_t chassis_level:4;
+    uint8_t robot_level:4;
     uint8_t robot_color:1;
     uint8_t follow_complete_flag:1;
-    uint8_t is_game:1;
+    uint8_t game_status:1;
     uint16_t shooter_17mm_1_barrel_heat;
-    uint8_t initial_speed;  			// 子弹初速度（单位：m/s）
+    uint8_t initial_speed;
     int8_t real_vx;
     int8_t real_vy;
-    // float offset_angle;
-    // uint8_t rest_heat;           // 剩余枪口热量
-    // Bullet_Speed_e bullet_speed; // 弹速限制
-    // Enemy_Color_e enemy_color;   // 0 for blue, 1 for red
 
 } Chassis_Upload_Data_s;
 
@@ -228,7 +249,13 @@ typedef struct
 typedef struct
 {
     attitude_t gimbal_imu_data;
-    uint16_t yaw_motor_single_round_angle;
+    float yaw_motor_single_round_angle;
+    float pitch_up_angle;
+    float pitch_down_angle;
+    float pitch_base_relative_angle; // 相对云台基座的pitch实际测量值
+    Gimbal_State_e gimbal_state;     // 云台存活状态
+    float roll;                      // 车身roll角,用于判断是否翻车
+
 } Gimbal_Upload_Data_s;
 
 typedef struct

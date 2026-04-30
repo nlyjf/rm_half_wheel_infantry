@@ -127,8 +127,8 @@ void RobotCMDInit()
     };
     cmd_can_comm = CANCommInit(&comm_conf);
 #endif // GIMBAL_BOARD
-    gimbal_cmd_send.pitch = 0;
-    gimbal_cmd_send.yaw = 0;
+    gimbal_cmd_send.pitch_ref = 0;
+    gimbal_cmd_send.yaw_ref = 0;
     robot_state = ROBOT_READY; // 启动时机器人进入工作模式,后续加入所有应用初始化完成之后再进入
 }
 
@@ -172,8 +172,8 @@ static void VisionControl()
         shoot_mode_vision = Get_shoot_mode();
         if(rxpack->tracking && flag_vision_ ==1){
             GetVisionData(&Vision_angle);
-            gimbal_cmd_send.yaw += PIDCalculate1(&Vision_PID_yaw,Vision_angle.yaw,0);
-            gimbal_cmd_send.pitch += PIDCalculate1(&Vision_PID_pitch, Vision_angle.pitch,0) - Vision_angle.pitch * fabs(Vision_angle.pitch) * 10;
+            gimbal_cmd_send.yaw_ref += PIDCalculate1(&Vision_PID_yaw,Vision_angle.yaw,0);
+            gimbal_cmd_send.pitch_ref += PIDCalculate1(&Vision_PID_pitch, Vision_angle.pitch,0) - Vision_angle.pitch * fabs(Vision_angle.pitch) * 10;
                 if(shoot_mode_vision == 1 ){
                     shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
                     shoot_cmd_send.shoot_rate = 9;
@@ -190,11 +190,11 @@ static void VisionControl()
             else{
                 shoot_cmd_send.load_mode = LOAD_STOP;
             }
-            if(gimbal_cmd_send.pitch > 30){
-                gimbal_cmd_send.pitch = 30;
+            if(gimbal_cmd_send.pitch_ref > 30){
+                gimbal_cmd_send.pitch_ref = 30;
              }
-            else if (gimbal_cmd_send.pitch < -30){
-                gimbal_cmd_send.pitch = -30;
+            else if (gimbal_cmd_send.pitch_ref < -30){
+                gimbal_cmd_send.pitch_ref = -30;
             }
 }
 
@@ -239,13 +239,13 @@ static void RemoteControlSet()
         //     chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
         // }
         // 待添加,视觉会发来和目标的误差,同样将其转化为total angle的增量进行控制
-        gimbal_cmd_send.yaw += 0.001f * (float)rc_data[TEMP].rc.rocker_l_;
-        gimbal_cmd_send.pitch -= 0.001f * (float)rc_data[TEMP].rc.rocker_l1;
-        if(gimbal_cmd_send.pitch>30){
-            gimbal_cmd_send.pitch=30;
+        gimbal_cmd_send.yaw_ref += 0.001f * (float)rc_data[TEMP].rc.rocker_l_;
+        gimbal_cmd_send.pitch_ref -= 0.001f * (float)rc_data[TEMP].rc.rocker_l1;
+        if(gimbal_cmd_send.pitch_ref>30){
+            gimbal_cmd_send.pitch_ref=30;
         }
-        else if (gimbal_cmd_send.pitch<-30){
-            gimbal_cmd_send.pitch=-30;
+        else if (gimbal_cmd_send.pitch_ref<-30){
+            gimbal_cmd_send.pitch_ref=-30;
         }
 
     }
@@ -292,8 +292,8 @@ static void Imageroadcontrol()
 
     chassis_cmd_send.vy = -30.0f * (float)imageRoad_rc[TEMP].rc.rocker_r_; // _水平方向
     chassis_cmd_send.vx = 30.0f * (float)imageRoad_rc[TEMP].rc.rocker_r1; // 1竖直方向
-    gimbal_cmd_send.yaw += 0.001f * (float)imageRoad_rc[TEMP].rc.rocker_l1;
-    gimbal_cmd_send.pitch -= 0.001f * (float)imageRoad_rc[TEMP].rc.rocker_l_;
+    gimbal_cmd_send.yaw_ref += 0.001f * (float)imageRoad_rc[TEMP].rc.rocker_l1;
+    gimbal_cmd_send.pitch_ref -= 0.001f * (float)imageRoad_rc[TEMP].rc.rocker_l_;
     
     if(imageRoad_rc[TEMP].rc.mode_sw==0){
         gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
@@ -313,8 +313,8 @@ static void imageMouseKeyset()
 {
     // chassis_cmd_send.vy =-(imageRoad_rc[TEMP].key[KEY_PRESS].d * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].a * 3000)* chassis_cmd_send.chassis_speed_buff;
     // chassis_cmd_send.vx = (imageRoad_rc[TEMP].key[KEY_PRESS].w * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].s * 3000) * chassis_cmd_send.chassis_speed_buff;
-    gimbal_cmd_send.yaw += (float)imageRoad_rc[TEMP].mouse.x / 660 * 1;
-    gimbal_cmd_send.pitch -= (float)imageRoad_rc[TEMP].mouse.y / 660 * 1;
+    gimbal_cmd_send.yaw_ref += (float)imageRoad_rc[TEMP].mouse.x / 660 * 1;
+    gimbal_cmd_send.pitch_ref -= (float)imageRoad_rc[TEMP].mouse.y / 660 * 1;
     switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_Z] % 3) // Z键设置弹速
     {
     case 0:
@@ -460,8 +460,8 @@ static void MouseKeySet()
 {
     // chassis_cmd_send.vy =  -(rc_data[TEMP].key[KEY_PRESS].d * 3000 - rc_data[TEMP].key[KEY_PRESS].a * 3000)* chassis_cmd_send.chassis_speed_buff; // 系数待测
     // chassis_cmd_send.vx = (rc_data[TEMP].key[KEY_PRESS].w * 3000 - rc_data[TEMP].key[KEY_PRESS].s * 3000) * chassis_cmd_send.chassis_speed_buff;
-    gimbal_cmd_send.yaw += (float)rc_data[TEMP].mouse.x / 660 * 1;
-    gimbal_cmd_send.pitch += (float)rc_data[TEMP].mouse.y / 660 * 1;
+    gimbal_cmd_send.yaw_ref += (float)rc_data[TEMP].mouse.x / 660 * 1;
+    gimbal_cmd_send.pitch_ref += (float)rc_data[TEMP].mouse.y / 660 * 1;
 
     
     switch (rc_data[TEMP].key_count[KEY_PRESS][Key_Z] % 3) // Z键设置弹速
@@ -687,11 +687,11 @@ void RobotCMDTask()
     // {
     //     imageMouseKeyset();
     // }
-    if(gimbal_cmd_send.pitch>16){
-        gimbal_cmd_send.pitch=16;
+    if(gimbal_cmd_send.pitch_ref>16){
+        gimbal_cmd_send.pitch_ref=16;
     }
-    else if (gimbal_cmd_send.pitch<-37.5){
-        gimbal_cmd_send.pitch=-37.5;
+    else if (gimbal_cmd_send.pitch_ref<-37.5){
+        gimbal_cmd_send.pitch_ref=-37.5;
     }
 
     // robot_state = ROBOT_READY;
