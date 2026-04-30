@@ -77,7 +77,7 @@
 #define GYRO2GIMBAL_DIR_PITCH -1 // 陀螺仪数据相较于云台的pitch的方向,1为相同,-1为相反
 #define GYRO2GIMBAL_DIR_ROLL 1   // 陀螺仪数据相较于云台的roll的方向,1为相同,-1为相反
 
-#define PITCH_INERTIA 0.0132f // pitch转动惯量，kg*m^2
+#define PITCH_INERTIA 0.0190f // pitch转动惯量，kg*m^2，由4-12Hz扫频频响标定（4-6Hz:0.0186, 6-8:0.0181, 8-10:0.0212, 10-12:0.0200）
 #define YAW_INERTIA 0.0088f   // yaw转动惯量，kg*m^2
 #define PITCH_REF_MAX_VEL_DEG_S 480.0f
 #define PITCH_REF_MAX_ACC_DEG_S2 2000.0f

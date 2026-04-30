@@ -76,7 +76,9 @@ static int8_t yaw_static_kick_dir;
 
 #define PITCH_DOWN_SELF_GRAVITY_FF 1.6f
 #define PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF 6.0f
-#define PITCH_UP_GRAVITY_FF 0.7000f
+#define PITCH_UP_GRAVITY_FF 0.8850f  // 最终标定值：扫频零速残差0.0018 Nm（prepare段验证，3-12s零速bin最优）
+#define PITCH_COULOMB_FF 0.02f       // 库仑摩擦前馈 Nm，扫频分析显示<0.01，留小值补偿
+#define PITCH_VISCOUS_FF 0.02f       // 粘性摩擦前馈 Nm/(rad/s)，同上
 #ifndef YAW_FRICTION_FEEDFORWARD
 #define YAW_FRICTION_FEEDFORWARD 0.0f
 #endif
@@ -111,6 +113,14 @@ static int8_t yaw_static_kick_dir;
 #define YAW_1HZ_KD_FREQ_HZ 1.0f
 #define YAW_1HZ_KD_MIT_KP 0.05f
 #define YAW_1HZ_KD_MIT_KD 0.02f
+
+// === Pitch Up 扭矩扫频（惯量/摩擦辨识） ===
+// 在重力补偿基础上叠加变频正弦扭矩, SysId 输出 = excitation + gravity_comp
+#define PITCH_UP_SWEEP_ENABLE 1
+#define PITCH_UP_SWEEP_AMP_NM 0.40f
+#define PITCH_UP_SWEEP_FREQ_START_HZ 1.0f
+#define PITCH_UP_SWEEP_FREQ_END_HZ 20.0f
+#define PITCH_UP_SWEEP_DURATION_S 30.0f
 
 #define GIMBAL_CONTROL_DT_S 0.002f
 #define PITCH_DOWN_REF_MAX_VEL_DEG_S 240.0f
@@ -481,16 +491,16 @@ void GimbalInit()
     // pitch_up_motor->pos_limit_min = -10.0f;
     // pitch_up_motor->pos_limit_max = 90.0f;
 
-    // === 初始化 yaw 位置轨迹扫频（sys_id），幅值 0.08 Nm ===
+    // === 初始化 pitch up 扭矩扫频（sys_id） ===
     {
         SysId_Config_t sys_cfg = {
-            .start_freq = YAW_SWEEP_FREQ_START_HZ,
-            .end_freq = YAW_SWEEP_FREQ_END_HZ,
-            .amplitude = YAW_SWEEP_POS_AMP_RAD, // 位置幅值 (rad)
-            .duration = YAW_SWEEP_DURATION_S,
+            .start_freq = PITCH_UP_SWEEP_FREQ_START_HZ,
+            .end_freq = PITCH_UP_SWEEP_FREQ_END_HZ,
+            .amplitude = PITCH_UP_SWEEP_AMP_NM,
+            .duration = PITCH_UP_SWEEP_DURATION_S,
             .sample_rate = 500.0f,
-            .max_angle = 6.2832f, // ±360° rad
-            .min_angle = -6.2832f,
+            .max_angle = 90.0f * DEGREE_2_RAD,
+            .min_angle = -60.0f * DEGREE_2_RAD,
             .start_angle = 0.0f,
         };
         SysId_Init(&sys_cfg);
@@ -754,10 +764,63 @@ void GimbalTask()
     float yaw_rate_for_friction_ff_deg_s = -gimba_IMU_data->Gyro[2] * RAD_2_DEGREE;
     yaw_gy_feedforward = yaw_rate_for_friction_ff_deg_s + (yaw_ref_speed_valid ? yaw_ref_dot_deg_s : 0.0f);
     pitch_up_feedforward = pitch_ref_speed_valid ? pitch_ref_dot_deg_s : 0.0f;
-    pitch_torque_feedforward = PITCH_INERTIA * (pitch_ref_ddot_deg_s2 * DEGREE_2_RAD);
+    // 摩擦前馈：库仑(方向相关) + 粘性(比例速度)
+    float pitch_vel_ref_deg_s = pitch_up_feedforward;
+    float pitch_friction_ff = 0.0f;
+    if (pitch_vel_ref_deg_s > 1.0f)
+        pitch_friction_ff = PITCH_COULOMB_FF + PITCH_VISCOUS_FF * (pitch_vel_ref_deg_s * DEGREE_2_RAD);
+    else if (pitch_vel_ref_deg_s < -1.0f)
+        pitch_friction_ff = -PITCH_COULOMB_FF + PITCH_VISCOUS_FF * (pitch_vel_ref_deg_s * DEGREE_2_RAD);
+    // 惯性 + 摩擦前馈
+    pitch_torque_feedforward = PITCH_INERTIA * (pitch_ref_ddot_deg_s2 * DEGREE_2_RAD) + pitch_friction_ff;
     yaw_torque_feedforward = 0.0f;
     pitch_up_total_feedforward = pitch_up_gravity_feedforward + pitch_torque_feedforward;
 
+#if PITCH_UP_SWEEP_ENABLE
+    {
+        static uint32_t pitch_up_sweep_delay_ms = 0;
+        uint8_t in_sweep_mode = (gimbal_cmd_recv.gimbal_mode == GIMBAL_GYRO_MODE ||
+                                 gimbal_cmd_recv.gimbal_mode == GIMBAL_FREE_MODE);
+
+        if (!in_sweep_mode)
+        {
+            pitch_up_sweep_delay_ms = 0;
+            if (SysId_GetState() != SYSID_STATE_IDLE)
+                SysId_Stop();
+        }
+        else
+        {
+            SysId_State_e s = SysId_GetState();
+
+            if (s == SYSID_STATE_IDLE || s == SYSID_STATE_DONE)
+            {
+                pitch_up_sweep_delay_ms = now_ms;
+                SysId_SetState(SYSID_STATE_PREPARE);
+            }
+
+            if (s == SYSID_STATE_PREPARE)
+            {
+                if (now_ms - pitch_up_sweep_delay_ms >= 5000)
+                {
+                    SysId_SetState(SYSID_STATE_SWEEP);
+                    s = SysId_GetState();
+                }
+            }
+
+            if (s == SYSID_STATE_SWEEP)
+            {
+                float excitation_cmd = SysId_Update(
+                    gimbal_base_relative_pitch_meas * DEGREE_2_RAD,
+                    pitch_base_relative_gyro_filtered_deg_s * DEGREE_2_RAD,
+                    0.0f, // 重力补偿已在 pitch_up_gravity_feedforward 中独立处理
+                    GIMBAL_CONTROL_DT_S);
+
+                // 覆盖总前馈: 重力补偿 + 扫频激励
+                pitch_up_total_feedforward = pitch_up_gravity_feedforward + excitation_cmd;
+            }
+        }
+    }
+#endif
 #if YAW_TORQUE_SWEEP_ENABLE
     {
         static uint32_t sweep_start_delay_ms = 0;
@@ -930,14 +993,8 @@ void GimbalTask()
             pitch_base_relative_gyro_filtered_deg_s, target_speed, // 使用滤波后的 IMU pitch 角速度
             mit_kp, mit_kd, 0.0f);
 
-        if (target_speed >= 0.0f)
-        {
-            mit_torque_cmd += 0.12f;
-        }
-        else
-        {
-            mit_torque_cmd += 0.04f;
-        }
+        // 重力前馈已修正至真实值(0.830 Nm)，不需摩擦偏置补偿
+        // 扫频期间尤其要避免额外DC力矩扰动
 
         // 4. 覆盖发送目标力矩
         DMMotorSetRef(pitch_up_motor, mit_torque_cmd);
@@ -1031,8 +1088,19 @@ void GimbalTask()
             dbg_floats[3] = yaw_motor->measure.torque;               // 电机反馈力矩 (Nm)
         }
 #else
+#if PITCH_UP_SWEEP_ENABLE
+        if (SysId_GetState() != SYSID_STATE_IDLE)
+        {
+            SysId_Instance_t *id = SysId_GetInstance();
+            dbg_floats[0] = pitch_up_motor->measure.position;        // 上pitch编码器原始角度 (deg)，避免下pitch运动污染
+            dbg_floats[1] = pitch_base_relative_gyro_filtered_deg_s; // 上pitch IMU速度 (°/s)
+            dbg_floats[2] = pitch_up_total_feedforward;              // 总前馈力矩 (Nm)
+            dbg_floats[3] = id->current_freq;                        // 扫频频率 (Hz)，非扫频时为0
+        }
+        else
+#endif
 #if YAW_1HZ_KD_TEST_ENABLE
-        if (yaw_1hz_test_active)
+            if (yaw_1hz_test_active)
         {
             dbg_floats[0] = gimbal_cmd_recv.yaw_ref;    // 位置设定 (deg)
             dbg_floats[1] = yaw_angle_feedback_dbg_deg; // 位置反馈 (deg, 已校正极性)
