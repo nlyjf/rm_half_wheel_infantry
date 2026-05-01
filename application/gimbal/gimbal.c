@@ -39,7 +39,6 @@ static float vision_roll;                                  // 当前发送给视
 // gimbal_cmd_recv.yaw_ref* 采用世界系yaw语义
 // gimbal_cmd_recv.pitch_ref* 采用相对云台基座的pitch语义
 // 发给视觉的裸 pitch / pitch_vel 也统一为相对云台基座的pitch语义
-// 若仍需引用 FK 末端姿态 pitch，必须显式写成 fk_pose_pitch_*
 static float gimbal_base_relative_pitch_meas; // 相对云台基座的pitch测量值(当前由双pitch编码器角度反解)
 
 static float yaw_ref, yaw_measure, yaw_pout, yaw_dout, yaw_out;                                       // yaw PID调试变量
@@ -140,9 +139,6 @@ static int8_t yaw_static_kick_dir;                                     // yaw静
 #define PITCH_DOWN_REF_MAX_VEL_DEG_S 240.0f                                                       // 下pitch参考最大速度 (°/s)
 #define PITCH_DOWN_REF_MAX_ACC_DEG_S2 1200.0f                                                     // 下pitch参考最大加速度 (°/s²)
 #define PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG (gimbal_cmd_recv.pitch_base_relative_zero_offset_deg) // base-relative pitch零偏 (°)，来自cmd标定
-#define PITCH_UP_DH_SLOPE 1.0f                                                                    // 上pitch DH角度映射斜率
-// DH 偏置继续使用机构几何常量；不要与 base-relative pitch 标定偏置混用。
-#define PITCH_UP_DH_OFFSET_DEG (PITCH_UP_GEOMETRY_OFFSET_DEG - 180.0f) // 上pitch DH角度映射偏置 (°)
 
 static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_down_joint_deg);
 static void ApplyYawLocalSineTest(void);
@@ -163,51 +159,10 @@ static const YawSineTestProfile_s yaw_sine_test_profiles[] = {
 
 #define YAW_SINE_TEST_PROFILE_COUNT (sizeof(yaw_sine_test_profiles) / sizeof(yaw_sine_test_profiles[0]))
 
-// ==========================================
-// DH运动学正解计算所需变量
-// ==========================================
-static float dh_q1_rad, dh_q2_rad, dh_q3_rad;
-static float fk_pos_x, fk_pos_y, fk_pos_z;
-static float fk_pose_pitch_deg; // FK 正解得到的末端姿态 pitch，仅用于显式 FK/pose 语义场景
-
-// 辅助函数: 计算单个DH矩阵并与累乘矩阵相乘，提取位置
-static void calculate_forward_kinematics(float q1, float q2, float q3, float *x, float *y, float *z, float *calc_pose_pitch_deg)
-{
-    // DH参数表 [theta, d, a, alpha]
-    // 1: [q1, 0.0505, 0, -pi/2]
-    // 2: [q2, 0, 0.128, 0]
-    // 3: [q3, 0, 0.209, 0]
-
-    // 由于 alpha2=0, alpha3=0，解析解非常简单，不需要做完整的4x4矩阵乘法
-    // 连杆2末端位置 (在基座坐标系)
-    float x2 = 0.128f * cosf(q1) * cosf(q2);
-    float y2 = 0.128f * sinf(q1) * cosf(q2);
-    float z2 = 0.0505f - 0.128f * sinf(q2); // 注意坐标系定义，这里采用简化投影
-
-    // 完整 T03 矩阵推导 (仅位置)
-    // T01
-    float c1 = cosf(q1), s1 = sinf(q1);
-    // T12
-    float c2 = cosf(q2), s2 = sinf(q2);
-    // T23
-    float c3 = cosf(q3), s3 = sinf(q3);
-
-    float c23 = cosf(q2 + q3);
-    float s23 = sinf(q2 + q3);
-
-    *x = c1 * (0.209f * c23 + 0.128f * c2);
-    *y = s1 * (0.209f * c23 + 0.128f * c2);
-    *z = 0.0505f - (0.209f * s23 + 0.128f * s2); // 根据DH定义，alpha=-pi/2导致Z轴翻转
-
-    // 计算末端姿态 pitch（FK/pose 语义，不再占用裸 pitch 命名）
-    // 根据IMU反馈极性，直接取正和即可
-    *calc_pose_pitch_deg = (q2 + q3) * RAD_2_DEGREE;
-}
-
 // 辅助函数: 运动学逆解 (IK)
 static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_down_joint_deg)
 {
-    // 这里使用的是 base-relative pitch 坐标定义，不是机构几何常量 PITCH_UP_GEOMETRY_OFFSET_DEG：
+    // 这里使用的是 base-relative pitch 坐标定义：
     // gimbal_base_relative_pitch_meas = pitch_up_joint - pitch_down_joint - PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG - zero_offset
     // 因此若希望 pitch_ref 与 gimbal_base_relative_pitch_meas 处于同一坐标系，则：
     // pitch_up_joint_target = pitch_ref + pitch_down_joint + PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG + zero_offset
@@ -729,15 +684,12 @@ void GimbalTask()
         gimbal_feedback_data.gimbal_state = GIMBAL_ALIVE;
     }
     // 当前控制使用双pitch编码器反解得到的 base-relative pitch 角度（即上pitch相对云台基座），避免依赖 DM IMU 的 pitch 姿态。
-    // 这里减去的是 base-relative 测量链的机械偏置与零偏；机构几何常量 PITCH_UP_GEOMETRY_OFFSET_DEG 不参与此测量定义。
+    // 这里减去的是 base-relative 测量链的机械偏置与零偏。
     gimbal_base_relative_pitch_meas = pitch_up_motor->measure.total_angle - pitch_down_motor->measure.position - PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG - PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
     pitch_base_relative_angle_deg = gimbal_base_relative_pitch_meas;
     pitch_base_relative_gyro_deg_s = -(dm_imu->IMU_Driver_Data.gyro[1]) * RAD_2_DEGREE; // 相对云台基座的pitch角速度当前仍使用DM IMU
     vision_pitch_base_relative_deg = gimbal_base_relative_pitch_meas;
     pitch_up_gravity_feedforward = PITCH_UP_GRAVITY_FF * cosf(gimbal_base_relative_pitch_meas * DEGREE_2_RAD);
-
-    // 视觉链、控制链、反馈链中的裸 pitch 已统一到 base-relative 语义；
-    // 若要看末端姿态 pitch，请显式使用 fk_pose_pitch_deg。
 
     pitch_ref_dot_deg_s = gimbal_cmd_recv.pitch_ref_dot * RAD_2_DEGREE;
     yaw_ref_dot_deg_s = gimbal_cmd_recv.yaw_ref_dot * RAD_2_DEGREE;
@@ -1237,30 +1189,6 @@ void GimbalTask()
         // 4. 输出
         DMMotorSetRef(pitch_down_motor, mit_torque_cmd_m1);
     }
-
-    // ==========================================================
-    // 1. 获取传感器原始数据
-    float motor1_deg = pitch_down_motor->measure.position;  // 下Pitch
-    float motor2_deg = pitch_up_motor->measure.total_angle; // 上Pitch
-    float imu_yaw_rad = gimba_IMU_data->Yaw;                // Yaw 弧度
-
-    // 2. 将电机角度转换为 DH 角度 (物理映射)
-    dh_q1_rad = imu_yaw_rad;
-
-    // 下Pitch: 收纳时连杆向后平躺为 180度，电机抬起角度增加
-    float q_dh2_deg = 180.0f - motor1_deg;
-    dh_q2_rad = q_dh2_deg * DEGREE_2_RAD;
-
-    // 上Pitch: 与 IK 共用同一套标定参数，避免只改一边导致 FK/IK 不一致
-    float q_dh3_deg = PITCH_UP_DH_SLOPE * motor2_deg + PITCH_UP_DH_OFFSET_DEG;
-    dh_q3_rad = q_dh3_deg * DEGREE_2_RAD;
-
-    // 3. 计算正解末端坐标和解析出来的末端姿态 pitch（FK/pose 语义）
-    calculate_forward_kinematics(dh_q1_rad, dh_q2_rad, dh_q3_rad, &fk_pos_x, &fk_pos_y, &fk_pos_z, &fk_pose_pitch_deg);
-
-    // fk_pose_pitch_deg 仅保留给显式 FK/pose 调试；
-    // gimbal_base_relative_pitch_meas 已在前面按“编码器反解 + 独立零偏”计算，这里不要再覆盖。
-    (void)fk_pose_pitch_deg;
 
     gimbal_feedback_data.gimbal_imu_data = *gimba_IMU_data;
     gimbal_feedback_data.yaw_motor_single_round_angle = gimba_IMU_data->Yaw;
