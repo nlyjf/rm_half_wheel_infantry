@@ -17,22 +17,23 @@
 #include "FreeRTOS.h" // FreeRTOS 任务接口
 #include "task.h"     // 任务时间基准
 
-static attitude_t *gimba_IMU_data; // 云台IMU数据
-static RSMotorInstance *yaw_motor;
-static DMMotorInstance *pitch_down_motor, *pitch_up_motor;
-float pitch_base_relative_angle_deg, pitch_base_relative_gyro_deg_s;
-static Publisher_t *gimbal_pub;  // 云台应用消息发布者(云台反馈给cmd)
-static Subscriber_t *gimbal_sub; // cmd控制消息订阅者
-static Subscriber_t *chassis_feedback_sub;
-static Gimbal_Upload_Data_s gimbal_feedback_data; // 回传给cmd的云台状态信息
-static Gimbal_Ctrl_Cmd_s gimbal_cmd_recv;         // 来自cmd的控制信息
-static Chassis_Upload_Data_s chassis_feedback_data;
-static BMI088Instance *bmi088;               // 云台IMU
-static DM_IMU_Instance_s *dm_imu;            // DM_IMU实例指针
-static float pitch_down_gravity_feedforward; // 用于存储下pitch重力补偿前馈值
-static float pitch_up_gravity_feedforward;   // 用于存储上pitch重力补偿前馈值
-static float vision_pitch_base_relative_deg; // 当前发送给视觉的总体 pitch（上pitch相对云台基座）
-static float vision_roll;                    // 当前发送给视觉的roll角度
+static attitude_t *gimba_IMU_data;                         // 云台IMU数据
+static RSMotorInstance *yaw_motor;                         // yaw轴电机
+static DMMotorInstance *pitch_down_motor, *pitch_up_motor; // 2个pitch电机
+float pitch_base_relative_angle_deg;                       // 相对云台基座的pitch角度测量值 (°)，编码器反解
+float pitch_base_relative_gyro_deg_s;                      // 相对云台基座的pitch角速度测量值 (°/s)，DM IMU
+static Publisher_t *gimbal_pub;                            // 云台应用消息发布者(云台反馈给cmd)
+static Subscriber_t *gimbal_sub;                           // cmd控制消息订阅者
+static Subscriber_t *chassis_feedback_sub;                 // 底盘状态数据订阅者
+static Gimbal_Upload_Data_s gimbal_feedback_data;          // 回传给cmd的云台状态信息
+static Gimbal_Ctrl_Cmd_s gimbal_cmd_recv;                  // 来自cmd的控制信息
+static Chassis_Upload_Data_s chassis_feedback_data;        // 底盘反馈数据（用于视觉坐标变换）
+static BMI088Instance *bmi088;                             // 云台BMI088 IMU实例（板载IMU）
+static DM_IMU_Instance_s *dm_imu;                          // DM系列IMU实例（外部IMU）
+static float pitch_down_gravity_feedforward;               // 用于存储下pitch重力补偿前馈值
+static float pitch_up_gravity_feedforward;                 // 用于存储上pitch重力补偿前馈值
+static float vision_pitch_base_relative_deg;               // 当前发送给视觉的总体 pitch（上pitch相对云台基座）
+static float vision_roll;                                  // 当前发送给视觉的roll角度
 
 // 说明:
 // gimbal_cmd_recv.yaw_ref* 采用世界系yaw语义
@@ -41,14 +42,14 @@ static float vision_roll;                    // 当前发送给视觉的roll角�
 // 若仍需引用 FK 末端姿态 pitch，必须显式写成 fk_pose_pitch_*
 static float gimbal_base_relative_pitch_meas; // 相对云台基座的pitch测量值(当前由双pitch编码器角度反解)
 
-static float yaw_ref, yaw_measure, yaw_pout, yaw_dout, yaw_out;
-static float pitch_base_relative_ref_dbg, pitch_base_relative_measure_dbg;
-static float pitch_base_relative_pout_dbg, pitch_base_relative_dout_dbg, pitch_base_relative_out_dbg;
-static float yaw_target_pos_dbg_deg;
-static float yaw_angle_feedback_dbg_deg;
+static float yaw_ref, yaw_measure, yaw_pout, yaw_dout, yaw_out;                                       // yaw PID调试变量
+static float pitch_base_relative_ref_dbg, pitch_base_relative_measure_dbg;                            // pitch参考/测量调试变量
+static float pitch_base_relative_pout_dbg, pitch_base_relative_dout_dbg, pitch_base_relative_out_dbg; // pitch PID调试变量
+static float yaw_target_pos_dbg_deg;                                                                  // yaw目标位置调试变量 (°)
+static float yaw_angle_feedback_dbg_deg;                                                              // yaw角度反馈调试变量 (°，已校正极性)
 
-static float sine_value;
-static float now_ms;
+static float sine_value; // 正弦测试瞬时值 sin(phase)
+static float now_ms;     // 当前时间戳 (ms)，DWT计时
 
 static uint8_t hole_passing_ready = 0;                                 // 过洞模式完成标志
 static float pitch_base_relative_gyro_feedforward, yaw_gy_feedforward; // pitch/yaw速度前馈，前者对应相对云台基座pitch
@@ -57,47 +58,47 @@ static float pitch_torque_feedforward, yaw_torque_feedforward;         // pitch 
 static float pitch_up_total_feedforward;                               // 重力补偿前馈与参考加速度力矩前馈之和
 static uint8_t use_direct_pitch_ref_derivatives;                       // 上pitch是否优先直接使用 cmd 整形后的 pitch_ref_dot 作为目标速度
 static uint8_t use_direct_yaw_ref_derivatives;                         // yaw是否优先直接使用 cmd 整形后的 yaw_ref_dot 作为目标速度
-static float pitch_ref_dot_deg_s;
-static float yaw_ref_dot_deg_s; // 两轴拆分判断，避免手动pitch震荡时同时影响yaw策略。
-static float pitch_base_relative_gyro_filtered_deg_s;
-static float yaw_test_center_deg;
-static uint8_t yaw_test_center_initialized;
-static uint8_t yaw_local_sine_test_active;
-static uint8_t yaw_sine_test_profile_index;
-static float yaw_1hz_test_start_s;
-static uint8_t yaw_1hz_test_active;
-static float yaw_1hz_test_center_deg;
-static float yaw_sine_test_profile_start_s;
-static float yaw_static_kick_until_s;
-static float yaw_static_kick_cooldown_until_s;
-static float yaw_sweep_vel_ref_dps; // 扫频模式瞬时速度参考 (°/s)，供 debug 输出
-static float yaw_static_stuck_since_s;
-static uint8_t pitch_2hz_test_active;
-static float pitch_2hz_test_start_s;
-static float pitch_2hz_test_center_deg;
-static int8_t yaw_static_kick_dir;
+static float pitch_ref_dot_deg_s;                                      // pitch参考速度解包 (°/s)，来自cmd整形后的pitch_ref_dot
+static float yaw_ref_dot_deg_s;                                        // yaw参考速度解包 (°/s)，两轴拆分判断避免手动pitch震荡时同时影响yaw策略
+static float pitch_base_relative_gyro_filtered_deg_s;                  // 相对基座pitch角速度一阶低通滤波值 (°/s)
+static float yaw_test_center_deg;                                      // yaw本地正弦测试中心角度 (°)
+static uint8_t yaw_test_center_initialized;                            // yaw测试中心是否已初始化
+static uint8_t yaw_local_sine_test_active;                             // yaw本地多profile正弦测试是否激活
+static uint8_t yaw_sine_test_profile_index;                            // yaw正弦测试当前profile索引
+static float yaw_1hz_test_start_s;                                     // yaw 1Hz测试启动时刻 (s)
+static uint8_t yaw_1hz_test_active;                                    // yaw 1Hz测试是否激活
+static float yaw_1hz_test_center_deg;                                  // yaw 1Hz测试中心角度 (°)
+static float yaw_sine_test_profile_start_s;                            // yaw正弦测试当前profile启动时刻 (s)
+static float yaw_static_kick_until_s;                                  // yaw静摩擦冲击持续截止时刻 (s)
+static float yaw_static_kick_cooldown_until_s;                         // yaw静摩擦冲击冷却截止时刻 (s)
+static float yaw_sweep_vel_ref_dps;                                    // yaw扫频模式瞬时速度参考 (°/s)，供debug输出
+static float yaw_static_stuck_since_s;                                 // yaw卡滞开始时刻 (s)
+static uint8_t pitch_2hz_test_active;                                  // pitch 2Hz测试是否激活
+static float pitch_2hz_test_start_s;                                   // pitch 2Hz测试启动时刻 (s)
+static float pitch_2hz_test_center_deg;                                // pitch 2Hz测试中心角度 (°)
+static int8_t yaw_static_kick_dir;                                     // yaw静摩擦冲击方向 (+1正转/-1反转)
 
-#define PITCH_DOWN_SELF_GRAVITY_FF 1.6f
-#define PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF 6.0f
-#define PITCH_UP_GRAVITY_FF 0.8850f // 最终标定值：扫频零速残差0.0018 Nm（prepare段验证，3-12s零速bin最优）
-#define PITCH_COULOMB_FF 0.02f      // 库仑摩擦前馈 Nm，扫频分析显示<0.01，留小值补偿
-#define PITCH_VISCOUS_FF 0.02f      // 粘性摩擦前馈 Nm/(rad/s)，同上
+#define PITCH_DOWN_SELF_GRAVITY_FF 1.6f           // 下pitch自身重力前馈力矩 (Nm)
+#define PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF 6.0f // 下pitch承载上装配体总重力前馈力矩 (Nm)
+#define PITCH_UP_GRAVITY_FF 0.8850f               // 上pitch重力补偿系数 (Nm)，扫频标定值
+#define PITCH_COULOMB_FF 0.02f                    // 库仑摩擦前馈 (Nm)，扫频分析显示<0.01，留小值补偿
+#define PITCH_VISCOUS_FF 0.02f                    // 粘性摩擦前馈 (Nm/(rad/s))
 #ifndef YAW_FRICTION_FEEDFORWARD
-#define YAW_FRICTION_FEEDFORWARD 0.0f
+#define YAW_FRICTION_FEEDFORWARD 0.0f // yaw摩擦前馈默认 (Nm)，外部可覆盖
 #endif
-#define YAW_TARGET_SPEED_PLANNER_RATIO 1.0f
-#define YAW_MIT_KP 0.05f
-#define YAW_MIT_KD 0.02f
-#define YAW_IDENTIFIED_INERTIA 0.006f
-#define YAW_DYNAMIC_FRICTION_FEEDFORWARD 0.059f
-#define YAW_STATIC_FRICTION_KICK 0.059f
-#define YAW_STATIC_FRICTION_SPEED_THRESHOLD_DEG_S 2.0f
-#define YAW_STATIC_FRICTION_REF_THRESHOLD_DEG_S 8.0f
-#define YAW_STATIC_FRICTION_KICK_DURATION_S 0.06f
-#define YAW_STATIC_FRICTION_STUCK_CONFIRM_S 0.03f
-#define YAW_STATIC_FRICTION_RETRY_COOLDOWN_S 0.12f
-#define YAW_LOCAL_SINE_TEST_ENABLE 0 // disabled, using 1Hz kd test
-#define YAW_LOCAL_SINE_TEST_CYCLES_PER_PROFILE 3.0f
+#define YAW_TARGET_SPEED_PLANNER_RATIO 1.0f            // yaw速度规划器输出比例系数
+#define YAW_MIT_KP 0.05f                               // yaw MIT阻抗控制位置增益 Kp
+#define YAW_MIT_KD 0.02f                               // yaw MIT阻抗控制速度增益 Kd
+#define YAW_IDENTIFIED_INERTIA 0.006f                  // yaw轴辨识转动惯量 (kg·m²)
+#define YAW_DYNAMIC_FRICTION_FEEDFORWARD 0.059f        // yaw动摩擦前馈力矩 (Nm)
+#define YAW_STATIC_FRICTION_KICK 0.059f                // yaw静摩擦突破冲击力矩 (Nm)
+#define YAW_STATIC_FRICTION_SPEED_THRESHOLD_DEG_S 2.0f // yaw静摩擦判定实际速度阈值 (°/s)
+#define YAW_STATIC_FRICTION_REF_THRESHOLD_DEG_S 8.0f   // yaw静摩擦判定参考速度阈值 (°/s)
+#define YAW_STATIC_FRICTION_KICK_DURATION_S 0.06f      // yaw静摩擦冲击持续时间 (s)
+#define YAW_STATIC_FRICTION_STUCK_CONFIRM_S 0.03f      // yaw卡滞确认时间 (s)
+#define YAW_STATIC_FRICTION_RETRY_COOLDOWN_S 0.12f     // yaw静摩擦重试冷却时间 (s)
+#define YAW_LOCAL_SINE_TEST_ENABLE 0                   // 本地yaw多profile正弦扫频测试使能 (当前禁用，改用1Hz kd测试)
+#define YAW_LOCAL_SINE_TEST_CYCLES_PER_PROFILE 3.0f    // 每个profile扫频的正弦周期数
 
 // === Yaw 位置轨迹扫频（轨迹跟踪测试） ===
 // SysId 输出作为位置参考: pos_ref = A*sin(2*pi*f(t)*t)
@@ -105,43 +106,43 @@ static int8_t yaw_static_kick_dir;
 // tau_ff = J * acc_ref, kp=kd=0 纯前馈控制
 // 对比 vel_ref 与 IMU 实际速度评估跟踪效果
 // 幅值 0.04 rad (~2.3deg): 5Hz tau~0.24Nm, ~27Hz 饱和到 +-5.5Nm
-#define YAW_TORQUE_SWEEP_ENABLE 0 // disabled, using 1Hz kd test
-#define YAW_SWEEP_POS_AMP_RAD 0.04f
-#define YAW_SWEEP_FREQ_START_HZ 1.0f
-#define YAW_SWEEP_FREQ_END_HZ 80.0f
-#define YAW_SWEEP_DURATION_S 60.0f
+#define YAW_TORQUE_SWEEP_ENABLE 0    // yaw位置轨迹扫频使能 (当前禁用，改用1Hz kd测试)
+#define YAW_SWEEP_POS_AMP_RAD 0.04f  // yaw扫频位置正弦幅值 (rad)，约2.3°
+#define YAW_SWEEP_FREQ_START_HZ 1.0f // yaw扫频起始频率 (Hz)
+#define YAW_SWEEP_FREQ_END_HZ 80.0f  // yaw扫频终止频率 (Hz)
+#define YAW_SWEEP_DURATION_S 60.0f   // yaw扫频持续时间 (s)
 // === Yaw 1Hz fixed sine + kd test ===
-#define YAW_1HZ_KD_TEST_ENABLE 0
-#define YAW_1HZ_KD_AMP_DEG 5.0f
-#define YAW_1HZ_KD_FREQ_HZ 1.0f
-#define YAW_1HZ_KD_MIT_KP 0.05f
-#define YAW_1HZ_KD_MIT_KD 0.02f
+#define YAW_1HZ_KD_TEST_ENABLE 0 // yaw 1Hz正弦+KD测试使能 (当前禁用)
+#define YAW_1HZ_KD_AMP_DEG 5.0f  // yaw 1Hz测试正弦振幅 (°)
+#define YAW_1HZ_KD_FREQ_HZ 1.0f  // yaw 1Hz测试频率 (Hz)
+#define YAW_1HZ_KD_MIT_KP 0.05f  // yaw 1Hz测试MIT位置增益 Kp
+#define YAW_1HZ_KD_MIT_KD 0.02f  // yaw 1Hz测试MIT速度增益 Kd
 
 // === Pitch 2Hz sine + kd test ===
-#define PITCH_2HZ_KD_TEST_ENABLE 0
-#define PITCH_2HZ_KD_AMP_DEG 8.0f // 振幅
-#define PITCH_2HZ_KD_FREQ_HZ 2.0f
-#define PITCH_2HZ_KD_MIT_KP 0.024f
-#define PITCH_2HZ_KD_MIT_KD 0.025f
-#define PITCH_FF_SCALE 1.00f // 惯性前馈比例 (0.0~1.0)
-#define PITCH_UP_MIT_KP 0.05f  // 正常模式（非测试）下的 pitch MIT kp
-#define PITCH_UP_MIT_KD 0.025f // 正常模式下的 pitch MIT kd
+#define PITCH_2HZ_KD_TEST_ENABLE 0 // pitch 2Hz正弦+KD测试使能 (当前禁用)
+#define PITCH_2HZ_KD_AMP_DEG 8.0f  // pitch 2Hz测试正弦振幅 (°)
+#define PITCH_2HZ_KD_FREQ_HZ 2.0f  // pitch 2Hz测试频率 (Hz)
+#define PITCH_2HZ_KD_MIT_KP 0.024f // pitch 2Hz测试MIT位置增益 Kp
+#define PITCH_2HZ_KD_MIT_KD 0.025f // pitch 2Hz测试MIT速度增益 Kd
+#define PITCH_FF_SCALE 1.00f       // 惯性前馈比例，0.0~1.0
+#define PITCH_UP_MIT_KP 0.05f      // 正常模式（非测试）pitch MIT位置增益 Kp
+#define PITCH_UP_MIT_KD 0.025f     // 正常模式（非测试）pitch MIT速度增益 Kd
 
 // === Pitch Up 扭矩扫频（惯量/摩擦辨识） ===
 // 在重力补偿基础上叠加变频正弦扭矩, SysId 输出 = excitation + gravity_comp
-#define PITCH_UP_SWEEP_ENABLE 0
-#define PITCH_UP_SWEEP_AMP_NM 0.40f
-#define PITCH_UP_SWEEP_FREQ_START_HZ 1.0f
-#define PITCH_UP_SWEEP_FREQ_END_HZ 20.0f
-#define PITCH_UP_SWEEP_DURATION_S 30.0f
+#define PITCH_UP_SWEEP_ENABLE 0           // 上pitch扭矩扫频使能 (当前禁用)
+#define PITCH_UP_SWEEP_AMP_NM 0.40f       // 上pitch扫频激励幅值 (Nm)
+#define PITCH_UP_SWEEP_FREQ_START_HZ 1.0f // 上pitch扫频起始频率 (Hz)
+#define PITCH_UP_SWEEP_FREQ_END_HZ 20.0f  // 上pitch扫频终止频率 (Hz)
+#define PITCH_UP_SWEEP_DURATION_S 30.0f   // 上pitch扫频持续时间 (s)
 
-#define GIMBAL_CONTROL_DT_S 0.002f
-#define PITCH_DOWN_REF_MAX_VEL_DEG_S 240.0f
-#define PITCH_DOWN_REF_MAX_ACC_DEG_S2 1200.0f
-#define PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG (gimbal_cmd_recv.pitch_base_relative_zero_offset_deg)
-#define PITCH_UP_DH_SLOPE 1.0f
+#define GIMBAL_CONTROL_DT_S 0.002f                                                                // 云台控制周期 (s)，500Hz
+#define PITCH_DOWN_REF_MAX_VEL_DEG_S 240.0f                                                       // 下pitch参考最大速度 (°/s)
+#define PITCH_DOWN_REF_MAX_ACC_DEG_S2 1200.0f                                                     // 下pitch参考最大加速度 (°/s²)
+#define PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG (gimbal_cmd_recv.pitch_base_relative_zero_offset_deg) // base-relative pitch零偏 (°)，来自cmd标定
+#define PITCH_UP_DH_SLOPE 1.0f                                                                    // 上pitch DH角度映射斜率
 // DH 偏置继续使用机构几何常量；不要与 base-relative pitch 标定偏置混用。
-#define PITCH_UP_DH_OFFSET_DEG (PITCH_UP_GEOMETRY_OFFSET_DEG - 180.0f)
+#define PITCH_UP_DH_OFFSET_DEG (PITCH_UP_GEOMETRY_OFFSET_DEG - 180.0f) // 上pitch DH角度映射偏置 (°)
 
 static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_down_joint_deg);
 static void ApplyYawLocalSineTest(void);
@@ -618,7 +619,7 @@ void GimbalTask()
 
     // 提取状态控制相关的局部变量
     float pitch_up_joint_target_deg = pitch_up_motor->measure.total_angle; // 上pitch关节目标角度(由pitch_ref映射得到)
-    uint8_t pitch_up_enable_mit = 0;                                    // 是否执行上pitch的MIT力矩输出
+    uint8_t pitch_up_enable_mit = 0;                                       // 是否执行上pitch的MIT力矩输出
 
     float pitch_down_joint_target_deg = pitch_down_motor->measure.position; // 下pitch关节目标角度(仅用于收纳/展开等机构位姿)
     uint8_t pitch_down_enable_mit = 0;
@@ -1154,7 +1155,7 @@ void GimbalTask()
         if (SysId_GetState() != SYSID_STATE_IDLE)
         {
             SysId_Instance_t *id = SysId_GetInstance();
-            dbg_floats[0] = pitch_up_motor->measure.total_angle;        // 上pitch编码器原始角度 (deg)，避免下pitch运动污染
+            dbg_floats[0] = pitch_up_motor->measure.total_angle;     // 上pitch编码器原始角度 (deg)，避免下pitch运动污染
             dbg_floats[1] = pitch_base_relative_gyro_filtered_deg_s; // 上pitch IMU速度 (°/s)
             dbg_floats[2] = pitch_up_total_feedforward;              // 总前馈力矩 (Nm)
             dbg_floats[3] = id->current_freq;                        // 扫频频率 (Hz)，非扫频时为0
@@ -1239,9 +1240,9 @@ void GimbalTask()
 
     // ==========================================================
     // 1. 获取传感器原始数据
-    float motor1_deg = pitch_down_motor->measure.position; // 下Pitch
-    float motor2_deg = pitch_up_motor->measure.total_angle;   // 上Pitch
-    float imu_yaw_rad = gimba_IMU_data->Yaw;               // Yaw 弧度
+    float motor1_deg = pitch_down_motor->measure.position;  // 下Pitch
+    float motor2_deg = pitch_up_motor->measure.total_angle; // 上Pitch
+    float imu_yaw_rad = gimba_IMU_data->Yaw;                // Yaw 弧度
 
     // 2. 将电机角度转换为 DH 角度 (物理映射)
     dh_q1_rad = imu_yaw_rad;
