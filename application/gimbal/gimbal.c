@@ -13,6 +13,7 @@
 #include "debug_uart6.h" // 引入 UART6 上位机发送支持
 #include "math.h"        // 正弦测试需要 sinf/cosf
 #include "sys_id.h"      // 系统辨识扫频接口
+#include "mit_controller.h"
 #include <string.h>
 #include "FreeRTOS.h" // FreeRTOS 任务接口
 #include "task.h"     // 任务时间基准
@@ -135,7 +136,6 @@ static int8_t yaw_static_kick_dir;                                     // yaw静
 #define PITCH_UP_SWEEP_FREQ_END_HZ 20.0f  // 上pitch扫频终止频率 (Hz)
 #define PITCH_UP_SWEEP_DURATION_S 30.0f   // 上pitch扫频持续时间 (s)
 
-#define GIMBAL_CONTROL_DT_S 0.002f                                                                // 云台控制周期 (s)，500Hz
 #define PITCH_DOWN_REF_MAX_VEL_DEG_S 240.0f                                                       // 下pitch参考最大速度 (°/s)
 #define PITCH_DOWN_REF_MAX_ACC_DEG_S2 1200.0f                                                     // 下pitch参考最大加速度 (°/s²)
 #define PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG (gimbal_cmd_recv.pitch_base_relative_zero_offset_deg) // base-relative pitch零偏 (°)，来自cmd标定
@@ -242,50 +242,6 @@ static void ApplyYawLocalSineTest(void)
 #else
     yaw_local_sine_test_active = 0;
 #endif
-}
-
-// 辅助函数: 手动 MIT 阻抗控制力矩计算
-static float calculate_mit_torque(float measure_pos, float target_pos, float measure_vel, float target_vel, float kp, float kd, float t_ff)
-{
-    float pos_error = target_pos - measure_pos;
-    float vel_error = target_vel - measure_vel;
-    return (kp * pos_error) + (kd * vel_error) + t_ff;
-}
-
-static float clamp_float(float value, float min_value, float max_value)
-{
-    if (value < min_value)
-        return min_value;
-    if (value > max_value)
-        return max_value;
-    return value;
-}
-
-static float step_towards_float(float current, float target, float max_step)
-{
-    if (target > current + max_step)
-        return current + max_step;
-    if (target < current - max_step)
-        return current - max_step;
-    return target;
-}
-
-// Fallback planner used only when cmd does not provide a valid ref_dot.
-static float speed_planner(float current_target, float *last_target, float *planned_speed,
-                           float max_speed_deg_s, float max_acc_deg_s2)
-{
-    float diff = current_target - *last_target;
-    if (diff > 180.0f)
-        diff -= 360.0f;
-    if (diff < -180.0f)
-        diff += 360.0f;
-
-    float raw_speed = clamp_float(diff / GIMBAL_CONTROL_DT_S, -max_speed_deg_s, max_speed_deg_s);
-    float max_speed_step = fabsf(max_acc_deg_s2) * GIMBAL_CONTROL_DT_S;
-    *last_target = current_target;
-
-    *planned_speed = step_towards_float(*planned_speed, raw_speed, max_speed_step);
-    return *planned_speed;
 }
 
 static float calculate_pitch_down_gravity_feedforward(float lower_joint_deg, float upper_joint_deg)
@@ -779,7 +735,7 @@ void GimbalTask()
                     gimbal_base_relative_pitch_meas * DEGREE_2_RAD,
                     pitch_base_relative_gyro_filtered_deg_s * DEGREE_2_RAD,
                     0.0f, // 重力补偿已在 pitch_up_gravity_feedforward 中独立处理
-                    GIMBAL_CONTROL_DT_S);
+                    MIT_CONTROL_DT_S);
 
                 // 覆盖总前馈: 重力补偿 + 扫频激励
                 pitch_up_total_feedforward = pitch_up_gravity_feedforward + excitation_cmd;
@@ -866,7 +822,7 @@ void GimbalTask()
                     gimba_IMU_data->Yaw * DEGREE_2_RAD,
                     gimba_IMU_data->Gyro[2],
                     0.0f,
-                    GIMBAL_CONTROL_DT_S);
+                    MIT_CONTROL_DT_S);
 
                 // 解析法求速度/加速度参考 (chirp 信号精确导数)
                 // θ(t) = 2π * (f0*t + 0.5*k*t²), ω(t) = 2π * f(t), α_chirp = 2π * k
