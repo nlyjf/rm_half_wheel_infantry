@@ -12,7 +12,10 @@
       "Bash(pip install:*)",
       "Bash(qpdf:*)",
       "Bash(pdftotext:*)",
-      "Bash(export:*)"
+      "Bash(export:*)",
+      "Bash(mingw32-make -j32)",
+      "Bash(git show *)",
+      "Read(//tmp/**)"
     ]
   }
 }

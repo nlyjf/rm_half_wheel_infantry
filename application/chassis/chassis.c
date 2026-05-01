@@ -1193,23 +1193,23 @@ static void EstimateSpeed()
 
 static void CalcOffsetAngle()
 {
-    // 别名angle提高可读性,不然太长了不好看,虽然基本不会动这个函数
+    // 双板系统：云台分支不发送offset_angle，底盘自己读SPI编码器
     static float angle;
-    angle = yaw_encoder->measure.angle; // 从云台获取的当前yaw电机单圈角度
-#if YAW_ECD_GREATER_THAN_2048                               // 如果大于180度
+    angle = yaw_encoder->measure.angle; // ZF绝对编码器角度, 0-360°
+#if YAW_ECD_GREATER_THAN_2048
     if (angle > YAW_ALIGN_ANGLE && angle <= 180.0f + YAW_ALIGN_ANGLE)
-        offset_angle = -angle + YAW_ALIGN_ANGLE;
+        offset_angle = angle - YAW_ALIGN_ANGLE;
     else if (angle > 180.0f + YAW_ALIGN_ANGLE)
-        offset_angle = -angle + YAW_ALIGN_ANGLE + 360.0f;
+        offset_angle = angle - YAW_ALIGN_ANGLE - 360.0f;
     else
-        offset_angle = -angle + YAW_ALIGN_ANGLE;
-#else // 小于180度
+        offset_angle = angle - YAW_ALIGN_ANGLE;
+#else
     if (angle > YAW_ALIGN_ANGLE)
-        offset_angle = -angle + YAW_ALIGN_ANGLE;
+        offset_angle = angle - YAW_ALIGN_ANGLE;
     else if (angle <= YAW_ALIGN_ANGLE && angle >= YAW_ALIGN_ANGLE - 180.0f)
-        offset_angle = -angle + YAW_ALIGN_ANGLE;
+        offset_angle = angle - YAW_ALIGN_ANGLE;
     else
-        offset_angle = -angle + YAW_ALIGN_ANGLE + 360.0f;
+        offset_angle = angle - YAW_ALIGN_ANGLE + 360.0f;
 #endif
 }
 static uint64_t i=0;
@@ -1265,9 +1265,9 @@ void ChassisTask()
          chassis_wz_ref= 0;
         ui_data.chassis_mode = CHASSIS_NO_FOLLOW;
         break;
-    case CHASSIS_FOLLOW_GIMBAL_YAW: // 跟随云台,不单独设置pid,以误差角度平方为速度输出
-        // 目标为 180°，将误差归一化到 [-180°, 180°]，实现就近转向
-        float err_deg = offset_angle - 180.0f;
+    case CHASSIS_FOLLOW_GIMBAL_YAW: // 跟随云台,让底盘前方对齐枪口方向
+        // 目标为 0°，将误差归一化到 [-180°, 180°]，实现就近转向
+        float err_deg = offset_angle;
         while (err_deg > 180.0f)  err_deg -= 360.0f;
         while (err_deg < -180.0f) err_deg += 360.0f;
         if(fabs(err_deg)<=1.0f)
@@ -1407,7 +1407,7 @@ void ChassisTask()
         // 根据底盘真实的物理角速度(rad/s)来进行补偿，而不是目标速度，以解决变速小陀螺偏航问题
         float predict_comp_angle = chassis_velocity.Now_chassis_wz * track_delay_time * RAD_2_DEGREE;
         // 将补偿角叠加到底盘与云台的偏角上
-        float final_offset_angle = offset_angle+predict_comp_angle;
+        float final_offset_angle = offset_angle + predict_comp_angle;
 
         cos_theta = arm_cos_f32(final_offset_angle * DEGREE_2_RAD);
         sin_theta = arm_sin_f32(final_offset_angle * DEGREE_2_RAD);

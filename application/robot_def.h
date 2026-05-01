@@ -89,7 +89,7 @@ typedef enum
     APP_ERROR,
 } App_Status_e;
 
-typedef enum
+typedef enum : uint8_t
 {
     CHASSIS_ZERO_FORCE = 0,
     CHASSIS_FIND_ZERO,
