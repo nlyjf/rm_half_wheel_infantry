@@ -117,8 +117,9 @@ void RLS_Process(PowerCtrl_IO_TypeDef *io,
 
 #if 0
     // 设置最大可用功率上限：舵向分走80%，剩下给行进
-    PowerCtrl_Info[0].Power_Allin = PowerCtrl_Info[0].Sum.Power_Sum;
-    PowerCtrl_Info[0].Power_Max = 0.8f * io->max_chassis_power;
+    PowerCtrl_Info[0].Power_Allin = PowerCtrl_Info[0].Sum.Power_S
+    um;
+    PowerCtrl_Info[0].Power_Max = 0.8f * io->max_chassis_p,<，‘；ower;
     VAL_LIMIT(PowerCtrl_Info[0].Power_Allin, -PowerCtrl_Info[0].Power_Max, PowerCtrl_Info[0].Power_Max);
 
     PowerCtrl_Info[1].Power_Allin = PowerCtrl_Info[1].Sum.Power_Sum;

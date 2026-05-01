@@ -30,6 +30,14 @@
         "/^Get-Command arm-none-eabi-gcc\\.exe \\| Select-Object -ExpandProperty Source$/": {
             "approve": true,
             "matchCommandLine": true
+        },
+        "/^python -c \"s=open\\('robot_cmd_gimbal\\.c','r',encoding='utf-8',errors='ignore'\\)\\.read\\(\\); print\\(s\\.find\\('chassis_cmd_send'\\)\\)\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^git ls-tree -r \"origin/gimbal\\(scj\\)\" --name-only \\| findstr \"cmd\"$/": {
+            "approve": true,
+            "matchCommandLine": true
         }
     }
 }
