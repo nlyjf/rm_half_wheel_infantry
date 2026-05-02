@@ -1557,6 +1557,9 @@ void RobotCMDTask()
         image_hold_state_valid = 1;
     }
 
+    // 传递云台yaw总角度给底盘,用于跟随控制
+    chassis_cmd_send.offset_angle = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
+
     // UI部分
     chassis_cmd_send.hole_passing_mode = gimbal_cmd_send.hole_passing_mode; // 过洞模式
     chassis_cmd_send.shoot_rate = (uint8_t)shoot_cmd_send.shoot_rate; // 射频

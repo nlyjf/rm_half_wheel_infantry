@@ -125,7 +125,7 @@ static int8_t yaw_static_kick_dir;                                     // yaw静
 #define PITCH_2HZ_KD_MIT_KP 0.024f // pitch 2Hz测试MIT位置增益 Kp
 #define PITCH_2HZ_KD_MIT_KD 0.025f // pitch 2Hz测试MIT速度增益 Kd
 #define PITCH_FF_SCALE 1.00f       // 惯性前馈比例，0.0~1.0
-#define PITCH_UP_MIT_KP 0.05f      // 正常模式（非测试）pitch MIT位置增益 Kp
+#define PITCH_UP_MIT_KP 0.01f      // 正常模式（非测试）pitch MIT位置增益 Kp
 #define PITCH_UP_MIT_KD 0.025f     // 正常模式（非测试）pitch MIT速度增益 Kd
 
 // === Pitch Up 扭矩扫频（惯量/摩擦辨识） ===
@@ -141,23 +141,12 @@ static int8_t yaw_static_kick_dir;                                     // yaw静
 #define PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG (gimbal_cmd_recv.pitch_base_relative_zero_offset_deg) // base-relative pitch零偏 (°)，来自cmd标定
 
 static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_down_joint_deg);
-static void ApplyYawLocalSineTest(void);
 
 typedef struct
 {
     float amplitude_deg;
     float frequency_hz;
 } YawSineTestProfile_s;
-
-static const YawSineTestProfile_s yaw_sine_test_profiles[] = {
-    {5.0f, 0.3f},
-    {5.0f, 0.5f},
-    {5.0f, 0.8f},
-    {8.0f, 0.5f},
-    {12.0f, 0.5f},
-};
-
-#define YAW_SINE_TEST_PROFILE_COUNT (sizeof(yaw_sine_test_profiles) / sizeof(yaw_sine_test_profiles[0]))
 
 // 辅助函数: 运动学逆解 (IK)
 static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_down_joint_deg)
@@ -167,81 +156,6 @@ static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_do
     // 因此若希望 pitch_ref 与 gimbal_base_relative_pitch_meas 处于同一坐标系，则：
     // pitch_up_joint_target = pitch_ref + pitch_down_joint + PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG + zero_offset
     return pitch_ref_deg + pitch_down_joint_deg + PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG + PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
-}
-
-static void ApplyYawLocalSineTest(void)
-{
-#if YAW_LOCAL_SINE_TEST_ENABLE
-    yaw_local_sine_test_active = 0;
-    if (gimbal_cmd_recv.manual_direct_ref_derivatives)
-    {
-        return;
-    }
-
-    if (gimbal_cmd_recv.gimbal_mode != GIMBAL_GYRO_MODE && gimbal_cmd_recv.gimbal_mode != GIMBAL_FREE_MODE)
-    {
-        yaw_test_center_initialized = 0;
-        yaw_sine_test_profile_index = 0;
-        return;
-    }
-
-    const YawSineTestProfile_s *profile = &yaw_sine_test_profiles[yaw_sine_test_profile_index];
-    const float now_s = now_ms * 0.001f;
-    const float omega_cmd = 2.0f * 3.1415926f * profile->frequency_hz;
-    float omega = omega_cmd;
-    if (profile->amplitude_deg > 1e-6f)
-    {
-        float omega_limit = sqrtf(YAW_REF_MAX_ACC_DEG_S2 / profile->amplitude_deg);
-        if (isfinite(omega_limit) && omega_limit > 0.0f && omega > omega_limit)
-        {
-            omega = omega_limit;
-        }
-    }
-
-    if (!yaw_test_center_initialized)
-    {
-        yaw_test_center_deg = gimba_IMU_data->YawTotalAngle;
-        yaw_sine_test_profile_start_s = now_s;
-        yaw_test_center_initialized = 1;
-    }
-
-    float elapsed_s = now_s - yaw_sine_test_profile_start_s;
-    float phase = omega * elapsed_s;
-    if (phase >= 2.0f * 3.1415926f * YAW_LOCAL_SINE_TEST_CYCLES_PER_PROFILE)
-    {
-        yaw_sine_test_profile_index++;
-        if (yaw_sine_test_profile_index >= YAW_SINE_TEST_PROFILE_COUNT)
-        {
-            yaw_sine_test_profile_index = 0;
-        }
-
-        profile = &yaw_sine_test_profiles[yaw_sine_test_profile_index];
-        yaw_test_center_deg = gimba_IMU_data->YawTotalAngle;
-        yaw_sine_test_profile_start_s = now_s;
-        elapsed_s = 0.0f;
-        omega = 2.0f * 3.1415926f * profile->frequency_hz;
-        phase = 0.0f;
-    }
-
-    sine_value = sinf(phase);
-    gimbal_cmd_recv.yaw_ref = yaw_test_center_deg + profile->amplitude_deg * sine_value;
-    gimbal_cmd_recv.yaw_ref_dot = profile->amplitude_deg * omega * cosf(phase) * DEGREE_2_RAD;
-    {
-        float yaw_ref_ddot_deg_s2 = -profile->amplitude_deg * omega * omega * sine_value;
-        if (yaw_ref_ddot_deg_s2 > YAW_REF_MAX_ACC_DEG_S2)
-        {
-            yaw_ref_ddot_deg_s2 = YAW_REF_MAX_ACC_DEG_S2;
-        }
-        else if (yaw_ref_ddot_deg_s2 < -YAW_REF_MAX_ACC_DEG_S2)
-        {
-            yaw_ref_ddot_deg_s2 = -YAW_REF_MAX_ACC_DEG_S2;
-        }
-        gimbal_cmd_recv.yaw_ref_ddot = yaw_ref_ddot_deg_s2 * DEGREE_2_RAD;
-    }
-    yaw_local_sine_test_active = 1;
-#else
-    yaw_local_sine_test_active = 0;
-#endif
 }
 
 static float calculate_pitch_down_gravity_feedforward(float lower_joint_deg, float upper_joint_deg)
@@ -447,7 +361,7 @@ void GimbalTask()
     // 获取底盘上报数据，主要用于视觉模式下的坐标变换
     SubGetMessage(chassis_feedback_sub, &chassis_feedback_data);
 #if !YAW_TORQUE_SWEEP_ENABLE
-    ApplyYawLocalSineTest();
+    // ApplyYawLocalSineTest();
 #endif
 
 #if YAW_1HZ_KD_TEST_ENABLE
