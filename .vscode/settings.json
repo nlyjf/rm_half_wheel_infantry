@@ -50,6 +50,14 @@
         "/^\\$path='robot_cmd_gimbal\\.c'; \\$lines=Get-Content -Path \\$path -Encoding Unicode; \\$start=1340; \\$end=1425; for\\(\\$i=\\$start;\\$i -le \\$end;\\$i\\+\\+\\)\\{ if\\(\\$i -le \\$lines\\.Length\\)\\{ '\\{0\\}: \\{1\\}' -f \\$i,\\$lines\\[\\$i-1\\] \\} \\}; ''; '--- offset assignments ---'; Select-String -InputObject \\$lines -Pattern 'offset_angle\\\\s\\*=\\|CalcOffsetAngle\\\\\\(\\|yaw_motor_single_round_angle' -CaseSensitive:\\$false \\| ForEach-Object \\{ \\$_\\.LineNumber\\.ToString\\(\\) \\+ ': ' \\+ \\$_\\.Line \\}$/": {
             "approve": true,
             "matchCommandLine": true
+        },
+        "/^git push origin scj\\(likong\\)$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^git push origin \"scj\\(likong\\)\"$/": {
+            "approve": true,
+            "matchCommandLine": true
         }
     }
 }

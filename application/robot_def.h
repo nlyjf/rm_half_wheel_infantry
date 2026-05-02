@@ -178,7 +178,7 @@ typedef struct
 
 typedef struct
 {
-    float yaw_ref;
+    float yaw_ref; 
     float pitch_down_ref;
     float pitch_ref;
     float pitch_base_relative_zero_offset_deg;
