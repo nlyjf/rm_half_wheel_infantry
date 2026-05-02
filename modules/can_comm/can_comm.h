@@ -82,6 +82,14 @@ void CANCommSend(CANCommInstance *instance, uint8_t *data);
 void *CANCommGet(CANCommInstance *instance);
 
 /**
+ * @brief 查询当前是否收到过一帧新数据,不会清除更新标志
+ *
+ * @param instance cancomm实例
+ * @return uint8_t 1-有新数据,0-没有新数据
+ */
+uint8_t CANCommGetUpdateFlag(CANCommInstance *instance);
+
+/**
  * @brief 检查CANComm是否在线
  * 
  * @param instance 

@@ -57,6 +57,17 @@ typedef struct
     float last_chassis_vy;
     float last_chassis_wz;
 } Chassis_Velocity_s;   //底盘速度类
+
+typedef struct
+{
+    float raw_offset_angle;
+    float offset_angle;
+    chassis_mode_e chassis_mode;
+    uint8_t can_update_flag;
+    uint8_t using_can_offset;
+} Chassis_LiveWatch_s;
+
+extern volatile Chassis_LiveWatch_s chassis_live_watch;
 #ifdef  POWER_PRIORITY//功率优先
 typedef enum
 {

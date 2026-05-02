@@ -128,6 +128,11 @@ void *CANCommGet(CANCommInstance *instance)
     return instance->unpacked_recv_data;
 }
 
+uint8_t CANCommGetUpdateFlag(CANCommInstance *instance)
+{
+    return instance->update_flag;
+}
+
 uint8_t CANCommIsOnline(CANCommInstance *instance)
 {
     return DaemonIsOnline(instance->comm_daemon);

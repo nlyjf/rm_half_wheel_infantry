@@ -90,6 +90,7 @@ static PIDInstance chassis_pid_x, chassis_pid_y, chassis_pid_wz; // 底盘速度
 static float offset_angle;
 static Chassis_Ctrl_Cmd_s chassis_cmd_recv;         // 底盘接收到的控制命令
 static Chassis_Upload_Data_s chassis_feedback_data; // 底盘回传的反馈数据
+volatile Chassis_LiveWatch_s chassis_live_watch = {0};
 static const float Wheel_To_Core_Distance[2]={L_CENTER,R_CENTER};
 static const float Wheel_Azimuth[2] = {PI, 0.0f};  // 轮组方位
 static referee_info_t* referee_data; // 用于获取裁判系统的数据
@@ -1218,17 +1219,28 @@ void ChassisTask()
 #endif
 #ifdef CHASSIS_BOARD
     float recv_offset_deg;
+    uint8_t can_update_flag;
+    can_update_flag = CANCommGetUpdateFlag(chassis_can_comm);
     chassis_cmd_recv = *(Chassis_Ctrl_Cmd_s *)CANCommGet(chassis_can_comm);
     zf_abs_encoder_Acquire();
     CalcOffsetAngle();
 
     recv_offset_deg = chassis_cmd_recv.offset_angle;
+    chassis_live_watch.can_update_flag = can_update_flag;
+    chassis_live_watch.chassis_mode = chassis_cmd_recv.chassis_mode;
+    chassis_live_watch.raw_offset_angle = recv_offset_deg;
+    chassis_live_watch.offset_angle = offset_angle;
     if (recv_offset_deg >= -180.0f && recv_offset_deg <= 180.0f && !isnan(recv_offset_deg))
     {
         // 双板场景下由云台控制yaw，通信偏角合法时优先采用云台侧结果
         offset_angle = recv_offset_deg;
+        chassis_live_watch.using_can_offset = 1;
     }
     // 通信角异常时，保留本地编码器CalcOffsetAngle()得到的兜底值
+    else
+    {
+        chassis_live_watch.using_can_offset = 0;
+    }
 #endif // CHASSIS_BOARD
 
     if (chassis_cmd_recv.chassis_mode == CHASSIS_FIND_ZERO && last_cmd_mode != CHASSIS_FIND_ZERO)
