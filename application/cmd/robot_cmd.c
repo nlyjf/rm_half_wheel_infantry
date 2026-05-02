@@ -270,25 +270,25 @@ static void ApplyManualGimbalVelocityFromRc(int16_t yaw_input, int16_t pitch_inp
 
 static void ApplyManualGimbalVelocityFromImageRoadRc(int16_t yaw_input, int16_t pitch_input)
 {
-    ApplyManualGimbalVelocity(-yaw_input * IMAGEROAD_RC_YAW_REF_VEL_PER_COUNT_DEG_S,
+    ApplyManualGimbalVelocity(yaw_input * IMAGEROAD_RC_YAW_REF_VEL_PER_COUNT_DEG_S,
                               pitch_input * IMAGEROAD_RC_PITCH_REF_VEL_PER_COUNT_DEG_S);
 }
 
 static void ApplyManualGimbalVelocityFromImageMouse(int16_t yaw_input, int16_t pitch_input)
 {
-    ApplyManualGimbalVelocity(-yaw_input * IMAGE_MOUSE_YAW_REF_VEL_PER_COUNT_DEG_S,
+    ApplyManualGimbalVelocity(yaw_input * IMAGE_MOUSE_YAW_REF_VEL_PER_COUNT_DEG_S,
                               pitch_input * IMAGE_MOUSE_PITCH_REF_VEL_PER_COUNT_DEG_S);
 }
 
 static void ApplyManualGimbalVelocityFromRcMouse(int16_t yaw_input, int16_t pitch_input)
 {
-    ApplyManualGimbalVelocity(-yaw_input * RC_MOUSE_YAW_REF_VEL_PER_COUNT_DEG_S,
+    ApplyManualGimbalVelocity(yaw_input * RC_MOUSE_YAW_REF_VEL_PER_COUNT_DEG_S,
                               pitch_input * RC_MOUSE_PITCH_REF_VEL_PER_COUNT_DEG_S);
 }
 
 static void ApplyManualHolePassingYawVelocity(int16_t yaw_input)
 {
-    ApplyManualYawOnlyVelocity(-yaw_input * HOLE_PASSING_YAW_REF_VEL_PER_COUNT_DEG_S);
+    ApplyManualYawOnlyVelocity(yaw_input * HOLE_PASSING_YAW_REF_VEL_PER_COUNT_DEG_S);
 }
 
 static float StepTowards(float current, float target, float max_step)
