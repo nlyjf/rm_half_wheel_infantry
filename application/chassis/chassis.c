@@ -1193,24 +1193,14 @@ static void EstimateSpeed()
 
 static void CalcOffsetAngle()
 {
-    // 双板系统：云台分支不发送offset_angle，底盘自己读SPI编码器
     static float angle;
-    angle = yaw_encoder->measure.angle; // ZF绝对编码器角度, 0-360°
-#if YAW_ECD_GREATER_THAN_2048
-    if (angle > YAW_ALIGN_ANGLE && angle <= 180.0f + YAW_ALIGN_ANGLE)
-        offset_angle = angle - YAW_ALIGN_ANGLE;
-    else if (angle > 180.0f + YAW_ALIGN_ANGLE)
-        offset_angle = angle - YAW_ALIGN_ANGLE - 360.0f;
-    else
-        offset_angle = angle - YAW_ALIGN_ANGLE;
-#else
-    if (angle > YAW_ALIGN_ANGLE)
-        offset_angle = angle - YAW_ALIGN_ANGLE;
-    else if (angle <= YAW_ALIGN_ANGLE && angle >= YAW_ALIGN_ANGLE - 180.0f)
-        offset_angle = angle - YAW_ALIGN_ANGLE;
-    else
-        offset_angle = angle - YAW_ALIGN_ANGLE + 360.0f;
-#endif
+    angle = yaw_encoder->measure.angle;
+
+    offset_angle = angle - YAW_ALIGN_ANGLE;
+    while (offset_angle > 180.0f)
+        offset_angle -= 360.0f;
+    while (offset_angle < -180.0f)
+        offset_angle += 360.0f;
 }
 static uint64_t i=0;
 /* 机器人底盘控制核心任务 */
