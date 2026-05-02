@@ -38,6 +38,18 @@
         "/^git ls-tree -r \"origin/gimbal\\(scj\\)\" --name-only \\| findstr \"cmd\"$/": {
             "approve": true,
             "matchCommandLine": true
+        },
+        "/^git log -1 --format=\"%ci %B\" origin/gimbal\\(scj\\); echo \"---\"; git log -1 --format=\"%ci %B\" origin/scj$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^\\$files = @\\('robot_cmd_gimbal\\.c','robot_def_gimbal\\.h','robot_def_gimbal\\.txt'\\); foreach\\(\\$f in \\$files\\)\\{ Write-Output \"===== \\$f =====\"; Get-Content -Path \\$f -Encoding Unicode \\| Select-String -Pattern 'offset_angle\\|chassis_cmd_send\\\\\\.vx\\|chassis_cmd_send\\\\\\.vy\\|CalcOffsetAngle\\|YAW_ALIGN_ANGLE\\|cos\\|sin\\|CHASSIS_FOLLOW_GIMBAL_YAW' -CaseSensitive:\\$false \\| ForEach-Object \\{ \\$_\\.LineNumber\\.ToString\\(\\) \\+ ': ' \\+ \\$_\\.Line \\} \\}$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^\\$path='robot_cmd_gimbal\\.c'; \\$lines=Get-Content -Path \\$path -Encoding Unicode; \\$start=1340; \\$end=1425; for\\(\\$i=\\$start;\\$i -le \\$end;\\$i\\+\\+\\)\\{ if\\(\\$i -le \\$lines\\.Length\\)\\{ '\\{0\\}: \\{1\\}' -f \\$i,\\$lines\\[\\$i-1\\] \\} \\}; ''; '--- offset assignments ---'; Select-String -InputObject \\$lines -Pattern 'offset_angle\\\\s\\*=\\|CalcOffsetAngle\\\\\\(\\|yaw_motor_single_round_angle' -CaseSensitive:\\$false \\| ForEach-Object \\{ \\$_\\.LineNumber\\.ToString\\(\\) \\+ ': ' \\+ \\$_\\.Line \\}$/": {
+            "approve": true,
+            "matchCommandLine": true
         }
     }
 }

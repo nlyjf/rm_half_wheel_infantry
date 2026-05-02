@@ -402,6 +402,7 @@ void ChassisInit()
         },
         .recv_data_len = sizeof(Chassis_Ctrl_Cmd_s),
         .send_data_len = sizeof(Chassis_Upload_Data_s),
+        .daemon_count = 100,
     };
     chassis_can_comm = CANCommInit(&comm_conf); // can comm初始化
 #endif                                          // CHASSIS_BOARD
@@ -1213,11 +1214,21 @@ void ChassisTask()
     // 获取新的控制信息
 #ifdef ONE_BOARD
     SubGetMessage(chassis_sub, &chassis_cmd_recv);
+    offset_angle = chassis_cmd_recv.offset_angle;
 #endif
 #ifdef CHASSIS_BOARD
+    float recv_offset_deg;
     chassis_cmd_recv = *(Chassis_Ctrl_Cmd_s *)CANCommGet(chassis_can_comm);
     zf_abs_encoder_Acquire();
     CalcOffsetAngle();
+
+    recv_offset_deg = chassis_cmd_recv.offset_angle;
+    if (recv_offset_deg >= -180.0f && recv_offset_deg <= 180.0f && !isnan(recv_offset_deg))
+    {
+        // 双板场景下由云台控制yaw，通信偏角合法时优先采用云台侧结果
+        offset_angle = recv_offset_deg;
+    }
+    // 通信角异常时，保留本地编码器CalcOffsetAngle()得到的兜底值
 #endif // CHASSIS_BOARD
 
     if (chassis_cmd_recv.chassis_mode == CHASSIS_FIND_ZERO && last_cmd_mode != CHASSIS_FIND_ZERO)
@@ -1271,7 +1282,7 @@ void ChassisTask()
             chassis_feedback_data.follow_complete_flag=0;
             float err_rad = err_deg * DEGREE_2_RAD;
             const float k = 8.0f;
-            chassis_wz_ref = -k * err_rad;  // 保持原符号约定
+            chassis_wz_ref = k * err_rad;
         }
 
         // 速度限幅
@@ -1401,8 +1412,8 @@ void ChassisTask()
 
         cos_theta = arm_cos_f32(final_offset_angle * DEGREE_2_RAD);
         sin_theta = arm_sin_f32(final_offset_angle * DEGREE_2_RAD);
-        chassis_vx_ref = (+chassis_cmd_recv.vx * cos_theta + chassis_cmd_recv.vy * sin_theta)/1000.0f;
-        chassis_vy_ref  =(-chassis_cmd_recv.vx * sin_theta + chassis_cmd_recv.vy * cos_theta)/1000.0f;
+        chassis_vx_ref = (+chassis_cmd_recv.vx * cos_theta - chassis_cmd_recv.vy * sin_theta) / 1000.0f;
+        chassis_vy_ref = (+chassis_cmd_recv.vx * sin_theta + chassis_cmd_recv.vy * cos_theta) / 1000.0f;
 
         //无头的情况
         // chassis_velocity.Taget_chassis_vx = chassis_cmd_recv.vx;
