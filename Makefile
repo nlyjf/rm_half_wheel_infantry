@@ -168,7 +168,8 @@ application/cmd/robot_cmd.c \
 application/vision/vision.c \
 application/robot.c \
 Src/sysmem.c \
-Src/syscalls.c
+Src/syscalls.c \
+modules/axis/axis.c \
 
 # ASM sources
 ASM_SOURCES =  \
@@ -289,7 +290,8 @@ C_INCLUDES =  \
 -Imodules/sys_id \
 -Imodules/Math \
 -Imodules/light_gate \
--Imodules 
+-Imodules \
+-Imodules/axis \
 
 
 # compile gcc flags

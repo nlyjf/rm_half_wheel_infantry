@@ -17,6 +17,7 @@
 #include <string.h>
 #include "FreeRTOS.h" // FreeRTOS 任务接口
 #include "task.h"     // 任务时间基准
+#include "axis.h"
 
 static attitude_t *gimba_IMU_data;                         // 云台IMU数据
 static RSMotorInstance *yaw_motor;                         // yaw轴电机
@@ -36,6 +37,8 @@ static float pitch_up_gravity_feedforward;                 // 用于存储上pit
 static float vision_pitch_base_relative_deg;               // 当前发送给视觉的总体 pitch（上pitch相对云台基座）
 static float vision_roll;                                  // 当前发送给视觉的roll角度
 
+static Axis_t yaw_axis, pitch_up_axis, pitch_down_axis;
+
 // 说明:
 // gimbal_cmd_recv.yaw_ref* 采用世界系yaw语义
 // gimbal_cmd_recv.pitch_ref* 采用相对云台基座的pitch语义
@@ -54,8 +57,7 @@ static float now_ms;     // 当前时间戳 (ms)，DWT计时
 static uint8_t hole_passing_ready = 0;                                 // 过洞模式完成标志
 static float pitch_base_relative_gyro_feedforward, yaw_gy_feedforward; // pitch/yaw速度前馈，前者对应相对云台基座pitch
 static float pitch_up_feedforward;                                     // 上pitch速度前馈（由pitch_ref_dot提供）
-static float pitch_torque_feedforward, yaw_torque_feedforward;         // pitch 和 yaw 力矩前馈
-static float pitch_up_total_feedforward;                               // 重力补偿前馈与参考加速度力矩前馈之和
+// feedforward computed inside Axis_t now
 static uint8_t use_direct_pitch_ref_derivatives;                       // 上pitch是否优先直接使用 cmd 整形后的 pitch_ref_dot 作为目标速度
 static uint8_t use_direct_yaw_ref_derivatives;                         // yaw是否优先直接使用 cmd 整形后的 yaw_ref_dot 作为目标速度
 static float pitch_ref_dot_deg_s;                                      // pitch参考速度解包 (°/s)，来自cmd整形后的pitch_ref_dot
@@ -69,14 +71,10 @@ static float yaw_1hz_test_start_s;                                     // yaw 1H
 static uint8_t yaw_1hz_test_active;                                    // yaw 1Hz测试是否激活
 static float yaw_1hz_test_center_deg;                                  // yaw 1Hz测试中心角度 (°)
 static float yaw_sine_test_profile_start_s;                            // yaw正弦测试当前profile启动时刻 (s)
-static float yaw_static_kick_until_s;                                  // yaw静摩擦冲击持续截止时刻 (s)
-static float yaw_static_kick_cooldown_until_s;                         // yaw静摩擦冲击冷却截止时刻 (s)
 static float yaw_sweep_vel_ref_dps;                                    // yaw扫频模式瞬时速度参考 (°/s)，供debug输出
-static float yaw_static_stuck_since_s;                                 // yaw卡滞开始时刻 (s)
 static uint8_t pitch_2hz_test_active;                                  // pitch 2Hz测试是否激活
 static float pitch_2hz_test_start_s;                                   // pitch 2Hz测试启动时刻 (s)
 static float pitch_2hz_test_center_deg;                                // pitch 2Hz测试中心角度 (°)
-static int8_t yaw_static_kick_dir;                                     // yaw静摩擦冲击方向 (+1正转/-1反转)
 
 #define PITCH_DOWN_SELF_GRAVITY_FF 1.6f           // 下pitch自身重力前馈力矩 (Nm)
 #define PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF 6.0f // 下pitch承载上装配体总重力前馈力矩 (Nm)
@@ -299,7 +297,7 @@ void GimbalInit()
             // },
             // .other_angle_feedback_ptr = &pitch_base_relative_angle_deg,//&gimba_IMU_data->Pitch,//&pitch_re,
             .other_speed_feedback_ptr = &pitch_base_relative_gyro_deg_s, //(&gimba_IMU_data->Gyro[0]),//&gy_re,
-            .current_feedforward_ptr = &pitch_up_total_feedforward,      // 重力补偿前馈与力矩前馈之和
+            .current_feedforward_ptr = &pitch_up_axis.ff_torque_nm,      // 轴模块计算的总前馈
             .speed_feedforward_ptr = &pitch_up_feedforward,              // 视觉发送的速度前馈
         },
         .controller_setting_init_config = {
@@ -349,6 +347,66 @@ void GimbalInit()
     gimbal_pub = PubRegister("gimbal_feed", sizeof(Gimbal_Upload_Data_s));
     gimbal_sub = SubRegister("gimbal_cmd", sizeof(Gimbal_Ctrl_Cmd_s));
     chassis_feedback_sub = SubRegister("chassis_feedback", sizeof(Chassis_Upload_Data_s)); // 订阅底盘状态数据
+
+    // === 初始化轴模块 ===
+    {
+        // Yaw轴: IMU反馈, 动摩擦+静摩擦突破, 环绕使能
+        AxisPhysics_t yaw_phys = {
+            .inertia_kgm2 = YAW_IDENTIFIED_INERTIA,
+            .ff_scale = 0.0f,
+            .dynamic_friction_nm = YAW_DYNAMIC_FRICTION_FEEDFORWARD,
+            .static_kick_nm = YAW_STATIC_FRICTION_KICK,
+            .static_speed_thresh_deg_s = YAW_STATIC_FRICTION_SPEED_THRESHOLD_DEG_S,
+            .static_ref_thresh_deg_s = YAW_STATIC_FRICTION_REF_THRESHOLD_DEG_S,
+            .static_kick_duration_s = YAW_STATIC_FRICTION_KICK_DURATION_S,
+            .static_stuck_confirm_s = YAW_STATIC_FRICTION_STUCK_CONFIRM_S,
+            .static_kick_cooldown_s = YAW_STATIC_FRICTION_RETRY_COOLDOWN_S,
+        };
+        AxisControl_t yaw_ctrl = {
+            .mit_kp = YAW_MIT_KP,
+            .mit_kd = YAW_MIT_KD,
+            .max_vel_deg_s = YAW_REF_MAX_VEL_DEG_S,
+            .max_acc_deg_s2 = YAW_REF_MAX_ACC_DEG_S2,
+            .wrap_enable = 1,
+            .speed_planner_ratio = YAW_TARGET_SPEED_PLANNER_RATIO,
+        };
+        Axis_Init(&yaw_axis, &yaw_phys, &yaw_ctrl, NULL);
+
+        // Pitch Up轴: 编码器反馈, 重力+库仑+粘性摩擦, 惯性前馈
+        AxisPhysics_t pu_phys = {
+            .gravity_nm = PITCH_UP_GRAVITY_FF,
+            .inertia_kgm2 = PITCH_INERTIA,
+            .ff_scale = PITCH_FF_SCALE,
+            .coulomb_nm = PITCH_COULOMB_FF,
+            .viscous_nm_per_rad_s = PITCH_VISCOUS_FF,
+        };
+        AxisControl_t pu_ctrl = {
+            .mit_kp = PITCH_UP_MIT_KP,
+            .mit_kd = PITCH_UP_MIT_KD,
+            .max_vel_deg_s = PITCH_REF_MAX_VEL_DEG_S,
+            .max_acc_deg_s2 = PITCH_REF_MAX_ACC_DEG_S2,
+            .wrap_enable = 0,
+            .speed_planner_ratio = 1.0f,
+        };
+        Axis_Init(&pitch_up_axis, &pu_phys, &pu_ctrl, NULL);
+
+        // Pitch Down轴: 编码器反馈, 无摩擦/惯性前馈, 位置限幅
+        AxisPhysics_t pd_phys = {0};
+        AxisControl_t pd_ctrl = {
+            .mit_kp = 0.001f,
+            .mit_kd = 0.001f,
+            .max_vel_deg_s = PITCH_DOWN_REF_MAX_VEL_DEG_S,
+            .max_acc_deg_s2 = PITCH_DOWN_REF_MAX_ACC_DEG_S2,
+            .wrap_enable = 0,
+            .speed_planner_ratio = 1.0f,
+        };
+        AxisLimit_t pd_lim = {
+            .enable = 1,
+            .min_deg = 0.0f,
+            .max_deg = 75.0f,
+        };
+        Axis_Init(&pitch_down_axis, &pd_phys, &pd_ctrl, &pd_lim);
+    }
 }
 
 /* 机器人云台控制核心任务,后续考虑只保留IMU控制,不再需要电机的反馈 */
@@ -356,6 +414,7 @@ void GimbalTask()
 {
     static uint8_t last_reset_seq = 0;
     now_ms = DWT_GetTimeline_ms();
+    float now_s = now_ms * 0.001f;
     // 获取云台控制数据
     SubGetMessage(gimbal_sub, &gimbal_cmd_recv);
     // 获取底盘上报数据，主要用于视觉模式下的坐标变换
@@ -600,24 +659,14 @@ void GimbalTask()
     float yaw_rate_for_friction_ff_deg_s = -gimba_IMU_data->Gyro[2] * RAD_2_DEGREE;
     yaw_gy_feedforward = yaw_rate_for_friction_ff_deg_s + (yaw_ref_speed_valid ? yaw_ref_dot_deg_s : 0.0f);
     pitch_up_feedforward = pitch_ref_speed_valid ? pitch_ref_dot_deg_s : 0.0f;
-    // 摩擦前馈：库仑(方向相关) + 粘性(比例速度)
-    float pitch_vel_ref_deg_s = pitch_up_feedforward;
-    float pitch_friction_ff = 0.0f;
-    if (pitch_vel_ref_deg_s > 1.0f)
-        pitch_friction_ff = PITCH_COULOMB_FF + PITCH_VISCOUS_FF * (pitch_vel_ref_deg_s * DEGREE_2_RAD);
-    else if (pitch_vel_ref_deg_s < -1.0f)
-        pitch_friction_ff = -PITCH_COULOMB_FF + PITCH_VISCOUS_FF * (pitch_vel_ref_deg_s * DEGREE_2_RAD);
-    // 惯性 + 摩擦前馈
-    pitch_torque_feedforward = PITCH_FF_SCALE * PITCH_INERTIA * (pitch_ref_ddot_deg_s2 * DEGREE_2_RAD) + pitch_friction_ff;
-    yaw_torque_feedforward = 0.0f;
-    pitch_up_total_feedforward = pitch_up_gravity_feedforward + pitch_torque_feedforward;
+    // 摩擦/惯性前馈移至轴模块 Axis_Update 中计算
 
 #if PITCH_UP_SWEEP_ENABLE
+    // === Pitch Up 扭矩扫频（状态机，SysId_Update 在轴控制块中执行） ===
     {
         static uint32_t pitch_up_sweep_delay_ms = 0;
         uint8_t in_sweep_mode = (gimbal_cmd_recv.gimbal_mode == GIMBAL_GYRO_MODE ||
                                  gimbal_cmd_recv.gimbal_mode == GIMBAL_FREE_MODE);
-
         if (!in_sweep_mode)
         {
             pitch_up_sweep_delay_ms = 0;
@@ -627,32 +676,17 @@ void GimbalTask()
         else
         {
             SysId_State_e s = SysId_GetState();
-
             if (s == SYSID_STATE_IDLE || s == SYSID_STATE_DONE)
             {
                 pitch_up_sweep_delay_ms = now_ms;
                 SysId_SetState(SYSID_STATE_PREPARE);
             }
-
             if (s == SYSID_STATE_PREPARE)
             {
                 if (now_ms - pitch_up_sweep_delay_ms >= 5000)
                 {
                     SysId_SetState(SYSID_STATE_SWEEP);
-                    s = SysId_GetState();
                 }
-            }
-
-            if (s == SYSID_STATE_SWEEP)
-            {
-                float excitation_cmd = SysId_Update(
-                    gimbal_base_relative_pitch_meas * DEGREE_2_RAD,
-                    pitch_base_relative_gyro_filtered_deg_s * DEGREE_2_RAD,
-                    0.0f, // 重力补偿已在 pitch_up_gravity_feedforward 中独立处理
-                    MIT_CONTROL_DT_S);
-
-                // 覆盖总前馈: 重力补偿 + 扫频激励
-                pitch_up_total_feedforward = pitch_up_gravity_feedforward + excitation_cmd;
             }
         }
     }
@@ -672,11 +706,11 @@ void GimbalTask()
             if (!pitch_2hz_test_active)
             {
                 pitch_2hz_test_center_deg = gimbal_base_relative_pitch_meas;
-                pitch_2hz_test_start_s = now_ms * 0.001f;
+                pitch_2hz_test_start_s = now_s;
                 pitch_2hz_test_active = 1;
             }
 
-            float t = now_ms * 0.001f - pitch_2hz_test_start_s;
+            float t = now_s - pitch_2hz_test_start_s;
             float omega = 2.0f * 3.14159265f * PITCH_2HZ_KD_FREQ_HZ;
             float phase = omega * t;
             float sin_v = sinf(phase);
@@ -690,21 +724,17 @@ void GimbalTask()
             gimbal_cmd_recv.pitch_ref_dot = vel_ref_deg_s * DEGREE_2_RAD;
             gimbal_cmd_recv.pitch_ref_ddot = acc_ref_deg_s2 * DEGREE_2_RAD;
             gimbal_cmd_recv.manual_direct_ref_derivatives = 1;
-
-            // Recompute derivatives & torque FF (computed before test at ~L740)
+            // 重新提取使后续轴控制使用测试模式值
             pitch_ref_dot_deg_s = gimbal_cmd_recv.pitch_ref_dot * RAD_2_DEGREE;
-            float test_accel_deg_s2 = gimbal_cmd_recv.pitch_ref_ddot * RAD_2_DEGREE;
-            pitch_torque_feedforward = PITCH_FF_SCALE * PITCH_INERTIA * (test_accel_deg_s2 * DEGREE_2_RAD);
-            pitch_up_total_feedforward = pitch_up_gravity_feedforward + pitch_torque_feedforward;
         }
     }
 #endif
 #if YAW_TORQUE_SWEEP_ENABLE
+    // === Yaw 位置轨迹扫频 ===
     {
         static uint32_t sweep_start_delay_ms = 0;
         uint8_t in_sweep_mode = (gimbal_cmd_recv.gimbal_mode == GIMBAL_GYRO_MODE ||
                                  gimbal_cmd_recv.gimbal_mode == GIMBAL_FREE_MODE);
-
         if (!in_sweep_mode)
         {
             sweep_start_delay_ms = 0;
@@ -714,13 +744,11 @@ void GimbalTask()
         else
         {
             SysId_State_e s = SysId_GetState();
-
             if (s == SYSID_STATE_IDLE || s == SYSID_STATE_DONE)
             {
                 sweep_start_delay_ms = now_ms;
                 SysId_SetState(SYSID_STATE_PREPARE);
             }
-
             if (s == SYSID_STATE_PREPARE)
             {
                 if (now_ms - sweep_start_delay_ms >= 5000)
@@ -738,9 +766,6 @@ void GimbalTask()
                     0.0f,
                     MIT_CONTROL_DT_S);
 
-                // 解析法求速度/加速度参考 (chirp 信号精确导数)
-                // θ(t) = 2π * (f0*t + 0.5*k*t²), ω(t) = 2π * f(t), α_chirp = 2π * k
-                // vel = A*cos(θ)*ω, acc = -A*sin(θ)*ω² + A*cos(θ)*α_chirp
                 SysId_Instance_t *id = SysId_GetInstance();
                 float t = id->current_time;
                 float f0 = YAW_SWEEP_FREQ_START_HZ;
@@ -755,309 +780,186 @@ void GimbalTask()
                 float acc_ref = YAW_SWEEP_POS_AMP_RAD * (-s_ * omega * omega + c * alpha_chirp);
 
                 float torque = YAW_IDENTIFIED_INERTIA * acc_ref;
-                if (torque > 5.5f)
-                    torque = 5.5f;
-                if (torque < -5.5f)
-                    torque = -5.5f;
+                if (torque > 5.5f) torque = 5.5f;
+                if (torque < -5.5f) torque = -5.5f;
 
                 yaw_sweep_vel_ref_dps = vel_ref * RAD_2_DEGREE;
-                yaw_torque_feedforward = torque;
+                yaw_axis.extra_ff_nm = torque;
+                gimbal_cmd_recv.yaw_ref = pos_ref * RAD_2_DEGREE;
+                yaw_ref_dot_deg_s = vel_ref * RAD_2_DEGREE;
+                yaw_ref_ddot_deg_s2 = acc_ref * RAD_2_DEGREE;
+            }
+            else
+            {
+                yaw_axis.extra_ff_nm = 0.0f;
             }
         }
     }
 #else
-    if (yaw_ref_speed_valid)
+    // === Yaw 额外前馈（陀螺前馈摩擦，无有效 ref_dot 时） ===
     {
-        float now_s = now_ms * 0.001f;
-        float yaw_ref_speed_abs_deg_s = fabsf(yaw_ref_dot_deg_s);
-        if (yaw_ref_speed_abs_deg_s > YAW_STATIC_FRICTION_REF_THRESHOLD_DEG_S)
-        {
-            int8_t yaw_ref_dir = (yaw_ref_dot_deg_s > 0.0f) ? 1 : -1;
-            uint8_t yaw_static_stuck = fabsf(yaw_rate_for_friction_ff_deg_s) < YAW_STATIC_FRICTION_SPEED_THRESHOLD_DEG_S;
-            if (yaw_static_stuck)
-            {
-                if (yaw_static_stuck_since_s <= 0.0f)
-                {
-                    yaw_static_stuck_since_s = now_s;
-                }
-
-                uint8_t yaw_static_confirmed = (now_s - yaw_static_stuck_since_s) >= YAW_STATIC_FRICTION_STUCK_CONFIRM_S;
-                uint8_t yaw_static_direction_changed = yaw_ref_dir != yaw_static_kick_dir;
-                uint8_t yaw_static_retry_ready = now_s >= yaw_static_kick_cooldown_until_s;
-                if ((yaw_static_direction_changed || yaw_static_confirmed) && yaw_static_retry_ready)
-                {
-                    yaw_static_kick_dir = yaw_ref_dir;
-                    yaw_static_kick_until_s = now_s + YAW_STATIC_FRICTION_KICK_DURATION_S;
-                    yaw_static_kick_cooldown_until_s = now_s + YAW_STATIC_FRICTION_KICK_DURATION_S + YAW_STATIC_FRICTION_RETRY_COOLDOWN_S;
-                }
-            }
-            else
-            {
-                yaw_static_stuck_since_s = 0.0f;
-            }
-
-            float yaw_friction_ff = YAW_DYNAMIC_FRICTION_FEEDFORWARD;
-            if (yaw_static_kick_dir == yaw_ref_dir && now_s < yaw_static_kick_until_s)
-            {
-                yaw_friction_ff = YAW_STATIC_FRICTION_KICK;
-            }
-
-            yaw_torque_feedforward += yaw_ref_dir * yaw_friction_ff;
+        float yaw_extra_friction = 0.0f;
+        if (!yaw_ref_speed_valid && fabsf(yaw_gy_feedforward) > 0.01f) {
+            yaw_extra_friction = (yaw_gy_feedforward > 0.0f) ? YAW_DYNAMIC_FRICTION_FEEDFORWARD : -YAW_DYNAMIC_FRICTION_FEEDFORWARD;
         }
-        else
-        {
-            yaw_static_kick_dir = 0;
-            yaw_static_kick_until_s = 0.0f;
-            yaw_static_kick_cooldown_until_s = 0.0f;
-            yaw_static_stuck_since_s = 0.0f;
-        }
+        yaw_axis.extra_ff_nm = yaw_extra_friction;
     }
-    else if (fabsf(yaw_gy_feedforward) > 0.01f)
-    {
-        yaw_static_kick_dir = 0;
-        yaw_static_kick_until_s = 0.0f;
-        yaw_static_kick_cooldown_until_s = 0.0f;
-        yaw_static_stuck_since_s = 0.0f;
-        yaw_torque_feedforward += (yaw_gy_feedforward > 0.0f) ? YAW_DYNAMIC_FRICTION_FEEDFORWARD : -YAW_DYNAMIC_FRICTION_FEEDFORWARD;
-    }
-    else
-    {
-        yaw_static_kick_dir = 0;
-        yaw_static_kick_until_s = 0.0f;
-        yaw_static_kick_cooldown_until_s = 0.0f;
-        yaw_static_stuck_since_s = 0.0f;
-    }
-
-    yaw_torque_feedforward += YAW_IDENTIFIED_INERTIA * (yaw_ref_ddot_deg_s2 * DEGREE_2_RAD);
 #endif
 
-    // ==========================================================
-    // 速度规划器 (共用辅助函数逻辑，去除限幅对速度规划的影响)
-    // ==========================================================
+    // ================================================================
+    // Pitch Up MIT 控制（通过轴模块）
+    // ================================================================
     if (pitch_up_enable_mit)
     {
-        // 1. 速度规划器 (解决RC模式下无目标速度的问题)
-        // 应该基于原始的 target_deg 计算，避免限幅后产生的异常冲激
-        static float last_motor2_target_deg_raw = 0.0f;
-        static float planned_target_speed = 0.0f;
+        pitch_up_axis.pos_fb_deg = pitch_up_motor->measure.total_angle;
+        pitch_up_axis.vel_fb_deg_s = pitch_base_relative_gyro_filtered_deg_s;
+        pitch_up_axis.extra_ff_nm = pitch_up_gravity_feedforward;
 
-        uint8_t pitch_direct_derivative_mode =
-            (gimbal_cmd_recv.manual_direct_ref_derivatives && use_direct_pitch_ref_derivatives) ? 1u : 0u;
-        float target_speed;
-        if (pitch_direct_derivative_mode)
-        {
-            target_speed = pitch_ref_dot_deg_s;
-            last_motor2_target_deg_raw = pitch_up_joint_target_deg;
-            planned_target_speed = pitch_ref_dot_deg_s;
-        }
-        else
-        {
-            float target_speed_planner = speed_planner(pitch_up_joint_target_deg, &last_motor2_target_deg_raw, &planned_target_speed,
-                                                       PITCH_REF_MAX_VEL_DEG_S, PITCH_REF_MAX_ACC_DEG_S2);
-            target_speed = pitch_ref_speed_valid ? pitch_ref_dot_deg_s : target_speed_planner;
-        }
+        uint8_t direct_mode = (gimbal_cmd_recv.manual_direct_ref_derivatives
+                               && use_direct_pitch_ref_derivatives);
+        float vel_ref = direct_mode ? pitch_ref_dot_deg_s
+                        : (pitch_ref_speed_valid ? pitch_ref_dot_deg_s : NAN);
 
-        // 3. 调用封装好的 MIT 阻抗控制公式
-        float mit_kp = PITCH_UP_MIT_KP;
-        float mit_kd = PITCH_UP_MIT_KD;
+        Axis_SetReference(&pitch_up_axis, pitch_up_joint_target_deg,
+                          vel_ref, pitch_ref_ddot_deg_s2);
+
+        pitch_up_axis.control.mit_kp = PITCH_UP_MIT_KP;
+        pitch_up_axis.control.mit_kd = PITCH_UP_MIT_KD;
 #if PITCH_2HZ_KD_TEST_ENABLE
-        if (pitch_2hz_test_active)
-        {
-            mit_kp = PITCH_2HZ_KD_MIT_KP;
-            mit_kd = PITCH_2HZ_KD_MIT_KD;
+        if (pitch_2hz_test_active) {
+            pitch_up_axis.control.mit_kp = PITCH_2HZ_KD_MIT_KP;
+            pitch_up_axis.control.mit_kd = PITCH_2HZ_KD_MIT_KD;
         }
 #endif
+        Axis_Update(&pitch_up_axis, now_s);
 
-        // 角度环改用编码器关节角，速度环继续使用 IMU 的 pitch 角速度，避免动态欧拉角误差进入位置误差项。
-        float pitch_up_joint_meas_deg = pitch_up_motor->measure.total_angle;
-
-        // pitch_up_total_feedforward 已通过 DM 电机控制器的 current_feedforward_ptr 注入，
-        // 这里的 MIT 力矩只保留位置/速度误差项，避免前馈被重复叠加后在向下运动时顶出异响和振荡。
-        float mit_torque_cmd = calculate_mit_torque(
-            pitch_up_joint_meas_deg, pitch_up_joint_target_deg,
-            pitch_base_relative_gyro_filtered_deg_s, target_speed, // 使用滤波后的 IMU pitch 角速度
-            mit_kp, mit_kd, 0.0f);
-
-        // 重力前馈已修正至真实值(0.830 Nm)，不需摩擦偏置补偿
-        // 扫频期间尤其要避免额外DC力矩扰动
-
-        // 4. 覆盖发送目标力矩
-        DMMotorSetRef(pitch_up_motor, mit_torque_cmd);
+#if PITCH_UP_SWEEP_ENABLE
+        if (SysId_GetState() == SYSID_STATE_SWEEP) {
+            float excitation_cmd = SysId_Update(
+                gimbal_base_relative_pitch_meas * DEGREE_2_RAD,
+                pitch_base_relative_gyro_filtered_deg_s * DEGREE_2_RAD,
+                0.0f, MIT_CONTROL_DT_S);
+            pitch_up_axis.ff_torque_nm = pitch_up_gravity_feedforward + excitation_cmd;
+            pitch_up_axis.total_torque_nm = pitch_up_axis.impedance_torque_nm
+                                            + pitch_up_axis.ff_torque_nm;
+        }
+#endif
+        DMMotorSetRef(pitch_up_motor, pitch_up_axis.impedance_torque_nm);
     }
 
-    // ==========================================================
-    // ==========================================================
-    // Yaw 运动学限位保护与 MIT 控制执行
-    // ==========================================================
+    // ================================================================
+    // Yaw MIT 控制（通过轴模块）
+    // ================================================================
     if (yaw_enable_mit)
     {
-        // 1. 速度规划器 (解决RC模式下无目标速度的问题)
-        static float last_yaw_target_deg = 0.0f;
-        static float planned_target_speed_yaw = 0.0f;
+        yaw_axis.pos_fb_deg = -gimba_IMU_data->YawTotalAngle;
+        yaw_axis.vel_fb_deg_s = -gimba_IMU_data->Gyro[2] * RAD_2_DEGREE;
 
-        float target_speed_planner_yaw = speed_planner(yaw_world_target_deg, &last_yaw_target_deg, &planned_target_speed_yaw,
-                                                       YAW_REF_MAX_VEL_DEG_S, YAW_REF_MAX_ACC_DEG_S2);
-        target_speed_planner_yaw *= YAW_TARGET_SPEED_PLANNER_RATIO;
-
-        // 视觉直通模式下，严格使用 cmd 下发的 yaw_ref_dot（即使瞬时为 0）；
-        // 其余模式保持原有策略：只有 ref_dot 缺失/清零时回退本地 planner。
         uint8_t yaw_direct_derivative_mode =
-            ((gimbal_cmd_recv.manual_direct_ref_derivatives && use_direct_yaw_ref_derivatives) || yaw_local_sine_test_active) ? 1u : 0u;
-        float target_speed_yaw = yaw_direct_derivative_mode
-                                     ? yaw_ref_dot_deg_s
-                                     : (yaw_ref_speed_valid ? yaw_ref_dot_deg_s : target_speed_planner_yaw);
+            ((gimbal_cmd_recv.manual_direct_ref_derivatives && use_direct_yaw_ref_derivatives)
+             || yaw_local_sine_test_active) ? 1u : 0u;
+        float vel_ref = yaw_direct_derivative_mode ? yaw_ref_dot_deg_s
+                        : (yaw_ref_speed_valid ? yaw_ref_dot_deg_s : NAN);
 
-        float yaw_rate_deg_s = gimba_IMU_data->Gyro[2] * RAD_2_DEGREE;
+        Axis_SetReference(&yaw_axis, yaw_world_target_deg,
+                          vel_ref, yaw_ref_ddot_deg_s2);
 
-        // 2. 准备 MIT 公式参数
-        float mit_kp_yaw = YAW_MIT_KP;
-        float mit_kd_yaw = YAW_MIT_KD;
+#if YAW_TORQUE_SWEEP_ENABLE
+        if (SysId_GetState() == SYSID_STATE_SWEEP) {
+            yaw_axis.control.mit_kp = 0.0f;
+            yaw_axis.control.mit_kd = 0.0f;
+        } else {
+            yaw_axis.control.mit_kp = YAW_MIT_KP;
+            yaw_axis.control.mit_kd = YAW_MIT_KD;
+        }
+#else
+        yaw_axis.control.mit_kp = YAW_MIT_KP;
+        yaw_axis.control.mit_kd = YAW_MIT_KD;
+#endif
 #if YAW_1HZ_KD_TEST_ENABLE
-        if (yaw_1hz_test_active)
-        {
-            mit_kp_yaw = YAW_1HZ_KD_MIT_KP;
-            mit_kd_yaw = YAW_1HZ_KD_MIT_KD;
+        if (yaw_1hz_test_active) {
+            yaw_axis.control.mit_kp = YAW_1HZ_KD_MIT_KP;
+            yaw_axis.control.mit_kd = YAW_1HZ_KD_MIT_KD;
         }
 #endif
+        Axis_Update(&yaw_axis, now_s);
 
-        // 注意 IMU 反馈极性可能与电机相反，确保减去的是同向真实角速度
-        // yaw_ref / yaw_ref_dot / yaw_ref_ddot 均以世界系yaw定义
-        // IMU Gyro[2] 与电机方向相反，YawTotalAngle 同理，取反修正
-        float mit_measure_vel_yaw = -yaw_rate_deg_s;
-        float mit_measure_pos_yaw = -gimba_IMU_data->YawTotalAngle;
-        float mit_torque_cmd_yaw = calculate_mit_torque(
-            mit_measure_pos_yaw, yaw_world_target_deg,
-            mit_measure_vel_yaw, target_speed_yaw,
-            mit_kp_yaw, mit_kd_yaw, yaw_torque_feedforward);
         yaw_target_pos_dbg_deg = yaw_world_target_deg;
-        yaw_angle_feedback_dbg_deg = mit_measure_pos_yaw;
+        yaw_angle_feedback_dbg_deg = yaw_axis.pos_fb_deg;
 
-        // === YAW 轴速度环正弦测试 ===
-        // 启用 kd 参数进行速度环调试
-        // 注意：如果电机单向旋转，可能是IMU极性与电机极性不一致
-        float sine_velocity_cmd = target_speed_yaw;
-        float yaw_rate_corrected = -yaw_rate_deg_s;
-#if 0
-        float current_time_s = now_ms * 0.001f;
-        float test_amplitude_vel = 30.0f;  // 正弦速度幅值 (°/s)
-        float test_freq_hz = 0.5f;         // 频率 Hz，降低频率便于观察
-        float sine_velocity_cmd = test_amplitude_vel * sinf(2.0f * 3.14159265f * test_freq_hz * current_time_s);
-
-        // MIT速度环参数
-        mit_kp_yaw = 0.0f;    // 位置环kp暂时关闭
-        mit_kd_yaw = 0.5f;   // 速度环kd
-
-        // IMU Gyro[2] 极性校正
-        // 如果电机正转时 IMU Gyro[2] 为负，需要取反
-        // 当前假设：IMU Gyro[2] 与电机正转方向相反，所以取反
-        float yaw_rate_corrected = -yaw_rate_deg_s;  // 极性校正后的角速度
-
-        // 重新计算MIT力矩指令（使用正弦速度作为目标速度）
-        // 公式: torque = kd * (target_vel - measure_vel)
-        mit_torque_cmd_yaw = calculate_mit_torque(
-            gimba_IMU_data->YawTotalAngle, yaw_world_target_deg,  // 位置项（kp=0时不生效）
-            yaw_rate_corrected, sine_velocity_cmd,                 // 速度项（kd生效，使用校正后的角速度）
-            mit_kp_yaw, mit_kd_yaw, 0.0f                           // 前馈暂时关闭
-        );
-
-        // ========================================
-        // 使用 debug_uart6 发送速度设定值和速度反馈值
-#endif
+        // === Debug UART ===
         float dbg_floats[4];
 #if YAW_TORQUE_SWEEP_ENABLE
         {
             SysId_Instance_t *id = SysId_GetInstance();
-            dbg_floats[0] = id->current_freq;                        // 当前扫频频率 (Hz)
-            dbg_floats[1] = -gimba_IMU_data->Gyro[2] * RAD_2_DEGREE; // 实际速度 (°/s)
-            dbg_floats[2] = yaw_sweep_vel_ref_dps;                   // 瞬时速度参考 (°/s)
-            dbg_floats[3] = yaw_motor->measure.torque;               // 电机反馈力矩 (Nm)
+            dbg_floats[0] = id->current_freq;
+            dbg_floats[1] = -gimba_IMU_data->Gyro[2] * RAD_2_DEGREE;
+            dbg_floats[2] = yaw_sweep_vel_ref_dps;
+            dbg_floats[3] = yaw_motor->measure.torque;
         }
 #else
 #if PITCH_UP_SWEEP_ENABLE
-        if (SysId_GetState() != SYSID_STATE_IDLE)
-        {
+        if (SysId_GetState() != SYSID_STATE_IDLE) {
             SysId_Instance_t *id = SysId_GetInstance();
-            dbg_floats[0] = pitch_up_motor->measure.total_angle;     // 上pitch编码器原始角度 (deg)，避免下pitch运动污染
-            dbg_floats[1] = pitch_base_relative_gyro_filtered_deg_s; // 上pitch IMU速度 (°/s)
-            dbg_floats[2] = pitch_up_total_feedforward;              // 总前馈力矩 (Nm)
-            dbg_floats[3] = id->current_freq;                        // 扫频频率 (Hz)，非扫频时为0
-        }
-        else
+            dbg_floats[0] = pitch_up_motor->measure.total_angle;
+            dbg_floats[1] = pitch_base_relative_gyro_filtered_deg_s;
+            dbg_floats[2] = pitch_up_axis.ff_torque_nm;
+            dbg_floats[3] = id->current_freq;
+        } else
 #endif
 #if YAW_1HZ_KD_TEST_ENABLE
-            if (yaw_1hz_test_active)
-        {
-            dbg_floats[0] = gimbal_cmd_recv.yaw_ref;    // 位置设定 (deg)
-            dbg_floats[1] = yaw_angle_feedback_dbg_deg; // 位置反馈 (deg, 已校正极性)
-            dbg_floats[2] = sine_velocity_cmd;          // 速度设定 (deg/s)
-            dbg_floats[3] = yaw_rate_corrected;         // 速度反馈 (deg/s)
-        }
-        else
+        if (yaw_1hz_test_active) {
+            dbg_floats[0] = gimbal_cmd_recv.yaw_ref;
+            dbg_floats[1] = yaw_angle_feedback_dbg_deg;
+            dbg_floats[2] = yaw_axis.vel_ref_deg_s;
+            dbg_floats[3] = yaw_axis.vel_fb_deg_s;
+        } else
 #endif
 #if PITCH_2HZ_KD_TEST_ENABLE
-            if (pitch_2hz_test_active)
-        {
-            dbg_floats[0] = gimbal_cmd_recv.pitch_ref;               // 位置设定 (deg)
-            dbg_floats[1] = gimbal_base_relative_pitch_meas;         // 位置反馈 (deg)
-            dbg_floats[2] = pitch_ref_dot_deg_s;                     // 速度设定 (deg/s)
-            dbg_floats[3] = pitch_base_relative_gyro_filtered_deg_s; // 速度反馈 (deg/s)
-        }
-        else
+        if (pitch_2hz_test_active) {
+            dbg_floats[0] = gimbal_cmd_recv.pitch_ref;
+            dbg_floats[1] = gimbal_base_relative_pitch_meas;
+            dbg_floats[2] = pitch_ref_dot_deg_s;
+            dbg_floats[3] = pitch_base_relative_gyro_filtered_deg_s;
+        } else
 #endif
         {
-            dbg_floats[0] = sine_velocity_cmd;         // 发送设定的速度值 (°/s)
-            dbg_floats[1] = yaw_rate_corrected;        // IMU反馈的实际角速度 (°/s，已校正极性)
-            dbg_floats[2] = mit_torque_cmd_yaw;        // 发送的力矩指令 (Nm)
-            dbg_floats[3] = yaw_motor->measure.torque; // 电机反馈力矩 (Nm)
+            dbg_floats[0] = yaw_axis.vel_ref_deg_s;
+            dbg_floats[1] = yaw_axis.vel_fb_deg_s;
+            dbg_floats[2] = yaw_axis.total_torque_nm;
+            dbg_floats[3] = yaw_motor->measure.torque;
         }
 #endif
-        DebugUart6_SetFloats(dbg_floats, 4); // 写入缓存
-        DebugUart6_SendOnce();               // 触发 UART 发送
+        DebugUart6_SetFloats(dbg_floats, 4);
+        DebugUart6_SendOnce();
 
-        // 5. 输出给 RS 电机 (确保外环是开环/力矩模式)
-        RSMotorSetRef(yaw_motor, mit_torque_cmd_yaw);
+        RSMotorSetRef(yaw_motor, yaw_axis.total_torque_nm);
     }
 
-    // ==========================================================
-    // 下Pitch (连杆二) 运动学限位保护与 MIT 控制执行
-    // ==========================================================
+    // ================================================================
+    // Pitch Down MIT 控制（通过轴模块 + 重力/耦合前馈）
+    // ================================================================
     if (pitch_down_enable_mit)
     {
-        // 速度规划器 (先计算规划目标速度，再进行限幅)
-        static float last_motor1_target_deg_raw = 0.0f;
-        static float planned_target_speed_m1 = 0.0f;
+        pitch_down_axis.pos_fb_deg = pitch_down_motor->measure.position;
+        pitch_down_axis.vel_fb_deg_s = pitch_down_motor->measure.velocity;
 
-        float target_speed_planner_m1 = speed_planner(pitch_down_joint_target_deg, &last_motor1_target_deg_raw, &planned_target_speed_m1,
-                                                      PITCH_DOWN_REF_MAX_VEL_DEG_S, PITCH_DOWN_REF_MAX_ACC_DEG_S2);
-
-        // 1. 限位保护 (非常重要，防止超行程)
         if (pitch_down_joint_target_deg > pitch_down_motor->pos_limit_max)
             pitch_down_joint_target_deg = pitch_down_motor->pos_limit_max;
         if (pitch_down_joint_target_deg < pitch_down_motor->pos_limit_min)
             pitch_down_joint_target_deg = pitch_down_motor->pos_limit_min;
 
-        // 下pitch主要执行 pitch_down_ref 对应的机构位姿目标，一般不直接使用视觉pitch动态前馈
-        // 也就是说，下pitch当前只服务于收纳/展开/过洞等姿态状态机，而不是视觉主瞄准闭环。
-        float target_speed_m1 = target_speed_planner_m1;
+        Axis_SetReference(&pitch_down_axis, pitch_down_joint_target_deg, NAN, 0.0f);
 
-        // 添加由于上pitch运动带来的反作用力矩（或惯性耦合）前馈补偿
-        // 上pitch加速时会给下pitch一个相反的力矩
-        // 使用平滑的上Pitch目标速度作为前馈耦合，代替带有严重微分噪声的编码器速度(measure.velocity)
-        // 避免下Pitch产生高频抖动并将震动传导给IMU
-        // 声明外部变量(如果作用域在上面)，或者直接使用
-        float upper_pitch_dynamic_coupling = 0.015f * pitch_base_relative_gyro_filtered_deg_s; // 改用滤波后的陀螺仪速度，更加平滑且物理意义更强
-        float total_feedforward_m1 = pitch_down_gravity_feedforward - upper_pitch_dynamic_coupling;
+        pitch_down_axis.control.mit_kp = 0.001f;
+        pitch_down_axis.control.mit_kd = 0.001f;
+        Axis_Update(&pitch_down_axis, now_s);
 
-        // 3. 计算力矩
-        float mit_kp_m1 = 0.001; // 需要调试
-        float mit_kd_m1 = 0.001; // 需要调试
-        float mit_torque_cmd_m1 = calculate_mit_torque(
-            pitch_down_motor->measure.position, pitch_down_joint_target_deg,
-            pitch_down_motor->measure.velocity, target_speed_m1,
-            mit_kp_m1, mit_kd_m1, total_feedforward_m1);
+        float upper_pitch_dynamic_coupling = 0.015f * pitch_base_relative_gyro_filtered_deg_s;
+        float total_feedforward = pitch_down_gravity_feedforward - upper_pitch_dynamic_coupling;
+        float mit_cmd = pitch_down_axis.impedance_torque_nm + total_feedforward;
 
-        // 4. 输出
-        DMMotorSetRef(pitch_down_motor, mit_torque_cmd_m1);
+        DMMotorSetRef(pitch_down_motor, mit_cmd);
     }
 
     gimbal_feedback_data.gimbal_imu_data = *gimba_IMU_data;
