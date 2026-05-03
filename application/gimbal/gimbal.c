@@ -130,33 +130,6 @@ void GimbalInit()
             .tx_id = 1,
             .rx_id = 0xfd,
         },
-        .controller_param_init_config = {
-            // .angle_PID = {
-            //     .Kp = 15,  //15
-            //     .Ki = 50,   //0
-            //     .Kd = 0.01,  //0.01
-            //     .DeadBand = 0.01,
-            //     .CoefA = 10,
-            //     .CoefB = 1,
-            //     // .Output_LPF_RC = 1/1000.0f/(2*3.1416f), // 一阶低通滤波，截止频率1000Hz
-            //     .Improve = PID_ChangingIntegrationRate | PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-            //     .IntegralLimit = 100,
-            //     .MaxOut = 700,
-            // },
-            // .speed_PID = {
-            //     .Kp = 0.03,  // 0.05  0.03
-            //     .Ki = 0, //
-            //     .Kd = 0, //0.00001
-            //     .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-            //     .IntegralLimit = 5.5,
-            //     .MaxOut = 2,//5.5 3 降低yaw速度环输出上限,为了防止yaw老是堵转过流
-            // },
-            // .other_angle_feedback_ptr = &gimba_IMU_data->YawTotalAngle,//c板yaw逆时针为正//&gimbal_cmd_recv.yaw_total_angle
-            // // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
-            // .other_speed_feedback_ptr = &gimba_IMU_data->Gyro[2], //c板yaw角速度单位为rad/s
-            // .speed_feedforward_ptr = &yaw_v_ff,
-            // .current_feedforward_ptr = &yaw_torque_feedforward,
-        },
         .controller_setting_init_config = {
             .angle_feedback_source = OTHER_FEED,                // OTHER_FEED
             .speed_feedback_source = OTHER_FEED,                // OTHER_FEED
@@ -175,29 +148,6 @@ void GimbalInit()
             .can_handle = &hcan2, // can2
             .tx_id = 1,
             .rx_id = 0x11,
-        },
-        .controller_param_init_config = {
-            // .angle_PID = {
-            //     .Kp = 25,   //16      50
-            //     .Ki = 0,    //0       0
-            //     .Kd = 0.05,  //0.05   0.05
-            //     .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-            //     .IntegralLimit = 100,
-            //     .MaxOut = 300,
-            // },
-            // .speed_PID = {
-            //     .Kp = 0.025,   //0.02
-            //     .Ki = 0,       //0
-            //     .Kd = 0.00005,       //0.00005
-            //     .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-            //     .IntegralLimit = 2,
-            //     .MaxOut = 6,
-            // },
-            // // .other_angle_feedback_ptr = &pitch_re,//&gimba_IMU_data->Pitch,//&pitch_re,
-            // // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
-            // // .other_speed_feedback_ptr =&gy_re,//(&gimba_IMU_data->Gyro[0]),//&gy_re,
-            // .current_feedforward_ptr = &pitch_down_ff_g, // 重力补偿前馈
-            // .speed_feedforward_ptr = &pitch_v_ff,//补偿小陀螺时相对云台基座pitch漂移现象
         },
         .controller_setting_init_config = {
             .angle_feedback_source = MOTOR_FEED,
@@ -219,26 +169,6 @@ void GimbalInit()
             .rx_id = 0x12,
         },
         .controller_param_init_config = {
-            // .angle_PID = {
-            //     .Kp = 40,    //5          50   20
-            //     .Ki = 10,     //10          0
-            //     .Kd = 0.05, //0.15 0.01   0.05
-            //     .DeadBand = 0.01,
-            //     .CoefA = 10.0f,
-            //     .CoefB = 1.0f,
-            //     .Improve = PID_ChangingIntegrationRate | PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-            //     .IntegralLimit = 100,
-            //     .MaxOut = 300,
-            // },
-            // .speed_PID = {
-            //     .Kp = 0.02,   // 0.03  0.02
-            //     .Ki = 0,      // 0
-            //     .Kd = 0,      // 0
-            //     .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-            //     .IntegralLimit = 2,
-            //     .MaxOut = 6,
-            // },
-            // .other_angle_feedback_ptr = &pitch_base_relative_angle_deg,//&gimba_IMU_data->Pitch,//&pitch_re,
             .other_speed_feedback_ptr = &pitch_v_base,              //(&gimba_IMU_data->Gyro[0]),//&gy_re,
             .current_feedforward_ptr = &pitch_up_axis.ff_torque_nm, // 轴模块计算的总前馈
             .speed_feedforward_ptr = &pitch_up_v_ff,                // 视觉发送的速度前馈
