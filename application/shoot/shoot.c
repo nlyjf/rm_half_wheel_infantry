@@ -28,6 +28,8 @@ float i= 0.0;
 float j= 0;
 
 static float current_feedforward = -3500.0f; // 电流前馈,根据实际情况调整  -35000  2.1
+loader_mode_e effective_load_mode;
+
 
 
 /* ----------------------------- 热量控制实现 ----------------------------- */
@@ -418,7 +420,6 @@ void ShootTask()
     static uint8_t heat_ctrl_last_enabled = 0U;
     uint32_t now_ms;
     uint8_t heat_ctrl_enabled;
-    loader_mode_e effective_load_mode;
     float burst_rate_hz;
 
     // 从cmd获取控制数据

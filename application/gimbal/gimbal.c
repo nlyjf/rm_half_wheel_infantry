@@ -125,7 +125,7 @@ static int8_t yaw_static_kick_dir;                                     // yaw静
 #define PITCH_2HZ_KD_MIT_KP 0.024f // pitch 2Hz测试MIT位置增益 Kp
 #define PITCH_2HZ_KD_MIT_KD 0.025f // pitch 2Hz测试MIT速度增益 Kd
 #define PITCH_FF_SCALE 1.00f       // 惯性前馈比例，0.0~1.0
-#define PITCH_UP_MIT_KP 0.01f      // 正常模式（非测试）pitch MIT位置增益 Kp
+#define PITCH_UP_MIT_KP 0.05f      // 正常模式（非测试）pitch MIT位置增益 Kp
 #define PITCH_UP_MIT_KD 0.025f     // 正常模式（非测试）pitch MIT速度增益 Kd
 
 // === Pitch Up 扭矩扫频（惯量/摩擦辨识） ===
@@ -1049,8 +1049,8 @@ void GimbalTask()
         float total_feedforward_m1 = pitch_down_gravity_feedforward - upper_pitch_dynamic_coupling;
 
         // 3. 计算力矩
-        float mit_kp_m1 = 0.0; // 需要调试
-        float mit_kd_m1 = 0.0; // 需要调试
+        float mit_kp_m1 = 0.001; // 需要调试
+        float mit_kd_m1 = 0.001; // 需要调试
         float mit_torque_cmd_m1 = calculate_mit_torque(
             pitch_down_motor->measure.position, pitch_down_joint_target_deg,
             pitch_down_motor->measure.velocity, target_speed_m1,
@@ -1062,6 +1062,7 @@ void GimbalTask()
 
     gimbal_feedback_data.gimbal_imu_data = *gimba_IMU_data;
     gimbal_feedback_data.yaw_motor_single_round_angle = gimba_IMU_data->Yaw;
+    gimbal_feedback_data.yaw_single_angle = yaw_motor->measure.position;
     gimbal_feedback_data.pitch_up_angle = pitch_up_motor->measure.total_angle;
     gimbal_feedback_data.pitch_down_angle = pitch_down_motor->measure.position;
     gimbal_feedback_data.pitch_base_relative_angle = gimbal_base_relative_pitch_meas;

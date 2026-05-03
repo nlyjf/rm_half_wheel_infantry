@@ -785,6 +785,10 @@ static void ApplyImageRoadRcWheelShootControl(uint8_t vision_active)
     }
 
     shoot_cmd_send.load_mode = (friction_on && load_on) ? LOAD_BURSTFIRE : LOAD_STOP;
+    if(shoot_cmd_send.load_mode == LOAD_BURSTFIRE)
+    {
+        shoot_cmd_send.shoot_rate = 6;
+    }
 }
 
 /**
@@ -1558,7 +1562,18 @@ void RobotCMDTask()
     }
 
     // 传递云台yaw总角度给底盘,用于跟随控制
-    chassis_cmd_send.offset_angle = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
+    float temp = gimbal_fetch_data.yaw_single_angle -356.1;
+    while (temp>360)
+    {
+        temp-=360;
+    }
+    while (temp<0)
+    {
+        temp+=360;
+    }
+    
+    chassis_cmd_send.offset_angle=temp;
+    
 
     // UI部分
     chassis_cmd_send.hole_passing_mode = gimbal_cmd_send.hole_passing_mode; // 过洞模式

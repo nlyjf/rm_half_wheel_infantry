@@ -41,7 +41,7 @@
 // 不等同于上面的机构几何差值 PITCH_UP_GEOMETRY_OFFSET_DEG。
 #define PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG 73.54f      // 伸展状态下下pitch电机实测反馈
 #define PITCH_CALIB_DEPLOY_LEVEL_PITCH_UP_FEEDBACK_DEG 160.5f // 伸展状态下上pitch水平时的上pitch电机实测反馈
-#define PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG 5.84f        // base-relative pitch 测量/控制链使用的机械偏置
+#define PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG 2.3f        // base-relative pitch 测量/控制链使用的机械偏置
 #define PITCH_BASE_RELATIVE_CALIB_TARGET_MEAS_DEG 0.0f         // 该标定姿态下期望 gimbal_base_relative_pitch_meas
 
 // 推导：
@@ -298,6 +298,7 @@ typedef struct
 {
     attitude_t gimbal_imu_data;
     float yaw_motor_single_round_angle;
+    float yaw_single_angle;
     float pitch_up_angle;
     float pitch_down_angle;
     float pitch_base_relative_angle; // 相对云台基座的pitch实际测量值
