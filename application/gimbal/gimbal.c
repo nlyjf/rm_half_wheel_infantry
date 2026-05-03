@@ -6,7 +6,6 @@
 #include "ins_task.h"
 #include "message_center.h"
 #include "general_def.h"
-#include "bmi088.h"
 #include "vision.h"
 #include "DM_IMU.h"
 #include "bsp_dwt.h"
@@ -25,17 +24,14 @@
 // 实例结构体
 static attitude_t *gimba_IMU_data;        // 云台IMU数据
 static DM_IMU_Instance_s *dm_imu;         // DM系列IMU实例（外部IMU）
-static BMI088Instance *bmi088;            // 云台BMI088 IMU实例（板载IMU）
 static RSMotorInstance *yaw_motor;        // yaw轴电机
 static DMMotorInstance *pitch_down_motor; // 下pitch电机
 static DMMotorInstance *pitch_up_motor;   // 上pitch电机
 // 发布接收和对应信息
-static Publisher_t *gimbal_pub;                     // 云台应用消息发布者(云台反馈给cmd)
-static Subscriber_t *gimbal_sub;                    // cmd控制消息订阅者
-static Subscriber_t *chassis_feedback_sub;          // 底盘状态数据订阅者
-static Gimbal_Upload_Data_s gimbal_feedback_data;   // 回传给cmd的云台状态信息
-static Gimbal_Ctrl_Cmd_s gimbal_cmd_recv;           // 来自cmd的控制信息
-static Chassis_Upload_Data_s chassis_feedback_data; // 底盘反馈数据（用于视觉坐标变换）
+static Publisher_t *gimbal_pub;                   // 云台应用消息发布者(云台反馈给cmd)
+static Subscriber_t *gimbal_sub;                  // cmd控制消息订阅者
+static Gimbal_Upload_Data_s gimbal_feedback_data; // 回传给cmd的云台状态信息
+static Gimbal_Ctrl_Cmd_s gimbal_cmd_recv;         // 来自cmd的控制信息
 // 轴变量？？？
 static Axis_t yaw_axis, pitch_up_axis, pitch_down_axis;
 /********************************************************************** */
@@ -52,20 +48,9 @@ static float pitch_up_gravity_feedforward;            // 用于存储上pitch重
 static float vision_pitch_base_relative_deg;          // 当前发送给视觉的总体 pitch（上pitch相对云台基座）
 static float vision_roll;                             // 当前发送给视觉的roll角度
 static float gimbal_base_relative_pitch_meas;         // 相对云台基座的pitch测量值(当前由双pitch编码器角度反解)
-static float yaw_ref;                                 // 相对云台基座的pitch测量值(当前由双pitch编码器角度反解)
-static float yaw_measure;                             // yaw PID调试变量
-static float yaw_pout;                                // yaw PID调试变量
-static float yaw_dout;                                // yaw PID调试变量
-static float yaw_out;                                 // yaw PID调试变量
-static float pitch_base_relative_ref_dbg;             // pitch参考调试变量
-static float pitch_base_relative_measure_dbg;         // pitch测量调试变量
-static float pitch_base_relative_pout_dbg;            // pitch PID调试变量
-static float pitch_base_relative_dout_dbg;            // pitch PID调试变量
-static float pitch_base_relative_out_dbg;             // pitch PID调试变量
 static float yaw_target_pos_dbg_deg;                  // yaw目标位置调试变量 (°)
 static float yaw_angle_feedback_dbg_deg;              // yaw角度反馈调试变量 (°，已校正极性)
 static float pitch_base_relative_gyro_filtered_deg_s; // 相对基座pitch角速度一阶低通滤波值 (°/s)
-static uint8_t hole_passing_ready = 0;                // 过洞模式完成标志
 static float pitch_base_relative_gyro_feedforward;    // pitch速度前馈，前者对应相对云台基座pitch
 static float yaw_gy_feedforward;                      // yaw速度前馈，前者对应相对云台基座pitch
 static float pitch_up_feedforward;                    // 上pitch速度前馈（由pitch_ref_dot提供）
@@ -77,20 +62,15 @@ static float yaw_ref_dot_deg_s;                  // yaw参考速度解包 (°/s)
 /********************************************************************** */
 /******************************* 测试数据 ****************************** */
 /********************************************************************** */
-static float sine_value;                    // 正弦测试瞬时值 sin(phase)
-static float now_ms;                        // 当前时间戳 (ms)，DWT计时
-static float yaw_test_center_deg;           // yaw本地正弦测试中心角度 (°)
-static uint8_t yaw_test_center_initialized; // yaw测试中心是否已初始化
-static uint8_t yaw_local_sine_test_active;  // yaw本地多profile正弦测试是否激活
-static uint8_t yaw_sine_test_profile_index; // yaw正弦测试当前profile索引
-static float yaw_1hz_test_start_s;          // yaw 1Hz测试启动时刻 (s)
-static uint8_t yaw_1hz_test_active;         // yaw 1Hz测试是否激活
-static float yaw_1hz_test_center_deg;       // yaw 1Hz测试中心角度 (°)
-static float yaw_sine_test_profile_start_s; // yaw正弦测试当前profile启动时刻 (s)
-static float yaw_sweep_vel_ref_dps;         // yaw扫频模式瞬时速度参考 (°/s)，供debug输出
-static uint8_t pitch_2hz_test_active;       // pitch 2Hz测试是否激活
-static float pitch_2hz_test_start_s;        // pitch 2Hz测试启动时刻 (s)
-static float pitch_2hz_test_center_deg;     // pitch 2Hz测试中心角度 (°)
+static float now_ms;                       // 当前时间戳 (ms)，DWT计时
+static uint8_t yaw_local_sine_test_active; // yaw本地多profile正弦测试是否激活
+static float yaw_1hz_test_start_s;         // yaw 1Hz测试启动时刻 (s)
+static uint8_t yaw_1hz_test_active;        // yaw 1Hz测试是否激活
+static float yaw_1hz_test_center_deg;      // yaw 1Hz测试中心角度 (°)
+static float yaw_sweep_vel_ref_dps;        // yaw扫频模式瞬时速度参考 (°/s)，供debug输出
+static uint8_t pitch_2hz_test_active;      // pitch 2Hz测试是否激活
+static float pitch_2hz_test_start_s;       // pitch 2Hz测试启动时刻 (s)
+static float pitch_2hz_test_center_deg;    // pitch 2Hz测试中心角度 (°)
 /********************************************************************** */
 /**************************** 实际数据宏定义 *************************** */
 /********************************************************************** */
@@ -367,7 +347,6 @@ void GimbalInit()
     // vision_to_init();
     gimbal_pub = PubRegister("gimbal_feed", sizeof(Gimbal_Upload_Data_s));
     gimbal_sub = SubRegister("gimbal_cmd", sizeof(Gimbal_Ctrl_Cmd_s));
-    chassis_feedback_sub = SubRegister("chassis_feedback", sizeof(Chassis_Upload_Data_s)); // 订阅底盘状态数据
 
     // === 初始化轴模块 ===
     {
@@ -442,8 +421,6 @@ void GimbalTask()
     float now_s = now_ms * 0.001f;
     // 获取云台控制数据
     SubGetMessage(gimbal_sub, &gimbal_cmd_recv);
-    // 获取底盘上报数据，主要用于视觉模式下的坐标变换
-    SubGetMessage(chassis_feedback_sub, &chassis_feedback_data);
 
     /********************************************************************** */
     /************************ 共同数据计算(含导数) ************************* */
@@ -519,14 +496,12 @@ void GimbalTask()
         DWT_Delay(0.1);
         RSMotorSetMode(RS_CMD_MOTOR_MODE, yaw_motor);
         DWT_Delay(0.1);
-        yaw_test_center_initialized = 0;
         last_reset_seq = gimbal_cmd_recv.reset_seq;
     }
 
     if (yaw_motor->daemon->temp_count == 0 && pitch_down_motor->motor_daemon->temp_count == 0 && pitch_up_motor->motor_daemon->temp_count == 0)
     {
         gimbal_feedback_data.gimbal_state = GIMBAL_DEAD;
-        hole_passing_ready = 0; // 重置过洞完成标志
     }
     else
     {
@@ -577,7 +552,6 @@ void GimbalTask()
             }
             else
             {
-                hole_passing_ready = 0;
                 pitch_up_joint_target_deg = map_pitch_ref_to_pitch_up_joint(gimbal_cmd_recv.pitch_ref, pitch_down_motor->measure.position);
                 pitch_up_enable_mit = 1;
             }
@@ -949,18 +923,6 @@ void GimbalTask()
     }
 
     // === 调试输出及其他处理 ===
-    yaw_measure = yaw_motor->motor_controller.angle_PID.Measure;
-    yaw_ref = yaw_motor->motor_controller.angle_PID.Ref;
-    yaw_pout = yaw_motor->motor_controller.angle_PID.Pout;
-    yaw_dout = yaw_motor->motor_controller.angle_PID.Dout;
-    yaw_out = yaw_motor->motor_controller.angle_PID.Output;
-
-    pitch_base_relative_measure_dbg = gimbal_base_relative_pitch_meas;
-    pitch_base_relative_ref_dbg = gimbal_cmd_recv.pitch_ref;
-    pitch_base_relative_pout_dbg = pitch_up_motor->motor_controller.angle_PID.Pout;
-    pitch_base_relative_dout_dbg = pitch_up_motor->motor_controller.angle_PID.Dout;
-    pitch_base_relative_out_dbg = pitch_up_motor->motor_controller.angle_PID.Output;
-
     float dbg_floats[4];
 #if YAW_TORQUE_SWEEP_ENABLE
     {
