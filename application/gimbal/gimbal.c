@@ -10,8 +10,7 @@
 #include "DM_IMU.h"
 #include "bsp_dwt.h"
 #include "debug_uart6.h" // 引入 UART6 上位机发送支持
-#include "math.h"        // 正弦测试需要 sinf/cosf
-#include "sys_id.h"      // 系统辨识扫频接口
+#include "math.h"        // 重力补偿需要 cosf
 #include "mit_controller.h"
 #include <string.h>
 #include "FreeRTOS.h" // FreeRTOS 任务接口
@@ -41,36 +40,22 @@ static Axis_t yaw_axis, pitch_up_axis, pitch_down_axis;
 // gimbal_cmd_recv.yaw_ref* 采用世界系yaw语义
 // gimbal_cmd_recv.pitch_ref* 采用相对云台基座的pitch语义
 // 发给视觉的裸 pitch / pitch_vel 也统一为相对云台基座的pitch语义
-float pitch_base_relative_angle_deg;                  // 相对云台基座的pitch角度测量值 (°)，编码器反解
-float pitch_base_relative_gyro_deg_s;                 // 相对云台基座的pitch角速度测量值 (°/s)，DM IMU
-static float pitch_down_gravity_feedforward;          // 用于存储下pitch重力补偿前馈值
-static float pitch_up_gravity_feedforward;            // 用于存储上pitch重力补偿前馈值
-static float vision_pitch_base_relative_deg;          // 当前发送给视觉的总体 pitch（上pitch相对云台基座）
-static float vision_roll;                             // 当前发送给视觉的roll角度
-static float gimbal_base_relative_pitch_meas;         // 相对云台基座的pitch测量值(当前由双pitch编码器角度反解)
-static float yaw_target_pos_dbg_deg;                  // yaw目标位置调试变量 (°)
-static float yaw_angle_feedback_dbg_deg;              // yaw角度反馈调试变量 (°，已校正极性)
-static float pitch_base_relative_gyro_filtered_deg_s; // 相对基座pitch角速度一阶低通滤波值 (°/s)
-static float pitch_base_relative_gyro_feedforward;    // pitch速度前馈，前者对应相对云台基座pitch
-static float yaw_gy_feedforward;                      // yaw速度前馈，前者对应相对云台基座pitch
-static float pitch_up_feedforward;                    // 上pitch速度前馈（由pitch_ref_dot提供）
+float pitch_v_base;            // 相对云台基座的pitch角速度测量值 (°/s)，DM IMU
+static float pitch_down_ff_g;  // 用于存储下pitch重力补偿前馈值
+static float pitch_up_ff_g;    // 用于存储上pitch重力补偿前馈值
+static float roll;             // 当前发送给视觉的roll角度
+static float pitch_x_base;     // 相对云台基座的pitch测量值(当前由双pitch编码器角度反解)
+static float yaw_x_ref_dbg;    // yaw目标位置调试变量 (°)
+static float yaw_x_fb_dbg;     // yaw角度反馈调试变量 (°，已校正极性)
+static float pitch_v_base_lpf; // 相对基座pitch角速度一阶低通滤波值 (°/s)
+static float pitch_v_ff;       // pitch速度前馈，前者对应相对云台基座pitch
+static float yaw_v_ff;         // yaw速度前馈，前者对应相对云台基座pitch
+static float pitch_up_v_ff;    // 上pitch速度前馈（由pitch_ref_dot提供）
 // feedforward computed inside Axis_t now
-static uint8_t use_direct_pitch_ref_derivatives; // 上pitch是否优先直接使用 cmd 整形后的 pitch_ref_dot 作为目标速度
-static uint8_t use_direct_yaw_ref_derivatives;   // yaw是否优先直接使用 cmd 整形后的 yaw_ref_dot 作为目标速度
-static float pitch_ref_dot_deg_s;                // pitch参考速度解包 (°/s)，来自cmd整形后的pitch_ref_dot
-static float yaw_ref_dot_deg_s;                  // yaw参考速度解包 (°/s)，两轴拆分判断避免手动pitch震荡时同时影响yaw策略
-/********************************************************************** */
-/******************************* 测试数据 ****************************** */
-/********************************************************************** */
-static float now_ms;                       // 当前时间戳 (ms)，DWT计时
-static uint8_t yaw_local_sine_test_active; // yaw本地多profile正弦测试是否激活
-static float yaw_1hz_test_start_s;         // yaw 1Hz测试启动时刻 (s)
-static uint8_t yaw_1hz_test_active;        // yaw 1Hz测试是否激活
-static float yaw_1hz_test_center_deg;      // yaw 1Hz测试中心角度 (°)
-static float yaw_sweep_vel_ref_dps;        // yaw扫频模式瞬时速度参考 (°/s)，供debug输出
-static uint8_t pitch_2hz_test_active;      // pitch 2Hz测试是否激活
-static float pitch_2hz_test_start_s;       // pitch 2Hz测试启动时刻 (s)
-static float pitch_2hz_test_center_deg;    // pitch 2Hz测试中心角度 (°)
+static uint8_t pitch_v_ref_valid; // 上pitch是否优先直接使用 cmd 整形后的 pitch_ref_dot 作为目标速度
+static uint8_t yaw_v_ref_valid;   // yaw是否优先直接使用 cmd 整形后的 yaw_ref_dot 作为目标速度
+static float pitch_v_ref;         // pitch参考速度解包 (°/s)，来自cmd整形后的pitch_ref_dot
+static float yaw_v_ref;           // yaw参考速度解包 (°/s)，两轴拆分判断避免手动pitch震荡时同时影响yaw策略
 /********************************************************************** */
 /**************************** 实际数据宏定义 *************************** */
 /********************************************************************** */
@@ -103,61 +88,18 @@ static float pitch_2hz_test_center_deg;    // pitch 2Hz测试中心角度 (°)
 #define PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF 6.0f // 下pitch承载上装配体总重力前馈力矩 (Nm)
 #define PITCH_DOWN_REF_MAX_VEL_DEG_S 240.0f       // 下pitch参考最大速度 (°/s)
 #define PITCH_DOWN_REF_MAX_ACC_DEG_S2 1200.0f     // 下pitch参考最大加速度 (°/s²)
-/********************************************************************** */
-/****************************** 测试宏定义 ***************************** */
-/********************************************************************** */
-#define YAW_LOCAL_SINE_TEST_ENABLE 0                // 本地yaw多profile正弦扫频测试使能 (当前禁用，改用1Hz kd测试)
-#define YAW_LOCAL_SINE_TEST_CYCLES_PER_PROFILE 3.0f // 每个profile扫频的正弦周期数
-// === Yaw 位置轨迹扫频（轨迹跟踪测试） ===
-// SysId 输出作为位置参考: pos_ref = A*sin(2*pi*f(t)*t)
-// 解析法求导得 vel_ref, acc_ref（避免数值求导噪声）
-// tau_ff = J * acc_ref, kp=kd=0 纯前馈控制
-// 对比 vel_ref 与 IMU 实际速度评估跟踪效果
-// 幅值 0.04 rad (~2.3deg): 5Hz tau~0.24Nm, ~27Hz 饱和到 +-5.5Nm
-#define YAW_TORQUE_SWEEP_ENABLE 0    // yaw位置轨迹扫频使能 (当前禁用，改用1Hz kd测试)
-#define YAW_SWEEP_POS_AMP_RAD 0.04f  // yaw扫频位置正弦幅值 (rad)，约2.3°
-#define YAW_SWEEP_FREQ_START_HZ 1.0f // yaw扫频起始频率 (Hz)
-#define YAW_SWEEP_FREQ_END_HZ 80.0f  // yaw扫频终止频率 (Hz)
-#define YAW_SWEEP_DURATION_S 60.0f   // yaw扫频持续时间 (s)
-// === Yaw 1Hz fixed sine + kd test ===
-#define YAW_1HZ_KD_TEST_ENABLE 0 // yaw 1Hz正弦+KD测试使能 (当前禁用)
-#define YAW_1HZ_KD_AMP_DEG 5.0f  // yaw 1Hz测试正弦振幅 (°)
-#define YAW_1HZ_KD_FREQ_HZ 1.0f  // yaw 1Hz测试频率 (Hz)
-#define YAW_1HZ_KD_MIT_KP 0.05f  // yaw 1Hz测试MIT位置增益 Kp
-#define YAW_1HZ_KD_MIT_KD 0.02f  // yaw 1Hz测试MIT速度增益 Kd
-// === Pitch 2Hz sine + kd test ===
-#define PITCH_2HZ_KD_TEST_ENABLE 0 // pitch 2Hz正弦+KD测试使能 (当前禁用)
-#define PITCH_2HZ_KD_AMP_DEG 8.0f  // pitch 2Hz测试正弦振幅 (°)
-#define PITCH_2HZ_KD_FREQ_HZ 2.0f  // pitch 2Hz测试频率 (Hz)
-#define PITCH_2HZ_KD_MIT_KP 0.024f // pitch 2Hz测试MIT位置增益 Kp
-#define PITCH_2HZ_KD_MIT_KD 0.025f // pitch 2Hz测试MIT速度增益 Kd
-// === Pitch Up 扭矩扫频（惯量/摩擦辨识） ===
-// 在重力补偿基础上叠加变频正弦扭矩, SysId 输出 = excitation + gravity_comp
-#define PITCH_UP_SWEEP_ENABLE 0           // 上pitch扭矩扫频使能 (当前禁用)
-#define PITCH_UP_SWEEP_AMP_NM 0.40f       // 上pitch扫频激励幅值 (Nm)
-#define PITCH_UP_SWEEP_FREQ_START_HZ 1.0f // 上pitch扫频起始频率 (Hz)
-#define PITCH_UP_SWEEP_FREQ_END_HZ 20.0f  // 上pitch扫频终止频率 (Hz)
-#define PITCH_UP_SWEEP_DURATION_S 30.0f   // 上pitch扫频持续时间 (s)
-
-static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_down_joint_deg);
-
-typedef struct
-{
-    float amplitude_deg;
-    float frequency_hz;
-} YawSineTestProfile_s;
 
 // 辅助函数: 运动学逆解 (IK)
 static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_down_joint_deg)
 {
     // 这里使用的是 base-relative pitch 坐标定义：
-    // gimbal_base_relative_pitch_meas = pitch_up_joint - pitch_down_joint - PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG - zero_offset
-    // 因此若希望 pitch_ref 与 gimbal_base_relative_pitch_meas 处于同一坐标系，则：
+    // pitch_x_base = pitch_up_joint - pitch_down_joint - PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG - zero_offset
+    // 因此若希望 pitch_ref 与 pitch_x_base 处于同一坐标系，则：
     // pitch_up_joint_target = pitch_ref + pitch_down_joint + PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG + zero_offset
     return pitch_ref_deg + pitch_down_joint_deg + PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG + PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
 }
 
-static float calculate_pitch_down_gravity_feedforward(float lower_joint_deg, float upper_joint_deg)
+static float calculate_pitch_down_ff_g(float lower_joint_deg, float upper_joint_deg)
 {
     float lower_joint_rad = lower_joint_deg * DEGREE_2_RAD;
     float upper_joint_absolute_rad = (lower_joint_deg + upper_joint_deg - 180.0f) * DEGREE_2_RAD;
@@ -212,7 +154,7 @@ void GimbalInit()
             // .other_angle_feedback_ptr = &gimba_IMU_data->YawTotalAngle,//c板yaw逆时针为正//&gimbal_cmd_recv.yaw_total_angle
             // // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
             // .other_speed_feedback_ptr = &gimba_IMU_data->Gyro[2], //c板yaw角速度单位为rad/s
-            // .speed_feedforward_ptr = &yaw_gy_feedforward,
+            // .speed_feedforward_ptr = &yaw_v_ff,
             // .current_feedforward_ptr = &yaw_torque_feedforward,
         },
         .controller_setting_init_config = {
@@ -254,8 +196,8 @@ void GimbalInit()
             // // .other_angle_feedback_ptr = &pitch_re,//&gimba_IMU_data->Pitch,//&pitch_re,
             // // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
             // // .other_speed_feedback_ptr =&gy_re,//(&gimba_IMU_data->Gyro[0]),//&gy_re,
-            // .current_feedforward_ptr = &pitch_down_gravity_feedforward, // 重力补偿前馈
-            // .speed_feedforward_ptr = &pitch_base_relative_gyro_feedforward,//补偿小陀螺时相对云台基座pitch漂移现象
+            // .current_feedforward_ptr = &pitch_down_ff_g, // 重力补偿前馈
+            // .speed_feedforward_ptr = &pitch_v_ff,//补偿小陀螺时相对云台基座pitch漂移现象
         },
         .controller_setting_init_config = {
             .angle_feedback_source = MOTOR_FEED,
@@ -297,9 +239,9 @@ void GimbalInit()
             //     .MaxOut = 6,
             // },
             // .other_angle_feedback_ptr = &pitch_base_relative_angle_deg,//&gimba_IMU_data->Pitch,//&pitch_re,
-            .other_speed_feedback_ptr = &pitch_base_relative_gyro_deg_s, //(&gimba_IMU_data->Gyro[0]),//&gy_re,
-            .current_feedforward_ptr = &pitch_up_axis.ff_torque_nm,      // 轴模块计算的总前馈
-            .speed_feedforward_ptr = &pitch_up_feedforward,              // 视觉发送的速度前馈
+            .other_speed_feedback_ptr = &pitch_v_base,              //(&gimba_IMU_data->Gyro[0]),//&gy_re,
+            .current_feedforward_ptr = &pitch_up_axis.ff_torque_nm, // 轴模块计算的总前馈
+            .speed_feedforward_ptr = &pitch_up_v_ff,                // 视觉发送的速度前馈
         },
         .controller_setting_init_config = {
             .angle_feedback_source = MOTOR_FEED,
@@ -328,21 +270,6 @@ void GimbalInit()
     // pitch_up_motor->pos_limit_enable = 1;
     // pitch_up_motor->pos_limit_min = -10.0f;
     // pitch_up_motor->pos_limit_max = 90.0f;
-
-    // === 初始化 pitch up 扭矩扫频（sys_id） ===
-    {
-        SysId_Config_t sys_cfg = {
-            .start_freq = PITCH_UP_SWEEP_FREQ_START_HZ,
-            .end_freq = PITCH_UP_SWEEP_FREQ_END_HZ,
-            .amplitude = PITCH_UP_SWEEP_AMP_NM,
-            .duration = PITCH_UP_SWEEP_DURATION_S,
-            .sample_rate = 500.0f,
-            .max_angle = 90.0f * DEGREE_2_RAD,
-            .min_angle = -60.0f * DEGREE_2_RAD,
-            .start_angle = 0.0f,
-        };
-        SysId_Init(&sys_cfg);
-    }
 
     // vision_to_init();
     gimbal_pub = PubRegister("gimbal_feed", sizeof(Gimbal_Upload_Data_s));
@@ -417,29 +344,26 @@ void GimbalTask()
     /*************************** 获取原始数据 ****************************** */
     /********************************************************************** */
     static uint8_t last_reset_seq = 0;
-    now_ms = DWT_GetTimeline_ms();
-    float now_s = now_ms * 0.001f;
+    float now_s = DWT_GetTimeline_ms() * 0.001f;
     // 获取云台控制数据
     SubGetMessage(gimbal_sub, &gimbal_cmd_recv);
 
     /********************************************************************** */
     /************************ 共同数据计算(含导数) ************************* */
     /********************************************************************** */
-    gimbal_base_relative_pitch_meas = pitch_up_motor->measure.total_angle - pitch_down_motor->measure.position - PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG - PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
-    pitch_base_relative_angle_deg = gimbal_base_relative_pitch_meas;
-    pitch_base_relative_gyro_deg_s = -(dm_imu->IMU_Driver_Data.gyro[1]) * RAD_2_DEGREE;
-    pitch_base_relative_gyro_filtered_deg_s = 0.3f * pitch_base_relative_gyro_deg_s + 0.7f * pitch_base_relative_gyro_filtered_deg_s;
-    pitch_up_gravity_feedforward = PITCH_UP_GRAVITY_FF * cosf(gimbal_base_relative_pitch_meas * DEGREE_2_RAD);
+    pitch_x_base = pitch_up_motor->measure.total_angle - pitch_down_motor->measure.position - PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG - PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
+    pitch_v_base = -(dm_imu->IMU_Driver_Data.gyro[1]) * RAD_2_DEGREE;
+    pitch_v_base_lpf = 0.3f * pitch_v_base + 0.7f * pitch_v_base_lpf;
+    pitch_up_ff_g = PITCH_UP_GRAVITY_FF * cosf(pitch_x_base * DEGREE_2_RAD);
 
-    vision_pitch_base_relative_deg = gimbal_base_relative_pitch_meas;
-    vision_roll = dm_imu->IMU_Driver_Data.roll;
+    roll = dm_imu->IMU_Driver_Data.roll;
 
-    pitch_down_gravity_feedforward = calculate_pitch_down_gravity_feedforward(
+    pitch_down_ff_g = calculate_pitch_down_ff_g(
         pitch_down_motor->measure.position,
         pitch_up_motor->measure.total_angle);
 
-    pitch_ref_dot_deg_s = gimbal_cmd_recv.pitch_ref_dot * RAD_2_DEGREE;
-    yaw_ref_dot_deg_s = gimbal_cmd_recv.yaw_ref_dot * RAD_2_DEGREE;
+    pitch_v_ref = gimbal_cmd_recv.pitch_ref_dot * RAD_2_DEGREE;
+    yaw_v_ref = gimbal_cmd_recv.yaw_ref_dot * RAD_2_DEGREE;
     float pitch_ref_ddot_deg_s2 = gimbal_cmd_recv.pitch_ref_ddot * RAD_2_DEGREE;
     float yaw_ref_ddot_deg_s2 = gimbal_cmd_recv.yaw_ref_ddot * RAD_2_DEGREE;
     if (!isfinite(pitch_ref_ddot_deg_s2))
@@ -466,16 +390,15 @@ void GimbalTask()
     {
         yaw_ref_ddot_deg_s2 = -YAW_REF_MAX_ACC_DEG_S2;
     }
-    use_direct_pitch_ref_derivatives = isfinite(pitch_ref_dot_deg_s);
-    use_direct_yaw_ref_derivatives = isfinite(yaw_ref_dot_deg_s);
+    pitch_v_ref_valid = isfinite(pitch_v_ref);
+    yaw_v_ref_valid = isfinite(yaw_v_ref);
 
-    float pitch_ref_speed_valid = use_direct_pitch_ref_derivatives && fabsf(pitch_ref_dot_deg_s) > 0.01f;
-    float yaw_ref_speed_valid = use_direct_yaw_ref_derivatives && fabsf(yaw_ref_dot_deg_s) > 0.01f;
+    float pitch_ref_speed_valid = pitch_v_ref_valid && fabsf(pitch_v_ref) > 0.01f;
+    float yaw_ref_speed_valid = yaw_v_ref_valid && fabsf(yaw_v_ref) > 0.01f;
 
-    pitch_base_relative_gyro_feedforward = -gimba_IMU_data->Gyro[1] * RAD_2_DEGREE;
-    float yaw_rate_for_friction_ff_deg_s = -gimba_IMU_data->Gyro[2] * RAD_2_DEGREE;
-    yaw_gy_feedforward = yaw_rate_for_friction_ff_deg_s + (yaw_ref_speed_valid ? yaw_ref_dot_deg_s : 0.0f);
-    pitch_up_feedforward = pitch_ref_speed_valid ? pitch_ref_dot_deg_s : 0.0f;
+    pitch_v_ff = -gimba_IMU_data->Gyro[1] * RAD_2_DEGREE;
+    yaw_v_ff = (-gimba_IMU_data->Gyro[2] * RAD_2_DEGREE) + (yaw_ref_speed_valid ? yaw_v_ref : 0.0f);
+    pitch_up_v_ff = pitch_ref_speed_valid ? pitch_v_ref : 0.0f;
 
     /********************************************************************** */
     /***************************** 复位处理 ******************************** */
@@ -518,8 +441,8 @@ void GimbalTask()
     float yaw_world_target_deg = yaw_motor->motor_controller.angle_PID.Measure;
     uint8_t yaw_enable_mit = 0;
 
-    yaw_target_pos_dbg_deg = 0.0f;
-    yaw_angle_feedback_dbg_deg = gimba_IMU_data->YawTotalAngle;
+    yaw_x_ref_dbg = 0.0f;
+    yaw_x_fb_dbg = gimba_IMU_data->YawTotalAngle;
     uint8_t pitch_control_enabled = gimbal_cmd_recv.pitch_control_enabled;
 
     switch (gimbal_cmd_recv.gimbal_mode)
@@ -596,122 +519,16 @@ void GimbalTask()
     }
 
     /********************************************************************** */
-    /********************** yaw计算/测试计算 ****************************** */
+    /****************************** yaw计算 ******************************** */
     /********************************************************************** */
-#if YAW_1HZ_KD_TEST_ENABLE
-    {
-        uint8_t in_test_mode = (gimbal_cmd_recv.gimbal_mode == GIMBAL_GYRO_MODE ||
-                                gimbal_cmd_recv.gimbal_mode == GIMBAL_FREE_MODE);
-        if (!in_test_mode)
-        {
-            yaw_1hz_test_active = 0;
-            yaw_1hz_test_start_s = 0.0f;
-        }
-        else
-        {
-            if (!yaw_1hz_test_active)
-            {
-                yaw_1hz_test_center_deg = gimba_IMU_data->YawTotalAngle;
-                yaw_1hz_test_start_s = now_ms * 0.001f;
-                yaw_1hz_test_active = 1;
-            }
-
-            float t = now_ms * 0.001f - yaw_1hz_test_start_s;
-            float omega = 2.0f * 3.14159265f * YAW_1HZ_KD_FREQ_HZ;
-            float phase = omega * t;
-            float sin_v = sinf(phase);
-            float cos_v = cosf(phase);
-
-            float pos_ref_deg = yaw_1hz_test_center_deg + YAW_1HZ_KD_AMP_DEG * sin_v;
-            float vel_ref_deg_s = YAW_1HZ_KD_AMP_DEG * omega * cos_v;
-            float acc_ref_deg_s2 = -YAW_1HZ_KD_AMP_DEG * omega * omega * sin_v;
-
-            gimbal_cmd_recv.yaw_ref = pos_ref_deg;
-            gimbal_cmd_recv.yaw_ref_dot = vel_ref_deg_s * DEGREE_2_RAD;
-            gimbal_cmd_recv.yaw_ref_ddot = acc_ref_deg_s2 * DEGREE_2_RAD;
-
-            yaw_local_sine_test_active = 1;
-        }
-    }
-#endif
-
-#if YAW_TORQUE_SWEEP_ENABLE
-    {
-        static uint32_t sweep_start_delay_ms = 0;
-        uint8_t in_sweep_mode = (gimbal_cmd_recv.gimbal_mode == GIMBAL_GYRO_MODE ||
-                                 gimbal_cmd_recv.gimbal_mode == GIMBAL_FREE_MODE);
-        if (!in_sweep_mode)
-        {
-            sweep_start_delay_ms = 0;
-            if (SysId_GetState() != SYSID_STATE_IDLE)
-                SysId_Stop();
-        }
-        else
-        {
-            SysId_State_e s = SysId_GetState();
-            if (s == SYSID_STATE_IDLE || s == SYSID_STATE_DONE)
-            {
-                sweep_start_delay_ms = now_ms;
-                SysId_SetState(SYSID_STATE_PREPARE);
-            }
-            if (s == SYSID_STATE_PREPARE)
-            {
-                if (now_ms - sweep_start_delay_ms >= 5000)
-                {
-                    SysId_SetState(SYSID_STATE_SWEEP);
-                    s = SysId_GetState();
-                }
-            }
-
-            if (s == SYSID_STATE_SWEEP)
-            {
-                float pos_ref = SysId_Update(
-                    gimba_IMU_data->Yaw * DEGREE_2_RAD,
-                    gimba_IMU_data->Gyro[2],
-                    0.0f,
-                    MIT_CONTROL_DT_S);
-
-                SysId_Instance_t *id = SysId_GetInstance();
-                float t = id->current_time;
-                float f0 = YAW_SWEEP_FREQ_START_HZ;
-                float k = (YAW_SWEEP_FREQ_END_HZ - f0) / YAW_SWEEP_DURATION_S;
-                float phase = 2.0f * 3.14159265f * (f0 * t + 0.5f * k * t * t);
-                float omega = 2.0f * 3.14159265f * id->current_freq;
-                float alpha_chirp = 2.0f * 3.14159265f * k;
-
-                float c = cosf(phase);
-                float s_ = sinf(phase);
-                float vel_ref = YAW_SWEEP_POS_AMP_RAD * c * omega;
-                float acc_ref = YAW_SWEEP_POS_AMP_RAD * (-s_ * omega * omega + c * alpha_chirp);
-
-                float torque = YAW_IDENTIFIED_INERTIA * acc_ref;
-                if (torque > 5.5f)
-                    torque = 5.5f;
-                if (torque < -5.5f)
-                    torque = -5.5f;
-
-                yaw_sweep_vel_ref_dps = vel_ref * RAD_2_DEGREE;
-                yaw_axis.extra_ff_nm = torque;
-                gimbal_cmd_recv.yaw_ref = pos_ref * RAD_2_DEGREE;
-                yaw_ref_dot_deg_s = vel_ref * RAD_2_DEGREE;
-                yaw_ref_ddot_deg_s2 = acc_ref * RAD_2_DEGREE;
-            }
-            else
-            {
-                yaw_axis.extra_ff_nm = 0.0f;
-            }
-        }
-    }
-#else
     {
         float yaw_extra_friction = 0.0f;
-        if (!yaw_ref_speed_valid && fabsf(yaw_gy_feedforward) > 0.01f)
+        if (!yaw_ref_speed_valid && fabsf(yaw_v_ff) > 0.01f)
         {
-            yaw_extra_friction = (yaw_gy_feedforward > 0.0f) ? YAW_DYNAMIC_FRICTION_FEEDFORWARD : -YAW_DYNAMIC_FRICTION_FEEDFORWARD;
+            yaw_extra_friction = (yaw_v_ff > 0.0f) ? YAW_DYNAMIC_FRICTION_FEEDFORWARD : -YAW_DYNAMIC_FRICTION_FEEDFORWARD;
         }
         yaw_axis.extra_ff_nm = yaw_extra_friction;
     }
-#endif
 
     if (yaw_enable_mit)
     {
@@ -720,149 +537,41 @@ void GimbalTask()
         yaw_world_target_deg = gimbal_cmd_recv.yaw_ref; // re-sync in case test modified it
 
         uint8_t yaw_direct_derivative_mode =
-            ((gimbal_cmd_recv.manual_direct_ref_derivatives && use_direct_yaw_ref_derivatives) || yaw_local_sine_test_active) ? 1u : 0u;
-        float vel_ref = yaw_direct_derivative_mode ? yaw_ref_dot_deg_s
-                                                   : (yaw_ref_speed_valid ? yaw_ref_dot_deg_s : NAN);
+            ((gimbal_cmd_recv.manual_direct_ref_derivatives && yaw_v_ref_valid) ? 1u : 0u);
+        float vel_ref = yaw_direct_derivative_mode ? yaw_v_ref
+                                                   : (yaw_ref_speed_valid ? yaw_v_ref : NAN);
 
         Axis_SetReference(&yaw_axis, yaw_world_target_deg,
                           vel_ref, yaw_ref_ddot_deg_s2);
 
-#if YAW_TORQUE_SWEEP_ENABLE
-        if (SysId_GetState() == SYSID_STATE_SWEEP)
-        {
-            yaw_axis.control.mit_kp = 0.0f;
-            yaw_axis.control.mit_kd = 0.0f;
-        }
-        else
-        {
-            yaw_axis.control.mit_kp = YAW_MIT_KP;
-            yaw_axis.control.mit_kd = YAW_MIT_KD;
-        }
-#else
         yaw_axis.control.mit_kp = YAW_MIT_KP;
         yaw_axis.control.mit_kd = YAW_MIT_KD;
-#endif
-#if YAW_1HZ_KD_TEST_ENABLE
-        if (yaw_1hz_test_active)
-        {
-            yaw_axis.control.mit_kp = YAW_1HZ_KD_MIT_KP;
-            yaw_axis.control.mit_kd = YAW_1HZ_KD_MIT_KD;
-        }
-#endif
         Axis_Update(&yaw_axis, now_s);
 
-        yaw_target_pos_dbg_deg = yaw_world_target_deg;
-        yaw_angle_feedback_dbg_deg = yaw_axis.pos_fb_deg;
+        yaw_x_ref_dbg = yaw_world_target_deg;
+        yaw_x_fb_dbg = yaw_axis.pos_fb_deg;
     }
 
     /********************************************************************** */
     /******************** pitch_up计算/测试计算 **************************** */
     /********************************************************************** */
-#if PITCH_UP_SWEEP_ENABLE
-    {
-        static uint32_t pitch_up_sweep_delay_ms = 0;
-        uint8_t in_sweep_mode = (gimbal_cmd_recv.gimbal_mode == GIMBAL_GYRO_MODE ||
-                                 gimbal_cmd_recv.gimbal_mode == GIMBAL_FREE_MODE);
-        if (!in_sweep_mode)
-        {
-            pitch_up_sweep_delay_ms = 0;
-            if (SysId_GetState() != SYSID_STATE_IDLE)
-                SysId_Stop();
-        }
-        else
-        {
-            SysId_State_e s = SysId_GetState();
-            if (s == SYSID_STATE_IDLE || s == SYSID_STATE_DONE)
-            {
-                pitch_up_sweep_delay_ms = now_ms;
-                SysId_SetState(SYSID_STATE_PREPARE);
-            }
-            if (s == SYSID_STATE_PREPARE)
-            {
-                if (now_ms - pitch_up_sweep_delay_ms >= 5000)
-                {
-                    SysId_SetState(SYSID_STATE_SWEEP);
-                }
-            }
-        }
-    }
-#endif
-#if PITCH_2HZ_KD_TEST_ENABLE
-    {
-        uint8_t in_test_mode = (gimbal_cmd_recv.gimbal_mode == GIMBAL_GYRO_MODE ||
-                                gimbal_cmd_recv.gimbal_mode == GIMBAL_FREE_MODE);
-        if (!in_test_mode)
-        {
-            pitch_2hz_test_active = 0;
-            pitch_2hz_test_start_s = 0.0f;
-        }
-        else
-        {
-            if (!pitch_2hz_test_active)
-            {
-                pitch_2hz_test_center_deg = gimbal_base_relative_pitch_meas;
-                pitch_2hz_test_start_s = now_s;
-                pitch_2hz_test_active = 1;
-            }
-
-            float t = now_s - pitch_2hz_test_start_s;
-            float omega = 2.0f * 3.14159265f * PITCH_2HZ_KD_FREQ_HZ;
-            float phase = omega * t;
-            float sin_v = sinf(phase);
-            float cos_v = cosf(phase);
-
-            float pos_ref_deg = pitch_2hz_test_center_deg + PITCH_2HZ_KD_AMP_DEG * sin_v;
-            float vel_ref_deg_s = PITCH_2HZ_KD_AMP_DEG * omega * cos_v;
-            float acc_ref_deg_s2 = -PITCH_2HZ_KD_AMP_DEG * omega * omega * sin_v;
-
-            gimbal_cmd_recv.pitch_ref = pos_ref_deg;
-            gimbal_cmd_recv.pitch_ref_dot = vel_ref_deg_s * DEGREE_2_RAD;
-            gimbal_cmd_recv.pitch_ref_ddot = acc_ref_deg_s2 * DEGREE_2_RAD;
-            gimbal_cmd_recv.manual_direct_ref_derivatives = 1;
-
-            pitch_ref_dot_deg_s = gimbal_cmd_recv.pitch_ref_dot * RAD_2_DEGREE;
-
-            // Recalculate up pitch target based on the generated ref
-            pitch_up_joint_target_deg = map_pitch_ref_to_pitch_up_joint(gimbal_cmd_recv.pitch_ref, pitch_down_motor->measure.position);
-        }
-    }
-#endif
 
     if (pitch_up_enable_mit)
     {
         pitch_up_axis.pos_fb_deg = pitch_up_motor->measure.total_angle;
-        pitch_up_axis.vel_fb_deg_s = pitch_base_relative_gyro_filtered_deg_s;
-        pitch_up_axis.extra_ff_nm = pitch_up_gravity_feedforward;
+        pitch_up_axis.vel_fb_deg_s = pitch_v_base_lpf;
+        pitch_up_axis.extra_ff_nm = pitch_up_ff_g;
 
-        uint8_t direct_mode = (gimbal_cmd_recv.manual_direct_ref_derivatives && use_direct_pitch_ref_derivatives);
-        float vel_ref = direct_mode ? pitch_ref_dot_deg_s
-                                    : (pitch_ref_speed_valid ? pitch_ref_dot_deg_s : NAN);
+        uint8_t direct_mode = (gimbal_cmd_recv.manual_direct_ref_derivatives && pitch_v_ref_valid);
+        float vel_ref = direct_mode ? pitch_v_ref
+                                    : (pitch_ref_speed_valid ? pitch_v_ref : NAN);
 
         Axis_SetReference(&pitch_up_axis, pitch_up_joint_target_deg,
                           vel_ref, pitch_ref_ddot_deg_s2);
 
         pitch_up_axis.control.mit_kp = PITCH_UP_MIT_KP;
         pitch_up_axis.control.mit_kd = PITCH_UP_MIT_KD;
-#if PITCH_2HZ_KD_TEST_ENABLE
-        if (pitch_2hz_test_active)
-        {
-            pitch_up_axis.control.mit_kp = PITCH_2HZ_KD_MIT_KP;
-            pitch_up_axis.control.mit_kd = PITCH_2HZ_KD_MIT_KD;
-        }
-#endif
         Axis_Update(&pitch_up_axis, now_s);
-
-#if PITCH_UP_SWEEP_ENABLE
-        if (SysId_GetState() == SYSID_STATE_SWEEP)
-        {
-            float excitation_cmd = SysId_Update(
-                gimbal_base_relative_pitch_meas * DEGREE_2_RAD,
-                pitch_base_relative_gyro_filtered_deg_s * DEGREE_2_RAD,
-                0.0f, MIT_CONTROL_DT_S);
-            pitch_up_axis.ff_torque_nm = pitch_up_gravity_feedforward + excitation_cmd;
-            pitch_up_axis.total_torque_nm = pitch_up_axis.impedance_torque_nm + pitch_up_axis.ff_torque_nm;
-        }
-#endif
     }
 
     /********************************************************************** */
@@ -889,9 +598,9 @@ void GimbalTask()
     /******************************** 输出 ********************************* */
     /********************************************************************** */
     // === 发送给视觉 ===
-    VisionSetAltitude(gimba_IMU_data->Yaw, vision_pitch_base_relative_deg,
-                      vision_roll, pitch_down_motor->measure.position);
-    VisionSetGimbalSpeed(pitch_base_relative_gyro_deg_s / RAD_2_DEGREE, gimba_IMU_data->Gyro[2], gimba_IMU_data->Gyro[0]);
+    VisionSetAltitude(gimba_IMU_data->Yaw, pitch_x_base,
+                      roll, pitch_down_motor->measure.position);
+    VisionSetGimbalSpeed(pitch_v_base / RAD_2_DEGREE, gimba_IMU_data->Gyro[2], gimba_IMU_data->Gyro[0]);
 
     // === 发送给底盘 ===
     gimbal_feedback_data.gimbal_imu_data = *gimba_IMU_data;
@@ -899,8 +608,8 @@ void GimbalTask()
     gimbal_feedback_data.yaw_single_angle = yaw_motor->measure.position;
     gimbal_feedback_data.pitch_up_angle = pitch_up_motor->measure.total_angle;
     gimbal_feedback_data.pitch_down_angle = pitch_down_motor->measure.position;
-    gimbal_feedback_data.pitch_base_relative_angle = gimbal_base_relative_pitch_meas;
-    gimbal_feedback_data.roll = vision_roll;
+    gimbal_feedback_data.pitch_base_relative_angle = pitch_x_base;
+    gimbal_feedback_data.roll = roll;
     PubPushMessage(gimbal_pub, (void *)&gimbal_feedback_data);
 
     // === 发送给电机setref ===
@@ -916,61 +625,20 @@ void GimbalTask()
 
     if (pitch_down_enable_mit)
     {
-        float upper_pitch_dynamic_coupling = 0.015f * pitch_base_relative_gyro_filtered_deg_s;
-        float total_feedforward = pitch_down_gravity_feedforward - upper_pitch_dynamic_coupling;
+        float upper_pitch_dynamic_coupling = 0.015f * pitch_v_base_lpf;
+        float total_feedforward = pitch_down_ff_g - upper_pitch_dynamic_coupling;
         float mit_cmd = pitch_down_axis.impedance_torque_nm + total_feedforward;
         DMMotorSetRef(pitch_down_motor, mit_cmd);
     }
 
     // === 调试输出及其他处理 ===
     float dbg_floats[4];
-#if YAW_TORQUE_SWEEP_ENABLE
-    {
-        SysId_Instance_t *id = SysId_GetInstance();
-        dbg_floats[0] = id->current_freq;
-        dbg_floats[1] = -gimba_IMU_data->Gyro[2] * RAD_2_DEGREE;
-        dbg_floats[2] = yaw_sweep_vel_ref_dps;
-        dbg_floats[3] = yaw_motor->measure.torque;
-    }
-#else
-#if PITCH_UP_SWEEP_ENABLE
-    if (SysId_GetState() != SYSID_STATE_IDLE)
-    {
-        SysId_Instance_t *id = SysId_GetInstance();
-        dbg_floats[0] = pitch_up_motor->measure.total_angle;
-        dbg_floats[1] = pitch_base_relative_gyro_filtered_deg_s;
-        dbg_floats[2] = pitch_up_axis.ff_torque_nm;
-        dbg_floats[3] = id->current_freq;
-    }
-    else
-#endif
-#if YAW_1HZ_KD_TEST_ENABLE
-        if (yaw_1hz_test_active)
-    {
-        dbg_floats[0] = gimbal_cmd_recv.yaw_ref;
-        dbg_floats[1] = yaw_angle_feedback_dbg_deg;
-        dbg_floats[2] = yaw_axis.vel_ref_deg_s;
-        dbg_floats[3] = yaw_axis.vel_fb_deg_s;
-    }
-    else
-#endif
-#if PITCH_2HZ_KD_TEST_ENABLE
-        if (pitch_2hz_test_active)
-    {
-        dbg_floats[0] = gimbal_cmd_recv.pitch_ref;
-        dbg_floats[1] = gimbal_base_relative_pitch_meas;
-        dbg_floats[2] = pitch_ref_dot_deg_s;
-        dbg_floats[3] = pitch_base_relative_gyro_filtered_deg_s;
-    }
-    else
-#endif
     {
         dbg_floats[0] = yaw_axis.vel_ref_deg_s;
         dbg_floats[1] = yaw_axis.vel_fb_deg_s;
         dbg_floats[2] = yaw_axis.total_torque_nm;
         dbg_floats[3] = yaw_motor->measure.torque;
     }
-#endif
     DebugUart6_SetFloats(dbg_floats, 4);
     DebugUart6_SendOnce();
 }
