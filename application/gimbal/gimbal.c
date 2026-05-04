@@ -88,16 +88,16 @@ static float yaw_v_ref;           // yaw参考速度解包 (°/s)，两轴拆分
 #define PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF 6.0f // 下pitch承载上装配体总重力前馈力矩 (Nm)
 #define PITCH_DOWN_REF_MAX_VEL_DEG_S 240.0f       // 下pitch参考最大速度 (°/s)
 #define PITCH_DOWN_REF_MAX_ACC_DEG_S2 1200.0f     // 下pitch参考最大加速度 (°/s²)
+#define PITCH_DOWN_MIT_KP 0.01f                   // 下pitch的kp
+#define PITCH_DOWN_MIT_KD 0.02f                   // 下pitch的kd
+// 调试宏
+#define PITCH_UP_OUTPUT_ENABLE 1                    // 上pitch输出使能，1=输出力矩，0=输出0
+#define PITCH_UP_MAP_WITH_PITCH_DOWN_REF 0          // 上pitch映射时是否使用下pitch参考位置（0=使用实测位置）
+#define PITCH_DOWN_FEEDFORWARD_ENABLE 1             // 下pitch前馈使能（重力补偿+速度耦合）
+#define PITCH_DOWN_TORQUE_DIR (1.0f)                // 下pitch力矩方向系数，反相时取-1.0
+#define PITCH_DOWN_UPPER_VEL_COUPLING_FF_GAIN 0.01f // 下pitch承载上装配体速度耦合前馈增益
 
 // 辅助函数: 运动学逆解 (IK)
-#define PITCH_UP_OUTPUT_ENABLE 1
-#define PITCH_UP_MAP_WITH_PITCH_DOWN_REF 0
-#define PITCH_DOWN_MIT_KP 0.01f
-#define PITCH_DOWN_MIT_KD 0.02f
-#define PITCH_DOWN_FEEDFORWARD_ENABLE 1
-#define PITCH_DOWN_TORQUE_DIR (1.0f)
-#define PITCH_DOWN_UPPER_VEL_COUPLING_FF_GAIN 0.01f
-
 static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_down_joint_deg)
 {
     // 这里使用的是 base-relative pitch 坐标定义：
@@ -586,6 +586,7 @@ void GimbalTask()
         if (!isfinite(pitch_down_cmd))
             pitch_down_cmd = 0.0f;
         DMMotorSetRef(pitch_down_motor, PITCH_DOWN_TORQUE_DIR * pitch_down_cmd);
+        // DMMotorSetRef(pitch_down_motor, 0.001); // 测试了，当前输出正的电流值，云台向上
     }
     else
     {

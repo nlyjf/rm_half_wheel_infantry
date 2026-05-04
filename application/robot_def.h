@@ -26,12 +26,12 @@
 
 /* 机器人重要参数定义,注意根据不同机器人进行修改,浮点数需要以.0或f结尾,无符号以u结尾 */
 // 云台参数
-#define YAW_CHASSIS_ALIGN_ECD 5980          // 云台和底盘对齐指向相同方向时的电机编码器值,若对云台有机械改动需要修改 2711  //2711 //5210
-#define YAW_ECD_GREATER_THAN_4096 1         // 0 // ALIGN_ECD值是否大于4096,是为1,否为0;用于计算云台偏转角度
-#define PITCH_HORIZON_ECD 3412              // 云台处于水平位置时编码器值,若对云台有机械改动需要修改
-#define PITCH_MAX_ANGLE 0                   // 云台竖直方向最大角度 (注意反馈如果是陀螺仪，则填写陀螺仪的角度)
-#define PITCH_MIN_ANGLE 0                   // 云台竖直方向最小角度 (注意反馈如果是陀螺仪，则填写陀螺仪的角度)
-#define PITCH_DOWN_DEPLOY_REF (PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG)       // alias of deploy pitch-down measured calibration
+#define YAW_CHASSIS_ALIGN_ECD 5980                                                     // 云台和底盘对齐指向相同方向时的电机编码器值,若对云台有机械改动需要修改 2711  //2711 //5210
+#define YAW_ECD_GREATER_THAN_4096 1                                                    // 0 // ALIGN_ECD值是否大于4096,是为1,否为0;用于计算云台偏转角度
+#define PITCH_HORIZON_ECD 3412                                                         // 云台处于水平位置时编码器值,若对云台有机械改动需要修改
+#define PITCH_MAX_ANGLE 0                                                              // 云台竖直方向最大角度 (注意反馈如果是陀螺仪，则填写陀螺仪的角度)
+#define PITCH_MIN_ANGLE 0                                                              // 云台竖直方向最小角度 (注意反馈如果是陀螺仪，则填写陀螺仪的角度)
+#define PITCH_DOWN_DEPLOY_REF (PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG)             // alias of deploy pitch-down measured calibration
 #define PITCH_UP_HORIZONTAL_JOINT_DEG (PITCH_CALIB_DEPLOY_LEVEL_PITCH_UP_FEEDBACK_DEG) // alias of deploy/level upper-pitch measured calibration
 // 机构几何常量：仅描述“展开位姿 + 上pitch水平”时上下pitch关节的几何差值，仅用于 DH/FK/IK 关系。
 // 不参与 base-relative pitch 测量零偏标定；base-relative 坐标定义使用下面的 PITCH_BASE_RELATIVE_* 宏。
@@ -39,10 +39,10 @@
 // base-relative pitch 标定输入/推导（控制链/测量链统一使用这一套宏）
 // 注意：这里的机械偏置服务于 base-relative pitch 测量/控制坐标定义，
 // 不等同于上面的机构几何差值 PITCH_UP_GEOMETRY_OFFSET_DEG。
-#define PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG 73.9f      // 伸展状态下下pitch电机实测反馈
+#define PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG 74.78f        // 伸展状态下下pitch电机实测反馈
 #define PITCH_CALIB_DEPLOY_LEVEL_PITCH_UP_FEEDBACK_DEG (-121.4f) // 伸展状态下上pitch水平时的上pitch电机实测反馈
-#define PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG 2.2f        // base-relative pitch 测量/控制链使用的机械偏置
-#define PITCH_BASE_RELATIVE_CALIB_TARGET_MEAS_DEG 0.0f         // 该标定姿态下期望 gimbal_base_relative_pitch_meas
+#define PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG 2.2f           // base-relative pitch 测量/控制链使用的机械偏置
+#define PITCH_BASE_RELATIVE_CALIB_TARGET_MEAS_DEG 0.0f           // 该标定姿态下期望 gimbal_base_relative_pitch_meas
 
 // 推导：
 // target_meas = 上pitch反馈 - 下pitch反馈 - 机械偏置 - 零偏标定值
