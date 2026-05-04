@@ -30,10 +30,6 @@
 #define MAX_YAW 20
 #define MIN_YAW -20
 
-// YAW编码器相关宏定义（与chassis.c保持一致）
-#define ECD_ANGLE_COEF_ZF 0.08789f // (360/4096),将编码器值转化为角度制
-#define YAW_ALIGN_ANGLE (YAW_CHASSIS_ALIGN_ECD * ECD_ANGLE_COEF_ZF) // 对齐时的角度,0-360
-
 /* cmd应用包含的模块实例指针和交互信息存储*/
 #ifdef GIMBAL_BOARD // 对双板的兼容,条件编译
 #include "can_comm.h"

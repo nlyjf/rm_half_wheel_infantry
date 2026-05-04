@@ -15,7 +15,20 @@
       "Bash(export:*)",
       "Bash(mingw32-make -j32)",
       "Bash(git show *)",
-      "Read(//tmp/**)"
+      "Read(//tmp/**)",
+      "Bash(git diff *)",
+      "Bash(winget --version)",
+      "Bash(where.exe code *)",
+      "Bash(winget list *)",
+      "Bash(cmd.exe /c where code)",
+      "Bash(cmd.exe /c \"if exist \\\\\"D:\\\\Microsoft VS Code\\\\Code.exe\\\\\" \\(\\\\\"D:\\\\Microsoft VS Code\\\\Code.exe\\\\\" --version\\) else echo D-install-not-found\")",
+      "Bash(cmd.exe /c \"if exist \\\\\"%LOCALAPPDATA%\\\\Programs\\\\Microsoft VS Code\\\\Code.exe\\\\\" \\(\\\\\"%LOCALAPPDATA%\\\\Programs\\\\Microsoft VS Code\\\\Code.exe\\\\\" --version\\) else echo user-install-not-found\")",
+      "Bash(powershell.exe -NoProfile -Command '$roots=@\\(\"HKLM:\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Uninstall\\\\*\",\"HKLM:\\\\Software\\\\WOW6432Node\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Uninstall\\\\*\",\"HKCU:\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Uninstall\\\\*\"\\); Get-ItemProperty $roots -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like \"*Visual Studio Code*\" -or $_.DisplayName -like \"*VS Code*\" } | Select-Object DisplayName,DisplayVersion,InstallLocation,UninstallString,PSPath | Format-List')",
+      "Bash(powershell.exe -NoProfile -Command 'Get-Process Code -ErrorAction SilentlyContinue | Select-Object Id,ProcessName,Path | Format-List; if\\(Test-Path \"D:\\\\Microsoft VS Code\"\\){ Get-ChildItem \"D:\\\\Microsoft VS Code\" | Select-Object Name,Length | Format-Table -AutoSize } else { Write-Output \"MISSING_DIR\" }')",
+      "Bash(powershell.exe -NoProfile -Command 'Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; winget install --id Microsoft.VisualStudioCode --exact --scope user --location \"D:\\\\Microsoft VS Code\" --force --accept-package-agreements --accept-source-agreements')",
+      "Bash(powershell.exe -NoProfile -Command 'Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2; winget install -e --id Microsoft.VisualStudioCode --location \"D:\\\\Microsoft VS Code\" --accept-package-agreements --accept-source-agreements; if \\(Test-Path \"D:\\\\Microsoft VS Code\\\\Code.exe\"\\) { & \"D:\\\\Microsoft VS Code\\\\Code.exe\" --version } else { Write-Output \"CODE_NOT_FOUND\" }')",
+      "Bash(git ls-tree *)",
+      "Bash(git -C \"C:/Users/lingluo/RM_YunQian_half-wheel-infantry/.claude/worktrees/agent-a2e711f1d4aa9202a\" ls-tree -r --name-only origin/gimbal)"
     ]
   }
 }

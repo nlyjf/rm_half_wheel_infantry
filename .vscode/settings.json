@@ -59,5 +59,6 @@
             "approve": true,
             "matchCommandLine": true
         }
-    }
+    },
+    "stm32-for-vscode.makePath": false
 }
