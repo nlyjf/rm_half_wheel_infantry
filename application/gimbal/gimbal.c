@@ -293,6 +293,15 @@ void GimbalTask()
     /************************ 共同数据计算(含导数) ************************* */
     /********************************************************************** */
     pitch_x_base = pitch_up_motor->measure.total_angle - pitch_down_motor->measure.position - PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG - PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
+    while (pitch_x_base > 180.0f)
+    {
+        pitch_x_base -= 360.0f;
+    }
+    while (pitch_x_base < -180.0f)
+    {
+        pitch_x_base += 360.0f;
+    }
+
     pitch_v_base = -(dm_imu->IMU_Driver_Data.gyro[1]) * RAD_2_DEGREE;
     pitch_v_base_lpf = 0.3f * pitch_v_base + 0.7f * pitch_v_base_lpf;
     pitch_up_ff_g = PITCH_UP_GRAVITY_FF * cosf(pitch_x_base * DEGREE_2_RAD);
