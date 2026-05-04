@@ -91,7 +91,6 @@ static float yaw_v_ref;           // yaw参考速度解包 (°/s)，两轴拆分
 #define PITCH_DOWN_MIT_KP 0.20f                   // 下pitch的kp
 #define PITCH_DOWN_MIT_KD 0.02f                   // 下pitch的kd
 // 调试宏
-#define PITCH_UP_OUTPUT_ENABLE 0                    // 上pitch输出使能，1=输出力矩，0=输出0
 #define PITCH_UP_MAP_WITH_PITCH_DOWN_REF 0          // 上pitch映射时是否使用下pitch参考位置（0=使用实测位置）
 #define PITCH_DOWN_FEEDFORWARD_ENABLE 1             // 下pitch前馈使能（重力补偿+速度耦合）
 #define PITCH_DOWN_TORQUE_DIR (1.0f)                // 下pitch力矩方向系数，反相时取-1.0
@@ -99,6 +98,20 @@ static float yaw_v_ref;           // yaw参考速度解包 (°/s)，两轴拆分
 #define PITCH_DOWN_DEADBAND_DEG 2.0f                // 速度规划死区 (°)，此范围内 vel_ref=0
 #define PITCH_DOWN_DECEL_START_DEG 15.0f            // 减速开始距离 (°)，线性减速段起点
 #define PITCH_DOWN_UPHOLD_TORQUE_NM 0.2f            // 维持直立的偏置力矩 (Nm)
+#define ON 1                                        // 调试开
+#define OFF 0                                       // 调试关
+#define PITCH_UP_CALIBRATE ON                       // 上pitch标定
+#define PITCH_UP_CALIB_STEP 1                       // 标定子步骤: 1=重力标定, 2=扫频辨识
+#define PITCH_UP_CALIB_TORQUE_TEST_NM 0.84f         // 重力标定固定测试力矩 (Nm)
+#define PITCH_UP_CALIB_SWEEP_AMP_NM 0.3f            // 扫频正弦力矩幅值 (Nm)
+#define PITCH_UP_CALIB_SWEEP_FREQ_START_HZ 0.5f     // 扫频起始频率 (Hz)
+#define PITCH_UP_CALIB_SWEEP_FREQ_END_HZ 20.0f      // 扫频结束频率 (Hz)
+#define PITCH_UP_CALIB_SWEEP_DURATION_S 30.0f       // 扫频总时长 (s)
+#define PITCH_UP_MODIFY OFF                         // 上pitch调参: 正弦位置跟踪+前馈,调Kd/Kp
+#define PITCH_UP_TUNE_FREQ_HZ 1.0f                  // 正弦位置指令频率 (Hz)
+#define PITCH_UP_TUNE_AMPLITUDE_DEG 5.0f            // 正弦位置指令幅值 (°)
+#define YAW_CALIBRATE OFF                           // yaw标定
+#define YAW_MODIFY OFF                              // yaw调参
 
 // 辅助函数: 运动学逆解 (IK)
 static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_down_joint_deg)
@@ -516,6 +529,76 @@ void GimbalTask()
 
     if (pitch_up_enable_mit)
     {
+#if PITCH_UP_CALIBRATE == ON
+#if PITCH_UP_CALIB_STEP == 1
+        // === Step 1: 重力标定 - 固定小力矩 ===
+        // 关闭重力前馈，施加固定测试力矩。若 PITCH_UP_GRAVITY_FF * cos(pitch_x_base) 正确抵消重力，
+        // 则云台静止（或极缓慢漂移）；否则匀速转动。用户据此调整宏。
+        pitch_up_axis.pos_fb_deg = pitch_up_motor->measure.total_angle;
+        pitch_up_axis.vel_fb_deg_s = pitch_v_base_lpf;
+        pitch_up_axis.control.mit_kp = 0.0f;
+        pitch_up_axis.control.mit_kd = 0.0f; // 微弱阻尼
+        Axis_SetReference(&pitch_up_axis, pitch_up_axis.pos_fb_deg, NAN, 0.0f);
+        pitch_up_axis.extra_ff_nm = (float)PITCH_UP_CALIB_TORQUE_TEST_NM;
+        Axis_Update(&pitch_up_axis, now_s);
+#elif PITCH_UP_CALIB_STEP == 2
+        // === Step 2: 扫频辨识 - chirp 力矩 ===
+        // 重力前馈保持，叠加变频正弦力矩。PC端记录响应做频响分析，辨识惯量/摩擦。
+        static float calib_sweep_start_s = 0.0f;
+        static float calib_sweep_phase = 0.0f;
+        static float calib_sweep_last_now = 0.0f;
+
+        if (calib_sweep_start_s == 0.0f)
+        {
+            calib_sweep_start_s = now_s;
+            calib_sweep_phase = 0.0f;
+            calib_sweep_last_now = now_s;
+        }
+
+        float t_local = now_s - calib_sweep_start_s;
+        if (t_local > PITCH_UP_CALIB_SWEEP_DURATION_S)
+            t_local = PITCH_UP_CALIB_SWEEP_DURATION_S;
+
+        float inst_freq_hz = PITCH_UP_CALIB_SWEEP_FREQ_START_HZ + (PITCH_UP_CALIB_SWEEP_FREQ_END_HZ - PITCH_UP_CALIB_SWEEP_FREQ_START_HZ) * (t_local / PITCH_UP_CALIB_SWEEP_DURATION_S);
+
+        float dt = now_s - calib_sweep_last_now;
+        if (dt > 0.001f)
+        {
+            calib_sweep_phase += 2.0f * 3.14159265f * inst_freq_hz * dt;
+            calib_sweep_last_now = now_s;
+        }
+
+        float sweep_torque = PITCH_UP_CALIB_SWEEP_AMP_NM * sinf(calib_sweep_phase);
+
+        pitch_up_axis.pos_fb_deg = pitch_up_motor->measure.total_angle;
+        pitch_up_axis.vel_fb_deg_s = pitch_v_base_lpf;
+        pitch_up_axis.control.mit_kp = 0.0f;
+        pitch_up_axis.control.mit_kd = 0.005f;
+        Axis_SetReference(&pitch_up_axis, pitch_up_axis.pos_fb_deg, NAN, 0.0f);
+        pitch_up_axis.extra_ff_nm = pitch_up_ff_g + sweep_torque; // 重力前馈 + chirp
+        Axis_Update(&pitch_up_axis, now_s);
+#endif
+#elif PITCH_UP_MODIFY == ON
+        // === Step 3: 位置跟踪调参 - 正弦位置指令 ===
+        // 生成正弦位置参考，求导得速度/加速度前馈。先调 Kd（阻尼），再调 Kp（刚度）。
+        static float tune_start_s = 0.0f;
+        if (tune_start_s == 0.0f)
+            tune_start_s = now_s;
+
+        float tune_t = now_s - tune_start_s;
+        float omega = 2.0f * 3.14159265f * PITCH_UP_TUNE_FREQ_HZ;
+        float tune_pos_ref = PITCH_UP_TUNE_AMPLITUDE_DEG * sinf(omega * tune_t);
+        float tune_vel_ref = PITCH_UP_TUNE_AMPLITUDE_DEG * omega * cosf(omega * tune_t);
+        float tune_acc_ref = -PITCH_UP_TUNE_AMPLITUDE_DEG * omega * omega * sinf(omega * tune_t);
+
+        pitch_up_axis.pos_fb_deg = pitch_up_motor->measure.total_angle;
+        pitch_up_axis.vel_fb_deg_s = pitch_v_base_lpf;
+        pitch_up_axis.extra_ff_nm = pitch_up_ff_g;
+        pitch_up_axis.control.mit_kp = PITCH_UP_MIT_KP;
+        pitch_up_axis.control.mit_kd = PITCH_UP_MIT_KD;
+        Axis_SetReference(&pitch_up_axis, tune_pos_ref, tune_vel_ref, tune_acc_ref);
+        Axis_Update(&pitch_up_axis, now_s);
+#else // 正常控制
         pitch_up_axis.pos_fb_deg = pitch_up_motor->measure.total_angle;
         pitch_up_axis.vel_fb_deg_s = pitch_v_base_lpf;
         pitch_up_axis.extra_ff_nm = pitch_up_ff_g;
@@ -530,6 +613,7 @@ void GimbalTask()
         pitch_up_axis.control.mit_kp = PITCH_UP_MIT_KP;
         pitch_up_axis.control.mit_kd = PITCH_UP_MIT_KD;
         Axis_Update(&pitch_up_axis, now_s);
+#endif
     }
 
     /********************************************************************** */
@@ -596,20 +680,24 @@ void GimbalTask()
     PubPushMessage(gimbal_pub, (void *)&gimbal_feedback_data);
 
     // === 发送给电机setref ===
+    // yaw
     if (yaw_enable_mit)
     {
         RSMotorSetRef(yaw_motor, yaw_axis.total_torque_nm);
     }
 
+    // pitch_up
     if (pitch_up_enable_mit)
     {
-#if PITCH_UP_OUTPUT_ENABLE
+#if PITCH_UP_CALIBRATE == ON || PITCH_UP_MODIFY == ON
+        // 标定/调参模式自动使能输出（阻抗+前馈，有效力矩 = impedance + ff）
         DMMotorSetRef(pitch_up_motor, pitch_up_axis.impedance_torque_nm);
 #else
-        DMMotorSetRef(pitch_up_motor, 0.0f);
+        DMMotorSetRef(pitch_up_motor, pitch_up_axis.impedance_torque_nm);
 #endif
     }
 
+    // pitch_down
     if (pitch_down_enable_mit)
     {
         float pitch_down_cmd = pitch_down_axis.total_torque_nm;
@@ -624,8 +712,27 @@ void GimbalTask()
     }
 
     // === 调试输出及其他处理 ===
-    float dbg_floats[12];
+    float dbg_floats[12] = {0};
     {
+#if PITCH_UP_CALIBRATE == ON
+#if PITCH_UP_CALIB_STEP == 1
+        dbg_floats[0] = pitch_x_base;                  // 平衡位置
+        dbg_floats[1] = pitch_v_base_lpf;              // 速度（静止应为0）
+        dbg_floats[2] = PITCH_UP_CALIB_TORQUE_TEST_NM; // 施加测试力矩
+        dbg_floats[3] = pitch_up_axis.total_torque_nm; // 总输出力矩
+#elif PITCH_UP_CALIB_STEP == 2
+        dbg_floats[0] = pitch_x_base;                              // 位置响应
+        dbg_floats[1] = pitch_v_base_lpf;                          // 速度响应
+        dbg_floats[2] = pitch_up_axis.extra_ff_nm - pitch_up_ff_g; // chirp输入力矩
+        dbg_floats[3] = pitch_up_axis.total_torque_nm;             // 总输出力矩
+#endif
+#elif PITCH_UP_MODIFY == ON
+        dbg_floats[0] = pitch_up_axis.pos_ref_deg;         // 位置参考
+        dbg_floats[1] = pitch_x_base;                      // 实际位置
+        dbg_floats[2] = pitch_up_axis.impedance_torque_nm; // 阻抗力矩
+        dbg_floats[3] = pitch_up_axis.ff_torque_nm;        // 前馈力矩
+        dbg_floats[4] = pitch_up_axis.total_torque_nm;     // 总力矩
+#else
         dbg_floats[0] = pitch_down_joint_target_deg;
         dbg_floats[1] = pitch_down_motor->measure.position;
         dbg_floats[2] = pitch_down_axis.impedance_torque_nm;
@@ -638,6 +745,7 @@ void GimbalTask()
         dbg_floats[9] = (float)pitch_down_motor->debug_pos_limit_active;
         dbg_floats[10] = pitch_down_motor->measure.torque;
         dbg_floats[11] = pitch_up_axis.total_torque_nm;
+#endif
     }
     DebugUart6_SetFloats(dbg_floats, 12);
     DebugUart6_SendOnce();
