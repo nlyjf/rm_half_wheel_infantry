@@ -56,6 +56,7 @@ static uint8_t pitch_v_ref_valid; // 上pitch是否优先直接使用 cmd 整形
 static uint8_t yaw_v_ref_valid;   // yaw是否优先直接使用 cmd 整形后的 yaw_ref_dot 作为目标速度
 static float pitch_v_ref;         // pitch参考速度解包 (°/s)，来自cmd整形后的pitch_ref_dot
 static float yaw_v_ref;           // yaw参考速度解包 (°/s)，两轴拆分判断避免手动pitch震荡时同时影响yaw策略
+static float calib_debug_freq_hz; // 扫频当前频率 (Hz)，供调试输出
 /********************************************************************** */
 /**************************** 实际数据宏定义 *************************** */
 /********************************************************************** */
@@ -76,11 +77,11 @@ static float yaw_v_ref;           // yaw参考速度解包 (°/s)，两轴拆分
 #endif
 // 上pitch
 #define PITCH_UP_GRAVITY_FF 0.8850f // 上pitch重力补偿系数 (Nm)，扫频标定值
-#define PITCH_COULOMB_FF 0.02f      // 上pitch库仑摩擦前馈 (Nm)，扫频分析显示<0.01，留小值补偿
+#define PITCH_COULOMB_FF 0.15f      // 上pitch库仑摩擦前馈 (Nm)，扫频分析显示<0.01，留小值补偿
 #define PITCH_VISCOUS_FF 0.02f      // 上pitch粘性摩擦前馈 (Nm/(rad/s))
 #define PITCH_FF_SCALE 1.00f        // 惯性前馈比例，0.0~1.0
-#define PITCH_UP_MIT_KP 0.05f       // 正常模式（非测试）pitch MIT位置增益 Kp
-#define PITCH_UP_MIT_KD 0.025f      // 正常模式（非测试）pitch MIT速度增益 Kd
+#define PITCH_UP_MIT_KP 0.01f       // 正常模式（非测试）pitch MIT位置增益 Kp
+#define PITCH_UP_MIT_KD 0.01f       // 正常模式（非测试）pitch MIT速度增益 Kd
 
 #define PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG (gimbal_cmd_recv.pitch_base_relative_zero_offset_deg) // base-relative pitch零偏 (°)，来自cmd标定
 // 下pitch
@@ -95,19 +96,20 @@ static float yaw_v_ref;           // yaw参考速度解包 (°/s)，两轴拆分
 #define PITCH_DOWN_FEEDFORWARD_ENABLE 1               // 下pitch前馈使能（重力补偿+速度耦合）
 #define PITCH_DOWN_TORQUE_DIR (1.0f)                  // 下pitch力矩方向系数，反相时取-1.0
 #define PITCH_DOWN_UPPER_VEL_COUPLING_FF_GAIN 0.01f   // 下pitch承载上装配体速度耦合前馈增益
-#define PITCH_DOWN_PITCH_UP_TORQUE_COUPLING_GAIN 1.0f // 上pitch反应力矩前馈增益，0=关闭
+#define PITCH_DOWN_PITCH_UP_TORQUE_COUPLING_GAIN 0.0f // 上pitch反应力矩前馈增益，0=关闭
 #define PITCH_DOWN_DEADBAND_DEG 2.0f                  // 速度规划死区 (°)，此范围内 vel_ref=0
 #define PITCH_DOWN_DECEL_START_DEG 15.0f              // 减速开始距离 (°)，线性减速段起点
 #define PITCH_DOWN_UPHOLD_TORQUE_NM 0.2f              // 维持直立的偏置力矩 (Nm)
 #define ON 1                                          // 调试开
 #define OFF 0                                         // 调试关
-#define PITCH_UP_CALIBRATE ON                         // 上pitch标定
-#define PITCH_UP_CALIB_STEP 1                         // 标定子步骤: 1=重力标定, 2=扫频辨识
-#define PITCH_UP_CALIB_TORQUE_TEST_NM 0.84f           // 重力标定固定测试力矩 (Nm)
+#define PITCH_UP_CALIBRATE OFF                        // 上pitch标定
+#define PITCH_UP_CALIB_STEP 2                         // 标定子步骤: 1=重力标定, 2=扫频辨识
+#define PITCH_UP_CALIB_TORQUE_TEST_NM 0.8850f         // 重力标定固定测试力矩 (Nm)
 #define PITCH_UP_CALIB_SWEEP_AMP_NM 0.3f              // 扫频正弦力矩幅值 (Nm)
 #define PITCH_UP_CALIB_SWEEP_FREQ_START_HZ 0.5f       // 扫频起始频率 (Hz)
 #define PITCH_UP_CALIB_SWEEP_FREQ_END_HZ 20.0f        // 扫频结束频率 (Hz)
 #define PITCH_UP_CALIB_SWEEP_DURATION_S 30.0f         // 扫频总时长 (s)
+#define PITCH_UP_CALIB_START_DELAY_S 5.0f             // 使能后延时(s)再开始扫频，等云台稳定
 #define PITCH_UP_MODIFY OFF                           // 上pitch调参: 正弦位置跟踪+前馈,调Kd/Kp
 #define PITCH_UP_TUNE_FREQ_HZ 1.0f                    // 正弦位置指令频率 (Hz)
 #define PITCH_UP_TUNE_AMPLITUDE_DEG 5.0f              // 正弦位置指令幅值 (°)
@@ -119,9 +121,8 @@ static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_do
 {
     // 这里使用的是 base-relative pitch 坐标定义：
     // pitch_x_base = pitch_up_joint - pitch_down_joint - PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG - zero_offset
-    // 因此若希望 pitch_ref 与 pitch_x_base 处于同一坐标系，则：
-    // pitch_up_joint_target = pitch_ref + pitch_down_joint + PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG + zero_offset
-    return pitch_ref_deg + pitch_down_joint_deg + PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG + PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
+    // 注意：电机 total_angle 在臂上仰时减小，因此目标应减去 pitch_ref
+    return pitch_down_joint_deg + PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG + PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG + pitch_ref_deg;
 }
 
 static float calculate_pitch_down_ff_g(float lower_joint_deg, float upper_joint_deg)
@@ -557,26 +558,34 @@ void GimbalTask()
         }
 
         float t_local = now_s - calib_sweep_start_s;
-        if (t_local > PITCH_UP_CALIB_SWEEP_DURATION_S)
-            t_local = PITCH_UP_CALIB_SWEEP_DURATION_S;
+        float sweep_torque = 0.0f;
+        float inst_freq_hz = 0.0f;
 
-        float inst_freq_hz = PITCH_UP_CALIB_SWEEP_FREQ_START_HZ + (PITCH_UP_CALIB_SWEEP_FREQ_END_HZ - PITCH_UP_CALIB_SWEEP_FREQ_START_HZ) * (t_local / PITCH_UP_CALIB_SWEEP_DURATION_S);
-
-        float dt = now_s - calib_sweep_last_now;
-        if (dt > 0.001f)
+        if (t_local >= PITCH_UP_CALIB_START_DELAY_S)
         {
-            calib_sweep_phase += 2.0f * 3.14159265f * inst_freq_hz * dt;
-            calib_sweep_last_now = now_s;
-        }
+            float t_sweep = t_local - PITCH_UP_CALIB_START_DELAY_S;
+            if (t_sweep > PITCH_UP_CALIB_SWEEP_DURATION_S)
+                t_sweep = PITCH_UP_CALIB_SWEEP_DURATION_S;
 
-        float sweep_torque = PITCH_UP_CALIB_SWEEP_AMP_NM * sinf(calib_sweep_phase);
+            inst_freq_hz = PITCH_UP_CALIB_SWEEP_FREQ_START_HZ + (PITCH_UP_CALIB_SWEEP_FREQ_END_HZ - PITCH_UP_CALIB_SWEEP_FREQ_START_HZ) * (t_sweep / PITCH_UP_CALIB_SWEEP_DURATION_S);
+
+            float dt = now_s - calib_sweep_last_now;
+            if (dt > 0.001f)
+            {
+                calib_sweep_phase += 2.0f * 3.14159265f * inst_freq_hz * dt;
+                calib_sweep_last_now = now_s;
+            }
+
+            sweep_torque = PITCH_UP_CALIB_SWEEP_AMP_NM * sinf(calib_sweep_phase);
+        }
+        calib_debug_freq_hz = inst_freq_hz;
 
         pitch_up_axis.pos_fb_deg = pitch_up_motor->measure.total_angle;
         pitch_up_axis.vel_fb_deg_s = pitch_v_base_lpf;
         pitch_up_axis.control.mit_kp = 0.0f;
-        pitch_up_axis.control.mit_kd = 0.005f;
+        pitch_up_axis.control.mit_kd = 0.0f;
         Axis_SetReference(&pitch_up_axis, pitch_up_axis.pos_fb_deg, NAN, 0.0f);
-        pitch_up_axis.extra_ff_nm = pitch_up_ff_g + sweep_torque; // 重力前馈 + chirp
+        pitch_up_axis.extra_ff_nm = pitch_up_ff_g + sweep_torque;
         Axis_Update(&pitch_up_axis, now_s);
 #endif
 #elif PITCH_UP_MODIFY == ON
@@ -726,6 +735,7 @@ void GimbalTask()
         dbg_floats[1] = pitch_v_base_lpf;                          // 速度响应
         dbg_floats[2] = pitch_up_axis.extra_ff_nm - pitch_up_ff_g; // chirp输入力矩
         dbg_floats[3] = pitch_up_axis.total_torque_nm;             // 总输出力矩
+        dbg_floats[4] = calib_debug_freq_hz;                       // 当前扫频频率 (Hz)
 #endif
 #elif PITCH_UP_MODIFY == ON
         dbg_floats[0] = pitch_up_axis.pos_ref_deg;         // 位置参考
