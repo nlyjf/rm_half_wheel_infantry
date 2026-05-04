@@ -92,7 +92,15 @@ static float steer_measure_val = 0.0f;
 /* ================= 自动调参专用变量结束 ================= */
 #endif
 
-static power_level_e Power_Limit_Max=POWER_LEVEL_1;//POWER_LEVEL_1
+static float Power_Limit_Max=POWER_LEVEL_1;//POWER_LEVEL_1
+static const float CHASSIS_CAP_LOW_ENERGY = 20.0f;
+static const float CHASSIS_POWER_HIGH_MARGIN = 1.0f;
+static const float CHASSIS_POWER_LOW_MARGIN = 3.0f;
+static const float CHASSIS_POWER_LIMIT_MIN = 0.0f;
+static float chassis_true_power_history[3] = {0.0f};
+static uint8_t chassis_true_power_index = 0;
+static uint8_t chassis_true_power_count = 0;
+static float chassis_power_limit_estimate = 0.0f;
 // 舵向电机功率
 static float Now_Steer_Motor_Power = 0.0f;
 // 轮向电机功率
@@ -150,6 +158,9 @@ static void ChassisRS05YawLostCallback(void *yaw_ptr);
 static void ChassisRS05YawRxCallback(CANInstance *can_ins);
 static void ChassisRS05YawInit(void);
 static uint8_t ChassisYawAngleReady(void);
+static float ChassisGetLimitedPower(float referee_limit);
+static void ChassisUpdatePowerPredict(void);
+static float ChassisGetFusedPowerEstimate(void);
 
 static float RS05DecodeFloat(uint16_t x, float x_min, float x_max, uint8_t bits)
 {
@@ -803,18 +814,10 @@ static void Steer_Motor_Kinematics_Nearest_Transposition()
  */
 static void LimitChassisOutput()
 {
+    ChassisUpdatePowerPredict();
     if(referee_data->GameState.game_progress == 4)
     {
-        Power_Limit_Max = referee_data->GameRobotState.chassis_power_limit;
-
-        // 如果云台发来shift按下信号(1)（暂时不听云台指令），并且电容能量大于20%（防止没电时超功率被罚），提升最大功率使用电容能量
-        if (cap->measure.capEnergy > 20.0f) {
-            Power_Limit_Max += 100.0f; // 提升功率上限允许底盘狂飙
-            cap->cap_msg_tx.enableDCDC = 1; // 确保放电开启
-        } else {
-            // shift为0，或者电容没电时，最大功率略低于裁判系统允许最大功率，留出安全余量
-            Power_Limit_Max -= 5.0f;
-        }
+        Power_Limit_Max = ChassisGetLimitedPower(referee_data->GameRobotState.chassis_power_limit);
         cap->cap_msg_tx.refereePowerLimit=referee_data->GameRobotState.chassis_power_limit; // 发送给电容的应是原始的裁判系统限制，让电容板处理控制
         cap->cap_msg_tx.refereeEnergyBuffer=referee_data->PowerHeatData.buffer_energy;
     }
@@ -822,14 +825,11 @@ static void LimitChassisOutput()
     {
         Power_Limit_Max = 175.0f;
         cap->cap_msg_tx.refereePowerLimit = 70.0f; // 发送给电容的应是原始的裁判系统限制，让电容板处理控制
-        if (chassis_cmd_recv.key_shift == 1 && cap->measure.capEnergy > 20.0f) {
-            Power_Limit_Max += 100.0f; // 提升功率上限允许底盘狂飙
-            cap->cap_msg_tx.enableDCDC = 1; // 确保放电开启
-        } else {
-            // shift为0，或者电容没电时，最大功率略低于裁判系统允许最大功率，留出安全余量
-            Power_Limit_Max -= 5.0f;
-        }
         cap->cap_msg_tx.refereeEnergyBuffer = referee_data->PowerHeatData.buffer_energy;
+    }
+    if (cap->measure.capEnergy > CHASSIS_CAP_LOW_ENERGY)
+    {
+        cap->cap_msg_tx.enableDCDC = 1;
     }
     Chassis_Power_Limit();
     // 完成功率限制，单位转换后进行电机参考输入设定
@@ -839,8 +839,95 @@ static void LimitChassisOutput()
         PowerLimitDJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->Target_Steer_Angle);//motor_steer[i]->Target_Steer_Angle
     }
 }
+static float ChassisGetLimitedPower(float referee_limit)
+{
+    float margin = (cap->measure.capEnergy <= CHASSIS_CAP_LOW_ENERGY) ? CHASSIS_POWER_LOW_MARGIN : CHASSIS_POWER_HIGH_MARGIN;
+    float limited_power = referee_limit - margin;
+
+    if (limited_power < CHASSIS_POWER_LIMIT_MIN)
+    {
+        limited_power = CHASSIS_POWER_LIMIT_MIN;
+    }
+    return limited_power;
+}
+
+static void ChassisUpdatePowerPredict(void)
+{
+    power_predict = 2.743f + 3.057f;
+    for(int i=0;i<2;i++)
+    {
+        float steer_torque = motor_steer[i]->motor->measure.real_current / 16384.0f * 20.0f * 0.02f;
+        float steer_omega = motor_steer[i]->motor->measure.speed_aps * DEGREE_2_RAD;
+        float wheel_torque = motor_wheel[i]->motor->measure.real_current / 2048.0f * 33.0f * 0.28f;
+        float wheel_omega = motor_wheel[i]->motor->measure.speed_rads;
+
+        power_predict += steer_omega * steer_torque;
+        power_predict += PowerCtrl_Info[0].K1 * steer_torque * steer_torque;
+        power_predict += PowerCtrl_Info[0].K2 * steer_omega * steer_omega;
+        power_predict += wheel_omega * wheel_torque;
+        power_predict += PowerCtrl_Info[1].K1 * wheel_torque * wheel_torque;
+        power_predict += PowerCtrl_Info[1].K2 * wheel_omega * wheel_omega;
+    }
+}
+
+static float ChassisGetFusedPowerEstimate(void)
+{
+    float true_power_sum = 0.0f;
+    float true_power_average;
+    float cap_low_ratio;
+    float predict_weight;
+    float fused_power;
+
+    chassis_true_power_history[chassis_true_power_index] = cap->measure.chassisPower;
+    chassis_true_power_index++;
+    if (chassis_true_power_index >= 3)
+    {
+        chassis_true_power_index = 0;
+    }
+    if (chassis_true_power_count < 3)
+    {
+        chassis_true_power_count++;
+    }
+
+    for (int i = 0; i < chassis_true_power_count; i++)
+    {
+        true_power_sum += chassis_true_power_history[i];
+    }
+    true_power_average = true_power_sum / chassis_true_power_count;
+
+    if (cap->measure.capEnergy > CHASSIS_CAP_LOW_ENERGY)
+    {
+        chassis_power_limit_estimate = power_predict;
+        return chassis_power_limit_estimate;
+    }
+
+    cap_low_ratio = (CHASSIS_CAP_LOW_ENERGY - cap->measure.capEnergy) / CHASSIS_CAP_LOW_ENERGY;
+    if (cap_low_ratio < 0.0f)
+    {
+        cap_low_ratio = 0.0f;
+    }
+    if (cap_low_ratio > 1.0f)
+    {
+        cap_low_ratio = 1.0f;
+    }
+
+    predict_weight = 0.45f + 0.25f * cap_low_ratio;
+    fused_power = true_power_average * (1.0f - predict_weight) + power_predict * predict_weight;
+    if (fused_power < power_predict)
+    {
+        fused_power = power_predict;
+    }
+
+    chassis_power_limit_estimate = fused_power;
+    return chassis_power_limit_estimate;
+}
+
 static float Steer_Power_Limit_Control(float steer_available_power, float steer_consume_power)
 {
+    if (steer_available_power < 0.0f)
+    {
+        steer_available_power = 0.0f;
+    }
     if (steer_consume_power <= steer_available_power)
     {
         // 无需功率控制
@@ -854,6 +941,10 @@ static float Steer_Power_Limit_Control(float steer_available_power, float steer_
 }
 static float Wheel_Power_Limit_Control(float wheel_available_power, float wheel_consume_power)
 {
+    if (wheel_available_power < 0.0f)
+    {
+        wheel_available_power = 0.0f;
+    }
     if (wheel_consume_power <= wheel_available_power)
     {
         // 无需功率控制
@@ -907,12 +998,13 @@ static void Chassis_Power_Limit()
     // K1, K2 已经拟合，可以通过 pyocd 抓取 PowerCtrl_Info 查看
 #endif
     float available_power=Power_Limit_Max;//Power_Limit_Max
+    float limit_check_power;
     consume_power = 0.0f;
     float steer_consume_power = 0.0f;
     float wheel_consume_power = 0.0f;
 
      float steer_power_single[2], wheel_power_single[2];
-     
+
      for(int i=0;i<2;i++)
      {
          steer_power_single[i]=PowerLimitDJIMotorGetPowerEstimate(motor_steer[i]->motor);
@@ -937,6 +1029,15 @@ static void Chassis_Power_Limit()
         {
             available_power += -wheel_power_single[i];
         }
+     }
+     limit_check_power = ChassisGetFusedPowerEstimate();
+     if (cap->measure.capEnergy <= CHASSIS_CAP_LOW_ENERGY && limit_check_power > consume_power && limit_check_power > 0.0f)
+     {
+        available_power *= consume_power / limit_check_power;
+     }
+     if (available_power < CHASSIS_POWER_LIMIT_MIN)
+     {
+        available_power = CHASSIS_POWER_LIMIT_MIN;
      }
      //舵向电机功率限制
      Steer_Factor =Steer_Power_Limit_Control(available_power*0.6, steer_consume_power);
@@ -1480,7 +1581,7 @@ void ChassisTask()
             chassis_wz_ref = -(base_wz + amplitude_wz * danger_factor);
 
             if(fabs(chassis_velocity.Now_chassis_wz)<=PI)
-                Power_Limit_Max+=100;
+                Power_Limit_Max = ChassisGetLimitedPower(Power_Limit_Max);
 #else
             // 获取当前时间，用于计算正弦波相位
             // chassis_wz_ref = -4.0f * PI; // 固定转速，简化测试
@@ -1511,7 +1612,7 @@ void ChassisTask()
             chassis_wz_ref =-( base_wz + amplitude_wz * arm_sin_f32(2.0f * PI * current_time_s));
 
             if(fabs(chassis_velocity.Now_chassis_wz)<=PI)
-            Power_Limit_Max+=100;
+            Power_Limit_Max = ChassisGetLimitedPower(Power_Limit_Max);
 #endif
         }
         ui_data.chassis_mode = CHASSIS_ROTATE;
@@ -1635,16 +1736,6 @@ void ChassisTask()
         VofaSend(vofa_debug, debug_data, 4);
     }
     true_power=cap->measure.chassisPower;
-    power_predict = 2.743f+3.057f;
-    for(int i=0;i<2;i++)
-    {
-        power_predict+=(motor_steer[i]->motor->measure.speed_aps*DEGREE_2_RAD)*(motor_steer[i]->motor->measure.real_current/16384.0f*20.0f*0.02f);
-        power_predict+=PowerCtrl_Info[0].K1*(motor_steer[i]->motor->measure.real_current/16384.0f*20.0f*0.02f)*(motor_steer[i]->motor->measure.real_current/16384.0f*20.0f*0.02f);
-        power_predict+=PowerCtrl_Info[0].K2*(motor_steer[i]->motor->measure.speed_aps*DEGREE_2_RAD)*(motor_steer[i]->motor->measure.speed_aps*DEGREE_2_RAD);
-        power_predict+=(motor_wheel[i]->motor->measure.speed_rads)*(motor_wheel[i]->motor->measure.real_current/2048.0f*33.0f*0.28f);
-        power_predict+=PowerCtrl_Info[1].K1*(motor_wheel[i]->motor->measure.real_current/2048.0f*33.0f*0.28f)*(motor_wheel[i]->motor->measure.real_current/2048.0f*33.0f*0.28f);
-        power_predict+=PowerCtrl_Info[1].K2*(motor_wheel[i]->motor->measure.speed_rads)*(motor_wheel[i]->motor->measure.speed_rads);
-    }
     // 推送反馈消息
 #ifdef ONE_BOARD
     PubPushMessage(chassis_pub, (void *)&chassis_feedback_data);
