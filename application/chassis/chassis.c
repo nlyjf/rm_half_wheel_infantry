@@ -1541,7 +1541,11 @@ void ChassisTask()
         // --- 坐标变换 ---
         float sin_theta, cos_theta;
         float final_offset_angle = offset_angle;
-        if (yaw_ready)
+        if (chassis_cmd_recv.chassis_mode == CHASSIS_ROTATE)
+        {
+            final_offset_angle += YAW_CHASSIS_ROTATE_COMPENSATION_DEG;
+        }
+        else if (yaw_ready)
         {
             float predict_comp_angle = chassis_velocity.Now_chassis_wz * CHASSIS_YAW_TRACK_DELAY_S * RAD_2_DEGREE;
             final_offset_angle += predict_comp_angle;
