@@ -83,19 +83,22 @@ static float yaw_v_ref;           // yaw参考速度解包 (°/s)，两轴拆分
 #define PITCH_UP_MIT_KD 0.025f      // 正常模式（非测试）pitch MIT速度增益 Kd
 
 #define PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG (gimbal_cmd_recv.pitch_base_relative_zero_offset_deg) // base-relative pitch零偏 (°)，来自cmd标定
-// 下pitchF
+// 下pitch
 #define PITCH_DOWN_SELF_GRAVITY_FF 1.6f           // 下pitch自身重力前馈力矩 (Nm)
 #define PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF 6.0f // 下pitch承载上装配体总重力前馈力矩 (Nm)
 #define PITCH_DOWN_REF_MAX_VEL_DEG_S 240.0f       // 下pitch参考最大速度 (°/s)
 #define PITCH_DOWN_REF_MAX_ACC_DEG_S2 1200.0f     // 下pitch参考最大加速度 (°/s²)
-#define PITCH_DOWN_MIT_KP 0.01f                   // 下pitch的kp
+#define PITCH_DOWN_MIT_KP 0.20f                   // 下pitch的kp
 #define PITCH_DOWN_MIT_KD 0.02f                   // 下pitch的kd
 // 调试宏
-#define PITCH_UP_OUTPUT_ENABLE 1                    // 上pitch输出使能，1=输出力矩，0=输出0
+#define PITCH_UP_OUTPUT_ENABLE 0                    // 上pitch输出使能，1=输出力矩，0=输出0
 #define PITCH_UP_MAP_WITH_PITCH_DOWN_REF 0          // 上pitch映射时是否使用下pitch参考位置（0=使用实测位置）
 #define PITCH_DOWN_FEEDFORWARD_ENABLE 1             // 下pitch前馈使能（重力补偿+速度耦合）
 #define PITCH_DOWN_TORQUE_DIR (1.0f)                // 下pitch力矩方向系数，反相时取-1.0
 #define PITCH_DOWN_UPPER_VEL_COUPLING_FF_GAIN 0.01f // 下pitch承载上装配体速度耦合前馈增益
+#define PITCH_DOWN_DEADBAND_DEG 2.0f                // 速度规划死区 (°)，此范围内 vel_ref=0
+#define PITCH_DOWN_DECEL_START_DEG 15.0f            // 减速开始距离 (°)，线性减速段起点
+#define PITCH_DOWN_UPHOLD_TORQUE_NM 0.2f            // 维持直立的偏置力矩 (Nm)
 
 // 辅助函数: 运动学逆解 (IK)
 static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_down_joint_deg)
@@ -474,7 +477,7 @@ void GimbalTask()
         yaw_axis.extra_ff_nm = yaw_extra_friction;
     }
 
-    float upper_pitch_dynamic_coupling = PITCH_DOWN_UPPER_VEL_COUPLING_FF_GAIN * pitch_v_base_lpf;
+    // float upper_pitch_dynamic_coupling = PITCH_DOWN_UPPER_VEL_COUPLING_FF_GAIN * pitch_v_base_lpf; // 上pitch耦合力矩，当前保持为0
 
     if (yaw_enable_mit)
     {
@@ -535,8 +538,26 @@ void GimbalTask()
         if (pitch_down_joint_target_deg < pitch_down_motor->pos_limit_min)
             pitch_down_joint_target_deg = pitch_down_motor->pos_limit_min;
 
-        pitch_down_axis.extra_ff_nm = PITCH_DOWN_FEEDFORWARD_ENABLE ? (pitch_down_ff_g - upper_pitch_dynamic_coupling) : 0.0f;
-        Axis_SetReference(&pitch_down_axis, pitch_down_joint_target_deg, NAN, 0.0f);
+        // --- 速度规划：关于位置误差的分段线性函数 ---
+        //   |err| > DECEL_START(15°) : vel_ref = sign(err) * MAX_VEL(240°/s)    巡航
+        //   2° < |err| ≤ 15°        : vel_ref = 线性斜坡 MAX_VEL → 0           减速
+        //   |err| ≤ 2°              : vel_ref = 0                               死区
+        float pd_err = pitch_down_joint_target_deg - pitch_down_axis.pos_fb_deg;
+        float pd_abs_err = fabsf(pd_err);
+        float pd_vel_ref = 0.0f;
+        if (pd_abs_err > PITCH_DOWN_DEADBAND_DEG)
+        {
+            float ratio = (pd_abs_err - PITCH_DOWN_DEADBAND_DEG) / (PITCH_DOWN_DECEL_START_DEG - PITCH_DOWN_DEADBAND_DEG);
+            if (ratio > 1.0f)
+                ratio = 1.0f;
+            pd_vel_ref = (pd_err > 0.0f ? 1.0f : -1.0f) * PITCH_DOWN_REF_MAX_VEL_DEG_S * ratio;
+        }
+
+        // 维持直立偏置（重力前馈关闭，全靠 kp/kd 阻抗）
+        pitch_down_axis.extra_ff_nm = PITCH_DOWN_UPHOLD_TORQUE_NM;
+
+        // vel_ref 为有限值，绕过 Axis 的时间基速度规划器
+        Axis_SetReference(&pitch_down_axis, pitch_down_joint_target_deg, pd_vel_ref, 0.0f);
 
         pitch_down_axis.control.mit_kp = PITCH_DOWN_MIT_KP;
         pitch_down_axis.control.mit_kd = PITCH_DOWN_MIT_KD;

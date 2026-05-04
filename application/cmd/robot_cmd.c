@@ -20,8 +20,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#define PITCH_PRESET_REF_CMD 0.0f      // 退出过洞时的pitch_ref预置角
-#define PITCH_PRESET_DOWN_CMD 57.012f   // 退出过洞时的pitch_down_ref预置角
+#define PITCH_PRESET_REF_CMD 0.0f                                          // 退出过洞时的pitch_ref预置角
+#define PITCH_PRESET_DOWN_CMD (PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG) // 退出过洞时的pitch_down_ref预置角
 
 // 视觉触发后发射保持时长（RobotCMDTask约500Hz，50tick约100ms）
 #define VISION_SHOOT_HOLD_TICKS 50
@@ -44,8 +44,8 @@ static Chassis_Upload_Data_s chassis_fetch_data; // 从底盘应用接收的反�
 RC_ctrl_t *rc_data;                        // 遥控器数据,初始化时返回
 static Vision_Recv_s *vision_recv_data;    // 视觉接收数据指针,初始化时返回
 static ImageRoad_RC_t *imageRoad_rc;       // 图传链路
-static uint8_t imageRC_Scan(uint8_t mode);//图传遥控器按键扫描
-static uint8_t imageRC_key[4] = {0};//图传遥控器按键
+static uint8_t imageRC_Scan(uint8_t mode); // 图传遥控器按键扫描
+static uint8_t imageRC_key[4] = {0};       // 图传遥控器按键
 static gimbal_mode_e image_mode0_hold_gimbal_mode = GIMBAL_ZERO_FORCE;
 static chassis_mode_e image_mode0_hold_chassis_mode = CHASSIS_ZERO_FORCE;
 static hole_passing_mode_e image_mode0_hold_hole_passing_mode = HOLE_PASSING_OFF;
@@ -59,17 +59,24 @@ static uint8_t image_vision_toggle_enabled = 0;
  * */
 uint8_t imageRC_Scan(uint8_t mode)
 {
-    static uint8_t key_up=1;//按键按松开标志
-    if(mode)key_up=1;  //支持连按
-    if(key_up&&(imageRoad_rc[TEMP].rc.pause||imageRoad_rc[TEMP].rc.trigger||imageRoad_rc[TEMP].rc.fn_l||imageRoad_rc[TEMP].rc.fn_r))
+    static uint8_t key_up = 1; // 按键按松开标志
+    if (mode)
+        key_up = 1; // 支持连按
+    if (key_up && (imageRoad_rc[TEMP].rc.pause || imageRoad_rc[TEMP].rc.trigger || imageRoad_rc[TEMP].rc.fn_l || imageRoad_rc[TEMP].rc.fn_r))
     {
-        key_up=0;
-        if(imageRoad_rc[TEMP].rc.pause)return 1;
-        else if(imageRoad_rc[TEMP].rc.trigger)return 2;
-        else if(imageRoad_rc[TEMP].rc.fn_l)return 3;
-        else if(imageRoad_rc[TEMP].rc.fn_r)return 4;
-    }else if(!imageRoad_rc[TEMP].rc.pause&&!imageRoad_rc[TEMP].rc.trigger&&!imageRoad_rc[TEMP].rc.fn_l&&!imageRoad_rc[TEMP].rc.fn_r)key_up=1;
-    return 0;// 无按键按下
+        key_up = 0;
+        if (imageRoad_rc[TEMP].rc.pause)
+            return 1;
+        else if (imageRoad_rc[TEMP].rc.trigger)
+            return 2;
+        else if (imageRoad_rc[TEMP].rc.fn_l)
+            return 3;
+        else if (imageRoad_rc[TEMP].rc.fn_r)
+            return 4;
+    }
+    else if (!imageRoad_rc[TEMP].rc.pause && !imageRoad_rc[TEMP].rc.trigger && !imageRoad_rc[TEMP].rc.fn_l && !imageRoad_rc[TEMP].rc.fn_r)
+        key_up = 1;
+    return 0; // 无按键按下
 }
 static referee_info_t *referee_data;       // 用于获取裁判系统的数据
 static Referee_Interactive_info_t ui_data; // UI数据
@@ -129,36 +136,36 @@ static void ApplyImageRoadHeldReference(uint8_t vision_enabled);
  * - 非视觉模式会主动清零 ref_dot/ref_ddot,避免继承上一帧视觉导数造成切换突变
  */
 
-#define CMD_REF_DT               0.002f
-#define REF_POS_LOCK_ERR_DEG     0.05f
-#define REF_VEL_LOCKERR_DEG_S   0.5f
-#define REF_ACC_BLEND_RATIO      0.7f
-#define REF_POS_CORR_GAIN        20.0f
-#define REF_POS_CORR_RATIO       0.5f
-#define REF_VEL_INPUT_THRESHOLD  0.5f
-#define REF_ACC_INPUT_THRESHOLD  1.0f
+#define CMD_REF_DT 0.002f
+#define REF_POS_LOCK_ERR_DEG 0.05f
+#define REF_VEL_LOCKERR_DEG_S 0.5f
+#define REF_ACC_BLEND_RATIO 0.7f
+#define REF_POS_CORR_GAIN 20.0f
+#define REF_POS_CORR_RATIO 0.5f
+#define REF_VEL_INPUT_THRESHOLD 0.5f
+#define REF_ACC_INPUT_THRESHOLD 1.0f
 
 // 手动/图传模式下直接用“速度型参考”驱动 ref_dot，再由整形层生成连续轨迹。
 // 当前策略：手动模式保持“保守导数 + 较高位置参考速度”，用更大的参考速度改善手感，
 // 同时避免重新启用直接导数导致的过冲与pitch震荡。
-#define RC_YAW_REF_VEL_PER_COUNT_DEG_S              0.26f
-#define RC_PITCH_REF_VEL_PER_COUNT_DEG_S            0.16f
-#define IMAGEROAD_RC_YAW_REF_VEL_PER_COUNT_DEG_S    0.26f
-#define IMAGEROAD_RC_PITCH_REF_VEL_PER_COUNT_DEG_S  0.16f
-#define IMAGE_MOUSE_YAW_REF_VEL_PER_COUNT_DEG_S     (900.0f / 660.0f)
-#define IMAGE_MOUSE_PITCH_REF_VEL_PER_COUNT_DEG_S   (460.0f / 660.0f)
-#define RC_MOUSE_YAW_REF_VEL_PER_COUNT_DEG_S        (500.0f / 660.0f)
-#define RC_MOUSE_PITCH_REF_VEL_PER_COUNT_DEG_S      (260.0f / 660.0f)
-#define IMAGEROAD_RC_FRICTION_WHEEL_THRESHOLD       300
-#define IMAGEROAD_RC_LOAD_WHEEL_THRESHOLD           600
-#define HOLE_PASSING_YAW_REF_VEL_PER_COUNT_DEG_S    0.36f
-#define HOLE_PITCH_DOWN_RETRACT_VEL_DEG_S           150.0f
-#define HOLE_PITCH_DOWN_REDEPLOY_VEL_DEG_S          150.0f
-#define HOLE_PITCH_DOWN_REDEPLOY_MIN_VEL_DEG_S      25.0f
-#define HOLE_PITCH_DOWN_REDEPLOY_DECEL_BAND_DEG     20.0f
-#define HOLE_PITCH_DISABLE_RATIO                    0.5f
-#define HOLE_PITCH_REDEPLOY_READY_ERR_DEG           1.0f
-#define HOLE_PITCH_REF_READY_ERR_DEG                1.0f
+#define RC_YAW_REF_VEL_PER_COUNT_DEG_S 0.26f
+#define RC_PITCH_REF_VEL_PER_COUNT_DEG_S 0.16f
+#define IMAGEROAD_RC_YAW_REF_VEL_PER_COUNT_DEG_S 0.26f
+#define IMAGEROAD_RC_PITCH_REF_VEL_PER_COUNT_DEG_S 0.16f
+#define IMAGE_MOUSE_YAW_REF_VEL_PER_COUNT_DEG_S (900.0f / 660.0f)
+#define IMAGE_MOUSE_PITCH_REF_VEL_PER_COUNT_DEG_S (460.0f / 660.0f)
+#define RC_MOUSE_YAW_REF_VEL_PER_COUNT_DEG_S (500.0f / 660.0f)
+#define RC_MOUSE_PITCH_REF_VEL_PER_COUNT_DEG_S (260.0f / 660.0f)
+#define IMAGEROAD_RC_FRICTION_WHEEL_THRESHOLD 300
+#define IMAGEROAD_RC_LOAD_WHEEL_THRESHOLD 600
+#define HOLE_PASSING_YAW_REF_VEL_PER_COUNT_DEG_S 0.36f
+#define HOLE_PITCH_DOWN_RETRACT_VEL_DEG_S 150.0f
+#define HOLE_PITCH_DOWN_REDEPLOY_VEL_DEG_S 150.0f
+#define HOLE_PITCH_DOWN_REDEPLOY_MIN_VEL_DEG_S 25.0f
+#define HOLE_PITCH_DOWN_REDEPLOY_DECEL_BAND_DEG 20.0f
+#define HOLE_PITCH_DISABLE_RATIO 0.5f
+#define HOLE_PITCH_REDEPLOY_READY_ERR_DEG 1.0f
+#define HOLE_PITCH_REF_READY_ERR_DEG 1.0f
 
 // 最新反馈：pitch手感已更接近目标，本轮继续只提高 yaw 侧参考速度。
 
@@ -358,14 +365,12 @@ static void InitializeHolePassingExit(void)
 
 static uint8_t HolePassingRedeployReady(void)
 {
-    return fabsf(gimbal_fetch_data.pitch_down_angle - PITCH_PRESET_DOWN_CMD) <= HOLE_PITCH_REDEPLOY_READY_ERR_DEG
-        && fabsf(gimbal_fetch_data.pitch_base_relative_angle - PITCH_PRESET_REF_CMD) <= HOLE_PITCH_REF_READY_ERR_DEG;
+    return fabsf(gimbal_fetch_data.pitch_down_angle - PITCH_PRESET_DOWN_CMD) <= HOLE_PITCH_REDEPLOY_READY_ERR_DEG && fabsf(gimbal_fetch_data.pitch_base_relative_angle - PITCH_PRESET_REF_CMD) <= HOLE_PITCH_REF_READY_ERR_DEG;
 }
 
 static uint8_t ImageRoadMode0HoldActive(void)
 {
-    return (ImageRoadIsOnline() && imageRoad_rc[TEMP].rc.mode_sw == 0)
-        || (!ImageRoadIsOnline() && image_hold_state_valid);
+    return (ImageRoadIsOnline() && imageRoad_rc[TEMP].rc.mode_sw == 0) || (!ImageRoadIsOnline() && image_hold_state_valid);
 }
 
 static void HandleHolePassingControl(void)
@@ -505,17 +510,15 @@ static void ShapeReferenceAxis(RefShapeState_s *state, float raw_pos_deg, float 
     float desired_acc_deg_s2 = desired_acc_from_vel_deg_s2;
     if (fabsf(raw_acc_deg_s2) > REF_ACC_INPUT_THRESHOLD)
     {
-        desired_acc_deg_s2 = clamp(REF_ACC_BLEND_RATIO * raw_acc_deg_s2
-                                    + (1.0f - REF_ACC_BLEND_RATIO) * desired_acc_from_vel_deg_s2,
-                                    -max_acc_deg_s2, max_acc_deg_s2);
+        desired_acc_deg_s2 = clamp(REF_ACC_BLEND_RATIO * raw_acc_deg_s2 + (1.0f - REF_ACC_BLEND_RATIO) * desired_acc_from_vel_deg_s2,
+                                   -max_acc_deg_s2, max_acc_deg_s2);
     }
 
     state->vel_deg_s += desired_acc_deg_s2 * CMD_REF_DT;
     state->vel_deg_s = clamp(state->vel_deg_s, -max_vel_deg_s, max_vel_deg_s);
     state->acc_deg_s2 = desired_acc_deg_s2;
 
-    if (fabsf(pos_error_deg) < REF_POS_LOCK_ERR_DEG && fabsf(state->vel_deg_s) < REF_VEL_LOCKERR_DEG_S
-        && fabsf(raw_vel_deg_s) < REF_VEL_LOCKERR_DEG_S)
+    if (fabsf(pos_error_deg) < REF_POS_LOCK_ERR_DEG && fabsf(state->vel_deg_s) < REF_VEL_LOCKERR_DEG_S && fabsf(raw_vel_deg_s) < REF_VEL_LOCKERR_DEG_S)
     {
         state->pos_deg = raw_pos_deg;
         state->vel_deg_s = 0.0f;
@@ -545,8 +548,7 @@ static void ApplyGimbalReferenceShaping(void)
 
     SeedGimbalReferencesFromFeedbackIfNeeded();
 
-    if (fabsf(gimbal_cmd_send.yaw_ref_dot) < REF_VEL_INPUT_THRESHOLD * DEGREE_2_RAD
-        && fabsf(gimbal_cmd_send.yaw_ref_ddot) < REF_ACC_INPUT_THRESHOLD * DEGREE_2_RAD)
+    if (fabsf(gimbal_cmd_send.yaw_ref_dot) < REF_VEL_INPUT_THRESHOLD * DEGREE_2_RAD && fabsf(gimbal_cmd_send.yaw_ref_ddot) < REF_ACC_INPUT_THRESHOLD * DEGREE_2_RAD)
     {
         gimbal_cmd_send.yaw_ref = align_yaw_to_same_turn(
             gimbal_cmd_send.yaw_ref,
@@ -785,7 +787,7 @@ static void ApplyImageRoadRcWheelShootControl(uint8_t vision_active)
     }
 
     shoot_cmd_send.load_mode = (friction_on && load_on) ? LOAD_BURSTFIRE : LOAD_STOP;
-    if(shoot_cmd_send.load_mode == LOAD_BURSTFIRE)
+    if (shoot_cmd_send.load_mode == LOAD_BURSTFIRE)
     {
         shoot_cmd_send.shoot_rate = 6;
     }
@@ -908,29 +910,29 @@ static void Imageroadcontrol()
         return;
     }
 
-    if(imageRoad_rc[TEMP].rc.mode_sw==1)
+    if (imageRoad_rc[TEMP].rc.mode_sw == 1)
     {
-    imageRC_key[0] = imageRC_Scan(0);//扫描是否有按键按下及相应按键的返回值
-        switch(imageRC_key[0])
+        imageRC_key[0] = imageRC_Scan(0); // 扫描是否有按键按下及相应按键的返回值
+        switch (imageRC_key[0])
         {
-            case 1:
-                imageRC_key[1] = !imageRC_key[1];//暂停开关，当前仅保留状态，不再绑定其它功能
-                break;
-            case 2:
-                imageRC_key[2] = !imageRC_key[2];//扳机，当前作为退出/急停
-                break;
-            case 3:
-                imageRC_key[3] = 1;              //左自定义开关，触发一次复位!!!
-                break;
-            case 4:
-                image_vision_toggle_enabled = !image_vision_toggle_enabled;
-                break;
-            default:
-                break;
+        case 1:
+            imageRC_key[1] = !imageRC_key[1]; // 暂停开关，当前仅保留状态，不再绑定其它功能
+            break;
+        case 2:
+            imageRC_key[2] = !imageRC_key[2]; // 扳机，当前作为退出/急停
+            break;
+        case 3:
+            imageRC_key[3] = 1; // 左自定义开关，触发一次复位!!!
+            break;
+        case 4:
+            image_vision_toggle_enabled = !image_vision_toggle_enabled;
+            break;
+        default:
+            break;
         }
     }
 
-    if(imageRC_key[2])//按下扳机，急停
+    if (imageRC_key[2]) // 按下扳机，急停
     {
         gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
         chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
@@ -948,55 +950,53 @@ static void Imageroadcontrol()
         ResetHolePassingControlState();
         gimbal_cmd_send.yaw_ref = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
     }
+    else
+    {
+        // 恢复正常的图传手动控制；下 pitch 是否保持当前位置或去预置角由各模式分支单独决定
+        chassis_cmd_send.vx = 8.0f * (float)imageRoad_rc[TEMP].rc.rocker_r_; // _水平方向
+        chassis_cmd_send.vy = 8.0f * (float)imageRoad_rc[TEMP].rc.rocker_r1; // 1竖直方向
+        if (imageRC_key[1])                                                  // 暂停开关,开启小陀螺
+        {
+            chassis_cmd_send.chassis_mode = CHASSIS_ROTATE;
+            gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
+            ui_data.chassis_mode = CHASSIS_ROTATE;
+        }
         else
         {
-            // 恢复正常的图传手动控制；下 pitch 是否保持当前位置或去预置角由各模式分支单独决定
-            chassis_cmd_send.vx = 8.0f * (float)imageRoad_rc[TEMP].rc.rocker_r_; // _水平方向
-            chassis_cmd_send.vy = 8.0f * (float)imageRoad_rc[TEMP].rc.rocker_r1;  // 1竖直方向
-            if(imageRC_key[1]) // 暂停开关,开启小陀螺
-            {
-                chassis_cmd_send.chassis_mode = CHASSIS_ROTATE;
-                gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
-                ui_data.chassis_mode = CHASSIS_ROTATE;
-            }
-            else
-            {
-                // 自由模式
-                chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
-                gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
-            }
-
-            gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
-            gimbal_cmd_send.pitch_control_enabled = 1;
-
-            uint8_t image_vision_active = 0;
-            if (image_vision_toggle_enabled)
-            {
-                image_vision_active = ApplyImageRoadVisionToggleState(1);
-                if (!image_vision_active)
-                {
-                    ApplyManualGimbalVelocityFromImageRoadRc(imageRoad_rc[TEMP].rc.rocker_l_, imageRoad_rc[TEMP].rc.rocker_l1);
-                }
-            }
-            else
-            {
-                ApplyManualGimbalVelocityFromImageRoadRc(imageRoad_rc[TEMP].rc.rocker_l_, imageRoad_rc[TEMP].rc.rocker_l1);
-                ApplyImageRoadVisionToggleState(0);
-            }
-
-            // 摩擦轮等功能同样暂时屏蔽，只留云台底盘可控
-            // 图传遥控拨轮：大于300开启摩擦轮，大于600开启拨盘。
-            ApplyImageRoadRcWheelShootControl(image_vision_active);
-            shoot_cmd_send.friction_speed_offset = 0;
+            // 自由模式
+            chassis_cmd_send.chassis_mode = CHASSIS_NO_FOLLOW;
+            gimbal_cmd_send.gimbal_mode = GIMBAL_FREE_MODE;
         }
 
-    }
+        gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
+        gimbal_cmd_send.pitch_control_enabled = 1;
 
+        uint8_t image_vision_active = 0;
+        if (image_vision_toggle_enabled)
+        {
+            image_vision_active = ApplyImageRoadVisionToggleState(1);
+            if (!image_vision_active)
+            {
+                ApplyManualGimbalVelocityFromImageRoadRc(imageRoad_rc[TEMP].rc.rocker_l_, imageRoad_rc[TEMP].rc.rocker_l1);
+            }
+        }
+        else
+        {
+            ApplyManualGimbalVelocityFromImageRoadRc(imageRoad_rc[TEMP].rc.rocker_l_, imageRoad_rc[TEMP].rc.rocker_l1);
+            ApplyImageRoadVisionToggleState(0);
+        }
+
+        // 摩擦轮等功能同样暂时屏蔽，只留云台底盘可控
+        // 图传遥控拨轮：大于300开启摩擦轮，大于600开启拨盘。
+        ApplyImageRoadRcWheelShootControl(image_vision_active);
+        shoot_cmd_send.friction_speed_offset = 0;
+    }
+}
 
 static void imageMouseKeyset()
 {
-    chassis_cmd_send.vx = 1*(imageRoad_rc[TEMP].key[KEY_PRESS].d * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].a * 3000) ;
-    chassis_cmd_send.vy = 1*(imageRoad_rc[TEMP].key[KEY_PRESS].w * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].s * 3000);
+    chassis_cmd_send.vx = 1 * (imageRoad_rc[TEMP].key[KEY_PRESS].d * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].a * 3000);
+    chassis_cmd_send.vy = 1 * (imageRoad_rc[TEMP].key[KEY_PRESS].w * 3000 - imageRoad_rc[TEMP].key[KEY_PRESS].s * 3000);
     ApplyManualGimbalVelocityFromImageMouse(imageRoad_rc[TEMP].mouse.x, imageRoad_rc[TEMP].mouse.y);
     switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_Z] % 3) // Z键设置弹速
     {
@@ -1126,7 +1126,7 @@ static void imageMouseKeyset()
     }
     if (imageRoad_rc[TEMP].mouse.press_l) // 左键
     {
-        if(shoot_cmd_send.friction_mode == FRICTION_ON)//摩擦轮打开了才能动拨盘（防蠢）
+        if (shoot_cmd_send.friction_mode == FRICTION_ON) // 摩擦轮打开了才能动拨盘（防蠢）
         {
             shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
         }
@@ -1139,7 +1139,7 @@ static void imageMouseKeyset()
     {
         chassis_cmd_send.vision_mode = VisionControl() ? VISION_ON : VISION_OFF;
     }
-     else
+    else
     {
         chassis_cmd_send.vision_mode = VISION_OFF;
     }
@@ -1150,8 +1150,8 @@ static void imageMouseKeyset()
  */
 static void MouseKeySet()
 {
-    chassis_cmd_send.vx = (rc_data[TEMP].key[KEY_PRESS].d * 3000 - rc_data[TEMP].key[KEY_PRESS].a * 3000) ; // 系数待测
-    chassis_cmd_send.vy = (rc_data[TEMP].key[KEY_PRESS].w * 3000 - rc_data[TEMP].key[KEY_PRESS].s * 3000) ;
+    chassis_cmd_send.vx = (rc_data[TEMP].key[KEY_PRESS].d * 3000 - rc_data[TEMP].key[KEY_PRESS].a * 3000); // 系数待测
+    chassis_cmd_send.vy = (rc_data[TEMP].key[KEY_PRESS].w * 3000 - rc_data[TEMP].key[KEY_PRESS].s * 3000);
     ApplyManualGimbalVelocityFromRcMouse(rc_data[TEMP].mouse.x, rc_data[TEMP].mouse.y);
 
     switch (rc_data[TEMP].key_count[KEY_PRESS][Key_Z] % 3) // Z键设置弹速
@@ -1297,7 +1297,7 @@ static void MouseKeySet()
     {
         ui_data.vision_mode = VisionControl() ? VISION_ON : VISION_OFF;
     }
-     else if(!rc_data[TEMP].mouse.press_l)
+    else if (!rc_data[TEMP].mouse.press_l)
     {
         ui_data.vision_mode = VISION_OFF;
     }
@@ -1384,12 +1384,11 @@ void RobotCMDTask()
     // CalcOffsetAngle();
     if (ImageRoadIsOnline())
     {
-        if(imageRoad_rc[TEMP].rc.mode_sw==1 || imageRoad_rc[TEMP].rc.mode_sw==0)//开启图传遥控器控制
+        if (imageRoad_rc[TEMP].rc.mode_sw == 1 || imageRoad_rc[TEMP].rc.mode_sw == 0) // 开启图传遥控器控制
         {
             Imageroadcontrol();
-
         }
-        else if(imageRoad_rc[TEMP].rc.mode_sw==2)//拨到右端，开启键鼠控制
+        else if (imageRoad_rc[TEMP].rc.mode_sw == 2) // 拨到右端，开启键鼠控制
         {
             imageMouseKeyset();
         }
@@ -1492,7 +1491,7 @@ void RobotCMDTask()
         gimbal_cmd_send.yaw_ref = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
         gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
         gimbal_cmd_send.pitch_control_enabled = 1;
-        chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;      //!!!
+        chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE; //!!!
     }
 
     // EmergencyHandler(); // 处理模块离线和遥控器急停等紧急情况
@@ -1531,7 +1530,7 @@ void RobotCMDTask()
 
     // 复位触发：左上+右下组合键 或 Q键
     RebootComboHandler();
-    //如果车身倾斜90度及以上，认为车翻了，急停
+    // 如果车身倾斜90度及以上，认为车翻了，急停
     if (fabs(gimbal_fetch_data.roll) >= 90.0f)
     {
         gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
@@ -1562,24 +1561,23 @@ void RobotCMDTask()
     }
 
     // 传递云台yaw总角度给底盘,用于跟随控制
-    float temp = gimbal_fetch_data.yaw_single_angle -356.1;
-    while (temp>360)
+    float temp = gimbal_fetch_data.yaw_single_angle - 356.1;
+    while (temp > 360)
     {
-        temp-=360;
+        temp -= 360;
     }
-    while (temp<0)
+    while (temp < 0)
     {
-        temp+=360;
+        temp += 360;
     }
-    
-    chassis_cmd_send.offset_angle=temp;
-    
+
+    chassis_cmd_send.offset_angle = temp;
 
     // UI部分
     chassis_cmd_send.hole_passing_mode = gimbal_cmd_send.hole_passing_mode; // 过洞模式
-    chassis_cmd_send.shoot_rate = (uint8_t)shoot_cmd_send.shoot_rate; // 射频
-    chassis_cmd_send.friction_mode = shoot_cmd_send.friction_mode; // 摩擦轮状态
-    chassis_cmd_send.load_mode = shoot_cmd_send.load_mode; //  拨盘状态
+    chassis_cmd_send.shoot_rate = (uint8_t)shoot_cmd_send.shoot_rate;       // 射频
+    chassis_cmd_send.friction_mode = shoot_cmd_send.friction_mode;          // 摩擦轮状态
+    chassis_cmd_send.load_mode = shoot_cmd_send.load_mode;                  //  拨盘状态
 
     // 推送消息,双板通信,视觉通信等
     // 其他应用所需的控制数据在remotecontrolsetmode和mousekeysetmode中完成设置
