@@ -35,6 +35,10 @@ void Axis_SetReference(Axis_t *axis, float pos_ref_deg,
                        float vel_ref_deg_s, float acc_ref_deg_s2)
 {
     // 限幅加速度参考
+    if (!isfinite(pos_ref_deg)) {
+        pos_ref_deg = isfinite(axis->pos_fb_deg) ? axis->pos_fb_deg : axis->pos_ref_deg;
+    }
+
     float acc = acc_ref_deg_s2;
     float max_acc = axis->control.max_acc_deg_s2;
     if (!isfinite(acc)) {
@@ -74,6 +78,17 @@ void Axis_SetReference(Axis_t *axis, float pos_ref_deg,
 
 void Axis_Update(Axis_t *axis, float now_s)
 {
+    if (!isfinite(axis->pos_ref_deg))
+        axis->pos_ref_deg = isfinite(axis->pos_fb_deg) ? axis->pos_fb_deg : 0.0f;
+    if (!isfinite(axis->vel_ref_deg_s))
+        axis->vel_ref_deg_s = 0.0f;
+    if (!isfinite(axis->pos_fb_deg))
+        axis->pos_fb_deg = axis->pos_ref_deg;
+    if (!isfinite(axis->vel_fb_deg_s))
+        axis->vel_fb_deg_s = 0.0f;
+    if (!isfinite(axis->extra_ff_nm))
+        axis->extra_ff_nm = 0.0f;
+
     float vel = axis->vel_ref_deg_s;
     float vel_abs = fabsf(vel);
 
@@ -148,9 +163,18 @@ void Axis_Update(Axis_t *axis, float now_s)
     // === MIT 阻抗控制 ===
     float err_pos = axis->pos_ref_deg - axis->pos_fb_deg;
     float err_vel = axis->vel_ref_deg_s - axis->vel_fb_deg_s;
-    axis->impedance_torque_nm = axis->control.mit_kp * err_pos
-                               + axis->control.mit_kd * err_vel;
+    float kp = isfinite(axis->control.mit_kp) ? axis->control.mit_kp : 0.0f;
+    float kd = isfinite(axis->control.mit_kd) ? axis->control.mit_kd : 0.0f;
+    if (!isfinite(err_pos))
+        err_pos = 0.0f;
+    if (!isfinite(err_vel))
+        err_vel = 0.0f;
+    axis->impedance_torque_nm = kp * err_pos + kd * err_vel;
+    if (!isfinite(axis->impedance_torque_nm))
+        axis->impedance_torque_nm = 0.0f;
 
     // === 总力矩（用于RS电机等单指令电机） ===
     axis->total_torque_nm = axis->impedance_torque_nm + axis->ff_torque_nm;
+    if (!isfinite(axis->total_torque_nm))
+        axis->total_torque_nm = 0.0f;
 }

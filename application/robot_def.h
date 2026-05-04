@@ -31,17 +31,17 @@
 #define PITCH_HORIZON_ECD 3412              // 云台处于水平位置时编码器值,若对云台有机械改动需要修改
 #define PITCH_MAX_ANGLE 0                   // 云台竖直方向最大角度 (注意反馈如果是陀螺仪，则填写陀螺仪的角度)
 #define PITCH_MIN_ANGLE 0                   // 云台竖直方向最小角度 (注意反馈如果是陀螺仪，则填写陀螺仪的角度)
-#define PITCH_DOWN_DEPLOY_REF 57.012f       // 展开状态下下pitch目标角
-#define PITCH_UP_HORIZONTAL_JOINT_DEG 62.2f // 展开且上pitch水平时的上pitch关节角
+#define PITCH_DOWN_DEPLOY_REF (PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG)       // alias of deploy pitch-down measured calibration
+#define PITCH_UP_HORIZONTAL_JOINT_DEG (PITCH_CALIB_DEPLOY_LEVEL_PITCH_UP_FEEDBACK_DEG) // alias of deploy/level upper-pitch measured calibration
 // 机构几何常量：仅描述“展开位姿 + 上pitch水平”时上下pitch关节的几何差值，仅用于 DH/FK/IK 关系。
 // 不参与 base-relative pitch 测量零偏标定；base-relative 坐标定义使用下面的 PITCH_BASE_RELATIVE_* 宏。
 #define PITCH_UP_GEOMETRY_OFFSET_DEG (PITCH_UP_HORIZONTAL_JOINT_DEG - PITCH_DOWN_DEPLOY_REF)
 // base-relative pitch 标定输入/推导（控制链/测量链统一使用这一套宏）
 // 注意：这里的机械偏置服务于 base-relative pitch 测量/控制坐标定义，
 // 不等同于上面的机构几何差值 PITCH_UP_GEOMETRY_OFFSET_DEG。
-#define PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG 73.54f      // 伸展状态下下pitch电机实测反馈
-#define PITCH_CALIB_DEPLOY_LEVEL_PITCH_UP_FEEDBACK_DEG 160.5f // 伸展状态下上pitch水平时的上pitch电机实测反馈
-#define PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG 2.3f        // base-relative pitch 测量/控制链使用的机械偏置
+#define PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG 73.9f      // 伸展状态下下pitch电机实测反馈
+#define PITCH_CALIB_DEPLOY_LEVEL_PITCH_UP_FEEDBACK_DEG (-121.4f) // 伸展状态下上pitch水平时的上pitch电机实测反馈
+#define PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG 2.2f        // base-relative pitch 测量/控制链使用的机械偏置
 #define PITCH_BASE_RELATIVE_CALIB_TARGET_MEAS_DEG 0.0f         // 该标定姿态下期望 gimbal_base_relative_pitch_meas
 
 // 推导：
@@ -124,14 +124,15 @@ typedef enum
  * @brief 后续考虑修改为云台跟随底盘,而不是让底盘去追云台,云台的惯量比底盘小.
  *
  */
-typedef enum : uint8_t
+typedef uint8_t chassis_mode_e;
+enum
 {
     CHASSIS_ZERO_FORCE = 0,    // 电流零输入
     CHASSIS_FIND_ZERO,         // 零点查找
     CHASSIS_ROTATE,            // 小陀螺模式
     CHASSIS_NO_FOLLOW,         // 不跟随，允许全向平移
     CHASSIS_FOLLOW_GIMBAL_YAW, // 跟随模式，底盘叠加角度环控制
-} chassis_mode_e;
+};
 
 // 过洞模式设置
 typedef enum

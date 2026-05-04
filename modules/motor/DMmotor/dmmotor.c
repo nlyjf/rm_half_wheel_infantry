@@ -7,6 +7,7 @@
 #include "daemon.h"
 #include "stdlib.h"
 #include "bsp_log.h"
+#include <math.h>
 // #include "seekfree.h"
 
 float  a11 = 0,a22 = 0;
@@ -15,9 +16,20 @@ static uint8_t idx;
 static DMMotorInstance *dm_motor_instance[DM_MOTOR_CNT];
 static osThreadId dm_task_handle[DM_MOTOR_CNT];
 static uint8_t zero_buff[6] = {0};
+
+#ifndef DM_LOCAL_POS_LIMIT_ENABLE
+#define DM_LOCAL_POS_LIMIT_ENABLE 0
+#endif
 /* 两个用于将uint值和float值进行映射的函数,在设定发送值和解析反馈值时使用 */
 static uint16_t float_to_uint(float x, float x_min, float x_max, uint8_t bits)
 {
+    if (!isfinite(x))
+        x = 0.0f;
+    if (x < x_min)
+        x = x_min;
+    else if (x > x_max)
+        x = x_max;
+
     float span = x_max - x_min;
     float offset = x_min;
     return (uint16_t)((x - offset) * ((float)((1 << bits) - 1)) / span);
@@ -140,6 +152,7 @@ DMMotorInstance *DMMotorInit(Motor_Init_Config_s *config)
     };
     motor->motor_daemon = DaemonRegister(&conf);
     motor->feedforward = 0;
+    motor->pos_limit_enable = 0;
     motor->lost_cnt = 0;
     motor->was_lost = 0;
     // DMMotorEnable(motor);
@@ -172,6 +185,8 @@ void DMMotorChangeFeed(DMMotorInstance *motor, Closeloop_Type_e loop, Feedback_S
  */
 void DMMotorSetRef(DMMotorInstance *motor, float ref)
 {
+    if (!isfinite(ref))
+        ref = 0.0f;
     motor->motor_controller.pid_ref = ref;
 }
 
@@ -244,7 +259,8 @@ void DMMotorTask(void)
 
         if ((setting->close_loop_type & SPEED_LOOP) && setting->outer_loop_type & (ANGLE_LOOP | SPEED_LOOP))
         {
-            if (setting->feedforward_flag & SPEED_FEEDFORWARD)
+            if ((setting->feedforward_flag & SPEED_FEEDFORWARD) &&
+                motor_controller->speed_feedforward_ptr != NULL)
                 pid_ref += *motor_controller->speed_feedforward_ptr;
 
             if (setting->speed_feedback_source == OTHER_FEED)
@@ -255,7 +271,8 @@ void DMMotorTask(void)
             pid_ref = PIDCalculate(&motor_controller->speed_PID, pid_measure, pid_ref);
         }
 
-        if (setting->feedforward_flag & CURRENT_FEEDFORWARD)
+        if ((setting->feedforward_flag & CURRENT_FEEDFORWARD) &&
+            motor_controller->current_feedforward_ptr != NULL)
             pid_ref += *motor_controller->current_feedforward_ptr;
         if (setting->close_loop_type & CURRENT_LOOP)
         {
@@ -265,7 +282,13 @@ void DMMotorTask(void)
         if (setting->feedback_reverse_flag == FEEDBACK_DIRECTION_REVERSE)
             pid_ref *= -1;
 
+        if (!isfinite(pid_ref))
+            pid_ref = 0.0f;
+        if (!isfinite(motor->feedforward))
+            motor->feedforward = 0.0f;
         set = pid_ref + motor->feedforward;
+        if (!isfinite(set))
+            set = 0.0f;
         LIMIT_MIN_MAX(set, DM_T_MIN, DM_T_MAX);
 
         motor_send_mailbox.position_des = float_to_uint(0, DM_P_MIN, DM_P_MAX, 16);
@@ -273,25 +296,32 @@ void DMMotorTask(void)
         motor_send_mailbox.torque_des = float_to_uint(set, DM_T_MIN, DM_T_MAX, 12);
         motor_send_mailbox.Kp = 0;
         motor_send_mailbox.Kd = 0;    
+        motor->debug_pos_limit_active = 0;
 
         float tar_p;
-        if(motor->pos_limit_enable)
+        if(DM_LOCAL_POS_LIMIT_ENABLE && motor->pos_limit_enable)
         {
             if (measure->total_angle <= motor->pos_limit_min + 1) //1度
             {
                 tar_p = motor->pos_limit_min + 1;
                 motor_send_mailbox.Kp = 40;
                 motor_send_mailbox.Kd = 2;
+                tar_p *= DEGREE_2_RAD;
+                LIMIT_MIN_MAX(tar_p, DM_P_MIN, DM_P_MAX);
                 motor_send_mailbox.position_des = float_to_uint(tar_p, DM_P_MIN, DM_P_MAX, 16);
                 motor_send_mailbox.torque_des = float_to_uint(0, DM_T_MIN, DM_T_MAX, 12);
+                motor->debug_pos_limit_active = 1;
             }
             else if (measure->total_angle >= motor->pos_limit_max - 1)
             {
                 tar_p = motor->pos_limit_max - 1;
                 motor_send_mailbox.Kp = 40;
                 motor_send_mailbox.Kd = 2;
-                motor_send_mailbox.position_des = float_to_uint(0, DM_P_MIN, DM_P_MAX, 16);
+                tar_p *= DEGREE_2_RAD;
+                LIMIT_MIN_MAX(tar_p, DM_P_MIN, DM_P_MAX);
+                motor_send_mailbox.position_des = float_to_uint(tar_p, DM_P_MIN, DM_P_MAX, 16);
                 motor_send_mailbox.torque_des = float_to_uint(0, DM_T_MIN, DM_T_MAX, 12);
+                motor->debug_pos_limit_active = 1;
             }
             else
             {
@@ -310,7 +340,12 @@ void DMMotorTask(void)
             motor_send_mailbox.torque_des = float_to_uint(0, DM_T_MIN, DM_T_MAX, 12);
             motor_send_mailbox.Kp = 0;
             motor_send_mailbox.Kd = 0;
+            motor->debug_pos_limit_active = 0;
         }
+        motor->debug_last_set_nm = set;
+        motor->debug_last_kp = motor_send_mailbox.Kp;
+        motor->debug_last_kd = motor_send_mailbox.Kd;
+        motor->debug_last_torque_des = motor_send_mailbox.torque_des;
         motor_send_mai[i] = motor_send_mailbox;
         motor_can->tx_buff[0] = (uint8_t)(motor_send_mailbox.position_des >> 8);
         motor_can->tx_buff[1] = (uint8_t)(motor_send_mailbox.position_des);

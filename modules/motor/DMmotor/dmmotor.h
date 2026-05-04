@@ -52,6 +52,11 @@ typedef struct
     uint8_t pos_limit_enable;
     float pos_limit_min;    // 位置限位，点击反馈值
     float pos_limit_max;    // 位置限位，点击反馈值
+    float debug_last_set_nm;
+    uint16_t debug_last_kp;
+    uint16_t debug_last_kd;
+    uint16_t debug_last_torque_des;
+    uint8_t debug_pos_limit_active;
 
     Motor_Working_Type_e stop_flag;
     Motor_Working_Type_e last_stop_flag;

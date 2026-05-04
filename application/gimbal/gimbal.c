@@ -90,6 +90,14 @@ static float yaw_v_ref;           // yaw参考速度解包 (°/s)，两轴拆分
 #define PITCH_DOWN_REF_MAX_ACC_DEG_S2 1200.0f     // 下pitch参考最大加速度 (°/s²)
 
 // 辅助函数: 运动学逆解 (IK)
+#define PITCH_UP_OUTPUT_ENABLE 1
+#define PITCH_UP_MAP_WITH_PITCH_DOWN_REF 0
+#define PITCH_DOWN_MIT_KP 0.01f
+#define PITCH_DOWN_MIT_KD 0.02f
+#define PITCH_DOWN_FEEDFORWARD_ENABLE 1
+#define PITCH_DOWN_TORQUE_DIR (1.0f)
+#define PITCH_DOWN_UPPER_VEL_COUPLING_FF_GAIN 0.01f
+
 static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_down_joint_deg)
 {
     // 这里使用的是 base-relative pitch 坐标定义：
@@ -105,7 +113,7 @@ static float calculate_pitch_down_ff_g(float lower_joint_deg, float upper_joint_
     float upper_joint_absolute_rad = (lower_joint_deg + upper_joint_deg - 180.0f) * DEGREE_2_RAD;
 
     float lower_link_gravity = PITCH_DOWN_SELF_GRAVITY_FF * cosf(lower_joint_rad);
-    float upper_assembly_gravity = PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF * cosf(upper_joint_absolute_rad);
+    float upper_assembly_gravity = -PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF * cosf(upper_joint_absolute_rad);
 
     return lower_link_gravity + upper_assembly_gravity;
 }
@@ -156,7 +164,7 @@ void GimbalInit()
             .close_loop_type = OPEN_LOOP,
             .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,       // MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_REVERSE,
             .feedback_reverse_flag = FEEDBACK_DIRECTION_NORMAL, // FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_REVERSE,  //FEEDBACK_DIRECTION_REVERSE
-            .feedforward_flag = CURRENT_AND_SPEED_FEEDFORWARD,
+            .feedforward_flag = FEEDFORWARD_NONE,
         },
         .motor_type = DM4310,
     };
@@ -191,7 +199,7 @@ void GimbalInit()
     pitch_up_motor = DMMotorInit(&pitch_up_config);
 
     // 初始化上位机发送支持 (2个float，发送无接收)
-    DebugUart6_Init(4, 2, 0);
+    DebugUart6_Init(12, 2, 0);
 
     // pitch_down_motor->pos_limit_enable = 1;
     pitch_down_motor->pos_limit_min = 0.0f;  // 下限,单位度    机械限位0度
@@ -250,8 +258,8 @@ void GimbalInit()
         // Pitch Down轴: 编码器反馈, 无摩擦/惯性前馈, 位置限幅
         AxisPhysics_t pd_phys = {0};
         AxisControl_t pd_ctrl = {
-            .mit_kp = 0.001f,
-            .mit_kd = 0.001f,
+            .mit_kp = PITCH_DOWN_MIT_KP,
+            .mit_kd = PITCH_DOWN_MIT_KD,
             .max_vel_deg_s = PITCH_DOWN_REF_MAX_VEL_DEG_S,
             .max_acc_deg_s2 = PITCH_DOWN_REF_MAX_ACC_DEG_S2,
             .wrap_enable = 0,
@@ -400,12 +408,16 @@ void GimbalTask()
 
             if (gimbal_cmd_recv.hole_passing_mode == HOLE_PASSING_ON)
             {
-                pitch_up_joint_target_deg = map_pitch_ref_to_pitch_up_joint(gimbal_cmd_recv.pitch_ref, pitch_down_joint_target_deg);
+                pitch_up_joint_target_deg = map_pitch_ref_to_pitch_up_joint(
+                    gimbal_cmd_recv.pitch_ref,
+                    PITCH_UP_MAP_WITH_PITCH_DOWN_REF ? pitch_down_joint_target_deg : pitch_down_motor->measure.position);
                 pitch_up_enable_mit = 1;
             }
             else
             {
-                pitch_up_joint_target_deg = map_pitch_ref_to_pitch_up_joint(gimbal_cmd_recv.pitch_ref, pitch_down_motor->measure.position);
+                pitch_up_joint_target_deg = map_pitch_ref_to_pitch_up_joint(
+                    gimbal_cmd_recv.pitch_ref,
+                    PITCH_UP_MAP_WITH_PITCH_DOWN_REF ? pitch_down_joint_target_deg : pitch_down_motor->measure.position);
                 pitch_up_enable_mit = 1;
             }
         }
@@ -430,7 +442,9 @@ void GimbalTask()
             pitch_down_joint_target_deg = gimbal_cmd_recv.pitch_down_ref;
             pitch_down_enable_mit = 1;
 
-            pitch_up_joint_target_deg = map_pitch_ref_to_pitch_up_joint(gimbal_cmd_recv.pitch_ref, pitch_down_motor->measure.position);
+            pitch_up_joint_target_deg = map_pitch_ref_to_pitch_up_joint(
+                gimbal_cmd_recv.pitch_ref,
+                PITCH_UP_MAP_WITH_PITCH_DOWN_REF ? pitch_down_joint_target_deg : pitch_down_motor->measure.position);
             pitch_up_enable_mit = 1;
         }
         else
@@ -459,6 +473,8 @@ void GimbalTask()
         }
         yaw_axis.extra_ff_nm = yaw_extra_friction;
     }
+
+    float upper_pitch_dynamic_coupling = PITCH_DOWN_UPPER_VEL_COUPLING_FF_GAIN * pitch_v_base_lpf;
 
     if (yaw_enable_mit)
     {
@@ -512,16 +528,23 @@ void GimbalTask()
         pitch_down_axis.pos_fb_deg = pitch_down_motor->measure.position;
         pitch_down_axis.vel_fb_deg_s = pitch_down_motor->measure.velocity;
 
+        if (!isfinite(pitch_down_joint_target_deg))
+            pitch_down_joint_target_deg = pitch_down_motor->measure.position;
         if (pitch_down_joint_target_deg > pitch_down_motor->pos_limit_max)
             pitch_down_joint_target_deg = pitch_down_motor->pos_limit_max;
         if (pitch_down_joint_target_deg < pitch_down_motor->pos_limit_min)
             pitch_down_joint_target_deg = pitch_down_motor->pos_limit_min;
 
+        pitch_down_axis.extra_ff_nm = PITCH_DOWN_FEEDFORWARD_ENABLE ? (pitch_down_ff_g - upper_pitch_dynamic_coupling) : 0.0f;
         Axis_SetReference(&pitch_down_axis, pitch_down_joint_target_deg, NAN, 0.0f);
 
-        pitch_down_axis.control.mit_kp = 0.001f;
-        pitch_down_axis.control.mit_kd = 0.001f;
+        pitch_down_axis.control.mit_kp = PITCH_DOWN_MIT_KP;
+        pitch_down_axis.control.mit_kd = PITCH_DOWN_MIT_KD;
         Axis_Update(&pitch_down_axis, now_s);
+    }
+    else
+    {
+        pitch_down_axis.extra_ff_nm = 0.0f;
     }
 
     /********************************************************************** */
@@ -550,25 +573,41 @@ void GimbalTask()
 
     if (pitch_up_enable_mit)
     {
+#if PITCH_UP_OUTPUT_ENABLE
         DMMotorSetRef(pitch_up_motor, pitch_up_axis.impedance_torque_nm);
+#else
+        DMMotorSetRef(pitch_up_motor, 0.0f);
+#endif
     }
 
     if (pitch_down_enable_mit)
     {
-        float upper_pitch_dynamic_coupling = 0.015f * pitch_v_base_lpf;
-        float total_feedforward = pitch_down_ff_g - upper_pitch_dynamic_coupling;
-        float mit_cmd = pitch_down_axis.impedance_torque_nm + total_feedforward;
-        DMMotorSetRef(pitch_down_motor, mit_cmd);
+        float pitch_down_cmd = pitch_down_axis.total_torque_nm;
+        if (!isfinite(pitch_down_cmd))
+            pitch_down_cmd = 0.0f;
+        DMMotorSetRef(pitch_down_motor, PITCH_DOWN_TORQUE_DIR * pitch_down_cmd);
+    }
+    else
+    {
+        DMMotorSetRef(pitch_down_motor, 0.0f);
     }
 
     // === 调试输出及其他处理 ===
-    float dbg_floats[4];
+    float dbg_floats[12];
     {
-        dbg_floats[0] = yaw_axis.vel_ref_deg_s;
-        dbg_floats[1] = yaw_axis.vel_fb_deg_s;
-        dbg_floats[2] = yaw_axis.total_torque_nm;
-        dbg_floats[3] = yaw_motor->measure.torque;
+        dbg_floats[0] = pitch_down_joint_target_deg;
+        dbg_floats[1] = pitch_down_motor->measure.position;
+        dbg_floats[2] = pitch_down_axis.impedance_torque_nm;
+        dbg_floats[3] = pitch_down_motor->motor_controller.pid_ref;
+        dbg_floats[4] = pitch_down_motor->debug_last_set_nm;
+        dbg_floats[5] = (float)pitch_down_motor->debug_last_kp;
+        dbg_floats[6] = (float)pitch_down_motor->debug_last_kd;
+        dbg_floats[7] = (float)pitch_down_motor->debug_last_torque_des;
+        dbg_floats[8] = (float)pitch_down_motor->pos_limit_enable;
+        dbg_floats[9] = (float)pitch_down_motor->debug_pos_limit_active;
+        dbg_floats[10] = pitch_down_motor->measure.torque;
+        dbg_floats[11] = pitch_up_axis.total_torque_nm;
     }
-    DebugUart6_SetFloats(dbg_floats, 4);
+    DebugUart6_SetFloats(dbg_floats, 12);
     DebugUart6_SendOnce();
 }
