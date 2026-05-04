@@ -91,27 +91,28 @@ static float yaw_v_ref;           // yaw参考速度解包 (°/s)，两轴拆分
 #define PITCH_DOWN_MIT_KP 0.20f                   // 下pitch的kp
 #define PITCH_DOWN_MIT_KD 0.02f                   // 下pitch的kd
 // 调试宏
-#define PITCH_UP_MAP_WITH_PITCH_DOWN_REF 0          // 上pitch映射时是否使用下pitch参考位置（0=使用实测位置）
-#define PITCH_DOWN_FEEDFORWARD_ENABLE 1             // 下pitch前馈使能（重力补偿+速度耦合）
-#define PITCH_DOWN_TORQUE_DIR (1.0f)                // 下pitch力矩方向系数，反相时取-1.0
-#define PITCH_DOWN_UPPER_VEL_COUPLING_FF_GAIN 0.01f // 下pitch承载上装配体速度耦合前馈增益
-#define PITCH_DOWN_DEADBAND_DEG 2.0f                // 速度规划死区 (°)，此范围内 vel_ref=0
-#define PITCH_DOWN_DECEL_START_DEG 15.0f            // 减速开始距离 (°)，线性减速段起点
-#define PITCH_DOWN_UPHOLD_TORQUE_NM 0.2f            // 维持直立的偏置力矩 (Nm)
-#define ON 1                                        // 调试开
-#define OFF 0                                       // 调试关
-#define PITCH_UP_CALIBRATE ON                       // 上pitch标定
-#define PITCH_UP_CALIB_STEP 1                       // 标定子步骤: 1=重力标定, 2=扫频辨识
-#define PITCH_UP_CALIB_TORQUE_TEST_NM 0.84f         // 重力标定固定测试力矩 (Nm)
-#define PITCH_UP_CALIB_SWEEP_AMP_NM 0.3f            // 扫频正弦力矩幅值 (Nm)
-#define PITCH_UP_CALIB_SWEEP_FREQ_START_HZ 0.5f     // 扫频起始频率 (Hz)
-#define PITCH_UP_CALIB_SWEEP_FREQ_END_HZ 20.0f      // 扫频结束频率 (Hz)
-#define PITCH_UP_CALIB_SWEEP_DURATION_S 30.0f       // 扫频总时长 (s)
-#define PITCH_UP_MODIFY OFF                         // 上pitch调参: 正弦位置跟踪+前馈,调Kd/Kp
-#define PITCH_UP_TUNE_FREQ_HZ 1.0f                  // 正弦位置指令频率 (Hz)
-#define PITCH_UP_TUNE_AMPLITUDE_DEG 5.0f            // 正弦位置指令幅值 (°)
-#define YAW_CALIBRATE OFF                           // yaw标定
-#define YAW_MODIFY OFF                              // yaw调参
+#define PITCH_UP_MAP_WITH_PITCH_DOWN_REF 0            // 上pitch映射时是否使用下pitch参考位置（0=使用实测位置）
+#define PITCH_DOWN_FEEDFORWARD_ENABLE 1               // 下pitch前馈使能（重力补偿+速度耦合）
+#define PITCH_DOWN_TORQUE_DIR (1.0f)                  // 下pitch力矩方向系数，反相时取-1.0
+#define PITCH_DOWN_UPPER_VEL_COUPLING_FF_GAIN 0.01f   // 下pitch承载上装配体速度耦合前馈增益
+#define PITCH_DOWN_PITCH_UP_TORQUE_COUPLING_GAIN 1.0f // 上pitch反应力矩前馈增益，0=关闭
+#define PITCH_DOWN_DEADBAND_DEG 2.0f                  // 速度规划死区 (°)，此范围内 vel_ref=0
+#define PITCH_DOWN_DECEL_START_DEG 15.0f              // 减速开始距离 (°)，线性减速段起点
+#define PITCH_DOWN_UPHOLD_TORQUE_NM 0.2f              // 维持直立的偏置力矩 (Nm)
+#define ON 1                                          // 调试开
+#define OFF 0                                         // 调试关
+#define PITCH_UP_CALIBRATE ON                         // 上pitch标定
+#define PITCH_UP_CALIB_STEP 1                         // 标定子步骤: 1=重力标定, 2=扫频辨识
+#define PITCH_UP_CALIB_TORQUE_TEST_NM 0.84f           // 重力标定固定测试力矩 (Nm)
+#define PITCH_UP_CALIB_SWEEP_AMP_NM 0.3f              // 扫频正弦力矩幅值 (Nm)
+#define PITCH_UP_CALIB_SWEEP_FREQ_START_HZ 0.5f       // 扫频起始频率 (Hz)
+#define PITCH_UP_CALIB_SWEEP_FREQ_END_HZ 20.0f        // 扫频结束频率 (Hz)
+#define PITCH_UP_CALIB_SWEEP_DURATION_S 30.0f         // 扫频总时长 (s)
+#define PITCH_UP_MODIFY OFF                           // 上pitch调参: 正弦位置跟踪+前馈,调Kd/Kp
+#define PITCH_UP_TUNE_FREQ_HZ 1.0f                    // 正弦位置指令频率 (Hz)
+#define PITCH_UP_TUNE_AMPLITUDE_DEG 5.0f              // 正弦位置指令幅值 (°)
+#define YAW_CALIBRATE OFF                             // yaw标定
+#define YAW_MODIFY OFF                                // yaw调参
 
 // 辅助函数: 运动学逆解 (IK)
 static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_down_joint_deg)
@@ -646,8 +647,8 @@ void GimbalTask()
             pd_vel_ref = (pd_err > 0.0f ? 1.0f : -1.0f) * PITCH_DOWN_REF_MAX_VEL_DEG_S * ratio;
         }
 
-        // 维持直立偏置（重力前馈关闭，全靠 kp/kd 阻抗）
-        pitch_down_axis.extra_ff_nm = PITCH_DOWN_UPHOLD_TORQUE_NM;
+        // 维持直立偏置 + 上pitch反应力矩前馈（反作用力补偿）
+        pitch_down_axis.extra_ff_nm = PITCH_DOWN_UPHOLD_TORQUE_NM - PITCH_DOWN_PITCH_UP_TORQUE_COUPLING_GAIN * pitch_up_axis.total_torque_nm;
 
         // vel_ref 为有限值，绕过 Axis 的时间基速度规划器
         Axis_SetReference(&pitch_down_axis, pitch_down_joint_target_deg, pd_vel_ref, 0.0f);
