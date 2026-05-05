@@ -62,8 +62,8 @@ static float calib_debug_freq_hz; // 扫频当前频率 (Hz)，供调试输出
 /********************************************************************** */
 // yaw
 #define YAW_TARGET_SPEED_PLANNER_RATIO 1.0f            // yaw速度规划器输出比例系数
-#define YAW_MIT_KP 0.05f                               // yaw MIT阻抗控制位置增益 K
-#define YAW_MIT_KD 0.02f                               // yaw MIT阻抗控制速度增益 Kd
+#define YAW_MIT_KP 0.1f                                // yaw MIT阻抗控制位置增益 K
+#define YAW_MIT_KD 0.03f                               // yaw MIT阻抗控制速度增益 Kd
 #define YAW_IDENTIFIED_INERTIA 0.006f                  // yaw轴辨识转动惯量 (kg·m²)
 #define YAW_DYNAMIC_FRICTION_FEEDFORWARD 0.059f        // yaw动摩擦前馈力矩 (Nm)
 #define YAW_STATIC_FRICTION_KICK 0.059f                // yaw静摩擦突破冲击力矩 (Nm)
@@ -76,12 +76,12 @@ static float calib_debug_freq_hz; // 扫频当前频率 (Hz)，供调试输出
 #define YAW_FRICTION_FEEDFORWARD 0.0f // yaw摩擦前馈默认 (Nm)，外部可覆盖
 #endif
 // 上pitch
-#define PITCH_UP_GRAVITY_FF 0.948f // 上pitch重力补偿系数 (Nm)，扫频标定值
-#define PITCH_COULOMB_FF 0.098f    // 上pitch库仑摩擦前馈 (Nm)，扫频分析显示<0.01，留小值补偿
-#define PITCH_VISCOUS_FF 0.02f     // 上pitch粘性摩擦前馈 (Nm/(rad/s))
-#define PITCH_FF_SCALE 1.00f       // 惯性前馈比例，0.0~1.0
-#define PITCH_UP_MIT_KP 0.1f       // 正常模式（非测试）pitch MIT位置增益 Kp
-#define PITCH_UP_MIT_KD 0.03f      // 正常模式（非测试）pitch MIT速度增益 Kd
+#define PITCH_UP_GRAVITY_FF 0.88f // 上pitch重力补偿系数 (Nm)，扫频标定值
+#define PITCH_COULOMB_FF 0.040f   // 上pitch库仑摩擦前馈 (Nm)，扫频分析显示<0.01，留小值补偿
+#define PITCH_VISCOUS_FF 0.020f   // 上pitch粘性摩擦前馈 (Nm/(rad/s))
+#define PITCH_FF_SCALE 1.00f      // 惯性前馈比例，0.0~1.0
+#define PITCH_UP_MIT_KP 0.9f      // 正常模式（非测试）pitch MIT位置增益 Kp
+#define PITCH_UP_MIT_KD 0.022f    // 正常模式（非测试）pitch MIT速度增益 Kd
 
 #define PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG (gimbal_cmd_recv.pitch_base_relative_zero_offset_deg) // base-relative pitch零偏 (°)，来自cmd标定
 // 下pitch
@@ -102,7 +102,7 @@ static float calib_debug_freq_hz; // 扫频当前频率 (Hz)，供调试输出
 #define PITCH_DOWN_UPHOLD_TORQUE_NM 0.2f              // 维持直立的偏置力矩 (Nm)
 #define ON 1                                          // 调试开
 #define OFF 0                                         // 调试关
-#define PITCH_UP_CALIBRATE ON                         // 上pitch标定
+#define PITCH_UP_CALIBRATE OFF                        // 上pitch标定
 #define PITCH_UP_CALIB_STEP 2                         // 标定子步骤: 1=重力标定, 2=扫频辨识
 #define PITCH_UP_CALIB_TORQUE_TEST_NM 0.948f          // 重力标定固定测试力矩 (Nm)
 #define PITCH_UP_CALIB_SWEEP_AMP_NM 0.5f              // 扫频正弦力矩幅值 (Nm)
@@ -601,7 +601,7 @@ void GimbalTask()
         float tune_vel_ref = PITCH_UP_TUNE_AMPLITUDE_DEG * omega * cosf(omega * tune_t);
         float tune_acc_ref = -PITCH_UP_TUNE_AMPLITUDE_DEG * omega * omega * sinf(omega * tune_t);
 
-        pitch_up_axis.pos_fb_deg = pitch_up_motor->measure.total_angle;
+        pitch_up_axis.pos_fb_deg = pitch_x_base; // 使用base-relative位置反馈
         pitch_up_axis.vel_fb_deg_s = pitch_v_base_lpf;
         pitch_up_axis.extra_ff_nm = pitch_up_ff_g;
         pitch_up_axis.control.mit_kp = PITCH_UP_MIT_KP;
@@ -738,19 +738,18 @@ void GimbalTask()
         dbg_floats[4] = calib_debug_freq_hz;                       // 当前扫频频率 (Hz)
 #endif
 #elif PITCH_UP_MODIFY == ON
-        dbg_floats[0] = pitch_up_axis.pos_ref_deg;         // 位置参考
-        dbg_floats[1] = pitch_x_base;                      // 实际位置
-        dbg_floats[2] = pitch_up_axis.impedance_torque_nm; // 阻抗力矩
-        dbg_floats[3] = pitch_up_axis.ff_torque_nm;        // 前馈力矩
-        dbg_floats[4] = pitch_up_axis.total_torque_nm;     // 总力矩
+        dbg_floats[0] = pitch_up_axis.pos_ref_deg;   // 设定位置
+        dbg_floats[1] = pitch_x_base;                // 实际位置
+        dbg_floats[2] = pitch_up_axis.vel_ref_deg_s; // 设定速度
+        dbg_floats[3] = pitch_v_base_lpf;            // 实际速度
 #else
         dbg_floats[0] = pitch_down_joint_target_deg;
         dbg_floats[1] = pitch_down_motor->measure.position;
         dbg_floats[2] = pitch_down_axis.impedance_torque_nm;
         dbg_floats[3] = pitch_down_motor->motor_controller.pid_ref;
         dbg_floats[4] = pitch_down_motor->debug_last_set_nm;
-        dbg_floats[5] = (float)pitch_down_motor->debug_last_kp;
-        dbg_floats[6] = (float)pitch_down_motor->debug_last_kd;
+        dbg_floats[5] = pitch_up_axis.vel_ref_deg_s; // pitch速度参考 (°/s)
+        dbg_floats[6] = pitch_v_base_lpf;            // pitch实际速度 (°/s)
         dbg_floats[7] = (float)pitch_down_motor->debug_last_torque_des;
         dbg_floats[8] = (float)pitch_down_motor->pos_limit_enable;
         dbg_floats[9] = (float)pitch_down_motor->debug_pos_limit_active;
@@ -758,6 +757,10 @@ void GimbalTask()
         dbg_floats[11] = pitch_up_axis.total_torque_nm;
 #endif
     }
+#if PITCH_UP_MODIFY == ON
+    DebugUart6_SetFloats(dbg_floats, 4);
+#else
     DebugUart6_SetFloats(dbg_floats, 12);
+#endif
     DebugUart6_SendOnce();
 }
