@@ -28,9 +28,22 @@ static USARTInstance *vision_usart_instance;
 /*储存视觉发来的数据*/
 static uint8_t *vis_recv_buff;
 
+// Vision yaw axis is opposite to the internal gimbal/world yaw axis.
+#define VISION_YAW_DIR (1.0f)
+
+static float VisionYawToInternal(float yaw)
+{
+    return VISION_YAW_DIR * yaw;
+}
+
+static float InternalYawToVision(float yaw)
+{
+    return VISION_YAW_DIR * yaw;
+}
+
 void VisionSetAltitude(float yaw, float pitch_base_relative, float roll, float pitch_down)
 {
-    send_data.yaw = yaw;
+    send_data.yaw = InternalYawToVision(yaw);
     send_data.pitch_base_relative = pitch_base_relative;
     send_data.roll = roll;
     send_data.pitch_down = pitch_down;
@@ -38,7 +51,7 @@ void VisionSetAltitude(float yaw, float pitch_base_relative, float roll, float p
 void VisionSetGimbalSpeed(float v_pitch_base_relative, float v_yaw, float v_roll)
 {
     send_data.pitch_base_relative_vel = v_pitch_base_relative;
-    send_data.yaw_vel = v_yaw;
+    send_data.yaw_vel = InternalYawToVision(v_yaw);
     send_data.roll_vel = v_roll;
 }
 void VisionSet_Speed_Colour(float speed, uint8_t colour)
@@ -194,15 +207,15 @@ static void VisionLoadRecvData(const uint8_t *rx_buf)
     recv_data.time_stamp = VisionReadU32FromBuf(rx_buf, 1);
     recv_data.appear = rx_buf[5];
     recv_data.shoot_rate = rx_buf[6];
-    recv_data.yaw = VisionReadFloatFromBuf(rx_buf, 7);
+    recv_data.yaw = VisionYawToInternal(VisionReadFloatFromBuf(rx_buf, 7));
     recv_data.pitch_base_relative = VisionReadFloatFromBuf(rx_buf, 11);
-    recv_data.target_yaw = VisionReadFloatFromBuf(rx_buf, 15);
+    recv_data.target_yaw = VisionYawToInternal(VisionReadFloatFromBuf(rx_buf, 15));
     recv_data.target_pitch_base_relative = VisionReadFloatFromBuf(rx_buf, 19);
     recv_data.enable_yaw_diff = VisionReadFloatFromBuf(rx_buf, 23);
     recv_data.enable_pitch_diff = VisionReadFloatFromBuf(rx_buf, 27);
-    recv_data.v_yaw = VisionReadFloatFromBuf(rx_buf, 31);
+    recv_data.v_yaw = VisionYawToInternal(VisionReadFloatFromBuf(rx_buf, 31));
     recv_data.v_pitch_base_relative = VisionReadFloatFromBuf(rx_buf, 35);
-    recv_data.a_yaw = VisionReadFloatFromBuf(rx_buf, 39);
+    recv_data.a_yaw = VisionYawToInternal(VisionReadFloatFromBuf(rx_buf, 39));
     recv_data.a_pitch_base_relative = VisionReadFloatFromBuf(rx_buf, 43);
     recv_data.detect_color = rx_buf[47];
 }

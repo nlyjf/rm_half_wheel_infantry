@@ -96,7 +96,7 @@ static float calib_debug_freq_hz; // 扫频当前频率 (Hz)，供调试输出
 #define PITCH_DOWN_FEEDFORWARD_ENABLE 1               // 下pitch前馈使能（重力补偿+速度耦合）
 #define PITCH_DOWN_TORQUE_DIR (1.0f)                  // 下pitch力矩方向系数，反相时取-1.0
 #define PITCH_DOWN_UPPER_VEL_COUPLING_FF_GAIN 0.01f   // 下pitch承载上装配体速度耦合前馈增益
-#define PITCH_DOWN_PITCH_UP_TORQUE_COUPLING_GAIN 0.0f // 上pitch反应力矩前馈增益，0=关闭
+#define PITCH_DOWN_PITCH_UP_TORQUE_COUPLING_GAIN 0.4f // 上pitch反应力矩前馈增益，0=关闭
 #define PITCH_DOWN_DEADBAND_DEG 2.0f                  // 速度规划死区 (°)，此范围内 vel_ref=0
 #define PITCH_DOWN_DECEL_START_DEG 15.0f              // 减速开始距离 (°)，线性减速段起点
 #define PITCH_DOWN_UPHOLD_TORQUE_NM 0.2f              // 维持直立的偏置力矩 (Nm)
