@@ -76,12 +76,12 @@ static float calib_debug_freq_hz; // 扫频当前频率 (Hz)，供调试输出
 #define YAW_FRICTION_FEEDFORWARD 0.0f // yaw摩擦前馈默认 (Nm)，外部可覆盖
 #endif
 // 上pitch
-#define PITCH_UP_GRAVITY_FF 0.8850f // 上pitch重力补偿系数 (Nm)，扫频标定值
-#define PITCH_COULOMB_FF 0.15f      // 上pitch库仑摩擦前馈 (Nm)，扫频分析显示<0.01，留小值补偿
-#define PITCH_VISCOUS_FF 0.02f      // 上pitch粘性摩擦前馈 (Nm/(rad/s))
-#define PITCH_FF_SCALE 1.00f        // 惯性前馈比例，0.0~1.0
+#define PITCH_UP_GRAVITY_FF 0.948f // 上pitch重力补偿系数 (Nm)，扫频标定值
+#define PITCH_COULOMB_FF 0.098f    // 上pitch库仑摩擦前馈 (Nm)，扫频分析显示<0.01，留小值补偿
+#define PITCH_VISCOUS_FF 0.02f     // 上pitch粘性摩擦前馈 (Nm/(rad/s))
+#define PITCH_FF_SCALE 1.00f       // 惯性前馈比例，0.0~1.0
 #define PITCH_UP_MIT_KP 0.1f       // 正常模式（非测试）pitch MIT位置增益 Kp
-#define PITCH_UP_MIT_KD 0.03f       // 正常模式（非测试）pitch MIT速度增益 Kd
+#define PITCH_UP_MIT_KD 0.03f      // 正常模式（非测试）pitch MIT速度增益 Kd
 
 #define PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG (gimbal_cmd_recv.pitch_base_relative_zero_offset_deg) // base-relative pitch零偏 (°)，来自cmd标定
 // 下pitch
@@ -102,11 +102,11 @@ static float calib_debug_freq_hz; // 扫频当前频率 (Hz)，供调试输出
 #define PITCH_DOWN_UPHOLD_TORQUE_NM 0.2f              // 维持直立的偏置力矩 (Nm)
 #define ON 1                                          // 调试开
 #define OFF 0                                         // 调试关
-#define PITCH_UP_CALIBRATE OFF                        // 上pitch标定
+#define PITCH_UP_CALIBRATE ON                         // 上pitch标定
 #define PITCH_UP_CALIB_STEP 2                         // 标定子步骤: 1=重力标定, 2=扫频辨识
-#define PITCH_UP_CALIB_TORQUE_TEST_NM 0.8850f         // 重力标定固定测试力矩 (Nm)
-#define PITCH_UP_CALIB_SWEEP_AMP_NM 0.3f              // 扫频正弦力矩幅值 (Nm)
-#define PITCH_UP_CALIB_SWEEP_FREQ_START_HZ 0.5f       // 扫频起始频率 (Hz)
+#define PITCH_UP_CALIB_TORQUE_TEST_NM 0.948f          // 重力标定固定测试力矩 (Nm)
+#define PITCH_UP_CALIB_SWEEP_AMP_NM 0.5f              // 扫频正弦力矩幅值 (Nm)
+#define PITCH_UP_CALIB_SWEEP_FREQ_START_HZ 1.0f       // 扫频起始频率 (Hz)
 #define PITCH_UP_CALIB_SWEEP_FREQ_END_HZ 20.0f        // 扫频结束频率 (Hz)
 #define PITCH_UP_CALIB_SWEEP_DURATION_S 30.0f         // 扫频总时长 (s)
 #define PITCH_UP_CALIB_START_DELAY_S 5.0f             // 使能后延时(s)再开始扫频，等云台稳定
