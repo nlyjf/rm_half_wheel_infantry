@@ -80,8 +80,8 @@ static float calib_debug_freq_hz; // 扫频当前频率 (Hz)，供调试输出
 #define PITCH_COULOMB_FF 0.15f      // 上pitch库仑摩擦前馈 (Nm)，扫频分析显示<0.01，留小值补偿
 #define PITCH_VISCOUS_FF 0.02f      // 上pitch粘性摩擦前馈 (Nm/(rad/s))
 #define PITCH_FF_SCALE 1.00f        // 惯性前馈比例，0.0~1.0
-#define PITCH_UP_MIT_KP 0.01f       // 正常模式（非测试）pitch MIT位置增益 Kp
-#define PITCH_UP_MIT_KD 0.01f       // 正常模式（非测试）pitch MIT速度增益 Kd
+#define PITCH_UP_MIT_KP 0.1f       // 正常模式（非测试）pitch MIT位置增益 Kp
+#define PITCH_UP_MIT_KD 0.03f       // 正常模式（非测试）pitch MIT速度增益 Kd
 
 #define PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG (gimbal_cmd_recv.pitch_base_relative_zero_offset_deg) // base-relative pitch零偏 (°)，来自cmd标定
 // 下pitch
