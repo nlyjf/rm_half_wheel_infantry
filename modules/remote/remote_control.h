@@ -18,8 +18,8 @@
 #include "usart.h"
 
 // 用于遥控器数据读取,遥控器数据是一个大小为2的数组
-#define LAST 1
-#define TEMP 0
+#define LAST 1 // 上一帧数据
+#define TEMP 0 // 当前帧数据
 
 // 获取按键操作
 #define KEY_PRESS 0
