@@ -1862,29 +1862,29 @@ void RobotCMDTask()
         image_hold_state_valid = 1;
     }
 
-    // ==================== 第十五部分：底盘偏移角计算 ====================
-    // 传递云台yaw总角度给底盘,用于跟随控制
-    // 将云台单圈角度转换为相对于底盘的偏移角
-    float temp = gimbal_fetch_data.yaw_single_angle - 356.1;
-    while (temp > 360)
-    {
-        temp -= 360;
-    }
-    while (temp < 0)
-    {
-        temp += 360;
-    }
+    // // ==================== 第十五部分：底盘偏移角计算 ====================
+    // // 传递云台yaw总角度给底盘,用于跟随控制
+    // // 将云台单圈角度转换为相对于底盘的偏移角
+    // float temp = gimbal_fetch_data.yaw_single_angle - 356.1;
+    // while (temp > 360)
+    // {
+    //     temp -= 360;
+    // }
+    // while (temp < 0)
+    // {
+    //     temp += 360;
+    // }
 
-    chassis_cmd_send.offset_angle = temp;
+    // chassis_cmd_send.offset_angle = temp;
 
-    // ==================== 第十六部分：UI数据传递 ====================
+    // ==================== 第十五部分：UI数据传递 ====================
     // 将控制状态传递给底盘用于UI显示
     chassis_cmd_send.hole_passing_mode = gimbal_cmd_send.hole_passing_mode; // 过洞模式
     chassis_cmd_send.shoot_rate = (uint8_t)shoot_cmd_send.shoot_rate;       // 射频
     chassis_cmd_send.friction_mode = shoot_cmd_send.friction_mode;          // 摩擦轮状态
     chassis_cmd_send.load_mode = shoot_cmd_send.load_mode;                  //  拨盘状态
 
-    // ==================== 第十七部分：消息推送 ====================
+    // ==================== 第十六部分：消息推送 ====================
     // 推送消息,双板通信,视觉通信等
     // 其他应用所需的控制数据在remotecontrolsetmode和mousekeysetmode中完成设置
 #ifdef ONE_BOARD

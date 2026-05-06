@@ -233,20 +233,22 @@ typedef struct
     // yaw_ref / pitch_ref / pitch_down_ref: deg.
     // yaw_ref_dot / pitch_ref_dot: rad/s.
     // yaw_ref_ddot / pitch_ref_ddot: rad/s^2.
-    float yaw_ref;                             // 世界系目标yaw角度
     float pitch_down_ref;                      // 下pitch目标角度,仅用于收纳/展开等机构位姿控制
-    float pitch_ref;                           // 相对云台基座的目标总体pitch角度（即上pitch相对云台基座）
     float pitch_base_relative_zero_offset_deg; // 相对云台基座pitch测量零偏标定值
-    float chassis_rotate_wz;
+    float chassis_rotate_wz;                   // 底盘旋转角速度用于yaw轴前馈
 
-    float pitch_ref_dot; // 相对云台基座的总体pitch目标角速度
-    float yaw_ref_dot;   // yaw目标角速度
+    // 上pitch
+    float pitch_ref;      // 相对云台基座的目标总体pitch角度（即上pitch相对云台基座）
+    float pitch_ref_dot;  // 相对云台基座的总体pitch目标角速度
+    float pitch_ref_ddot; // 相对云台基座的总体pitch目标角加速度
 
-    float pitch_ref_ddot;                  // 相对云台基座的总体pitch目标角加速度
-    float yaw_ref_ddot;                    // yaw目标角加速度
+    // yaw
+    float yaw_ref;      // 世界系目标yaw角度
+    float yaw_ref_dot;  // yaw目标角速度
+    float yaw_ref_ddot; // yaw目标角加速度
+
     uint8_t manual_direct_ref_derivatives; // 1:允许更直接使用ref导数/加速度前馈(视觉), 0:仍跟随整形ref_dot但对直接导数更保守
-
-    float yaw_total_angle;         // 云台的绝对yaw总角度,来自底盘反馈（逐飞编码器）
+    // float yaw_total_angle;         // 云台的绝对yaw总角度,来自底盘反馈（逐飞编码器）
     uint8_t follow_complete_flag;  // 跟随完成标志,由底盘反馈,用于过洞模式下的过渡控制
     uint8_t pitch_control_enabled; // 1:允许pitch电机使能并输出, 0:保持上下pitch失能
     hole_passing_mode_e hole_passing_mode;
