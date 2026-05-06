@@ -187,6 +187,7 @@ static uint8_t HolePassingRedeployReady(void);                                  
 static uint8_t ImageRoadMode0HoldActive(void);                                                                                  // 图传模式0保持激活检测
 static uint8_t ApplyImageRoadVisionToggleState(uint8_t enabled);                                                                // 应用图传视觉开关状态
 static void ApplyImageRoadHeldReference(uint8_t vision_enabled);                                                                // 应用图传保持参考
+static void ApplyImageRoadSafeDisable(void);                                                                                    // 图传安全失能
 static void SetVisionFrictionReady(void);                                                                                       // 设置视觉摩擦轮就绪
 
 /* 参考整形层说明:
@@ -1001,6 +1002,39 @@ static void ApplyImageRoadHeldReference(uint8_t vision_enabled)
     gimbal_cmd_send.pitch_down_ref = gimbal_fetch_data.pitch_down_angle;       // 改为当前反馈下pitch角度
 }
 
+static void ApplyImageRoadSafeDisable(void)
+{
+    robot_state = ROBOT_STOP;
+    imageRC_key[0] = 0;
+    imageRC_key[1] = 0;
+    imageRC_key[2] = 0;
+    imageRC_key[3] = 0;
+    image_vision_toggle_enabled = 0;
+    image_mode0_hold_vision_enabled = 0;
+
+    ApplyImageRoadVisionToggleState(0);
+    SetConservativeManualDerivativeMode();
+    ResetHolePassingControlState();
+    InvalidateGimbalReferenceSeed();
+    ZeroGimbalReferenceDerivatives();
+
+    gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
+    gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
+    gimbal_cmd_send.pitch_control_enabled = 1;
+    gimbal_cmd_send.yaw_ref = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
+    gimbal_cmd_send.pitch_ref = EstimatePitchRefFromFeedback();
+    gimbal_cmd_send.pitch_down_ref = gimbal_fetch_data.pitch_down_angle;
+
+    chassis_cmd_send.chassis_mode = CHASSIS_ZERO_FORCE;
+    chassis_cmd_send.vx = 0.0f;
+    chassis_cmd_send.vy = 0.0f;
+
+    shoot_cmd_send.shoot_mode = SHOOT_OFF;
+    shoot_cmd_send.friction_mode = FRICTION_OFF;
+    shoot_cmd_send.load_mode = LOAD_STOP;
+    shoot_cmd_send.friction_speed_offset = 0;
+}
+
 /**
  * @brief 设置视觉摩擦轮就绪状态
  *        开启射击模式和摩擦轮
@@ -1157,17 +1191,7 @@ static void Imageroadcontrol()
 {
     if (imageRoad_rc[TEMP].rc.mode_sw == 0)
     {
-        // mode_sw 为 0 时，保持拨到 0 前图传遥控器最后一次确定下来的状态。
-        // 这样：
-        // - 若拨到 0 前是失能，则继续失能；
-        // - 若拨到 0 前是伸展/有力，则继续保持该姿态；
-        // 不再因为其它分支把云台重新拉回“有力收缩”。
-        imageRC_key[2] = 0;
-        gimbal_cmd_send.gimbal_mode = image_mode0_hold_gimbal_mode; // 改为图传mode0锁存的云台模式
-        chassis_cmd_send.chassis_mode = image_mode0_hold_chassis_mode;
-        gimbal_cmd_send.hole_passing_mode = image_mode0_hold_hole_passing_mode;         // 改为图传mode0锁存的过洞模式
-        gimbal_cmd_send.pitch_control_enabled = image_mode0_hold_pitch_control_enabled; // 改为图传mode0锁存的pitch控制使能状态
-        ApplyImageRoadHeldReference(image_mode0_hold_vision_enabled);
+        ApplyImageRoadSafeDisable();
         return;
     }
 
@@ -1677,15 +1701,7 @@ void RobotCMDTask()
     // 图传掉线时保持最后一次有效图传状态，避免使用陈旧数据
     else if (image_hold_state_valid)
     {
-        // 图传掉线时保持最后一次有效图传状态，不再继续消费陈旧 mode_sw / 摇杆值。
-        ZeroGimbalReferenceDerivatives();
-        gimbal_cmd_send.gimbal_mode = image_mode0_hold_gimbal_mode; // 改为图传mode0锁存的云台模式
-        chassis_cmd_send.chassis_mode = image_mode0_hold_chassis_mode;
-        gimbal_cmd_send.hole_passing_mode = image_mode0_hold_hole_passing_mode;         // 改为图传mode0锁存的过洞模式
-        gimbal_cmd_send.pitch_control_enabled = image_mode0_hold_pitch_control_enabled; // 改为图传mode0锁存的pitch控制使能状态
-        ApplyImageRoadHeldReference(image_mode0_hold_vision_enabled);
-        chassis_cmd_send.vx = 0.0f;
-        chassis_cmd_send.vy = 0.0f;
+        ApplyImageRoadSafeDisable();
     }
 
     // robot_state = ROBOT_READY;
