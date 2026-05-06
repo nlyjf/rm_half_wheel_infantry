@@ -28,7 +28,7 @@ static USARTInstance *vision_usart_instance;
 /*储存视觉发来的数据*/
 static uint8_t *vis_recv_buff;
 
-// Vision yaw axis is opposite to the internal gimbal/world yaw axis.
+// Vision yaw protocol uses the same yaw axis as the gimbal feedback sent to vision.
 #define VISION_YAW_DIR (1.0f)
 
 static float VisionYawToInternal(float yaw)
@@ -38,7 +38,7 @@ static float VisionYawToInternal(float yaw)
 
 static float InternalYawToVision(float yaw)
 {
-    return VISION_YAW_DIR * yaw;
+    return yaw;
 }
 
 void VisionSetAltitude(float yaw, float pitch_base_relative, float roll, float pitch_down)

@@ -25,8 +25,9 @@
 
 // 视觉触发后发射保持时长（RobotCMDTask约500Hz，50tick约100ms）
 #define VISION_SHOOT_HOLD_TICKS 50
-#define VISION_DEFAULT_BULLET_SPEED 20.0f
+#define VISION_DEFAULT_BULLET_SPEED 22.4f
 #define VISION_MIN_VALID_BULLET_SPEED 13.0f
+#define VISION_DEFAULT_SHOOT_RATE 6.0f
 
 /* cmd应用包含的模块实例指针和交互信息存储*/
 #ifdef GIMBAL_BOARD // 对双板的兼容,条件编译
@@ -128,6 +129,7 @@ static uint8_t HolePassingRedeployReady(void);
 static uint8_t ImageRoadMode0HoldActive(void);
 static uint8_t ApplyImageRoadVisionToggleState(uint8_t enabled);
 static void ApplyImageRoadHeldReference(uint8_t vision_enabled);
+static void SetVisionFrictionReady(void);
 
 /* 参考整形层:
  * - yaw_ref* 以世界系yaw为原始输入
@@ -156,6 +158,7 @@ static void ApplyImageRoadHeldReference(uint8_t vision_enabled);
 #define IMAGE_MOUSE_PITCH_REF_VEL_PER_COUNT_DEG_S (460.0f / 660.0f)
 #define RC_MOUSE_YAW_REF_VEL_PER_COUNT_DEG_S (500.0f / 660.0f)
 #define RC_MOUSE_PITCH_REF_VEL_PER_COUNT_DEG_S (260.0f / 660.0f)
+#define RC_YAW_INPUT_DIR (-1.0f)
 #define IMAGEROAD_RC_FRICTION_WHEEL_THRESHOLD 300
 #define IMAGEROAD_RC_LOAD_WHEEL_THRESHOLD 600
 #define HOLE_PASSING_YAW_REF_VEL_PER_COUNT_DEG_S 0.36f
@@ -271,13 +274,13 @@ static void ApplyManualYawOnlyVelocity(float yaw_vel_deg_s)
 
 static void ApplyManualGimbalVelocityFromRc(int16_t yaw_input, int16_t pitch_input)
 {
-    ApplyManualGimbalVelocity(yaw_input * RC_YAW_REF_VEL_PER_COUNT_DEG_S,
+    ApplyManualGimbalVelocity(RC_YAW_INPUT_DIR * yaw_input * RC_YAW_REF_VEL_PER_COUNT_DEG_S,
                               pitch_input * RC_PITCH_REF_VEL_PER_COUNT_DEG_S);
 }
 
 static void ApplyManualGimbalVelocityFromImageRoadRc(int16_t yaw_input, int16_t pitch_input)
 {
-    ApplyManualGimbalVelocity(yaw_input * IMAGEROAD_RC_YAW_REF_VEL_PER_COUNT_DEG_S,
+    ApplyManualGimbalVelocity(RC_YAW_INPUT_DIR * yaw_input * IMAGEROAD_RC_YAW_REF_VEL_PER_COUNT_DEG_S,
                               pitch_input * IMAGEROAD_RC_PITCH_REF_VEL_PER_COUNT_DEG_S);
 }
 
@@ -295,7 +298,7 @@ static void ApplyManualGimbalVelocityFromRcMouse(int16_t yaw_input, int16_t pitc
 
 static void ApplyManualHolePassingYawVelocity(int16_t yaw_input)
 {
-    ApplyManualYawOnlyVelocity(yaw_input * HOLE_PASSING_YAW_REF_VEL_PER_COUNT_DEG_S);
+    ApplyManualYawOnlyVelocity(RC_YAW_INPUT_DIR * yaw_input * HOLE_PASSING_YAW_REF_VEL_PER_COUNT_DEG_S);
 }
 
 static float StepTowards(float current, float target, float max_step)
@@ -697,10 +700,12 @@ static uint8_t VisionControl()
 {
     vision_send_mode = VISION_MODE_AUTO_AIM;
     SeedGimbalReferencesFromFeedbackIfNeeded();
+    SetVisionFrictionReady();
 
     if (!vision_recv_data->appear)
     {
         SetConservativeManualDerivativeMode();
+        shoot_cmd_send.load_mode = LOAD_STOP;
         return 0;
     }
 
@@ -723,10 +728,24 @@ static uint8_t VisionControl()
     gimbal_cmd_send.yaw_ref_ddot = vision_recv_data->a_yaw;
     gimbal_cmd_send.pitch_ref_ddot = vision_recv_data->a_pitch_base_relative;
 
-    shoot_cmd_send.shoot_mode = SHOOT_ON;
-    shoot_cmd_send.friction_mode = FRICTION_ON;
-    ui_data.shoot_mode = SHOOT_ON;
-    ui_data.friction_mode = FRICTION_ON;
+    float yaw_err = align_yaw_to_same_turn(
+                        vision_recv_data->target_yaw,
+                        gimbal_fetch_data.gimbal_imu_data.YawTotalAngle)
+                    - gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
+    float pitch_err = vision_recv_data->target_pitch_base_relative - gimbal_fetch_data.pitch_base_relative_angle;
+    uint8_t aim_error_allowed =
+        (fabsf(yaw_err) <= fabsf(vision_recv_data->enable_yaw_diff)) &&
+        (fabsf(pitch_err) <= fabsf(vision_recv_data->enable_pitch_diff));
+    if (aim_error_allowed)
+    {
+        shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+        shoot_cmd_send.shoot_rate = vision_recv_data->shoot_rate > 0 ? (float)vision_recv_data->shoot_rate : VISION_DEFAULT_SHOOT_RATE;
+        ui_data.shoot_rate = (uint8_t)shoot_cmd_send.shoot_rate;
+    }
+    else
+    {
+        shoot_cmd_send.load_mode = LOAD_STOP;
+    }
 
     return 1;
 }
@@ -765,10 +784,18 @@ static void ApplyImageRoadHeldReference(uint8_t vision_enabled)
     gimbal_cmd_send.pitch_down_ref = gimbal_fetch_data.pitch_down_angle;
 }
 
-static void ApplyImageRoadRcWheelShootControl(uint8_t vision_active)
+static void SetVisionFrictionReady(void)
+{
+    shoot_cmd_send.shoot_mode = SHOOT_ON;
+    shoot_cmd_send.friction_mode = FRICTION_ON;
+    ui_data.shoot_mode = SHOOT_ON;
+    ui_data.friction_mode = FRICTION_ON;
+}
+
+static void ApplyImageRoadRcWheelShootControl(uint8_t vision_enabled)
 {
     int16_t wheel = imageRoad_rc[TEMP].rc.wheel;
-    uint8_t friction_on = vision_active || (wheel > IMAGEROAD_RC_FRICTION_WHEEL_THRESHOLD);
+    uint8_t friction_on = vision_enabled || (wheel > IMAGEROAD_RC_FRICTION_WHEEL_THRESHOLD);
     uint8_t load_on = wheel > IMAGEROAD_RC_LOAD_WHEEL_THRESHOLD;
 
     if (friction_on)
@@ -986,9 +1013,11 @@ static void Imageroadcontrol()
             ApplyImageRoadVisionToggleState(0);
         }
 
-        // 摩擦轮等功能同样暂时屏蔽，只留云台底盘可控
-        // 图传遥控拨轮：大于300开启摩擦轮，大于600开启拨盘。
-        ApplyImageRoadRcWheelShootControl(image_vision_active);
+        // 图传遥控拨轮：大于300开启摩擦轮，大于600开启拨盘。视觉开启时由 VisionControl 判定拨盘。
+        if (!image_vision_toggle_enabled)
+        {
+            ApplyImageRoadRcWheelShootControl(0);
+        }
         shoot_cmd_send.friction_speed_offset = 0;
     }
 }
