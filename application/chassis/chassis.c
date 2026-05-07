@@ -34,6 +34,11 @@
 #define CHASSIS_FOLLOW_YAW_KP 8.0f
 #define CHASSIS_FOLLOW_WZ_LIMIT_RAD_S (4.0f * PI)
 #define CHASSIS_YAW_TRACK_DELAY_S 0.07f
+#define CHASSIS_ROTATE_TRANSFORM_DELAY_S 0.15f
+#define CHASSIS_ROTATE_WZ_LPF_ALPHA 0.80f
+#define CHASSIS_ROTATE_COMP_V_DEADBAND_M_S 0.05f
+#define CHASSIS_ROTATE_COMP_WEIGHT_STEP_UP 0.2f
+#define CHASSIS_ROTATE_COMP_WEIGHT_STEP_DOWN 0.05f
 /* 底盘应用包含的模块和信息存储,底盘是单例模式,因此不需要为底盘建立单独的结构体 */
 #ifdef CHASSIS_BOARD // 如果是底盘板,使用板载IMU获取底盘转动角速度
 #include "can_comm.h"
@@ -135,8 +140,10 @@ static SuperCapInstance *cap;                                       // 超级电
 static Motor_Wheel_s *motor_wheel[2];
 static Motor_Steer_s *motor_steer[2];
 static VofaInstance_s *vofa_debug; // VOFA+ debugging instance
-static float ref,measure;//调试用的变量 
+static float ref,measure;//调试用的变量
 static float chassis_wz_ref,chassis_vx_ref,chassis_vy_ref; //底盘速度目标值
+static float rotate_wz_lpf;
+static float rotate_comp_weight;
 static LightGateInstance *light_gate[2];
 static Power_Sampling_Instance *power_sampling;
 // 计算最大静摩擦力 F_max = mu * m  / 2(暂时不乘g)
@@ -1642,12 +1649,34 @@ void ChassisTask()
         // --- 坐标变换 ---
         float sin_theta, cos_theta;
         float final_offset_angle = offset_angle;
-        if (chassis_cmd_recv.chassis_mode == CHASSIS_ROTATE)
+        if (yaw_ready && chassis_cmd_recv.chassis_mode == CHASSIS_ROTATE)
         {
+            float v_cmd_sq = chassis_cmd_recv.vx * chassis_cmd_recv.vx + chassis_cmd_recv.vy * chassis_cmd_recv.vy;
+            float v_deadband_sq = CHASSIS_ROTATE_COMP_V_DEADBAND_M_S * CHASSIS_ROTATE_COMP_V_DEADBAND_M_S;
+
+            rotate_wz_lpf = CHASSIS_ROTATE_WZ_LPF_ALPHA * rotate_wz_lpf +
+                            (1.0f - CHASSIS_ROTATE_WZ_LPF_ALPHA) * chassis_velocity.Now_chassis_wz;
+
+            if (v_cmd_sq > v_deadband_sq)
+            {
+                rotate_comp_weight += CHASSIS_ROTATE_COMP_WEIGHT_STEP_UP;
+                if (rotate_comp_weight > 1.0f)
+                    rotate_comp_weight = 1.0f;
+            }
+            else
+            {
+                rotate_comp_weight -= CHASSIS_ROTATE_COMP_WEIGHT_STEP_DOWN;
+                if (rotate_comp_weight < 0.0f)
+                    rotate_comp_weight = 0.0f;
+            }
+
             final_offset_angle += YAW_CHASSIS_ROTATE_COMPENSATION_DEG;
+            final_offset_angle += rotate_wz_lpf * CHASSIS_ROTATE_TRANSFORM_DELAY_S * RAD_2_DEGREE * rotate_comp_weight;
         }
         else if (yaw_ready)
         {
+            rotate_wz_lpf = chassis_velocity.Now_chassis_wz;
+            rotate_comp_weight = 0.0f;
             float predict_comp_angle = chassis_velocity.Now_chassis_wz * CHASSIS_YAW_TRACK_DELAY_S * RAD_2_DEGREE;
             final_offset_angle += predict_comp_angle;
         }
