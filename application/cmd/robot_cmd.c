@@ -390,7 +390,7 @@ static void ApplyManualGimbalVelocityFromImageRoadRc(int16_t yaw_input, int16_t 
  */
 static void ApplyManualGimbalVelocityFromImageMouse(int16_t yaw_input, int16_t pitch_input)
 {
-    ApplyManualGimbalVelocity(yaw_input * IMAGE_MOUSE_YAW_REF_VEL_PER_COUNT_DEG_S,
+    ApplyManualGimbalVelocity(-yaw_input * IMAGE_MOUSE_YAW_REF_VEL_PER_COUNT_DEG_S,
                               pitch_input * IMAGE_MOUSE_PITCH_REF_VEL_PER_COUNT_DEG_S);
 }
 
