@@ -1391,9 +1391,11 @@ static void imageMouseKeyset()
     {
     case 0:
         gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF; // 改为关闭过洞模式
+        shoot_cmd_send.friction_mode = FRICTION_ON;
         break;
     default:
         gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON; // 改为开启过洞模式
+        shoot_cmd_send.friction_mode = FRICTION_OFF;
         break;
     }
     switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_G] % 2) // G键失能
