@@ -439,8 +439,8 @@ static void imageMouseKeyset()
  */
 static void MouseKeySet()
 {
-    // chassis_cmd_send.vy =  -(rc_data[TEMP].key[KEY_PRESS].d * 3000 - rc_data[TEMP].key[KEY_PRESS].a * 3000)* chassis_cmd_send.chassis_speed_buff; // 系数待测
-    // chassis_cmd_send.vx = (rc_data[TEMP].key[KEY_PRESS].w * 3000 - rc_data[TEMP].key[KEY_PRESS].s * 3000) * chassis_cmd_send.chassis_speed_buff;
+    //chassis_cmd_send.vy = -(rc_data[TEMP].key[KEY_PRESS].d * 3000 - rc_data[TEMP].key[KEY_PRESS].a * 3000);
+    //chassis_cmd_send.vx = (rc_data[TEMP].key[KEY_PRESS].w * 3000 - rc_data[TEMP].key[KEY_PRESS].s * 3000);
     gimbal_cmd_send.yaw_ref += (float)rc_data[TEMP].mouse.x / 660 * 1;
     gimbal_cmd_send.pitch_ref += (float)rc_data[TEMP].mouse.y / 660 * 1;
 

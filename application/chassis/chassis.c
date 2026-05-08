@@ -33,6 +33,7 @@
 #define CHASSIS_FOLLOW_DEADBAND_DEG 1.0f
 #define CHASSIS_FOLLOW_YAW_KP 8.0f
 #define CHASSIS_FOLLOW_WZ_LIMIT_RAD_S (4.0f * PI)
+#define CHASSIS_FOLLOW_COMPENSATION_DEG 175.0f
 #define CHASSIS_YAW_TRACK_DELAY_S 0.07f
 #define CHASSIS_ROTATE_TRANSFORM_DELAY_S 0.15f
 #define CHASSIS_ROTATE_WZ_LPF_ALPHA 0.80f
@@ -1512,7 +1513,7 @@ void ChassisTask()
                 break;
             }
 
-            float err_deg = offset_angle;
+            float err_deg = offset_angle + CHASSIS_FOLLOW_COMPENSATION_DEG;
             while (err_deg > 180.0f)  err_deg -= 360.0f;
             while (err_deg < -180.0f) err_deg += 360.0f;
             if(fabs(err_deg) <= CHASSIS_FOLLOW_DEADBAND_DEG)
@@ -1651,27 +1652,9 @@ void ChassisTask()
         float final_offset_angle = offset_angle;
         if (yaw_ready && chassis_cmd_recv.chassis_mode == CHASSIS_ROTATE)
         {
-            float v_cmd_sq = chassis_cmd_recv.vx * chassis_cmd_recv.vx + chassis_cmd_recv.vy * chassis_cmd_recv.vy;
-            float v_deadband_sq = CHASSIS_ROTATE_COMP_V_DEADBAND_M_S * CHASSIS_ROTATE_COMP_V_DEADBAND_M_S;
-
-            rotate_wz_lpf = CHASSIS_ROTATE_WZ_LPF_ALPHA * rotate_wz_lpf +
-                            (1.0f - CHASSIS_ROTATE_WZ_LPF_ALPHA) * chassis_velocity.Now_chassis_wz;
-
-            if (v_cmd_sq > v_deadband_sq)
-            {
-                rotate_comp_weight += CHASSIS_ROTATE_COMP_WEIGHT_STEP_UP;
-                if (rotate_comp_weight > 1.0f)
-                    rotate_comp_weight = 1.0f;
-            }
-            else
-            {
-                rotate_comp_weight -= CHASSIS_ROTATE_COMP_WEIGHT_STEP_DOWN;
-                if (rotate_comp_weight < 0.0f)
-                    rotate_comp_weight = 0.0f;
-            }
-
+            rotate_wz_lpf = chassis_velocity.Now_chassis_wz;
+            rotate_comp_weight = 0.0f;
             final_offset_angle += YAW_CHASSIS_ROTATE_COMPENSATION_DEG;
-            final_offset_angle += rotate_wz_lpf * CHASSIS_ROTATE_TRANSFORM_DELAY_S * RAD_2_DEGREE * rotate_comp_weight;
         }
         else if (yaw_ready)
         {
@@ -1752,17 +1735,20 @@ void ChassisTask()
     ui_data.friction_mode=chassis_cmd_recv.friction_mode;
     // 发送VOFA+调试数据
     if(vofa_debug != NULL) {
-        float debug_data[4];
-        debug_data[0] = ref; // 目标角速度
-        debug_data[1] = measure; // 实际角速度
-#if ENABLE_AUTOTUNE_MODE
-        debug_data[2] = tune_score; // 调参得分
-        debug_data[3] = (float)tune_finished; // 调参完成标志位
-#else
-        debug_data[2] = 0.0f;
-        debug_data[3] = 0.0f;
-#endif
-        VofaSend(vofa_debug, debug_data, 4);
+        float follow_err_deg = offset_angle + CHASSIS_FOLLOW_COMPENSATION_DEG;
+        while (follow_err_deg > 180.0f)  follow_err_deg -= 360.0f;
+        while (follow_err_deg < -180.0f) follow_err_deg += 360.0f;
+
+        float debug_data[8];
+        debug_data[0] = offset_angle;
+        debug_data[1] = follow_err_deg;
+        debug_data[2] = chassis_wz_ref;
+        debug_data[3] = chassis_velocity.Now_chassis_wz;
+        debug_data[4] = chassis_pid_wz.Output;
+        debug_data[5] = chassis_pid_wz.Err;
+        debug_data[6] = (float)chassis_cmd_recv.chassis_mode;
+        debug_data[7] = (float)yaw_ready;
+        VofaSend(vofa_debug, debug_data, 8);
     }
     true_power=cap->measure.chassisPower;
     // 推送反馈消息
