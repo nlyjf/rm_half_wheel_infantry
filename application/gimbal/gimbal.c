@@ -62,8 +62,8 @@ static float calib_debug_freq_hz; // 扫频当前频率 (Hz)，供调试输出
 /********************************************************************** */
 // yaw
 #define YAW_TARGET_SPEED_PLANNER_RATIO 1.0f            // yaw速度规划器输出比例系数
-#define YAW_MIT_KP 1.2f                                // yaw MIT阻抗控制位置增益 K
-#define YAW_MIT_KD 0.03f                               // yaw MIT阻抗控制速度增益 Kd
+#define YAW_MIT_KP 0.0f                                // yaw MIT阻抗控制位置增益 Kp（0.8）
+#define YAW_MIT_KD 0.0f                                // yaw MIT阻抗控制速度增益 Kd（0.03/0.022）
 #define YAW_IDENTIFIED_INERTIA 0.0025f                 // yaw轴辨识转动惯量 (kg·m²)，扫频辨识值
 #define YAW_DYNAMIC_FRICTION_FEEDFORWARD 0.07f         // yaw动摩擦前馈力矩 (Nm)，扫频辨识值
 #define YAW_STATIC_FRICTION_KICK 0.07f                 // yaw静摩擦突破冲击力矩 (Nm)
@@ -73,18 +73,19 @@ static float calib_debug_freq_hz; // 扫频当前频率 (Hz)，供调试输出
 #define YAW_STATIC_FRICTION_STUCK_CONFIRM_S 0.03f      // yaw卡滞确认时间 (s)
 #define YAW_STATIC_FRICTION_RETRY_COOLDOWN_S 0.12f     // yaw静摩擦重试冷却时间 (s)
 #define YAW_TORQUE_DIR (-1.0f)                         // yaw电机力矩方向: 使yaw_ref增大对应逆时针
+#define YAW_VEL_ALPHA 1.0f                             // YAW轴速度低通滤波系数
 #ifndef YAW_FRICTION_FEEDFORWARD
 #define YAW_FRICTION_FEEDFORWARD 0.0f // yaw摩擦前馈默认 (Nm)，外部可覆盖
 #endif
 // yaw调参参数
-#define YAW_CALIBRATE OFF                  // yaw标定
-#define YAW_MODIFY ON                      // yaw调参
+#define YAW_CALIBRATE ON                   // yaw标定
+#define YAW_MODIFY OFF                     // yaw调参
 #define YAW_CALIB_SWEEP_AMP_NM 0.8f        // yaw扫频正弦力矩幅值 (Nm)
 #define YAW_CALIB_SWEEP_FREQ_START_HZ 1.0f // yaw扫频起始频率 (Hz)
 #define YAW_CALIB_SWEEP_FREQ_END_HZ 15.0f  // yaw扫频结束频率 (Hz)
 #define YAW_CALIB_SWEEP_DURATION_S 60.0f   // yaw扫频总时长 (s)
 #define YAW_CALIB_START_DELAY_S 5.0f       // 使能后延时(s)再开始扫频，等云台稳定
-#define YAW_TUNE_FREQ_HZ 1.0f              // yaw正弦位置指令频率 (Hz)
+#define YAW_TUNE_FREQ_HZ 1.5f              // yaw正弦位置指令频率 (Hz)
 #define YAW_TUNE_AMPLITUDE_DEG 30.0f       // yaw正弦位置指令幅值 (°)
 // 上pitch
 #define PITCH_UP_GRAVITY_FF 0.88f // 上pitch重力补偿系数 (Nm)，扫频标定值
@@ -566,8 +567,12 @@ void GimbalTask()
 #elif YAW_MODIFY == ON
         // === 位置跟踪调参 - 正弦位置指令 ===
         static float yaw_tune_start_s = 0.0f;
+        static float yaw_vel_lpf = 0.0f; // 速度低通滤波
         if (yaw_tune_start_s == 0.0f)
+        {
             yaw_tune_start_s = now_s;
+            yaw_vel_lpf = gimba_IMU_data->Gyro[2] * RAD_2_DEGREE;
+        }
 
         float tune_t = now_s - yaw_tune_start_s;
         float omega = 2.0f * 3.14159265f * YAW_TUNE_FREQ_HZ;
@@ -575,16 +580,20 @@ void GimbalTask()
         float tune_vel_ref = YAW_TUNE_AMPLITUDE_DEG * omega * cosf(omega * tune_t);
         float tune_acc_ref = -YAW_TUNE_AMPLITUDE_DEG * omega * omega * sinf(omega * tune_t);
 
+        // 速度低通滤波 (alpha=0.2, fc~60Hz)
+        float yaw_vel_raw = gimba_IMU_data->Gyro[2] * RAD_2_DEGREE;
+        yaw_vel_lpf = YAW_VEL_ALPHA * yaw_vel_raw + (1.0f - YAW_VEL_ALPHA) * yaw_vel_lpf;
+
         yaw_axis.pos_fb_deg = gimba_IMU_data->YawTotalAngle;
-        yaw_axis.vel_fb_deg_s = gimba_IMU_data->Gyro[2] * RAD_2_DEGREE;
+        yaw_axis.vel_fb_deg_s = yaw_vel_lpf;
         yaw_axis.extra_ff_nm = 0.0f;
         yaw_axis.control.mit_kp = YAW_MIT_KP;
         yaw_axis.control.mit_kd = YAW_MIT_KD;
         Axis_SetReference(&yaw_axis, tune_pos_ref, tune_vel_ref, tune_acc_ref);
         Axis_Update(&yaw_axis, now_s);
 
-        yaw_x_ref_dbg = tune_pos_ref;
-        yaw_x_fb_dbg = gimba_IMU_data->YawTotalAngle;
+        yaw_x_ref_dbg = tune_pos_ref;                 // 设定位置 (°)
+        yaw_x_fb_dbg = gimba_IMU_data->YawTotalAngle; // 实际位置 (°)
 
 #else // 正常控制
         yaw_axis.pos_fb_deg = gimba_IMU_data->YawTotalAngle;
@@ -830,7 +839,8 @@ void GimbalTask()
         dbg_floats[1] = yaw_axis.vel_fb_deg_s;    // 速度响应 (°/s)
         dbg_floats[2] = yaw_axis.extra_ff_nm;     // chirp输入力矩 (Nm)
         dbg_floats[3] = yaw_axis.total_torque_nm; // 总输出力矩 (Nm)
-        dbg_floats[4] = calib_debug_freq_hz;      // 当前扫频频率 (Hz)
+        // dbg_floats[4] = calib_debug_freq_hz;      // 当前扫频频率 (Hz)
+        dbg_floats[4] = DWT_GetTimeline_ms();     // 时间戳 (ms)
 #elif YAW_MODIFY == ON
         dbg_floats[0] = yaw_x_ref_dbg;            // 设定位置 (°)
         dbg_floats[1] = yaw_x_fb_dbg;             // 实际位置 (°)
@@ -856,18 +866,11 @@ void GimbalTask()
         dbg_floats[2] = pitch_up_axis.vel_ref_deg_s; // 设定速度
         dbg_floats[3] = pitch_v_base_lpf;            // 实际速度
 #else
-        dbg_floats[0] = pitch_down_joint_target_deg;
-        dbg_floats[1] = pitch_down_motor->measure.position;
-        dbg_floats[2] = pitch_down_axis.impedance_torque_nm;
-        dbg_floats[3] = pitch_down_motor->motor_controller.pid_ref;
-        dbg_floats[4] = pitch_down_motor->debug_last_set_nm;
-        dbg_floats[5] = pitch_up_axis.vel_ref_deg_s; // pitch速度参考 (°/s)
-        dbg_floats[6] = pitch_v_base_lpf;            // pitch实际速度 (°/s)
-        dbg_floats[7] = (float)pitch_down_motor->debug_last_torque_des;
-        dbg_floats[8] = (float)pitch_down_motor->pos_limit_enable;
-        dbg_floats[9] = (float)pitch_down_motor->debug_pos_limit_active;
-        dbg_floats[10] = pitch_down_motor->measure.torque;
-        dbg_floats[11] = pitch_up_axis.total_torque_nm;
+        dbg_floats[0] = yaw_x_ref_dbg;            // 设定位置 (°)
+        dbg_floats[1] = yaw_x_fb_dbg;             // 实际位置 (°)
+        dbg_floats[2] = yaw_axis.vel_ref_deg_s;   // 设定速度 (°/s)
+        dbg_floats[3] = yaw_axis.vel_fb_deg_s;    // 实际速度 (°/s)
+        dbg_floats[4] = yaw_axis.total_torque_nm; // 总输出力矩 (Nm)
 #endif
     }
 #if YAW_CALIBRATE == ON || YAW_MODIFY == ON || PITCH_UP_MODIFY == ON
