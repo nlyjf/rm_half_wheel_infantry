@@ -1116,6 +1116,9 @@ static void RemoteControlSet()
     chassis_cmd_send.vy = 8.0f * (float)rc_data[TEMP].rc.rocker_r1; // 1竖直方向
     chassis_cmd_send.vx = 8.0f * (float)rc_data[TEMP].rc.rocker_r_; // _水平方向
 
+    shoot_cmd_send.shoot_rate = 12;
+    ui_data.shoot_rate = 12;
+
     // 云台参数,确定云台控制数据
     if (switch_is_mid(rc_data[TEMP].rc.switch_left)) // 左侧开关状态为[中],遥控器控制云台
     {
@@ -1156,28 +1159,32 @@ static void RemoteControlSet()
     // shoot_cmd_send.shoot_rate = 10;
     // shoot_cmd_send.bullet_speed = 18;
 
-    // //摩擦轮控制,拨轮向上打为负,向下为正
-    // if (rc_data[TEMP].rc.dial < -100) // 向上超过100,打开摩擦轮
-    // {
-    //     shoot_cmd_send.shoot_mode = SHOOT_ON;
-    //     shoot_cmd_send.friction_mode = FRICTION_ON;
-    //     shoot_cmd_send.bullet_speed = 30;
-    // }
-    // else
-    // {
-    //     shoot_cmd_send.friction_mode = FRICTION_OFF;
-    //     shoot_cmd_send.shoot_mode = SHOOT_OFF;
-    // }
-    // if (rc_data[TEMP].rc.dial < -500)
-    // {
-    //     shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-    //     shoot_cmd_send.shoot_rate = 15;
-    // }
-    // else
-    // {
-    //     shoot_cmd_send.load_mode = LOAD_STOP;
+    if (rc_data[TEMP].rc.dial < -100)
+    {
+        shoot_cmd_send.shoot_mode = SHOOT_ON;
+        shoot_cmd_send.friction_mode = FRICTION_ON;
+        shoot_cmd_send.bullet_speed = SMALL_AMU_18;
+        ui_data.shoot_mode = SHOOT_ON;
+        ui_data.friction_mode = FRICTION_ON;
+        ui_data.bullet_speed = 18;
+    }
+    else
+    {
+        shoot_cmd_send.friction_mode = FRICTION_OFF;
+        shoot_cmd_send.shoot_mode = SHOOT_OFF;
+        shoot_cmd_send.load_mode = LOAD_STOP;
+        ui_data.friction_mode = FRICTION_OFF;
+        ui_data.shoot_mode = SHOOT_OFF;
+    }
 
-    // }
+    if (rc_data[TEMP].rc.dial < -500 && shoot_cmd_send.friction_mode == FRICTION_ON)
+    {
+        shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
+    }
+    else
+    {
+        shoot_cmd_send.load_mode = LOAD_STOP;
+    }
 }
 
 /**
@@ -1347,7 +1354,7 @@ static void imageMouseKeyset()
             ui_data.shoot_mode = SHOOT_ON;
         }
     }
-    if (imageRoad_rc[TEMP].key[KEY_PRESS].c)
+    if (imageRoad_rc[TEMP].key[KEY_PRESS].shift)
     {
         vision_send_mode = VISION_MODE_SMALL_BUFF;
     }
@@ -1374,16 +1381,7 @@ static void imageMouseKeyset()
     //     ui_data.chassis_speed_buff = 9;
     //     break;
     // }
-    switch (imageRoad_rc[TEMP].key[KEY_PRESS].shift) // 待添加 按shift允许超功率 消耗缓冲能量
-    {
-    case 1:
-        chassis_cmd_send.key_shift = 1;
-        break;
-
-    default:
-        chassis_cmd_send.key_shift = 0;
-        break;
-    }
+    chassis_cmd_send.key_shift = imageRoad_rc[TEMP].key[KEY_PRESS].c;
 
     switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_B] % 2) // B键小陀螺
     {
@@ -1517,7 +1515,7 @@ static void MouseKeySet()
             ui_data.shoot_mode = SHOOT_ON;
         }
     }
-    if (rc_data[TEMP].key[KEY_PRESS].c)
+    if (rc_data[TEMP].key[KEY_PRESS].shift)
     {
         vision_send_mode = VISION_MODE_SMALL_BUFF;
     }
@@ -1544,16 +1542,7 @@ static void MouseKeySet()
     //     ui_data.chassis_speed_buff = 9;
     //     break;
     // }
-    switch (rc_data[TEMP].key[KEY_PRESS].shift) // 待添加 按shift允许超功率 消耗缓冲能量
-    {
-    case 1:
-        chassis_cmd_send.key_shift = 1;
-        break;
-
-    default:
-        chassis_cmd_send.key_shift = 0;
-        break;
-    }
+    chassis_cmd_send.key_shift = rc_data[TEMP].key[KEY_PRESS].c;
 
     switch (rc_data[TEMP].key_count[KEY_PRESS][Key_B] % 2) // B键小陀螺
     {
