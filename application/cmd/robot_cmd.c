@@ -1326,14 +1326,26 @@ static void imageMouseKeyset()
         chassis_cmd_send.shoot_rate = 12;
         break;
     }
-    switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_F] % 2) // F键开关摩擦轮
+    static uint8_t image_f_key_count_last = 0;
+    uint8_t image_f_key_count_now = imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_F];
+    if (image_f_key_count_now != image_f_key_count_last) // F键开关摩擦轮
     {
-    case 0:
-        shoot_cmd_send.friction_mode = FRICTION_ON;
-        break;
-    default:
-        shoot_cmd_send.friction_mode = FRICTION_OFF;
-        break;
+        image_f_key_count_last = image_f_key_count_now;
+        if (shoot_cmd_send.friction_mode == FRICTION_ON)
+        {
+            shoot_cmd_send.friction_mode = FRICTION_OFF;
+            shoot_cmd_send.shoot_mode = SHOOT_OFF;
+            shoot_cmd_send.load_mode = LOAD_STOP;
+            ui_data.friction_mode = FRICTION_OFF;
+            ui_data.shoot_mode = SHOOT_OFF;
+        }
+        else
+        {
+            shoot_cmd_send.friction_mode = FRICTION_ON;
+            shoot_cmd_send.shoot_mode = SHOOT_ON;
+            ui_data.friction_mode = FRICTION_ON;
+            ui_data.shoot_mode = SHOOT_ON;
+        }
     }
     if (imageRoad_rc[TEMP].key[KEY_PRESS].c)
     {
@@ -1484,22 +1496,26 @@ static void MouseKeySet()
         ui_data.shoot_rate = 14;
         break;
     }
-    switch (rc_data[TEMP].key_count[KEY_PRESS][Key_F] % 2) // F键开关摩擦轮
+    static uint8_t f_key_count_last = 0;
+    uint8_t f_key_count_now = rc_data[TEMP].key_count[KEY_PRESS][Key_F];
+    if (f_key_count_now != f_key_count_last) // F键开关摩擦轮
     {
-    case 0:
-        shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
-        shoot_cmd_send.friction_mode = FRICTION_OFF;
-        shoot_cmd_send.shoot_mode = SHOOT_OFF;
-        ui_data.friction_mode = FRICTION_OFF;
-        ui_data.shoot_mode = SHOOT_OFF;
-        break;
-    default:
-        shoot_cmd_send.load_mode = LOAD_STOP;
-        shoot_cmd_send.friction_mode = FRICTION_ON;
-        shoot_cmd_send.shoot_mode = SHOOT_ON;
-        ui_data.friction_mode = FRICTION_ON;
-        ui_data.shoot_mode = SHOOT_ON;
-        break;
+        f_key_count_last = f_key_count_now;
+        if (shoot_cmd_send.friction_mode == FRICTION_ON)
+        {
+            shoot_cmd_send.load_mode = LOAD_STOP;
+            shoot_cmd_send.friction_mode = FRICTION_OFF;
+            shoot_cmd_send.shoot_mode = SHOOT_OFF;
+            ui_data.friction_mode = FRICTION_OFF;
+            ui_data.shoot_mode = SHOOT_OFF;
+        }
+        else
+        {
+            shoot_cmd_send.friction_mode = FRICTION_ON;
+            shoot_cmd_send.shoot_mode = SHOOT_ON;
+            ui_data.friction_mode = FRICTION_ON;
+            ui_data.shoot_mode = SHOOT_ON;
+        }
     }
     if (rc_data[TEMP].key[KEY_PRESS].c)
     {
