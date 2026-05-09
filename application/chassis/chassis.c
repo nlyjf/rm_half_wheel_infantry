@@ -100,6 +100,9 @@ static float steer_measure_val = 0.0f;
 
 static float Power_Limit_Max=POWER_LEVEL_1;//POWER_LEVEL_1
 static const float CHASSIS_CAP_LOW_ENERGY = 20.0f;
+static const float CHASSIS_CAP_BOOST_FULL_ENERGY = 80.0f;
+static const float CHASSIS_POWER_BOOST_MAX = 1.4f;
+static const float CHASSIS_POWER_BOOST_BUFFER_MIN = 40.0f;
 static const float CHASSIS_POWER_HIGH_MARGIN = 1.0f;
 static const float CHASSIS_POWER_LOW_MARGIN = 3.0f;
 static const float CHASSIS_POWER_LIMIT_MIN = 0.0f;
@@ -167,6 +170,7 @@ static void ChassisRS05YawRxCallback(CANInstance *can_ins);
 static void ChassisRS05YawInit(void);
 static uint8_t ChassisYawAngleReady(void);
 static float ChassisGetLimitedPower(float referee_limit);
+static float ChassisGetPowerBoost(void);
 static void ChassisUpdatePowerPredict(void);
 static float ChassisGetFusedPowerEstimate(void);
 
@@ -805,13 +809,22 @@ static void Steer_Motor_Kinematics_Nearest_Transposition()
 
         // 3. 就近转位：若超 ±90°，舵轮转补角，轮速反向
             if (tmp_delta_rad >  PI/2.0f) {
-                tmp_delta_rad -= PI;
+                tmp_delta_rad -= PI; 
                 motor_wheel[i]->Target_Wheel_Omega = -motor_wheel[i]->Target_Wheel_Omega;
             } else if (tmp_delta_rad < -PI/2.0f) {
                 tmp_delta_rad += PI;
                 motor_wheel[i]->Target_Wheel_Omega = -motor_wheel[i]->Target_Wheel_Omega;
             }
         // 4. 目标舵向角设为多圈角度（度制）
+        //motor_steer[i]->Target_Steer_Angle = motor_steer[i]->Now_Total_Steer_Angle + tmp_delta_rad * RAD_2_DEGREE;
+    //尝试加入余弦优化
+        float cos_factor = arm_cos_f32(tmp_delta_rad);
+        if (cos_factor<0.0f)
+        {
+            cos_factor=0.0f;    
+        }
+        
+        motor_wheel[i]->Target_Wheel_Omega *= cos_factor;
         motor_steer[i]->Target_Steer_Angle = motor_steer[i]->Now_Total_Steer_Angle + tmp_delta_rad * RAD_2_DEGREE;
 
     }
@@ -825,7 +838,11 @@ static void LimitChassisOutput()
     ChassisUpdatePowerPredict();
     if(referee_data->GameState.game_progress == 4)
     {
-        Power_Limit_Max = ChassisGetLimitedPower(referee_data->GameRobotState.chassis_power_limit);
+        Power_Limit_Max = ChassisGetLimitedPower(referee_data->GameRobotState.chassis_power_limit) * ChassisGetPowerBoost();
+        if (Power_Limit_Max > referee_data->GameRobotState.chassis_power_limit * CHASSIS_POWER_BOOST_MAX)
+        {
+            Power_Limit_Max = referee_data->GameRobotState.chassis_power_limit * CHASSIS_POWER_BOOST_MAX;
+        }
         cap->cap_msg_tx.refereePowerLimit=referee_data->GameRobotState.chassis_power_limit; // 发送给电容的应是原始的裁判系统限制，让电容板处理控制
         cap->cap_msg_tx.refereeEnergyBuffer=referee_data->PowerHeatData.buffer_energy;
     }
@@ -841,7 +858,7 @@ static void LimitChassisOutput()
     }
     Chassis_Power_Limit();
     // 完成功率限制，单位转换后进行电机参考输入设定
-    for(int i=0; i<2; i++)
+    for(int i=0; i<2; i++) 
     {
         PowerLimitLKMotorSetRef(motor_wheel[i]->motor, motor_wheel[i]->Target_Wheel_Current);//motor_wheel[i]->Target_Wheel_Current
         PowerLimitDJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->Target_Steer_Angle);//motor_steer[i]->Target_Steer_Angle
@@ -857,6 +874,33 @@ static float ChassisGetLimitedPower(float referee_limit)
         limited_power = CHASSIS_POWER_LIMIT_MIN;
     }
     return limited_power;
+}
+
+static float ChassisGetPowerBoost(void)
+{
+    float boost = 1.0f;
+    float cap_energy = cap->measure.capEnergy;
+
+    if (cap_energy > CHASSIS_CAP_LOW_ENERGY)
+    {
+        float ratio = (cap_energy - CHASSIS_CAP_LOW_ENERGY) / (CHASSIS_CAP_BOOST_FULL_ENERGY - CHASSIS_CAP_LOW_ENERGY);
+        if (ratio > 1.0f)
+        {
+            ratio = 1.0f;
+        }
+        if (ratio < 0.0f)
+        {
+            ratio = 0.0f;
+        }
+        boost = 1.0f + (CHASSIS_POWER_BOOST_MAX - 1.0f) * ratio;
+    }
+
+    if (referee_data->PowerHeatData.buffer_energy < CHASSIS_POWER_BOOST_BUFFER_MIN)
+    {
+        boost = 1.0f;
+    }
+
+    return boost;
 }
 
 static void ChassisUpdatePowerPredict(void)
@@ -1060,7 +1104,8 @@ static void Chassis_Power_Limit()
             PowerLimitDJIMotorSetPowerFactor(motor_steer[i]->motor, 1.0f);
         }
      }
-     Wheel_Factor = Wheel_Power_Limit_Control(available_power - Now_Steer_Motor_Power, wheel_consume_power);
+     float steer_limited_power = steer_consume_power * Steer_Factor;
+     Wheel_Factor = Wheel_Power_Limit_Control(available_power - steer_limited_power, wheel_consume_power);
      for(int i=0;i<2;i++)
      {
         if (wheel_power_single[i] > 0)
@@ -1417,6 +1462,7 @@ static void EstimateSpeed()
     for (int i = 0; i < 2; i++)
     {
         motor_steer[i]->Now_Power = PowerLimitDJIMotorPowerCalculate(motor_steer[i]->motor, (float)motor_steer[i]->motor->measure.real_current);
+        motor_wheel[i]->Now_Power = PowerLimitLKMotorPowerCalculate(motor_wheel[i]->motor, (float)motor_wheel[i]->motor->measure.real_current / LK_CURRENT_CMD_MAX * LK_CURRENT_MAX_A);
         Now_Motor_Power += motor_steer[i]->Now_Power + motor_wheel[i]->Now_Power;
         Now_Steer_Motor_Power += motor_steer[i]->Now_Power;
         Now_Wheel_Motor_Power += motor_wheel[i]->Now_Power;
@@ -1735,20 +1781,13 @@ void ChassisTask()
     ui_data.friction_mode=chassis_cmd_recv.friction_mode;
     // 发送VOFA+调试数据
     if(vofa_debug != NULL) {
-        float follow_err_deg = offset_angle + CHASSIS_FOLLOW_COMPENSATION_DEG;
-        while (follow_err_deg > 180.0f)  follow_err_deg -= 360.0f;
-        while (follow_err_deg < -180.0f) follow_err_deg += 360.0f;
-
-        float debug_data[8];
-        debug_data[0] = offset_angle;
-        debug_data[1] = follow_err_deg;
-        debug_data[2] = chassis_wz_ref;
-        debug_data[3] = chassis_velocity.Now_chassis_wz;
-        debug_data[4] = chassis_pid_wz.Output;
-        debug_data[5] = chassis_pid_wz.Err;
-        debug_data[6] = (float)chassis_cmd_recv.chassis_mode;
-        debug_data[7] = (float)yaw_ready;
-        VofaSend(vofa_debug, debug_data, 8);
+        float debug_data[5];
+        debug_data[0] = Power_Limit_Max;
+        debug_data[1] = cap->measure.chassisPower;
+        debug_data[2] = referee_data->PowerHeatData.buffer_energy;
+        debug_data[3] = cap->measure.capEnergy;
+        debug_data[4] = power_predict;
+        VofaSend(vofa_debug, debug_data, 5);
     }
     true_power=cap->measure.chassisPower;
     // 推送反馈消息
