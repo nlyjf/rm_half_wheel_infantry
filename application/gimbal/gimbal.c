@@ -62,7 +62,7 @@ static float calib_debug_freq_hz; // 扫频当前频率 (Hz)，供调试输出
 /********************************************************************** */
 // yaw
 #define YAW_TARGET_SPEED_PLANNER_RATIO 1.0f            // yaw速度规划器输出比例系数
-#define YAW_MIT_KP 0.1f                                // yaw MIT阻抗控制位置增益 K
+#define YAW_MIT_KP 1.2f                                // yaw MIT阻抗控制位置增益 K
 #define YAW_MIT_KD 0.03f                               // yaw MIT阻抗控制速度增益 Kd
 #define YAW_IDENTIFIED_INERTIA 0.0025f                 // yaw轴辨识转动惯量 (kg·m²)，扫频辨识值
 #define YAW_DYNAMIC_FRICTION_FEEDFORWARD 0.07f         // yaw动摩擦前馈力矩 (Nm)，扫频辨识值
@@ -77,12 +77,14 @@ static float calib_debug_freq_hz; // 扫频当前频率 (Hz)，供调试输出
 #define YAW_FRICTION_FEEDFORWARD 0.0f // yaw摩擦前馈默认 (Nm)，外部可覆盖
 #endif
 // yaw调参参数
+#define YAW_CALIBRATE OFF                  // yaw标定
+#define YAW_MODIFY ON                      // yaw调参
 #define YAW_CALIB_SWEEP_AMP_NM 0.8f        // yaw扫频正弦力矩幅值 (Nm)
 #define YAW_CALIB_SWEEP_FREQ_START_HZ 1.0f // yaw扫频起始频率 (Hz)
 #define YAW_CALIB_SWEEP_FREQ_END_HZ 15.0f  // yaw扫频结束频率 (Hz)
 #define YAW_CALIB_SWEEP_DURATION_S 60.0f   // yaw扫频总时长 (s)
 #define YAW_CALIB_START_DELAY_S 5.0f       // 使能后延时(s)再开始扫频，等云台稳定
-#define YAW_TUNE_FREQ_HZ 0.5f              // yaw正弦位置指令频率 (Hz)
+#define YAW_TUNE_FREQ_HZ 1.0f              // yaw正弦位置指令频率 (Hz)
 #define YAW_TUNE_AMPLITUDE_DEG 30.0f       // yaw正弦位置指令幅值 (°)
 // 上pitch
 #define PITCH_UP_GRAVITY_FF 0.88f // 上pitch重力补偿系数 (Nm)，扫频标定值
@@ -93,20 +95,7 @@ static float calib_debug_freq_hz; // 扫频当前频率 (Hz)，供调试输出
 #define PITCH_UP_MIT_KD 0.022f    // 正常模式（非测试）pitch MIT速度增益 Kd
 
 #define PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG (gimbal_cmd_recv.pitch_base_relative_zero_offset_deg) // base-relative pitch零偏 (°)，来自cmd标定
-// 下pitch
-#define PITCH_DOWN_SELF_GRAVITY_FF 1.6f           // 下pitch自身重力前馈力矩 (Nm)
-#define PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF 6.0f // 下pitch承载上装配体总重力前馈力矩 (Nm)
-#define PITCH_DOWN_REF_MAX_VEL_DEG_S 240.0f       // 下pitch参考最大速度 (°/s)
-#define PITCH_DOWN_REF_MAX_ACC_DEG_S2 1200.0f     // 下pitch参考最大加速度 (°/s²)
-#define PITCH_DOWN_MIT_KP 0.20f                   // 下pitch的kp
-#define PITCH_DOWN_MIT_KD 0.02f                   // 下pitch的kd
-// 调试宏
-#define ON 1  // 调试开
-#define OFF 0 // 调试关
-// yaw
-#define YAW_CALIBRATE ON // yaw标定
-#define YAW_MODIFY OFF   // yaw调参
-// 上pitch
+// 上pitch调参参数
 #define PITCH_UP_CALIBRATE OFF                  // 上pitch标定
 #define PITCH_UP_CALIB_STEP 2                   // 标定子步骤: 1=重力标定, 2=扫频辨识
 #define PITCH_UP_CALIB_TORQUE_TEST_NM 0.948f    // 重力标定固定测试力矩 (Nm)
@@ -120,6 +109,12 @@ static float calib_debug_freq_hz; // 扫频当前频率 (Hz)，供调试输出
 #define PITCH_UP_TUNE_AMPLITUDE_DEG 5.0f        // 正弦位置指令幅值 (°)
 #define PITCH_UP_MAP_WITH_PITCH_DOWN_REF 0      // 上pitch映射时是否使用下pitch参考位置（0=使用实测位置）
 // 下pitch
+#define PITCH_DOWN_SELF_GRAVITY_FF 1.6f               // 下pitch自身重力前馈力矩 (Nm)
+#define PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF 6.0f     // 下pitch承载上装配体总重力前馈力矩 (Nm)
+#define PITCH_DOWN_REF_MAX_VEL_DEG_S 240.0f           // 下pitch参考最大速度 (°/s)
+#define PITCH_DOWN_REF_MAX_ACC_DEG_S2 1200.0f         // 下pitch参考最大加速度 (°/s²)
+#define PITCH_DOWN_MIT_KP 0.20f                       // 下pitch的kp
+#define PITCH_DOWN_MIT_KD 0.02f                       // 下pitch的kd
 #define PITCH_DOWN_FEEDFORWARD_ENABLE 1               // 下pitch前馈使能（重力补偿+速度耦合）
 #define PITCH_DOWN_TORQUE_DIR (1.0f)                  // 下pitch力矩方向系数，反相时取-1.0
 #define PITCH_DOWN_UPPER_VEL_COUPLING_FF_GAIN 0.8f    // 下pitch承载上装配体速度耦合前馈增益
@@ -127,6 +122,9 @@ static float calib_debug_freq_hz; // 扫频当前频率 (Hz)，供调试输出
 #define PITCH_DOWN_DEADBAND_DEG 2.0f                  // 速度规划死区 (°)，此范围内 vel_ref=0
 #define PITCH_DOWN_DECEL_START_DEG 15.0f              // 减速开始距离 (°)，线性减速段起点
 #define PITCH_DOWN_UPHOLD_TORQUE_NM 0.4f              // 维持直立的偏置力矩 (Nm)
+// 调试宏
+#define ON 1  // 调试开
+#define OFF 0 // 调试关
 
 // 辅助函数: 运动学逆解 (IK)
 static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_down_joint_deg)
