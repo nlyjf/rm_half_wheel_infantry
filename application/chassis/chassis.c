@@ -33,7 +33,6 @@
 #define CHASSIS_FOLLOW_DEADBAND_DEG 1.0f
 #define CHASSIS_FOLLOW_YAW_KP 8.0f
 #define CHASSIS_FOLLOW_WZ_LIMIT_RAD_S (4.0f * PI)
-#define CHASSIS_FOLLOW_COMPENSATION_DEG 175.0f
 #define CHASSIS_YAW_TRACK_DELAY_S 0.07f
 #define CHASSIS_ROTATE_TRANSFORM_DELAY_S 0.15f
 #define CHASSIS_ROTATE_WZ_LPF_ALPHA 0.80f
@@ -1462,7 +1461,7 @@ static void EstimateSpeed()
     for (int i = 0; i < 2; i++)
     {
         motor_steer[i]->Now_Power = PowerLimitDJIMotorPowerCalculate(motor_steer[i]->motor, (float)motor_steer[i]->motor->measure.real_current);
-        motor_wheel[i]->Now_Power = PowerLimitLKMotorPowerCalculate(motor_wheel[i]->motor, (float)motor_wheel[i]->motor->measure.real_current / LK_CURRENT_CMD_MAX * LK_CURRENT_MAX_A);
+        //motor_wheel[i]->Now_Power = PowerLimitLKMotorPowerCalculate(motor_wheel[i]->motor, (float)motor_wheel[i]->motor->measure.real_current / LK_CURRENT_CMD_MAX * LK_CURRENT_MAX_A);
         Now_Motor_Power += motor_steer[i]->Now_Power + motor_wheel[i]->Now_Power;
         Now_Steer_Motor_Power += motor_steer[i]->Now_Power;
         Now_Wheel_Motor_Power += motor_wheel[i]->Now_Power;
@@ -1559,7 +1558,7 @@ void ChassisTask()
                 break;
             }
 
-            float err_deg = offset_angle + CHASSIS_FOLLOW_COMPENSATION_DEG;
+            float err_deg = offset_angle + YAW_CHASSIS_FOLLOW_COMPENSATION_DEG;
             while (err_deg > 180.0f)  err_deg -= 360.0f;
             while (err_deg < -180.0f) err_deg += 360.0f;
             if(fabs(err_deg) <= CHASSIS_FOLLOW_DEADBAND_DEG)
