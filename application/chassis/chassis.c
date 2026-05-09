@@ -837,10 +837,14 @@ static void LimitChassisOutput()
     ChassisUpdatePowerPredict();
     if(referee_data->GameState.game_progress == 4)
     {
-        Power_Limit_Max = ChassisGetLimitedPower(referee_data->GameRobotState.chassis_power_limit) * ChassisGetPowerBoost();
-        if (Power_Limit_Max > referee_data->GameRobotState.chassis_power_limit * CHASSIS_POWER_BOOST_MAX)
+        Power_Limit_Max = ChassisGetLimitedPower(referee_data->GameRobotState.chassis_power_limit);
+        if (chassis_cmd_recv.key_shift)
         {
-            Power_Limit_Max = referee_data->GameRobotState.chassis_power_limit * CHASSIS_POWER_BOOST_MAX;
+            Power_Limit_Max *= ChassisGetPowerBoost();
+            if (Power_Limit_Max > referee_data->GameRobotState.chassis_power_limit * CHASSIS_POWER_BOOST_MAX)
+            {
+                Power_Limit_Max = referee_data->GameRobotState.chassis_power_limit * CHASSIS_POWER_BOOST_MAX;
+            }
         }
         cap->cap_msg_tx.refereePowerLimit=referee_data->GameRobotState.chassis_power_limit; // 发送给电容的应是原始的裁判系统限制，让电容板处理控制
         cap->cap_msg_tx.refereeEnergyBuffer=referee_data->PowerHeatData.buffer_energy;
@@ -1484,7 +1488,7 @@ static void CalcOffsetAngle()
     if (offset_angle > 180.0f)
         offset_angle -= 360.0f;
 }
-static uint64_t i=0;
+static uint64_t i=0; 
 /* 机器人底盘控制核心任务 */
 void ChassisTask()
 {
@@ -1756,12 +1760,8 @@ void ChassisTask()
     else
     chassis_feedback_data.game_status=0;
 
-    // 默认清除可能存在的异常报错，并且确保只要系统工作DCDC就有权限介入（受上面逻辑的精细控制）
     cap->cap_msg_tx.clearError = 1;
-    if (chassis_cmd_recv.key_shift == 0) {
-        cap->cap_msg_tx.enableDCDC = 1; // 如果不在shift状态，平时也允许DCDC帮忙稳压，放开限制
-    }
-    cap->cap_msg_tx.enableDCDC = 1;
+    cap->cap_msg_tx.enableDCDC = chassis_cmd_recv.key_shift;
     //告诉电容板底盘这边发来的反馈消息是新的格式了，电容板要按照新的格式解析
     cap->cap_msg_tx.useNewFeedbackMessage=1;
     ui_data.Chassis_Power_Data.chassis_power_mx=cap->measure.capEnergy;
@@ -1780,13 +1780,14 @@ void ChassisTask()
     ui_data.friction_mode=chassis_cmd_recv.friction_mode;
     // 发送VOFA+调试数据
     if(vofa_debug != NULL) {
-        float debug_data[5];
+        float debug_data[6];
         debug_data[0] = Power_Limit_Max;
         debug_data[1] = cap->measure.chassisPower;
         debug_data[2] = referee_data->PowerHeatData.buffer_energy;
         debug_data[3] = cap->measure.capEnergy;
         debug_data[4] = power_predict;
-        VofaSend(vofa_debug, debug_data, 5);
+        debug_data[5] = (float)chassis_cmd_recv.key_shift;
+        VofaSend(vofa_debug, debug_data, 6);
     }
     true_power=cap->measure.chassisPower;
     // 推送反馈消息
