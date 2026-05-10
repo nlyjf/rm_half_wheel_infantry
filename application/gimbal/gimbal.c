@@ -1,4 +1,4 @@
-﻿#include "gimbal.h"
+#include "gimbal.h"
 #include "robot_def.h"
 #include "rs_motor.h"
 #include "dmmotor.h"
