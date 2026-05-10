@@ -99,7 +99,7 @@ static float steer_measure_val = 0.0f;
 
 static float Power_Limit_Max=POWER_LEVEL_1;//POWER_LEVEL_1
 static const float CHASSIS_CAP_LOW_ENERGY = 20.0f;
-static const float CHASSIS_SUPER_CAP_TARGET_POWER = 100.0f;
+static const float CHASSIS_SUPER_CAP_TARGET_POWER = 130.0f;
 static const float CHASSIS_SUPER_CAP_BOOST_OFF_ENERGY = 15.0f;
 static const float CHASSIS_SUPER_CAP_BOOST_FULL_ENERGY = 25.0f;
 static const float CHASSIS_POWER_HIGH_MARGIN = 1.0f;

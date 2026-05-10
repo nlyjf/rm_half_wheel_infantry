@@ -129,7 +129,7 @@ void MyUIInit()
     // UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[4]);
     // UIIntDraw(&UI_state_dyn[0], "sd4", UI_Graph_ADD,8,UI_Color_Main,20,2,310,700,1);
     // UIGraphRefresh(&referee_recv_info->referee_id, 1, UI_state_dyn[0]);
-    UIIntDraw(&UI_state_dyn[4], "sr0", UI_Graph_ADD,8,UI_Color_Main,20,2,310,650,1);
+    UIIntDraw(&UI_state_dyn[4], "sr0", UI_Graph_ADD,8,UI_Color_Main,20,2,380,650,1);
     UIGraphRefresh(&referee_recv_info->referee_id, 1, UI_state_dyn[4]);
     // UIIntDraw(&UI_state_dyn[2], "sd6", UI_Graph_ADD,8,UI_Color_Main,20,2,410,600,1);
     // UIGraphRefresh(&referee_recv_info->referee_id, 1, UI_state_dyn[2]);
@@ -342,7 +342,7 @@ static void MyUIRefresh(referee_info_t *referee_recv_info, Referee_Interactive_i
     //shoot_rate
     if (_Interactive_data->Referee_Interactive_Flag.shoot_rate_flag == 1)
     {
-       UIIntDraw(&UI_state_dyn[4], "sr0", UI_Graph_Change,8,UI_Color_Main,20,2,310,650,(int)_Interactive_data->shoot_rate);
+       UIIntDraw(&UI_state_dyn[4], "sr0", UI_Graph_Change,8,UI_Color_Main,20,2,380,650,(int)_Interactive_data->shoot_rate);
        UIGraphRefresh(&referee_recv_info->referee_id, 1, UI_state_dyn[4]);
        _Interactive_data->Referee_Interactive_Flag.shoot_rate_flag = 0;
     }
