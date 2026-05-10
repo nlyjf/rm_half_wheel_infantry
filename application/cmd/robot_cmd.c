@@ -1401,20 +1401,18 @@ static void imageMouseKeyset()
     {
     case 0:
         gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF; // 改为关闭过洞模式
-        shoot_cmd_send.friction_mode = FRICTION_ON;
+        // 不再强制开启摩擦轮，保留F键设置的状态
         break;
     default:
         gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_ON; // 改为开启过洞模式
-        shoot_cmd_send.friction_mode = FRICTION_OFF;
+        shoot_cmd_send.friction_mode = FRICTION_OFF;         // 过洞时关闭摩擦轮
         break;
     }
     switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_G] % 2) // G键失能
     {
     case 0:
         robot_state = ROBOT_READY;
-        // chassis_cmd_send.chassis_mode = CHASSIS_FOLLOW_GIMBAL_YAW;
-        // gimbal_cmd_send.gimbal_mode = GIMBAL_GYRO_MODE;
-        shoot_cmd_send.shoot_mode = SHOOT_ON;
+        // 不再强制设置shoot_mode，保留F键设置的状态
         break;
     default:
         robot_state = ROBOT_STOP;
@@ -1452,6 +1450,7 @@ static void imageMouseKeyset()
 }
 /**
  * @brief 输入为键鼠时模式和控制量设置
+ * @note 注释掉，未使用
  *
  */
 static void MouseKeySet()
