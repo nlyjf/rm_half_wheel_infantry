@@ -60,7 +60,7 @@ static Graph_Data_t UI_chassis_line[10];//底盘准线
 static Graph_Data_t UI_shoot_line[10]; // 射击准线
 static Graph_Data_t UI_Energy[3];      // 电容能量条
 static String_Data_t UI_State_sta[7];  // 机器人状态,静态只需画一次
-static String_Data_t UI_State_dyn[6];  // 机器人状态,动态先add才能change
+static String_Data_t UI_State_dyn[7];  // 机器人状态,动态先add才能change
 static Graph_Data_t UI_state_dyn[4];
 //static Graph_Data_t UI_state_dyn[8];//图形化状态，黄色代表关闭，绿色代表打开。底盘
 static uint32_t shoot_line_location[10] = {540, 960, 490, 515, 565};
@@ -123,6 +123,8 @@ void MyUIInit()
     UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[2]);
     UICharDraw(&UI_State_dyn[3], "sd3", UI_Graph_ADD, 8, UI_Color_Main, 15, 2, 320, 700, "off");//hole_passing
     UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[3]);
+    UICharDraw(&UI_State_dyn[5], "sd8", UI_Graph_ADD, 8, UI_Color_Main, 15, 2, 1050, 750, "cap off");
+    UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[5]);
     // UICharDraw(&UI_State_dyn[4], "sd7", UI_Graph_ADD, 8, UI_Color_Main, 15, 2, 732, 750, "stop");
     // UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[4]);
     // UIIntDraw(&UI_state_dyn[0], "sd4", UI_Graph_ADD,8,UI_Color_Main,20,2,310,700,1);
@@ -308,6 +310,13 @@ static void MyUIRefresh(referee_info_t *referee_recv_info, Referee_Interactive_i
         UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[3]);
         _Interactive_data->Referee_Interactive_Flag.friction_flag = 0;
     }
+    if (_Interactive_data->Referee_Interactive_Flag.cap_flag == 1)
+    {
+        uint32_t color = _Interactive_data->cap_mode ? UI_Color_Green : UI_Color_Main;
+        UICharDraw(&UI_State_dyn[5], "sd8", UI_Graph_Change, 8, color, 15, 2, 1050, 750, _Interactive_data->cap_mode ? "cap on " : "cap off");
+        UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[5]);
+        _Interactive_data->Referee_Interactive_Flag.cap_flag = 0;
+    }
     // friction_rate
     // if (_Interactive_data->Referee_Interactive_Flag.speed_flag == 1)
     // {
@@ -435,5 +444,10 @@ static void UIChangeCheck(Referee_Interactive_info_t *_Interactive_data)
     {
         _Interactive_data->Referee_Interactive_Flag.hole_passing_mode_flag = 1;
         _Interactive_data->hole_passing_last_mode = _Interactive_data->hole_passing_mode;
+    }
+    if (_Interactive_data->cap_mode != _Interactive_data->cap_last_mode)
+    {
+        _Interactive_data->Referee_Interactive_Flag.cap_flag = 1;
+        _Interactive_data->cap_last_mode = _Interactive_data->cap_mode;
     }
 }
