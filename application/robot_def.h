@@ -266,8 +266,9 @@ typedef struct
     friction_mode_e friction_mode;
     Bullet_Speed_e bullet_speed;   // 弹速枚举
     int32_t friction_speed_offset; // 摩擦轮速度微调偏移量,来自遥控器等
-    uint8_t rest_heat;             // 当前热量
+    uint16_t rest_heat;            // 当前热量
     float shoot_rate;              // 连续发射的射频,unit per s,发/秒
+    uint8_t vision_angle_fire;     // 视觉角度补射频
     float actual_bullet_speed;     // 实际弹速
     uint8_t robot_level;           // 机器人等级,从裁判系统获取
     uint8_t game_status;           // 比赛状态,从裁判系统获取

@@ -29,6 +29,9 @@ float j= 0;
 
 static float current_feedforward = -3500.0f; // 电流前馈,根据实际情况调整  -35000  2.1
 loader_mode_e effective_load_mode;
+static uint32_t vision_angle_fire_last_ms = 0U;
+static float vision_angle_fire_ref = 0.0f;
+static uint8_t vision_angle_fire_initialized = 0U;
 
 
 
@@ -488,6 +491,11 @@ void ShootTask()
         }
     }
 
+    if (effective_load_mode != LOAD_BURSTFIRE || !shoot_cmd_recv.vision_angle_fire)
+    {
+        vision_angle_fire_initialized = 0U;
+    }
+
     // 若不在休眠状态,根据robotCMD传来的控制模式进行拨盘电机参考值设定和模式切换
     switch (effective_load_mode)
     {
@@ -512,18 +520,49 @@ void ShootTask()
         break;
     // 连发模式,对速度闭环,射频后续修改为可变,目前固定为1Hz
     case LOAD_BURSTFIRE:
-        DJIMotorOuterLoop(loader, SPEED_LOOP);
         burst_rate_hz = (float)shoot_cmd_recv.shoot_rate;
         if (heat_ctrl_enabled)
             burst_rate_hz = _ShootHeatClampBurstRate(burst_rate_hz);
 
-        if (burst_rate_hz <= 0.01f)
+        if (shoot_cmd_recv.vision_angle_fire)
         {
-            DJIMotorSetRef(loader, 0);
+            if (burst_rate_hz <= 0.01f)
+            {
+                DJIMotorOuterLoop(loader, SPEED_LOOP);
+                DJIMotorSetRef(loader, 0);
+                vision_angle_fire_initialized = 0U;
+            }
+            else
+            {
+                uint32_t interval_ms = (uint32_t)(1000.0f / burst_rate_hz);
+                if (interval_ms < 1U)
+                    interval_ms = 1U;
+                if (!vision_angle_fire_initialized)
+                {
+                    vision_angle_fire_ref = loader->measure.total_angle;
+                    vision_angle_fire_last_ms = now_ms;
+                    vision_angle_fire_initialized = 1U;
+                }
+                if ((now_ms - vision_angle_fire_last_ms) >= interval_ms)
+                {
+                    vision_angle_fire_last_ms += interval_ms;
+                    vision_angle_fire_ref -= ONE_BULLET_DELTA_ANGLE * REDUCTION_RATIO_LOADER;
+                }
+                DJIMotorOuterLoop(loader, ANGLE_LOOP);
+                DJIMotorSetRef(loader, vision_angle_fire_ref);
+            }
         }
         else
         {
-            DJIMotorSetRef(loader, -burst_rate_hz * 360 * REDUCTION_RATIO_LOADER / NUM_PER_CIRCLE);
+            DJIMotorOuterLoop(loader, SPEED_LOOP);
+            if (burst_rate_hz <= 0.01f)
+            {
+                DJIMotorSetRef(loader, 0);
+            }
+            else
+            {
+                DJIMotorSetRef(loader, -burst_rate_hz * 360 * REDUCTION_RATIO_LOADER / NUM_PER_CIRCLE);
+            }
         }
         // x颗/秒换算成速度: 已知一圈的载弹量,由此计算出1s需要转的角度,注意换算角速度(DJIMotor的速度单位是angle per second)
         break;

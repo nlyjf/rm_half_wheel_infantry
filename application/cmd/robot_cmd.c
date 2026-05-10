@@ -913,6 +913,7 @@ static uint8_t VisionControl()
     {
         SetConservativeManualDerivativeMode();
         shoot_cmd_send.load_mode = LOAD_STOP;
+        shoot_cmd_send.vision_angle_fire = 0;
         return 0;
     }
 
@@ -947,11 +948,13 @@ static uint8_t VisionControl()
     {
         shoot_cmd_send.load_mode = LOAD_BURSTFIRE;
         shoot_cmd_send.shoot_rate = vision_recv_data->shoot_rate > 0 ? (float)vision_recv_data->shoot_rate : VISION_DEFAULT_SHOOT_RATE;
+        shoot_cmd_send.vision_angle_fire = 1;
         ui_data.shoot_rate = (uint8_t)shoot_cmd_send.shoot_rate;
     }
     else
     {
         shoot_cmd_send.load_mode = LOAD_STOP;
+        shoot_cmd_send.vision_angle_fire = 0;
     }
 
     return 1;
@@ -1819,7 +1822,7 @@ void RobotCMDTask()
     // ==================== 第八部分：射击参数设置 ====================
     // 机器人等级和发射机构当前热量数据
     shoot_cmd_send.robot_level = chassis_fetch_data.robot_level;
-    shoot_cmd_send.rest_heat = (uint8_t)chassis_fetch_data.shooter_17mm_1_barrel_heat;
+    shoot_cmd_send.rest_heat = chassis_fetch_data.shooter_17mm_1_barrel_heat;
     shoot_cmd_send.actual_bullet_speed = chassis_fetch_data.initial_speed / 10.0f; // 速度单位转换为m/s
     shoot_cmd_send.game_status = chassis_fetch_data.game_status;
 
