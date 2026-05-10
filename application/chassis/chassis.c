@@ -99,9 +99,9 @@ static float steer_measure_val = 0.0f;
 
 static float Power_Limit_Max=POWER_LEVEL_1;//POWER_LEVEL_1
 static const float CHASSIS_CAP_LOW_ENERGY = 20.0f;
-static const float CHASSIS_CAP_BOOST_FULL_ENERGY = 80.0f;
-static const float CHASSIS_POWER_BOOST_MAX = 3.0f;
-static const float CHASSIS_POWER_BOOST_BUFFER_MIN = 40.0f;
+static const float CHASSIS_SUPER_CAP_TARGET_POWER = 100.0f;
+static const float CHASSIS_SUPER_CAP_BOOST_OFF_ENERGY = 15.0f;
+static const float CHASSIS_SUPER_CAP_BOOST_FULL_ENERGY = 25.0f;
 static const float CHASSIS_POWER_HIGH_MARGIN = 1.0f;
 static const float CHASSIS_POWER_LOW_MARGIN = 3.0f;
 static const float CHASSIS_POWER_LIMIT_MIN = 0.0f;
@@ -840,10 +840,10 @@ static void LimitChassisOutput()
         Power_Limit_Max = ChassisGetLimitedPower(referee_data->GameRobotState.chassis_power_limit);
         if (chassis_cmd_recv.key_shift)
         {
-            Power_Limit_Max *= ChassisGetPowerBoost();
-            if (Power_Limit_Max > referee_data->GameRobotState.chassis_power_limit * CHASSIS_POWER_BOOST_MAX)
+            float boosted_power = ChassisGetPowerBoost();
+            if (boosted_power > Power_Limit_Max)
             {
-                Power_Limit_Max = referee_data->GameRobotState.chassis_power_limit * CHASSIS_POWER_BOOST_MAX;
+                Power_Limit_Max = boosted_power;
             }
         }
         cap->cap_msg_tx.refereePowerLimit=referee_data->GameRobotState.chassis_power_limit; // 发送给电容的应是原始的裁判系统限制，让电容板处理控制
@@ -877,47 +877,21 @@ static float ChassisGetLimitedPower(float referee_limit)
 
 static float ChassisGetPowerBoost(void)
 {
-    static float boost = 1.0f;
     float cap_energy = cap->measure.capEnergy;
-    float target_boost = 1.0f;
-    const float boost_step = 0.1f;
+    float boost_ratio;
 
-    if (cap_energy >= 70.0f)
+    if (cap_energy <= CHASSIS_SUPER_CAP_BOOST_OFF_ENERGY)
     {
-        target_boost = 3.0f;
+        return CHASSIS_POWER_LIMIT_MIN;
     }
-    else if (cap_energy >= 60.0f)
+    if (cap_energy >= CHASSIS_SUPER_CAP_BOOST_FULL_ENERGY)
     {
-        target_boost = 2.5f;
-    }
-    else if (cap_energy >= 40.0f)
-    {
-        target_boost = 2.0f;
-    }
-    else if (cap_energy >= 20.0f)
-    {
-        target_boost = 1.5f;
+        return CHASSIS_SUPER_CAP_TARGET_POWER;
     }
 
-    if (referee_data->PowerHeatData.buffer_energy < CHASSIS_POWER_BOOST_BUFFER_MIN)
-    {
-        target_boost = 1.0f;
-    }
-
-    if (boost < target_boost)
-    {
-        boost += boost_step;
-        if (boost > target_boost)
-            boost = target_boost;
-    }
-    else if (boost > target_boost)
-    {
-        boost -= boost_step;
-        if (boost < target_boost)
-            boost = target_boost;
-    }
-
-    return boost;
+    boost_ratio = (cap_energy - CHASSIS_SUPER_CAP_BOOST_OFF_ENERGY) /
+                  (CHASSIS_SUPER_CAP_BOOST_FULL_ENERGY - CHASSIS_SUPER_CAP_BOOST_OFF_ENERGY);
+    return CHASSIS_SUPER_CAP_TARGET_POWER * boost_ratio;
 }
 
 static void ChassisUpdatePowerPredict(void)
@@ -1779,7 +1753,7 @@ void ChassisTask()
     chassis_feedback_data.game_status=0;
 
     cap->cap_msg_tx.clearError = 1;
-    cap->cap_msg_tx.enableDCDC = chassis_cmd_recv.key_shift;
+    cap->cap_msg_tx.enableDCDC = 1;
     cap->cap_msg_tx.enableActiveChargingLimit = 1;
     cap->cap_msg_tx.activeChargingLimitRatio = 255;
     //告诉电容板底盘这边发来的反馈消息是新的格式了，电容板要按照新的格式解析
