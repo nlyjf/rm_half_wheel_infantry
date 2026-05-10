@@ -1357,7 +1357,7 @@ static void imageMouseKeyset()
             ui_data.shoot_mode = SHOOT_ON;
         }
     }
-    if (imageRoad_rc[TEMP].key[KEY_PRESS].shift)
+    if (imageRoad_rc[TEMP].key[KEY_PRESS].x)
     {
         vision_send_mode = VISION_MODE_SMALL_BUFF;
     }
