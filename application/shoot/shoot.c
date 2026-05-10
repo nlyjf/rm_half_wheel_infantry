@@ -210,14 +210,17 @@ static float _ShootHeatClampBurstRate(float requested_rate)
     if (shoot_heat_burst_predict_s < 0.01f)
         shoot_heat_burst_predict_s = 0.01f;
 
+    if (_ShootHeatGetSafeBudget() <= 0.0f)
+        return 0.0f;
+
     max_rate_by_budget = _ShootHeatGetSafeBudget() /
                          ((float)SHOOT_HEAT_PER_BULLET * shoot_heat_burst_predict_s);
     max_rate_by_cool = (float)shoot_heat_cool_rate / (float)SHOOT_HEAT_PER_BULLET;
-    if (max_rate_by_budget < max_rate_by_cool)
-        max_rate_by_budget = max_rate_by_cool;
     limited_rate = requested_rate;
     if (limited_rate > max_rate_by_budget)
         limited_rate = max_rate_by_budget;
+    if (limited_rate > max_rate_by_cool)
+        limited_rate = max_rate_by_cool;
     if (limited_rate < 0.0f)
         limited_rate = 0.0f;
 
@@ -311,6 +314,14 @@ void ShootHeatSetParams(uint16_t q0, uint16_t cool_rate_per_s)
     shoot_heat_q0 = q0;
     shoot_heat_cool_rate = cool_rate_per_s;
     shoot_heat_q2 = (uint16_t)(shoot_heat_q0 + (uint16_t)SHOOT_HEAT_Q2_DELTA);
+}
+
+static void _ShootHeatSyncParamsFromCmd(void)
+{
+    if (shoot_cmd_recv.heat_limit > 0U)
+    {
+        ShootHeatSetParams(shoot_cmd_recv.heat_limit, shoot_cmd_recv.heat_cooling_rate);
+    }
 }
 
 void ShootHeatReset(void)
@@ -431,6 +442,8 @@ void ShootTask()
     now_ms = (uint32_t)DWT_GetTimeline_ms();
     _ShootBulletCountUpdate(&shoot_cmd_recv, loader->measure.total_angle);
     heat_ctrl_enabled = (uint8_t)(SHOOT_HEAT_CTRL_ENABLE && (shoot_cmd_recv.game_status == 1U));
+    if (heat_ctrl_enabled)
+        _ShootHeatSyncParamsFromCmd();
     if (heat_ctrl_enabled)
     {
         if (!heat_ctrl_last_enabled)

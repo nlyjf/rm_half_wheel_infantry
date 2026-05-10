@@ -267,6 +267,8 @@ typedef struct
     Bullet_Speed_e bullet_speed;   // 弹速枚举
     int32_t friction_speed_offset; // 摩擦轮速度微调偏移量,来自遥控器等
     uint16_t rest_heat;            // 当前热量
+    uint16_t heat_limit;           // 裁判系统枪口热量上限
+    uint16_t heat_cooling_rate;    // 裁判系统枪口每秒冷却值
     float shoot_rate;              // 连续发射的射频,unit per s,发/秒
     uint8_t vision_angle_fire;     // 视觉角度补射频
     float actual_bullet_speed;     // 实际弹速
@@ -290,6 +292,8 @@ typedef struct
     uint8_t follow_complete_flag : 1;
     uint8_t game_status : 1;             // 比赛状态
     uint16_t shooter_17mm_1_barrel_heat; // 17mm枪口热量
+    uint16_t shooter_barrel_heat_limit;  // 枪口热量上限
+    uint16_t shooter_barrel_cooling_value; // 枪口每秒冷却值
     uint8_t initial_speed;               // 子弹初速度（单位：dm/s）
     int8_t real_vx;                      // 云台系x方向速度 除以10后单位 m/s
     int8_t real_vy;                      // 云台系y方向速度 除以10后单位 m/s

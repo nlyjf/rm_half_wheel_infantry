@@ -1823,6 +1823,8 @@ void RobotCMDTask()
     // 机器人等级和发射机构当前热量数据
     shoot_cmd_send.robot_level = chassis_fetch_data.robot_level;
     shoot_cmd_send.rest_heat = chassis_fetch_data.shooter_17mm_1_barrel_heat;
+    shoot_cmd_send.heat_limit = chassis_fetch_data.shooter_barrel_heat_limit;
+    shoot_cmd_send.heat_cooling_rate = chassis_fetch_data.shooter_barrel_cooling_value;
     shoot_cmd_send.actual_bullet_speed = chassis_fetch_data.initial_speed / 10.0f; // 速度单位转换为m/s
     shoot_cmd_send.game_status = chassis_fetch_data.game_status;
 
