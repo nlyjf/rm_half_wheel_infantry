@@ -1163,10 +1163,10 @@ static void RemoteControlSet()
     {
         shoot_cmd_send.shoot_mode = SHOOT_ON;
         shoot_cmd_send.friction_mode = FRICTION_ON;
-        shoot_cmd_send.bullet_speed = SMALL_AMU_18;
+        shoot_cmd_send.bullet_speed = SMALL_AMU_20;
         ui_data.shoot_mode = SHOOT_ON;
         ui_data.friction_mode = FRICTION_ON;
-        ui_data.bullet_speed = 18;
+        ui_data.bullet_speed = 20;
     }
     else
     {
