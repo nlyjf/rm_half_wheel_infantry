@@ -1357,34 +1357,32 @@ static void imageMouseKeyset()
             ui_data.shoot_mode = SHOOT_ON;
         }
     }
-    if (imageRoad_rc[TEMP].key[KEY_PRESS].x)
+
+    switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_X] % 2)//x键小符
     {
-        vision_send_mode = VISION_MODE_SMALL_BUFF;
-    }
-    else if (imageRoad_rc[TEMP].key[KEY_PRESS].v)
+        case 0:
+            break;
+        default:
+            vision_send_mode = VISION_MODE_SMALL_BUFF;
+            break;
+    }        
+    switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_V] % 2)//v键大符
     {
-        vision_send_mode = VISION_MODE_BIG_BUFF;
-    }
-    // switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_C] % 4) // C键设置底盘速度
-    // {
-    // case 0:
-    //     chassis_cmd_send.chassis_speed_buff = 3;
-    //     ui_data.chassis_speed_buff = 3;
-    //     break;
-    // case 1:
-    //     chassis_cmd_send.chassis_speed_buff = 5;
-    //     ui_data.chassis_speed_buff = 5;
-    //     break;
-    // case 2:
-    //     chassis_cmd_send.chassis_speed_buff = 7;
-    //     ui_data.chassis_speed_buff = 7;
-    //     break;
-    // default:
-    //     chassis_cmd_send.chassis_speed_buff = 9;
-    //     ui_data.chassis_speed_buff = 9;
-    //     break;
-    // }
-    chassis_cmd_send.key_shift = imageRoad_rc[TEMP].key[KEY_PRESS].c;
+        case 0:
+            break;
+        default:
+            vision_send_mode = VISION_MODE_BIG_BUFF;
+            break;
+    }        
+    switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_C] % 2)//c键开启超电
+    {
+        case 0:
+            chassis_cmd_send.key_shift = 0;
+            break;
+        default:
+            chassis_cmd_send.key_shift = 1;
+            break;
+    }        
 
     switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_B] % 2) // B键小陀螺
     {
