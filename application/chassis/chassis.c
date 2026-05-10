@@ -840,11 +840,7 @@ static void LimitChassisOutput()
         Power_Limit_Max = ChassisGetLimitedPower(referee_data->GameRobotState.chassis_power_limit);
         if (chassis_cmd_recv.key_shift)
         {
-            float boosted_power = ChassisGetPowerBoost();
-            if (boosted_power > Power_Limit_Max)
-            {
-                Power_Limit_Max = boosted_power;
-            }
+            Power_Limit_Max += ChassisGetPowerBoost();
         }
         cap->cap_msg_tx.refereePowerLimit=referee_data->GameRobotState.chassis_power_limit; // 发送给电容的应是原始的裁判系统限制，让电容板处理控制
         cap->cap_msg_tx.refereeEnergyBuffer=referee_data->PowerHeatData.buffer_energy;
