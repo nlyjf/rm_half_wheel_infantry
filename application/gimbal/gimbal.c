@@ -838,11 +838,19 @@ void GimbalTask()
         }
 
         // 维持直立偏置 + 上pitch反应力矩前馈（反作用力补偿）
-        // 单向耦合：仅当上pitch输出负力矩时（向下压），下pitch需要补偿
-        float pitch_up_coupling = pitch_up_axis.total_torque_nm;
-        if (pitch_up_coupling > 0.0f)
-            pitch_up_coupling = 0.0f; // 单向：只取负值
-        pitch_down_axis.extra_ff_nm = PITCH_DOWN_UPHOLD_TORQUE_NM - PITCH_DOWN_PITCH_UP_TORQUE_COUPLING_GAIN * pitch_up_axis.total_torque_nm - PITCH_DOWN_UPPER_ONE_DIR_GAIN * pitch_up_coupling;
+        // 过洞模式关闭前馈
+        if (gimbal_cmd_recv.hole_passing_mode == HOLE_PASSING_ON)
+        {
+            pitch_down_axis.extra_ff_nm = 0.0f;
+        }
+        else
+        {
+            // 单向耦合：仅当上pitch输出负力矩时（向下压），下pitch需要补偿
+            float pitch_up_coupling = pitch_up_axis.total_torque_nm;
+            if (pitch_up_coupling > 0.0f)
+                pitch_up_coupling = 0.0f; // 单向：只取负值
+            pitch_down_axis.extra_ff_nm = PITCH_DOWN_UPHOLD_TORQUE_NM - PITCH_DOWN_PITCH_UP_TORQUE_COUPLING_GAIN * pitch_up_axis.total_torque_nm - PITCH_DOWN_UPPER_ONE_DIR_GAIN * pitch_up_coupling;
+        }
 
         // vel_ref 为有限值，绕过 Axis 的时间基速度规划器
         Axis_SetReference(&pitch_down_axis, pitch_down_joint_target_deg, pd_vel_ref, 0.0f);
