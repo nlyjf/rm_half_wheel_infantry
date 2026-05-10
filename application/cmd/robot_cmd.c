@@ -707,6 +707,13 @@ void RobotCMDTask()
     // 设置视觉发送数据,还需增加加速度和角速度数据
     // VisionSetFlag(chassis_fetch_data.enemy_color,,chassis_fetch_data.bullet_speed)
 
+    shoot_cmd_send.robot_level = chassis_fetch_data.robot_level;
+    shoot_cmd_send.rest_heat = chassis_fetch_data.shooter_17mm_1_barrel_heat;
+    shoot_cmd_send.heat_limit = chassis_fetch_data.shooter_barrel_heat_limit;
+    shoot_cmd_send.heat_cooling_rate = chassis_fetch_data.shooter_barrel_cooling_value;
+    shoot_cmd_send.actual_bullet_speed = chassis_fetch_data.initial_speed / 10.0f;
+    shoot_cmd_send.game_status = chassis_fetch_data.game_status;
+
     // 推送消息,双板通信,视觉通信等
     // 其他应用所需的控制数据在remotecontrolsetmode和mousekeysetmode中完成设置
 #ifdef ONE_BOARD

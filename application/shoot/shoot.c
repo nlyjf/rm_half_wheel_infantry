@@ -22,6 +22,39 @@ static referee_info_t* referee_data;
 // dwt定时,计算冷却用
 static float hibernate_time = 0, dead_time = 0;
 
+#define SHOOT_HEAT_PER_BULLET 10.0f
+#define SHOOT_HEAT_PREDICT_WINDOW_S 0.25f
+
+static float ShootLimitRateByHeat(float requested_rate)
+{
+    float heat_limit = (float)shoot_cmd_recv.heat_limit;
+    float heat_cooling_rate = (float)shoot_cmd_recv.heat_cooling_rate;
+    float safe_budget;
+    float max_rate_by_budget;
+    float max_rate_by_cooling;
+    float limited_rate;
+
+    if (requested_rate <= 0.0f || shoot_cmd_recv.game_status != 1U || heat_limit <= 0.0f)
+        return requested_rate;
+
+    safe_budget = heat_limit - (float)shoot_cmd_recv.rest_heat - SHOOT_HEAT_PER_BULLET;
+    if (safe_budget < 0.0f)
+        return 0.0f;
+
+    max_rate_by_budget = safe_budget / (SHOOT_HEAT_PER_BULLET * SHOOT_HEAT_PREDICT_WINDOW_S);
+    max_rate_by_cooling = heat_cooling_rate / SHOOT_HEAT_PER_BULLET;
+    limited_rate = requested_rate;
+
+    if (limited_rate > max_rate_by_budget)
+        limited_rate = max_rate_by_budget;
+    if (limited_rate > max_rate_by_cooling)
+        limited_rate = max_rate_by_cooling;
+    if (limited_rate < 0.0f)
+        limited_rate = 0.0f;
+
+    return limited_rate;
+}
+
 void ShootInit()
 {
 
@@ -114,6 +147,8 @@ void ShootInit()
 /* 机器人发射机构控制核心任务 */
 void ShootTask()
 {
+    float burst_rate_hz;
+
     // 从cmd获取控制数据
     SubGetMessage(shoot_sub, &shoot_cmd_recv);
     // 对shoot mode等于SHOOT_STOP的情况特殊处理,直接停止所有电机(紧急停止)
@@ -162,14 +197,15 @@ void ShootTask()
     // 连发模式,对速度闭环,射频后续修改为可变,目前固定为1Hz
     case LOAD_BURSTFIRE:
         DJIMotorOuterLoop(loader, SPEED_LOOP);
-        DJIMotorSetRef(loader, shoot_cmd_recv.shoot_rate * 360 * REDUCTION_RATIO_LOADER / 8);
+        burst_rate_hz = ShootLimitRateByHeat(shoot_cmd_recv.shoot_rate);
+        DJIMotorSetRef(loader, burst_rate_hz * 360 * REDUCTION_RATIO_LOADER / NUM_PER_CIRCLE);
         // x颗/秒换算成速度: 已知一圈的载弹量,由此计算出1s需要转的角度,注意换算角速度(DJIMotor的速度单位是angle per second)
         break;
     // 拨盘反转,对速度闭环,后续增加卡弹检测(通过裁判系统剩余热量反馈和电机电流)
     // 也有可能需要从switch-case中独立出来
         case LOAD_REVERSE:
         DJIMotorOuterLoop(loader, SPEED_LOOP);
-        DJIMotorSetRef(loader, -shoot_cmd_recv.shoot_rate * 360 * REDUCTION_RATIO_LOADER / 8);
+        DJIMotorSetRef(loader, -shoot_cmd_recv.shoot_rate * 360 * REDUCTION_RATIO_LOADER / NUM_PER_CIRCLE);
         break;
     default:
         while (1)

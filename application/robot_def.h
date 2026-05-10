@@ -210,7 +210,9 @@ typedef struct
     friction_mode_e friction_mode;
     Bullet_Speed_e bullet_speed;
     int32_t friction_speed_offset;
-    uint8_t rest_heat;
+    uint16_t rest_heat;
+    uint16_t heat_limit;
+    uint16_t heat_cooling_rate;
     float shoot_rate;
     float actual_bullet_speed;
     uint8_t robot_level;
@@ -227,6 +229,8 @@ typedef struct
     uint8_t follow_complete_flag : 1;
     uint8_t game_status : 1;
     uint16_t shooter_17mm_1_barrel_heat;
+    uint16_t shooter_barrel_heat_limit;
+    uint16_t shooter_barrel_cooling_value;
     uint8_t initial_speed;
     int8_t real_vx;
     int8_t real_vy;

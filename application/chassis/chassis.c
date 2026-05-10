@@ -1744,6 +1744,8 @@ void ChassisTask()
     // // 我方颜色id小于7是红色,大于7是蓝色,注意这里发送的是对方的颜色, 0:red , 1:blue
     chassis_feedback_data.robot_color=referee_data->GameRobotState.robot_id > 7 ? 0 : 1;
     chassis_feedback_data.shooter_17mm_1_barrel_heat = referee_data->PowerHeatData.shooter_17mm_1_barrel_heat;
+    chassis_feedback_data.shooter_barrel_heat_limit = referee_data->GameRobotState.shooter_barrel_heat_limit;
+    chassis_feedback_data.shooter_barrel_cooling_value = referee_data->GameRobotState.shooter_barrel_cooling_value;
     chassis_feedback_data.initial_speed= (uint8_t)10*referee_data->ShootData.initial_speed;
 
     // 计算并回传云台参考系下的速度
@@ -1755,6 +1757,8 @@ void ChassisTask()
     chassis_feedback_data.real_vx = (int8_t)((chassis_velocity.Now_chassis_vx * cos_theta_back + chassis_velocity.Now_chassis_vy * sin_theta_back) * 10.0f); // 根据你的范围选择缩放
     chassis_feedback_data.real_vy = (int8_t)((-chassis_velocity.Now_chassis_vx * sin_theta_back + chassis_velocity.Now_chassis_vy * cos_theta_back) * 10.0f);
     chassis_feedback_data.shooter_17mm_1_barrel_heat=referee_data->PowerHeatData.shooter_17mm_1_barrel_heat;
+    chassis_feedback_data.shooter_barrel_heat_limit = referee_data->GameRobotState.shooter_barrel_heat_limit;
+    chassis_feedback_data.shooter_barrel_cooling_value = referee_data->GameRobotState.shooter_barrel_cooling_value;
     if(referee_data->GameState.game_progress == 4)
     chassis_feedback_data.game_status=1;
     else
