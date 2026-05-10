@@ -65,7 +65,7 @@ static float calib_debug_freq_hz; // 扫频当前频率 (Hz)，供调试输出
 // yaw
 #define YAW_TARGET_SPEED_PLANNER_RATIO 1.0f            // yaw速度规划器输出比例系数
 #define YAW_MIT_KP 0.4f                                // yaw MIT阻抗控制位置增益 Kp（0.8）
-#define YAW_MIT_KD 0.025f                                // yaw MIT阻抗控制速度增益 Kd（0.03/0.022）
+#define YAW_MIT_KD 0.025f                              // yaw MIT阻抗控制速度增益 Kd（0.03/0.022）
 #define YAW_IDENTIFIED_INERTIA 0.019f                  // yaw轴辨识转动惯量 (kg·m²)，2026-05-09 1-15Hz扫频
 #define YAW_FF_SCALE 1.35f                             // yaw惯性前馈比例，先按最新开环数据上调
 #define YAW_COULOMB_FF 0.0f                            // yaw库仑摩擦前馈 (Nm)，符号待二次验证
@@ -84,7 +84,7 @@ static float calib_debug_freq_hz; // 扫频当前频率 (Hz)，供调试输出
 #endif
 // yaw调参参数
 #define YAW_CALIBRATE OFF                  // yaw标定
-#define YAW_MODIFY OFF                      // yaw调参
+#define YAW_MODIFY OFF                     // yaw调参
 #define YAW_CALIB_SWEEP_AMP_NM 0.8f        // yaw扫频正弦力矩幅值 (Nm)
 #define YAW_CALIB_SWEEP_FREQ_START_HZ 1.5f // yaw扫频起始频率 (Hz)
 #define YAW_CALIB_SWEEP_FREQ_END_HZ 1.5f   // yaw扫频结束频率 (Hz)
@@ -120,15 +120,16 @@ static float calib_debug_freq_hz; // 扫频当前频率 (Hz)，供调试输出
 #define PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF 6.0f     // 下pitch承载上装配体总重力前馈力矩 (Nm)
 #define PITCH_DOWN_REF_MAX_VEL_DEG_S 240.0f           // 下pitch参考最大速度 (°/s)
 #define PITCH_DOWN_REF_MAX_ACC_DEG_S2 1200.0f         // 下pitch参考最大加速度 (°/s²)
-#define PITCH_DOWN_MIT_KP 0.20f                       // 下pitch的kp
-#define PITCH_DOWN_MIT_KD 0.02f                       // 下pitch的kd
+#define PITCH_DOWN_MIT_KP 0.00f                       // 下pitch的kp
+#define PITCH_DOWN_MIT_KD 0.01f                       // 下pitch的kd
 #define PITCH_DOWN_FEEDFORWARD_ENABLE 1               // 下pitch前馈使能（重力补偿+速度耦合）
 #define PITCH_DOWN_TORQUE_DIR (1.0f)                  // 下pitch力矩方向系数，反相时取-1.0
-#define PITCH_DOWN_UPPER_VEL_COUPLING_FF_GAIN 0.8f    // 下pitch承载上装配体速度耦合前馈增益
-#define PITCH_DOWN_PITCH_UP_TORQUE_COUPLING_GAIN 0.2f // 上pitch反应力矩前馈增益，0=关闭
+#define PITCH_DOWN_UPPER_VEL_COUPLING_FF_GAIN 0.0f    // 下pitch承载上装配体速度耦合前馈增益
+#define PITCH_DOWN_UPPER_ONE_DIR_GAIN 1.0f            // 下pitch受上pitch力矩单向增益
+#define PITCH_DOWN_PITCH_UP_TORQUE_COUPLING_GAIN 0.0f // 上pitch反应力矩前馈增益，0=关闭
 #define PITCH_DOWN_DEADBAND_DEG 2.0f                  // 速度规划死区 (°)，此范围内 vel_ref=0
 #define PITCH_DOWN_DECEL_START_DEG 15.0f              // 减速开始距离 (°)，线性减速段起点
-#define PITCH_DOWN_UPHOLD_TORQUE_NM 0.4f              // 维持直立的偏置力矩 (Nm)
+#define PITCH_DOWN_UPHOLD_TORQUE_NM 2.0f              // 维持直立的偏置力矩 (Nm)
 // 调试宏
 #define ON 1  // 调试开
 #define OFF 0 // 调试关
@@ -551,8 +552,7 @@ void GimbalTask()
             float omega = 2.0f * 3.14159265f * YAW_CALIB_VEL_SINE_FREQ_HZ;
             float phase = omega * t_test;
             inst_freq_hz = YAW_CALIB_VEL_SINE_FREQ_HZ;
-            pos_ref_deg = yaw_vel_sine_pos_start_deg
-                          + (YAW_CALIB_VEL_SINE_AMP_DEG_S / omega) * (1.0f - cosf(phase));
+            pos_ref_deg = yaw_vel_sine_pos_start_deg + (YAW_CALIB_VEL_SINE_AMP_DEG_S / omega) * (1.0f - cosf(phase));
             vel_ref_deg_s = YAW_CALIB_VEL_SINE_AMP_DEG_S * sinf(phase);
             acc_ref_deg_s2 = YAW_CALIB_VEL_SINE_AMP_DEG_S * omega * cosf(phase);
         }
@@ -661,9 +661,9 @@ void GimbalTask()
         Axis_SetReference(&yaw_axis, tune_pos_ref, tune_vel_ref, tune_acc_ref);
         Axis_Update(&yaw_axis, now_s);
 
-        yaw_x_ref_dbg = tune_vel_ref;              // 设定速度 (°/s)
-        yaw_x_fb_dbg = yaw_axis.vel_fb_deg_s;      // 实际速度 (°/s)
-        calib_debug_acc_deg_s2 = tune_acc_ref;     // 设定加速度 (°/s²)
+        yaw_x_ref_dbg = tune_vel_ref;                     // 设定速度 (°/s)
+        yaw_x_fb_dbg = yaw_axis.vel_fb_deg_s;             // 实际速度 (°/s)
+        calib_debug_acc_deg_s2 = tune_acc_ref;            // 设定加速度 (°/s²)
         calib_debug_torque_nm = yaw_axis.total_torque_nm; // 输出力矩 (Nm)
 
 #else // 正常控制
@@ -838,7 +838,11 @@ void GimbalTask()
         }
 
         // 维持直立偏置 + 上pitch反应力矩前馈（反作用力补偿）
-        pitch_down_axis.extra_ff_nm = PITCH_DOWN_UPHOLD_TORQUE_NM - PITCH_DOWN_PITCH_UP_TORQUE_COUPLING_GAIN * pitch_up_axis.total_torque_nm;
+        // 单向耦合：仅当上pitch输出负力矩时（向下压），下pitch需要补偿
+        float pitch_up_coupling = pitch_up_axis.total_torque_nm;
+        if (pitch_up_coupling > 0.0f)
+            pitch_up_coupling = 0.0f; // 单向：只取负值
+        pitch_down_axis.extra_ff_nm = PITCH_DOWN_UPHOLD_TORQUE_NM - PITCH_DOWN_PITCH_UP_TORQUE_COUPLING_GAIN * pitch_up_axis.total_torque_nm - PITCH_DOWN_UPPER_ONE_DIR_GAIN * pitch_up_coupling;
 
         // vel_ref 为有限值，绕过 Axis 的时间基速度规划器
         Axis_SetReference(&pitch_down_axis, pitch_down_joint_target_deg, pd_vel_ref, 0.0f);
@@ -907,11 +911,11 @@ void GimbalTask()
     {
 #if YAW_CALIBRATE == ON
 #if YAW_CALIB_MODE == YAW_CALIB_MODE_VEL_SINE_TORQUE
-        dbg_floats[0] = yaw_x_ref_dbg;             // 设定速度 (°/s)
-        dbg_floats[1] = yaw_x_fb_dbg;              // 实际速度 (°/s)
-        dbg_floats[2] = calib_debug_acc_deg_s2;    // 设定加速度 (°/s²)
-        dbg_floats[3] = calib_debug_torque_nm;     // 输出力矩 (Nm)
-        dbg_floats[4] = DWT_GetTimeline_ms();      // 时间戳 (ms)
+        dbg_floats[0] = yaw_x_ref_dbg;          // 设定速度 (°/s)
+        dbg_floats[1] = yaw_x_fb_dbg;           // 实际速度 (°/s)
+        dbg_floats[2] = calib_debug_acc_deg_s2; // 设定加速度 (°/s²)
+        dbg_floats[3] = calib_debug_torque_nm;  // 输出力矩 (Nm)
+        dbg_floats[4] = DWT_GetTimeline_ms();   // 时间戳 (ms)
 #else
         dbg_floats[0] = yaw_axis.pos_fb_deg;      // 位置响应 (°)
         dbg_floats[1] = yaw_axis.vel_fb_deg_s;    // 速度响应 (°/s)
@@ -920,11 +924,11 @@ void GimbalTask()
         dbg_floats[4] = DWT_GetTimeline_ms();     // 时间戳 (ms)
 #endif
 #elif YAW_MODIFY == ON
-        dbg_floats[0] = yaw_x_ref_dbg;             // 设定速度 (°/s)
-        dbg_floats[1] = yaw_x_fb_dbg;              // 实际速度 (°/s)
-        dbg_floats[2] = calib_debug_acc_deg_s2;    // 设定加速度 (°/s²)
-        dbg_floats[3] = calib_debug_torque_nm;     // 输出力矩 (Nm)
-        dbg_floats[4] = DWT_GetTimeline_ms();      // 时间戳 (ms)
+        dbg_floats[0] = yaw_x_ref_dbg;          // 设定速度 (°/s)
+        dbg_floats[1] = yaw_x_fb_dbg;           // 实际速度 (°/s)
+        dbg_floats[2] = calib_debug_acc_deg_s2; // 设定加速度 (°/s²)
+        dbg_floats[3] = calib_debug_torque_nm;  // 输出力矩 (Nm)
+        dbg_floats[4] = DWT_GetTimeline_ms();   // 时间戳 (ms)
 #elif PITCH_UP_CALIBRATE == ON
 #if PITCH_UP_CALIB_STEP == 1
         dbg_floats[0] = pitch_x_base;                  // 平衡位置
