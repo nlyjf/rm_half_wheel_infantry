@@ -1443,7 +1443,8 @@ static void imageMouseKeyset()
     if (imageRoad_rc[TEMP].mouse.press_r) // 右键开启自瞄
     {
         Work_Mode_e current_vision_mode = vision_send_mode == VISION_MODE_IDLE ? VISION_MODE_AUTO_AIM : vision_send_mode;
-        chassis_cmd_send.vision_mode = VisionControl() ? current_vision_mode : VISION_MODE_IDLE;
+        VisionControl();
+        chassis_cmd_send.vision_mode = current_vision_mode;
         vision_send_mode = current_vision_mode;
     }
     else
@@ -1599,7 +1600,8 @@ static void MouseKeySet()
     if (rc_data[TEMP].mouse.press_r) // 右键
     {
         Work_Mode_e current_vision_mode = vision_send_mode == VISION_MODE_IDLE ? VISION_MODE_AUTO_AIM : vision_send_mode;
-        ui_data.vision_mode = VisionControl() ? current_vision_mode : VISION_MODE_IDLE;
+        VisionControl();
+        ui_data.vision_mode = current_vision_mode;
         vision_send_mode = current_vision_mode;
     }
     else if (!rc_data[TEMP].mouse.press_l)
