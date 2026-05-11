@@ -39,10 +39,10 @@
 // base-relative pitch 标定输入/推导（控制链/测量链统一使用这一套宏）
 // 注意：这里的机械偏置服务于 base-relative pitch 测量/控制坐标定义，
 // 不等同于上面的机构几何差值 PITCH_UP_GEOMETRY_OFFSET_DEG。
-#define PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG 74.78f         // 伸展状态下下pitch电机实测反馈
-#define PITCH_CALIB_DEPLOY_LEVEL_PITCH_UP_FEEDBACK_DEG (-116.98f) // 伸展状态下上pitch水平时的上pitch电机实测反馈
-#define PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG 2.55f           // base-relative pitch 测量/控制链使用的机械偏置
-#define PITCH_BASE_RELATIVE_CALIB_TARGET_MEAS_DEG 0.0f            // 该标定姿态下期望 gimbal_base_relative_pitch_meas
+#define PITCH_CALIB_DEPLOY_PITCH_DOWN_FEEDBACK_DEG 74.78f        // 伸展状态下下pitch电机实测反馈
+#define PITCH_CALIB_DEPLOY_LEVEL_PITCH_UP_FEEDBACK_DEG (-96.98f) // 伸展状态下上pitch水平时的上pitch电机实测反馈
+#define PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG 2.55f          // base-relative pitch 测量/控制链使用的机械偏置
+#define PITCH_BASE_RELATIVE_CALIB_TARGET_MEAS_DEG 0.0f           // 该标定姿态下期望 gimbal_base_relative_pitch_meas
 
 // 推导：
 // target_meas = 上pitch反馈 - 下pitch反馈 - 机械偏置 - 零偏标定值
@@ -290,13 +290,13 @@ typedef struct
     uint8_t robot_level : 4; // 机器人等级
     uint8_t robot_color : 1; // 对方机器人颜色,0为红色,1为蓝色
     uint8_t follow_complete_flag : 1;
-    uint8_t game_status : 1;             // 比赛状态
-    uint16_t shooter_17mm_1_barrel_heat; // 17mm枪口热量
-    uint16_t shooter_barrel_heat_limit;  // 枪口热量上限
+    uint8_t game_status : 1;               // 比赛状态
+    uint16_t shooter_17mm_1_barrel_heat;   // 17mm枪口热量
+    uint16_t shooter_barrel_heat_limit;    // 枪口热量上限
     uint16_t shooter_barrel_cooling_value; // 枪口每秒冷却值
-    uint8_t initial_speed;               // 子弹初速度（单位：dm/s）
-    int8_t real_vx;                      // 云台系x方向速度 除以10后单位 m/s
-    int8_t real_vy;                      // 云台系y方向速度 除以10后单位 m/s
+    uint8_t initial_speed;                 // 子弹初速度（单位：dm/s）
+    int8_t real_vx;                        // 云台系x方向速度 除以10后单位 m/s
+    int8_t real_vy;                        // 云台系y方向速度 除以10后单位 m/s
     // float real_wz;
 
     // float yaw_total_angle; // 云台的yaw总角度反馈(逐飞编码器)
