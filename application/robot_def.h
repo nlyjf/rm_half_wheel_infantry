@@ -172,7 +172,7 @@ typedef struct
     int16_t vy;
     float offset_angle;
     chassis_mode_e chassis_mode;
-    uint8_t vision_mode : 1;
+    uint8_t vision_mode : 3;
     uint8_t hole_passing_mode : 1;
     uint8_t key_shift : 1;
     uint8_t friction_mode : 1;

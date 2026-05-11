@@ -117,7 +117,7 @@ void MyUIInit()
     // UICharDraw(&UI_state_dyn[4], "sd4", UI_Graph_ADD, 8, UI_Color_Yellow, 15,2, 270, 550, );
     UICharDraw(&UI_State_dyn[0], "sd0", UI_Graph_ADD, 8, UI_Color_White, 15, 2, 732, 800, "zeroforce");//底盘
     UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[0]);
-    UICharDraw(&UI_State_dyn[1], "sd1", UI_Graph_ADD, 8, UI_Color_Main, 15, 2, 320, 800, "off");//vision
+    UICharDraw(&UI_State_dyn[1], "sd1", UI_Graph_ADD, 8, UI_Color_Main, 15, 2, 320, 800, "IDLE ");//vision
     UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[1]);
     UICharDraw(&UI_State_dyn[2], "sd2", UI_Graph_ADD, 8, UI_Color_Main, 15, 2, 320, 750, "stop");//shoot_mode
     UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[2]);
@@ -257,8 +257,25 @@ static void MyUIRefresh(referee_info_t *referee_recv_info, Referee_Interactive_i
         //vision
     if (_Interactive_data->Referee_Interactive_Flag.vision_flag == 1)
     {
-        uint32_t color = _Interactive_data->vision_mode == VISION_ON ? UI_Color_Green : UI_Color_Main;
-        UICharDraw(&UI_State_dyn[1], "sd1", UI_Graph_Change, 8, color, 15, 2, 320, 800, _Interactive_data->vision_mode == VISION_ON ? "on " : "off");
+        switch (_Interactive_data->vision_mode)
+        {
+        case VISION_MODE_AUTO_AIM:
+            UICharDraw(&UI_State_dyn[1], "sd1", UI_Graph_Change, 8, UI_Color_Green, 15, 2, 320, 800, "AUTO ");
+            break;
+        case VISION_MODE_SMALL_BUFF:
+            UICharDraw(&UI_State_dyn[1], "sd1", UI_Graph_Change, 8, UI_Color_Cyan, 15, 2, 320, 800, "SMALL");
+            break;
+        case VISION_MODE_BIG_BUFF:
+            UICharDraw(&UI_State_dyn[1], "sd1", UI_Graph_Change, 8, UI_Color_Orange, 15, 2, 320, 800, "BIG  ");
+            break;
+        case VISION_MODE_RUN:
+            UICharDraw(&UI_State_dyn[1], "sd1", UI_Graph_Change, 8, UI_Color_Yellow, 15, 2, 320, 800, "RUN  ");
+            break;
+        case VISION_MODE_IDLE:
+        default:
+            UICharDraw(&UI_State_dyn[1], "sd1", UI_Graph_Change, 8, UI_Color_Main, 15, 2, 320, 800, "IDLE ");
+            break;
+        }
         UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[1]);
         _Interactive_data->Referee_Interactive_Flag.vision_flag = 0;
     }

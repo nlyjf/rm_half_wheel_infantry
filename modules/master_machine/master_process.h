@@ -54,9 +54,11 @@ typedef enum
 
 typedef enum
 {
-	VISION_MODE_AIM = 0,
-	VISION_MODE_SMALL_BUFF = 1,
-	VISION_MODE_BIG_BUFF = 2
+	VISION_MODE_IDLE = 0,
+	VISION_MODE_AUTO_AIM = 1,
+	VISION_MODE_SMALL_BUFF = 2,
+	VISION_MODE_BIG_BUFF = 3,
+	VISION_MODE_RUN = 4,
 } Work_Mode_e;
 
 typedef enum

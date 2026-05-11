@@ -78,7 +78,7 @@ typedef struct
 	float chassis_speed_buff;
 	lid_mode_e lid_mode;					 // 弹舱盖打开
 	Chassis_Power_Data_s Chassis_Power_Data; // 功率控制
-	vision_mode_e vision_mode;               // 自瞄开启
+	Work_Mode_e vision_mode;                 // 视觉工作模式
 	uint8_t hole_passing_mode;               // 过洞模式
 	uint8_t cap_mode;
 	// 上一次的模式，用于flag判断
@@ -91,7 +91,7 @@ typedef struct
 	float chassis_last_speed;
 	lid_mode_e lid_last_mode;
 	Chassis_Power_Data_s Chassis_last_Power_Data;
-	vision_mode_e vision_last_mode;
+	Work_Mode_e vision_last_mode;
 	uint8_t hole_passing_last_mode;
 	uint8_t cap_last_mode;
 	uint8_t cap_energy;
