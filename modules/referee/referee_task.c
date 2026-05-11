@@ -121,6 +121,8 @@ void MyUIInit()
     UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[1]);
     UICharDraw(&UI_State_dyn[2], "sd2", UI_Graph_ADD, 8, UI_Color_Main, 15, 2, 320, 750, "stop");//shoot_mode
     UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[2]);
+    UICharDraw(&UI_State_dyn[3], "sd3", UI_Graph_ADD, 8, UI_Color_Main, 15, 2, 1050, 800, "off");//friction
+    UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[3]);
     UICharDraw(&UI_State_dyn[4], "hp0", UI_Graph_ADD, 8, UI_Color_Main, 15, 2, 320, 700, "off");//hole_passing
     UICharRefresh(&referee_recv_info->referee_id, UI_State_dyn[4]);
     UICharDraw(&UI_State_dyn[5], "sd8", UI_Graph_ADD, 8, UI_Color_Main, 15, 2, 1050, 750, "cap off");
