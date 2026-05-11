@@ -971,14 +971,14 @@ static uint8_t ApplyImageRoadVisionToggleState(uint8_t enabled)
     if (enabled)
     {
         uint8_t vision_target_valid = VisionControl();
-        chassis_cmd_send.vision_mode = vision_target_valid ? VISION_ON : VISION_OFF;
-        ui_data.vision_mode = vision_target_valid ? VISION_ON : VISION_OFF;
+        chassis_cmd_send.vision_mode = vision_target_valid ? vision_send_mode : VISION_MODE_IDLE;
+        ui_data.vision_mode = vision_target_valid ? vision_send_mode : VISION_MODE_IDLE;
         return vision_target_valid;
     }
     else
     {
-        chassis_cmd_send.vision_mode = VISION_OFF;
-        ui_data.vision_mode = VISION_OFF;
+        chassis_cmd_send.vision_mode = VISION_MODE_IDLE;
+        ui_data.vision_mode = VISION_MODE_IDLE;
         vision_send_mode = VISION_MODE_IDLE;
         return 0;
     }
@@ -1442,11 +1442,13 @@ static void imageMouseKeyset()
     }
     if (imageRoad_rc[TEMP].mouse.press_r) // 右键开启自瞄
     {
-        chassis_cmd_send.vision_mode = VisionControl() ? VISION_ON : VISION_OFF;
+        Work_Mode_e current_vision_mode = vision_send_mode;
+        chassis_cmd_send.vision_mode = VisionControl() ? current_vision_mode : VISION_MODE_IDLE;
+        vision_send_mode = current_vision_mode;
     }
     else
     {
-        chassis_cmd_send.vision_mode = VISION_OFF;
+        chassis_cmd_send.vision_mode = VISION_MODE_IDLE;
     }
 }
 /**
@@ -1596,11 +1598,13 @@ static void MouseKeySet()
     }
     if (rc_data[TEMP].mouse.press_r) // 右键
     {
-        ui_data.vision_mode = VisionControl() ? VISION_ON : VISION_OFF;
+        Work_Mode_e current_vision_mode = vision_send_mode;
+        ui_data.vision_mode = VisionControl() ? current_vision_mode : VISION_MODE_IDLE;
+        vision_send_mode = current_vision_mode;
     }
     else if (!rc_data[TEMP].mouse.press_l)
     {
-        ui_data.vision_mode = VISION_OFF;
+        ui_data.vision_mode = VISION_MODE_IDLE;
     }
 }
 
@@ -1687,8 +1691,8 @@ void RobotCMDTask()
     // 每个控制周期开始时，将视觉模式重置为空闲状态
     // 后续根据具体控制分支决定是否开启视觉
     vision_send_mode = VISION_MODE_IDLE;
-    chassis_cmd_send.vision_mode = VISION_OFF;
-    ui_data.vision_mode = VISION_OFF;
+    chassis_cmd_send.vision_mode = VISION_MODE_IDLE;
+    ui_data.vision_mode = VISION_MODE_IDLE;
     // 根据gimbal的反馈值计算云台和底盘正方向的夹角,不需要传参,通过static私有变量完成
     // CalcOffsetAngle();
 

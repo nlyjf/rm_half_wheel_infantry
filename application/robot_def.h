@@ -210,7 +210,7 @@ typedef struct
     float offset_angle; // 底盘和归中位置的夹角
     chassis_mode_e chassis_mode;
     // UI部分
-    uint8_t vision_mode : 1;       // 视觉控制模式:(关闭1:开启)
+    uint8_t vision_mode : 3;       // 视觉控制模式
     uint8_t hole_passing_mode : 1; // 过洞模式 (0:非过洞 1:过洞)
     uint8_t key_shift : 1;         // 用于按住shift键实现超功率,暂未实现
     uint8_t friction_mode : 1;     // 摩擦轮模式,用于UI显示当前是否在发射(θ关闭1开启)
