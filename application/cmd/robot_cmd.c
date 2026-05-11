@@ -1366,7 +1366,7 @@ static void imageMouseKeyset()
             vision_send_mode = VISION_MODE_SMALL_BUFF;
             break;
     }        
-    switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_V] % 2)//v键大符
+    switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_V] % 2)//v键大符 
     {
         case 0:
             break;
