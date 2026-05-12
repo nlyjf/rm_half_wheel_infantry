@@ -905,7 +905,7 @@ void RobotCMDInit()
  */
 static uint8_t VisionControl()
 {
-    vision_send_mode = VISION_MODE_AUTO_AIM;
+    //vision_send_mode = VISION_MODE_AUTO_AIM;
     SeedGimbalReferencesFromFeedbackIfNeeded();
     SetVisionFrictionReady();
 
