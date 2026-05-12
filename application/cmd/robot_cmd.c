@@ -1068,6 +1068,7 @@ static void ApplyImageRoadRcWheelShootControl(uint8_t vision_enabled)
         shoot_cmd_send.friction_mode = FRICTION_ON;
         ui_data.shoot_mode = SHOOT_ON;
         ui_data.friction_mode = FRICTION_ON;
+        shoot_cmd_send.bullet_speed = SMALL_AMU_25;
     }
     else
     {
@@ -1306,15 +1307,15 @@ static void imageMouseKeyset()
     {
     case 0:
         shoot_cmd_send.bullet_speed = SMALL_AMU_25;
-        ui_data.bullet_speed = 25;
         break;
     case 1:
         shoot_cmd_send.bullet_speed = SMALL_AMU_20;
-        ui_data.bullet_speed = 20;
-        break;
+        //ui_data.bullet_speed = 25;
+        //ui_data.bullet_speed = 20;
+        //ui_data.bullet_speed = 15;
+        break; 
     default:
         shoot_cmd_send.bullet_speed = SMALL_AMU_15;
-        ui_data.bullet_speed = 15;
         break;
     }
     switch (imageRoad_rc[TEMP].key_count[KEY_PRESS][Key_E] % 4) // E键设置射频
@@ -1466,12 +1467,12 @@ static void MouseKeySet()
     switch (rc_data[TEMP].key_count[KEY_PRESS][Key_Z] % 3) // Z键设置弹速
     {
     case 0:
-        shoot_cmd_send.bullet_speed = SMALL_AMU_15;
-        ui_data.bullet_speed = 15;
-        break;
-    case 1:
         shoot_cmd_send.bullet_speed = SMALL_AMU_20;
         ui_data.bullet_speed = 20;
+        break;
+    case 1:
+        shoot_cmd_send.bullet_speed = SMALL_AMU_15;
+        ui_data.bullet_speed = 15;
         break;
     default:
         shoot_cmd_send.bullet_speed = SMALL_AMU_25;

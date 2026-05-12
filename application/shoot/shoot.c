@@ -562,19 +562,18 @@ void ShootTask()
         switch (shoot_cmd_recv.bullet_speed)
         {
         case SMALL_AMU_15:
-            DJIMotorSetRef(friction, 38000); //
+            DJIMotorSetRef(friction, 25000); //
             // ui_data.bullet_speed = SMALL_AMU_15;
             break;
         case SMALL_AMU_20:
-            DJIMotorSetRef(friction, 40000); // 实际为20.8m/s左右
+            DJIMotorSetRef(friction, 22000); // 实际为20.8m/s左右
             // ui_data.bullet_speed = SMALL_AMU_18;
             break;
         case SMALL_AMU_25:
-            DJIMotorSetRef(friction, 46000); // 想要25m/s,实际未知
-            // ui_data.bullet_speed = SMALL_AMU_30;
+            DJIMotorSetRef(friction, 1000);
             break;
         default: // 当前为了调试设定的默认值4000,因为还没有加入裁判系统无法读取弹速.
-            DJIMotorSetRef(friction, 42000);
+            DJIMotorSetRef(friction, 50000);
             break;
         }
     }
