@@ -1023,6 +1023,7 @@ static void ApplyImageRoadSafeDisable(void)
 
     gimbal_cmd_send.gimbal_mode = GIMBAL_ZERO_FORCE;
     gimbal_cmd_send.hole_passing_mode = HOLE_PASSING_OFF;
+
     gimbal_cmd_send.pitch_control_enabled = 1;
     gimbal_cmd_send.yaw_ref = gimbal_fetch_data.gimbal_imu_data.YawTotalAngle;
     gimbal_cmd_send.pitch_ref = EstimatePitchRefFromFeedback();
