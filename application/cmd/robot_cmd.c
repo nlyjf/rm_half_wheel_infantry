@@ -1468,16 +1468,18 @@ static void MouseKeySet()
     switch (rc_data[TEMP].key_count[KEY_PRESS][Key_Z] % 3) // Z键设置弹速
     {
     case 0:
+         shoot_cmd_send.bullet_speed = SMALL_AMU_25;
+        ui_data.bullet_speed = 25;
+        break;
+        
+    case 1:
         shoot_cmd_send.bullet_speed = SMALL_AMU_20;
         ui_data.bullet_speed = 20;
         break;
-    case 1:
-        shoot_cmd_send.bullet_speed = SMALL_AMU_15;
-        ui_data.bullet_speed = 15;
-        break;
+       
     default:
-        shoot_cmd_send.bullet_speed = SMALL_AMU_25;
-        ui_data.bullet_speed = 25;
+        shoot_cmd_send.bullet_speed = SMALL_AMU_15; 
+        ui_data.bullet_speed = 15;
         break;
     }
     switch (rc_data[TEMP].key_count[KEY_PRESS][Key_E] % 4) // E键设置射频
