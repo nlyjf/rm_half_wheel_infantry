@@ -155,8 +155,8 @@ static float power_predict = 0.0f; // 预测功率值
 static float true_power=0;
 static const float find_zero_speed=-4000.0f;
 static float light_gate_error[2][2] = {
-    {-22.1f, -22.1f}, // 左轮的两种误差 [left]
-    {-73.1f, -73.1f}  // 右轮的两种误差 [right]
+    {-44.32f, -44.3f}, // 左轮的两种误差 [left]
+    {110.48f, 110.48f}  // 右轮的两种误差 [right]
 };
 static Chassis_Velocity_s chassis_velocity;
 
