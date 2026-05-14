@@ -15,7 +15,7 @@
 #define SHOOT_MODE BURST_FIRST // 比赛开始前发射机构选择的模式:爆发优先(BURST_FIRST)   冷却优先(COOL_FIRST)
 
 #if (SHOOT_MODE == BURST_FIRST)
-#define SHOOT_HEAT_BURST_PREDICT_WINDOW_S 0.30f // 爆发优先: 连发预测窗口(s)
+#define SHOOT_HEAT_BURST_PREDICT_WINDOW_S 0.25f // 爆发优先: 连发预测窗口(s)
 #elif (SHOOT_MODE == COOL_FIRST)
 #define SHOOT_HEAT_BURST_PREDICT_WINDOW_S 0.25f // 冷却优先: 连发预测窗口(s)
 #else
@@ -33,7 +33,7 @@
  * -------------------------------------------------------------------------- */
 #define SHOOT_HEAT_CTRL_ENABLE 1
 #define SHOOT_HEAT_LEVEL_DEFAULT 1 // 1~10: 裁判系统参数不可用时使用的默认等级
-#define SHOOT_HEAT_PER_BULLET 20U  // 17mm: 每发增加 10
+#define SHOOT_HEAT_PER_BULLET 10U  // 热量每发增加10
 #define SHOOT_HEAT_Q2_DELTA 100U   // 17mm: Q2 = Q0 + 100
 #define SHOOT_HEAT_COOL_HZ 10U     // 冷却结算频率 10Hz
 

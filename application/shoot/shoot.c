@@ -38,7 +38,7 @@ static float shoot_heat_q1 = 0.0f;                                           // 
 static uint16_t shoot_heat_q0 = 0U;                                          // Q0: 热量上限
 static uint16_t shoot_heat_q2 = 0U;                                          // Q2: 二级阈值(Q0 + 100 for 17mm)
 static uint16_t shoot_heat_cool_rate = 0U;                                   // 每秒冷却值
-static float shoot_heat_margin = (float)SHOOT_HEAT_PER_BULLET;               // 安全余量(默认预留1发)
+static float shoot_heat_margin = (float)1.5*SHOOT_HEAT_PER_BULLET;              // 安全余量(默认预留2发)
 static float shoot_heat_burst_predict_s = SHOOT_HEAT_BURST_PREDICT_WINDOW_S; // 连发预测窗口(s)
 
 static ShootHeatState_e shoot_heat_state = SHOOT_HEAT_STATE_NORMAL;
@@ -59,7 +59,7 @@ static inline uint8_t _ShootClampLevel(uint8_t level)
         return 10U;
     return level;
 }
-
+float burst_rate_hz;
 static void _ShootHeatInitDefaultParams(void)
 {
 #if COMPETITION_TYPE == RMUC
@@ -430,13 +430,13 @@ void ShootInit()
     ShootHeatReset();
 }
 
+
 /* 机器人发射机构控制核心任务 */
 void ShootTask()
 {
     static uint8_t heat_ctrl_last_enabled = 0U;
     uint32_t now_ms;
     uint8_t heat_ctrl_enabled;
-    float burst_rate_hz;
 
     // 从cmd获取控制数据
     SubGetMessage(shoot_sub, &shoot_cmd_recv);
