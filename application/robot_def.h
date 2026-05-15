@@ -93,7 +93,7 @@ typedef enum
     APP_ERROR,
 } App_Status_e;
 
-typedef enum : uint8_t
+typedef enum 
 {
     CHASSIS_ZERO_FORCE = 0,
     CHASSIS_FIND_ZERO,
@@ -101,7 +101,7 @@ typedef enum : uint8_t
     CHASSIS_NO_FOLLOW,
     CHASSIS_FOLLOW_GIMBAL_YAW,
 } chassis_mode_e;
-
+typedef chassis_mode_e uint8_t;
 typedef enum
 {
     GIMBAL_ZERO_FORCE = 0,
@@ -109,7 +109,7 @@ typedef enum
     GIMBAL_GYRO_MODE,
 } gimbal_mode_e;
 
-typedef enum
+typedef enum 
 {
     GIMBAL_CONTROL_REMOTE,
     GIMBAL_CONTROL_MOUSE,
