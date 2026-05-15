@@ -101,7 +101,6 @@ typedef enum
     CHASSIS_NO_FOLLOW,
     CHASSIS_FOLLOW_GIMBAL_YAW,
 } chassis_mode_e;
-typedef chassis_mode_e uint8_t;
 typedef enum
 {
     GIMBAL_ZERO_FORCE = 0,
