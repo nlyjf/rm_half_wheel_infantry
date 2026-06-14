@@ -52,7 +52,6 @@ static float sine_value; // 正弦测试瞬时值 sin(phase)
 static float now_ms;     // 当前时间戳 (ms)，DWT计时
 
 static uint8_t hole_passing_ready = 0;                                 // 过洞模式完成标志
-static float pitch_base_relative_gyro_feedforward, yaw_gy_feedforward; // pitch/yaw速度前馈，前者对应相对云台基座pitch
 static float pitch_up_feedforward;                                     // 上pitch速度前馈（由pitch_ref_dot提供）
 static float pitch_torque_feedforward, yaw_torque_feedforward;         // pitch 和 yaw 力矩前馈
 static float pitch_up_total_feedforward;                               // 重力补偿前馈与参考加速度力矩前馈之和
@@ -256,7 +255,6 @@ void GimbalInit()
             // // 还需要增加角速度额外反馈指针,注意方向,ins_task.md中有c板的bodyframe坐标系说明
             // // .other_speed_feedback_ptr =&gy_re,//(&gimba_IMU_data->Gyro[0]),//&gy_re,
             // .current_feedforward_ptr = &pitch_down_gravity_feedforward, // 重力补偿前馈
-            // .speed_feedforward_ptr = &pitch_base_relative_gyro_feedforward,//补偿小陀螺时相对云台基座pitch漂移现象
         },
         .controller_setting_init_config = {
             .angle_feedback_source = MOTOR_FEED,
@@ -596,9 +594,6 @@ void GimbalTask()
     float yaw_ref_speed_valid = use_direct_yaw_ref_derivatives && fabsf(yaw_ref_dot_deg_s) > 0.01f;
 
     // Acceleration feedforward uses the identified inertia and the shared physical accel limit.
-    pitch_base_relative_gyro_feedforward = -gimba_IMU_data->Gyro[1] * RAD_2_DEGREE;
-    float yaw_rate_for_friction_ff_deg_s = -gimba_IMU_data->Gyro[2] * RAD_2_DEGREE;
-    yaw_gy_feedforward = yaw_rate_for_friction_ff_deg_s + (yaw_ref_speed_valid ? yaw_ref_dot_deg_s : 0.0f);
     pitch_up_feedforward = pitch_ref_speed_valid ? pitch_ref_dot_deg_s : 0.0f;
     // 摩擦前馈：库仑(方向相关) + 粘性(比例速度)
     float pitch_vel_ref_deg_s = pitch_up_feedforward;
@@ -769,6 +764,8 @@ void GimbalTask()
     if (yaw_ref_speed_valid)
     {
         float now_s = now_ms * 0.001f;
+        // TODO[LQI]: 实测陀螺源,待 static_kick 随 LQI 移除时一并删,只用于静摩擦卡滞判定。
+        float yaw_rate_for_friction_ff_deg_s = -gimba_IMU_data->Gyro[2] * RAD_2_DEGREE;
         float yaw_ref_speed_abs_deg_s = fabsf(yaw_ref_dot_deg_s);
         if (yaw_ref_speed_abs_deg_s > YAW_STATIC_FRICTION_REF_THRESHOLD_DEG_S)
         {
@@ -811,14 +808,6 @@ void GimbalTask()
             yaw_static_kick_cooldown_until_s = 0.0f;
             yaw_static_stuck_since_s = 0.0f;
         }
-    }
-    else if (fabsf(yaw_gy_feedforward) > 0.01f)
-    {
-        yaw_static_kick_dir = 0;
-        yaw_static_kick_until_s = 0.0f;
-        yaw_static_kick_cooldown_until_s = 0.0f;
-        yaw_static_stuck_since_s = 0.0f;
-        yaw_torque_feedforward += (yaw_gy_feedforward > 0.0f) ? YAW_DYNAMIC_FRICTION_FEEDFORWARD : -YAW_DYNAMIC_FRICTION_FEEDFORWARD;
     }
     else
     {
