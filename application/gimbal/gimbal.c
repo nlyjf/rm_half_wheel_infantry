@@ -886,7 +886,8 @@ void GimbalTask()
     // yaw
     if (yaw_enable_mit)
     {
-        RSMotorSetRef(yaw_motor, YAW_TORQUE_DIR * yaw_axis.total_torque_nm);
+        // 临时安全策略: yaw保持使能但不输出力矩, 避免当前控制逻辑导致疯转。
+        RSMotorSetRef(yaw_motor, 0.0f);
     }
 
     // pitch_up

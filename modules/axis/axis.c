@@ -61,12 +61,13 @@ void Axis_SetReference(Axis_t *axis, float pos_ref_deg,
         // 速度规划器：从位置误差平滑生成速度
         float target = pos_ref_deg;
         if (axis->control.wrap_enable) {
-            // Yaw 180° 环绕处理
+            // Yaw 多圈目标折算到相对上一目标的最短路径
             float diff = pos_ref_deg - axis->state.last_target_raw;
-            if (diff > 180.0f)
-                target = axis->state.last_target_raw + (diff - 360.0f);
-            else if (diff < -180.0f)
-                target = axis->state.last_target_raw + (diff + 360.0f);
+            while (diff > 180.0f)
+                diff -= 360.0f;
+            while (diff < -180.0f)
+                diff += 360.0f;
+            target = axis->state.last_target_raw + diff;
         }
         axis->state.planned_speed = speed_planner(
             target, &axis->state.last_target_raw, &axis->state.planned_speed,
@@ -162,6 +163,12 @@ void Axis_Update(Axis_t *axis, float now_s)
 
     // === MIT 阻抗控制 ===
     float err_pos = axis->pos_ref_deg - axis->pos_fb_deg;
+    if (axis->control.wrap_enable) {
+        while (err_pos > 180.0f)
+            err_pos -= 360.0f;
+        while (err_pos < -180.0f)
+            err_pos += 360.0f;
+    }
     float err_vel = axis->vel_ref_deg_s - axis->vel_fb_deg_s;
     float kp = isfinite(axis->control.mit_kp) ? axis->control.mit_kp : 0.0f;
     float kd = isfinite(axis->control.mit_kd) ? axis->control.mit_kd : 0.0f;

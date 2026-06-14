@@ -30,9 +30,9 @@ float speed_planner(float current_target, float *last_target, float *planned_spe
                     float max_speed_deg_s, float max_acc_deg_s2)
 {
     float diff = current_target - *last_target;
-    if (diff > 180.0f)
+    while (diff > 180.0f)
         diff -= 360.0f;
-    if (diff < -180.0f)
+    while (diff < -180.0f)
         diff += 360.0f;
 
     float raw_speed = clamp_float(diff / MIT_CONTROL_DT_S, -max_speed_deg_s, max_speed_deg_s);
