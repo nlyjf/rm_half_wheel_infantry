@@ -676,3 +676,187 @@ RSMotorMITControl(motor, 0.0f, 0.0f, 0.0f, 0.0f, set);
 3. **cmd/reference 层**：查 yaw_ref seed、yaw_ref_shape_state、急停恢复、小陀螺退出时 ref 为什么不更新或不重新对齐。
 4. **启动时序层**：查冷上电和 debug 下载时 RS05 使能、gimbal_cmd_recv、gimbal_feed、IMU YawTotalAngle 的先后顺序。
 5. **底盘比赛现象层**：比赛“先底盘死后云台转”可能是另一诱因，需单独确认底盘模式、CANComm update、舵向找零和 yaw offset。
+
+## 14. 2026-06-14 最终补充：多层修补仍未稳定，决定不继续修原云台控制逻辑
+
+### 14.1 后续修补尝试
+
+在确认 `ref/fb` 多圈差值会导致 yaw 输出爆炸后，尝试了以下最小修补：
+
+1. `Axis_Update()` 最终位置误差 wrap：
+
+```c
+float err_pos = axis->pos_ref_deg - axis->pos_fb_deg;
+if (axis->control.wrap_enable) {
+    while (err_pos > 180.0f)
+        err_pos -= 360.0f;
+    while (err_pos < -180.0f)
+        err_pos += 360.0f;
+}
+```
+
+2. `Axis_SetReference()` 中 yaw 多圈目标相对上一目标的最短路径 wrap。
+
+3. `speed_planner()` 中 `current_target - last_target` 的多圈 diff wrap。
+
+4. 曾临时将 RS05 最终发送力矩限制到 `±1.5Nm`，后又降到 `±0.2Nm`，用于保护机械和验证输出链路。
+
+5. 曾临时将 yaw 输出强制为 0，用于验证是否是 RS05 自身/使能/CAN 发送导致疯转。
+
+### 14.2 新实验结论
+
+最新实验显示：
+
+- 将 yaw 正常输出接回，即：
+
+```c
+RSMotorSetRef(yaw_motor, YAW_TORQUE_DIR * yaw_axis.total_torque_nm);
+```
+
+即使加入了 Axis 层、planner 层等多处 wrap 修复，yaw 仍然会疯/上电左右摆头/控不了。
+
+- 将 yaw 保持使能但输出 0：
+
+```c
+RSMotorSetRef(yaw_motor, 0.0f);
+```
+
+则 yaw 不再疯。
+
+因此可以确认：
+
+> 当前疯转不是 RS05 电机使能后自己无故发力，也不是 CAN 无法发送 0 力矩；而是原云台 yaw 控制逻辑在某些状态下仍会给出错误或不稳定的控制输出。
+
+### 14.3 对原控制逻辑的综合判断
+
+截至目前，原云台 yaw 控制逻辑暴露出多个互相耦合的问题：
+
+1. `yaw_ref` 同时承担多种职责：
+   - 反馈 seed 结果。
+   - 遥控器速度积分状态。
+   - 视觉目标角。
+   - reference shaping 输入/输出。
+   - 最终发给 gimbal 的控制目标。
+
+2. 遥控器逻辑会直接更新 `yaw_ref`：
+
+```c
+gimbal_cmd_send.yaw_ref += yaw_vel_deg_s * CMD_REF_DT;
+```
+
+这使输入层、参考状态层、输出层混在同一个变量里。
+
+3. `yaw_ref_shape_state` 与当前 `YawTotalAngle` 的同圈关系不总是可靠，导致 `refdeg` 有时停留在旧值（如 32°），而 `fbdeg` 已经累计到几千/几万度。
+
+4. 急停/恢复能够临时修好，是因为它触发了 seed 失效和重新 seed：
+
+```text
+gimbal_ref_seeded = 0
+yaw_ref_shape_state.initialized = 0
+解除急停后 yaw_ref = 当前 YawTotalAngle
+```
+
+这说明急停并非解决根因，只是偶然重新对齐了参考。
+
+5. 小陀螺期间 `refdeg` 不更新可能符合“保持世界系 yaw”的原始意图，但在当前代码结构和高负载/比赛工况下会放大状态不同步问题。
+
+6. 尝试在小陀螺中强行 `yaw_ref = YawTotalAngle` 会导致新的左右摆头，说明原 reference shaping / 模式状态机已经高度耦合，不能简单插入一行跟随反馈解决。
+
+7. Axis 层 wrap 和 planner 层 wrap 是必要保护，但不足以让原系统稳定，因为上层参考生成、使能时序、速度/前馈/状态保持仍可能输出不合理 yaw torque。
+
+8. RS05 层存在 `pid_ref` 保留上一次值的特性，但 stop 状态理论上会每 1ms 发送 0 torque；而“强制 yaw 输出 0 后不疯”说明底层 0 torque 链路基本可用。
+
+### 14.4 当前保守安全改动
+
+为防止机械继续被原控制逻辑带疯，当前将 yaw 输出改为：
+
+```c
+if (yaw_enable_mit)
+{
+    // 临时安全策略: yaw保持使能但不输出力矩, 避免当前控制逻辑导致疯转。
+    RSMotorSetRef(yaw_motor, 0.0f);
+}
+```
+
+该改动目的不是修复云台 yaw 控制，而是临时切断原 yaw 控制输出，保护机械并验证底层发送链路。
+
+### 14.5 最终决策
+
+综合所有现象和尝试后，当前决定：
+
+> 不继续在原有云台 yaw 控制代码上打补丁；原逻辑耦合过重、状态路径复杂、修一个点容易引入另一个问题。后续计划重新设计/重写云台 yaw 力控代码。
+
+新的云台力控代码应至少满足：
+
+1. 输入命令、参考轨迹状态、最终控制目标分离。
+2. yaw 多圈角处理在参考层、planner 层、控制误差层都有一致定义。
+3. 模式切换、小陀螺、急停、恢复、冷上电有明确的 yaw_ref 初始化和状态重置规则。
+4. yaw 输出有明确的上层安全限幅，不能依赖电机协议硬限幅兜底。
+5. yaw stop/zero-force 能可靠发送 0 torque，并可观测底层实际发送命令。
+6. 调试变量应直接暴露：`yaw_ref`、`yaw_fb`、`err_pos_wrapped`、`vel_ref`、`vel_fb`、`torque_cmd_raw`、`torque_cmd_limited`、`yaw_mode_state`。
+7. 小陀螺时云台行为需明确选择：保持世界系 yaw、跟随底盘、还是零力/低阻尼，不应由遥控器积分状态和 shaping 状态隐式决定。
+
+## 15. 工程总结：代码规范与降低耦合
+
+本次问题暴露出的核心工程教训是：云台控制代码不能继续依赖多个模块隐式修改同一个状态变量，也不能把输入、状态、控制目标、输出混在一起。
+
+后续重写或重构时应重点做到：
+
+1. **职责分离**
+   - 遥控器只产生输入命令，例如 yaw 速度命令。
+   - 视觉只产生视觉目标或补偿量。
+   - reference generator 单独维护参考轨迹状态。
+   - gimbal control 只消费明确的参考和反馈，输出力矩。
+   - motor driver 只负责协议打包、限幅、发送和反馈解析。
+
+2. **减少共享可变状态**
+   - 避免多个模块同时读写 `yaw_ref` 这类核心变量。
+   - 不要让 `yaw_ref` 同时承担 seed 结果、遥控器积分状态、视觉目标、shaping 状态和最终控制目标。
+   - 必要状态应集中在明确的状态机结构体中，由单一模块负责更新。
+
+3. **明确模式切换边界**
+   - 急停、恢复、小陀螺、普通跟随、视觉、自瞄等模式切换时，应明确规定：
+     - yaw_ref 如何初始化。
+     - planner 状态是否清零。
+     - 是否保持世界系 yaw。
+     - 是否跟随底盘。
+     - 是否零力或低阻尼。
+   - 不应依赖“某个函数顺手 reset seed”这种隐式副作用。
+
+4. **统一角度语义**
+   - 明确区分：
+     - 单圈角。
+     - 多圈角。
+     - 世界系 yaw。
+     - 底盘系 yaw。
+     - 云台相对底盘 yaw。
+   - 每一层都应明确输入输出单位和坐标系。
+   - wrap 应在参考层、规划层、控制误差层保持一致。
+
+5. **控制输出必须有安全边界**
+   - 上层控制输出必须有限幅，不能让几百/几千 Nm 级别的错误值传到 motor 层再由协议硬限幅兜底。
+   - stop/zero-force 状态必须能可靠发送 0 torque。
+   - 电机使能前应确认参考和反馈已经有效。
+
+6. **增强可观测性**
+   - 核心调试量应能直接 Live Watch 或日志输出：
+     - raw yaw_ref。
+     - shaped yaw_ref。
+     - yaw_fb。
+     - wrapped err_pos。
+     - vel_ref / vel_fb。
+     - torque_raw / torque_limited。
+     - gimbal mode / chassis mode。
+     - motor stop_flag / pid_ref / actual send torque。
+   - 避免只看到最终现象，看不到是哪一层先出错。
+
+7. **最小化跨层副作用**
+   - cmd 层不应直接依赖 gimbal 内部状态。
+   - gimbal 控制层不应修改 cmd 的内部 reference state。
+   - motor 层不应隐藏旧命令保留行为，stop/enable 状态应清楚可见。
+
+最终原则：
+
+> 后续云台力控代码应以“分层清晰、状态单一归属、角度语义统一、输出有安全边界、调试量可观测”为目标，避免继续在高耦合旧代码上叠补丁。
+
+<span style="color: red; font-weight: bold;">Fable 5 说的：AI 可以替你写代码，但是不能替你懂代码。</span>
