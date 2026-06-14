@@ -72,7 +72,7 @@ static Subscriber_t *chassis_sub;                   // 用于订阅底盘的控�
 // 智能小陀螺宏开关
 // @TODO: 联调时测试基于云台相对偏角的智能小陀螺功能，根据实际装甲板的缝隙角度（当前假设4块板缝隙在45°位置）调整danger_factor的频率和相位
 #define ENABLE_SMART_SPIN 1
-#define ENABLE_CHASSIS_POWER_FIT 0
+#define ENABLE_CHASSIS_POWER_FIT 1
 
 #if ENABLE_AUTOTUNE_MODE
 /* ================= 自动调参专用变量开始 ================= */
@@ -856,7 +856,14 @@ static void LimitChassisOutput()
     for(int i=0; i<2; i++) 
     {
         PowerLimitLKMotorSetRef(motor_wheel[i]->motor, motor_wheel[i]->Target_Wheel_Current);//motor_wheel[i]->Target_Wheel_Current
-        PowerLimitDJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->Target_Steer_Angle);//motor_steer[i]->Target_Steer_Angle
+        if (motor_steer[i]->motor->motor_settings.outer_loop_type == CURRENT_LOOP)
+        {
+            PowerLimitDJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->motor->motor_controller.pid_ref);
+        }
+        else
+        {
+            PowerLimitDJIMotorSetRef(motor_steer[i]->motor, motor_steer[i]->Target_Steer_Angle);//motor_steer[i]->Target_Steer_Angle
+        }
     }
 }
 static float ChassisGetLimitedPower(float referee_limit)
@@ -1034,6 +1041,15 @@ static void Chassis_Power_Limit()
         pid_steer_out, pid_drive_out
     );
 
+    for (int i = 0; i < 2; i++)
+    {
+        motor_wheel[i]->Target_Wheel_Current = io.output_drive[i];
+        if (motor_steer[i]->motor->motor_settings.outer_loop_type == CURRENT_LOOP)
+        {
+            PowerLimitDJIMotorSetRef(motor_steer[i]->motor, io.output_steer[i]);
+        }
+    }
+
     // K1, K2 已经拟合，可以通过 pyocd 抓取 PowerCtrl_Info 查看
 #endif
     float available_power=Power_Limit_Max;//Power_Limit_Max
@@ -1092,6 +1108,13 @@ static void Chassis_Power_Limit()
         }
      }
      float steer_limited_power = steer_consume_power * Steer_Factor;
+#if ENABLE_CHASSIS_POWER_FIT
+     Wheel_Factor = 1.0f;
+     for(int i=0;i<2;i++)
+     {
+        PowerLimitLKMotorSetPowerFactor(motor_wheel[i]->motor, 1.0f);
+     }
+#else
      Wheel_Factor = Wheel_Power_Limit_Control(available_power - steer_limited_power, wheel_consume_power);
      for(int i=0;i<2;i++)
      {
@@ -1104,6 +1127,7 @@ static void Chassis_Power_Limit()
             PowerLimitLKMotorSetPowerFactor(motor_wheel[i]->motor, 1.0f);
         }
      }
+#endif
      if(chassis_vx_ref<=1e-3f&&chassis_vy_ref<=1e-3f&&chassis_wz_ref<=1e-3f)
      {
         for(int i=0;i<2;i++)
