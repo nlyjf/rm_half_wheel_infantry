@@ -8,6 +8,63 @@
     } while (0)
 
 #define Q_sqrt(x) sqrtf(x)
+#define POWERCTRL_EPSILON 1e-6f
+#define POWERCTRL_STEER_TORQUE_PER_CMD (20.0f * 0.02f / 16384.0f)
+#define POWERCTRL_DRIVE_TORQUE_PER_CMD (33.0f * 0.28f / 2048.0f)
+#define POWERCTRL_STEER_CMD_LIMIT 16384.0f
+#define POWERCTRL_DRIVE_CMD_LIMIT 2000.0f
+
+static float PowerCtrl_SafeCurrentFromTorque(float torque, float torque_per_cmd, float cmd_limit, float fallback)
+{
+    if (fabsf(torque_per_cmd) < POWERCTRL_EPSILON)
+    {
+        return fallback;
+    }
+
+    float current_cmd = torque / torque_per_cmd;
+    if (isnan(current_cmd) || isinf(current_cmd))
+    {
+        return fallback;
+    }
+
+    VAL_LIMIT(current_cmd, -cmd_limit, cmd_limit);
+    return current_cmd;
+}
+
+static float PowerCtrl_SolveLimitedCurrent(PowerCtrl_Info_TypeDef *info, uint8_t index, float pid_out,
+                                           float torque_per_cmd, float cmd_limit)
+{
+    if (info->Power_Max <= 0.0f)
+    {
+        return 0.0f;
+    }
+    if (fabsf(info->K1) < POWERCTRL_EPSILON)
+    {
+        return pid_out;
+    }
+
+    info->A = info->K1;
+    info->B = info->Target.Omiga[index];
+    info->C = info->Target.Omiga_2[index] * info->K2 + info->K3 - info->Power_Limit[index];
+    info->Delta = info->B * info->B - 4.0f * info->A * info->C;
+
+    if (isnan(info->Delta) || isinf(info->Delta) || info->Delta < 0.0f)
+    {
+        info->Delta = 0.0f;
+    }
+
+    info->Sqrt = Q_sqrt(info->Delta);
+    float torque_positive = (-info->B + info->Sqrt) / (2.0f * info->A);
+    float torque_negative = (-info->B - info->Sqrt) / (2.0f * info->A);
+    float out_torque = (pid_out >= 0.0f) ? torque_positive : torque_negative;
+
+    if (isnan(out_torque) || isinf(out_torque))
+    {
+        return pid_out;
+    }
+
+    return PowerCtrl_SafeCurrentFromTorque(out_torque, torque_per_cmd, cmd_limit, pid_out);
+}
 
 // 0 = 舵向电机的参数, 1 = 行进电机的参数
 PowerCtrl_Info_TypeDef PowerCtrl_Info[2];
@@ -23,12 +80,12 @@ float LowPassFilter1p_Update(LowPassFilter1p_Info_TypeDef *LPF,float Input)
     LPF->Initialized = 1;
   }
 
-	/*�˲���ϵ�� = Alhpa 0< Alhpa <1 ���˲�ϵ��ԽС���˲�����Խƽ�ȣ������ͺ��Ը���
+    /*�˲���ϵ�� = Alhpa 0< Alhpa <1 ���˲�ϵ��ԽС���˲�����Խƽ�ȣ������ͺ��Ը���
                                    ���˲�ϵ��Խ���˲�����Խ�ӽ�ʵ��ֵ���ͺ���С�������˲����߸��� */
-	
-	//�˲�ֵ = Alhpa * ��һ����� + ��1 - Alhpa)*�������	
+
+    //�˲�ֵ = Alhpa * ��һ����� + ��1 - Alhpa)*�������
   LPF->Output = LPF->Alpha * LPF->Output +(1.f - LPF->Alpha) * LPF->Input;
-	
+
   return LPF->Output;
 }
 void PowerCtrl_Init(void) {
@@ -76,6 +133,12 @@ void RLS_Process(PowerCtrl_IO_TypeDef *io,
     PowerCtrl_Info[1].K1 = RLS_Power_Info.Data.W[2];
     PowerCtrl_Info[1].K2 = RLS_Power_Info.Data.W[3];
 
+    for (int i = 0; i < 2; i++)
+    {
+        io->output_steer[i] = pid_steer_out[i];
+        io->output_drive[i] = pid_drive_out[i];
+    }
+
     // ====== 1. 根据当前反馈预测功率 ======
     for (int i = 0; i < 2; i++) {
         // 舵向电机预测
@@ -115,17 +178,14 @@ void RLS_Process(PowerCtrl_IO_TypeDef *io,
         PowerCtrl_Info[1].Sum.Power_Sum   += PowerCtrl_Info[1].Target.Power_In[i];
     }
 
-#if 0
     // 设置最大可用功率上限：舵向分走80%，剩下给行进
-    PowerCtrl_Info[0].Power_Allin = PowerCtrl_Info[0].Sum.Power_S
-    um;
-    PowerCtrl_Info[0].Power_Max = 0.8f * io->max_chassis_p,<，‘；ower;
+    PowerCtrl_Info[0].Power_Allin = PowerCtrl_Info[0].Sum.Power_Sum;
+    PowerCtrl_Info[0].Power_Max = 0.8f * io->max_chassis_power;
     VAL_LIMIT(PowerCtrl_Info[0].Power_Allin, -PowerCtrl_Info[0].Power_Max, PowerCtrl_Info[0].Power_Max);
 
     PowerCtrl_Info[1].Power_Allin = PowerCtrl_Info[1].Sum.Power_Sum;
-    PowerCtrl_Info[1].Power_Max = io->max_chassis_power - fabs(PowerCtrl_Info[0].Power_Allin);
+    PowerCtrl_Info[1].Power_Max = io->max_chassis_power - fabsf(PowerCtrl_Info[0].Power_Allin);
     VAL_LIMIT(PowerCtrl_Info[1].Power_Allin, -PowerCtrl_Info[1].Power_Max, PowerCtrl_Info[1].Power_Max);
-
 
     // ====== 2. 计算误差总和和隶属度 ======
     PowerCtrl_Info[0].Sum.Err_Sum = 0;
@@ -149,77 +209,34 @@ void RLS_Process(PowerCtrl_IO_TypeDef *io,
 
     for (int i = 0; i < 2; i++) {
         // 计算每个电机的隶属度并乘上该组最大功率得到该电机的局部功率上限 Power_Limit
-        PowerCtrl_Info[0].Menbership[i] = (PowerCtrl_Info[0].K * (fabs(PowerCtrl_Info[0].Err[i]) / (PowerCtrl_Info[0].Sum.Err_Sum + 1e-6f)) +
-                                           (1 - PowerCtrl_Info[0].K) * (fabs(PowerCtrl_Info[0].Target.Power_In[i]) / (PowerCtrl_Info[0].Sum.Power_Sum + 1e-6f)));
+        PowerCtrl_Info[0].Menbership[i] = (PowerCtrl_Info[0].K * (fabsf(PowerCtrl_Info[0].Err[i]) / (PowerCtrl_Info[0].Sum.Err_Sum + 1e-6f)) +
+                                           (1.0f - PowerCtrl_Info[0].K) * (fabsf(PowerCtrl_Info[0].Target.Power_In[i]) / (fabsf(PowerCtrl_Info[0].Sum.Power_Sum) + 1e-6f)));
         VAL_LIMIT(PowerCtrl_Info[0].Menbership[i], 0, 1);
         PowerCtrl_Info[0].Power_Limit[i] = PowerCtrl_Info[0].Menbership[i] * PowerCtrl_Info[0].Power_Max;
 
-        PowerCtrl_Info[1].Menbership[i] = (PowerCtrl_Info[1].K * (fabs(PowerCtrl_Info[1].Err[i]) / (PowerCtrl_Info[1].Sum.Err_Sum + 1e-6f)) +
-                                           (1 - PowerCtrl_Info[1].K) * (fabs(PowerCtrl_Info[1].Target.Power_In[i]) / (PowerCtrl_Info[1].Sum.Power_Sum + 1e-6f)));
+        PowerCtrl_Info[1].Menbership[i] = (PowerCtrl_Info[1].K * (fabsf(PowerCtrl_Info[1].Err[i]) / (PowerCtrl_Info[1].Sum.Err_Sum + 1e-6f)) +
+                                           (1.0f - PowerCtrl_Info[1].K) * (fabsf(PowerCtrl_Info[1].Target.Power_In[i]) / (fabsf(PowerCtrl_Info[1].Sum.Power_Sum) + 1e-6f)));
         VAL_LIMIT(PowerCtrl_Info[1].Menbership[i], 0, 1);
         PowerCtrl_Info[1].Power_Limit[i] = PowerCtrl_Info[1].Menbership[i] * PowerCtrl_Info[1].Power_Max;
     }
 
     // ====== 3. 通过求根公式求解受限力矩电流 ======
-
-    // 舵向电机计算
     if (PowerCtrl_Info[0].Sum.Power_Sum >= PowerCtrl_Info[0].Power_Max) {
         for (int i = 0; i < 2; i++) {
-            PowerCtrl_Info[0].A = PowerCtrl_Info[0].K1;
-            PowerCtrl_Info[0].B = PowerCtrl_Info[0].Target.Omiga[i];
-            PowerCtrl_Info[0].C = PowerCtrl_Info[0].Target.Omiga_2[i] * PowerCtrl_Info[0].K2 + PowerCtrl_Info[0].K3 - PowerCtrl_Info[0].Power_Limit[i];
-            PowerCtrl_Info[0].Delta = powf(PowerCtrl_Info[0].B, 2.f) - 4 * PowerCtrl_Info[0].A * PowerCtrl_Info[0].C;
-
-            if (isnan(PowerCtrl_Info[0].Delta) || isinf(PowerCtrl_Info[0].Delta) || PowerCtrl_Info[0].Delta < 0)
-                PowerCtrl_Info[0].Delta = 0;
-
-            float out_torque = 0;
-            if (PowerCtrl_Info[0].Delta >= 0) {
-                PowerCtrl_Info[0].Sqrt = Q_sqrt(PowerCtrl_Info[0].Delta);
-                out_torque = (-PowerCtrl_Info[0].B + PowerCtrl_Info[0].Sqrt) / (2 * PowerCtrl_Info[0].A); // 简化逻辑, 取正根(或者根据PID期望正负选取根)
-            } else {
-                out_torque = (-PowerCtrl_Info[0].B) / (2 * PowerCtrl_Info[0].A);
-            }
-            io->output_steer[i] = out_torque / 4.577e-5f;
-        }
-    } else {
-        // 没有超过功率上限，直接使用原PID输出
-        for (int i = 0; i < 2; i++) {
-            io->output_steer[i] = pid_steer_out[i];
+            io->output_steer[i] = PowerCtrl_SolveLimitedCurrent(&PowerCtrl_Info[0], i, pid_steer_out[i],
+                                                                POWERCTRL_STEER_TORQUE_PER_CMD,
+                                                                POWERCTRL_STEER_CMD_LIMIT);
         }
     }
 
-    // 行进电机计算
     if (PowerCtrl_Info[1].Sum.Power_Sum >= PowerCtrl_Info[1].Power_Max) {
         for (int i = 0; i < 2; i++) {
-            PowerCtrl_Info[1].A = PowerCtrl_Info[1].K1;
-            PowerCtrl_Info[1].B = PowerCtrl_Info[1].Target.Omiga[i];
-            PowerCtrl_Info[1].C = PowerCtrl_Info[1].Target.Omiga_2[i] * PowerCtrl_Info[1].K2 + PowerCtrl_Info[1].K3 - PowerCtrl_Info[1].Power_Limit[i];
-            PowerCtrl_Info[1].Delta = powf(PowerCtrl_Info[1].B, 2.f) - 4 * PowerCtrl_Info[1].A * PowerCtrl_Info[1].C;
-
-            if (isnan(PowerCtrl_Info[1].Delta) || isinf(PowerCtrl_Info[1].Delta) || PowerCtrl_Info[1].Delta < 0)
-                PowerCtrl_Info[1].Delta = 0;
-
-            float out_torque = 0;
-            if (PowerCtrl_Info[1].Delta >= 0) {
-                PowerCtrl_Info[1].Sqrt = Q_sqrt(PowerCtrl_Info[1].Delta);
-                if (pid_drive_out[i] >= 0) {
-                    out_torque = (-PowerCtrl_Info[1].B + PowerCtrl_Info[1].Sqrt) / (2 * PowerCtrl_Info[1].A);
-                } else {
-                    out_torque = (-PowerCtrl_Info[1].B - PowerCtrl_Info[1].Sqrt) / (2 * PowerCtrl_Info[1].A);
-                }
-            } else {
-                out_torque = (-PowerCtrl_Info[1].B) / (2 * PowerCtrl_Info[1].A);
-            }
-            io->output_drive[i] = out_torque / 4.577e-5f;
-        }
-    } else {
-        // 没有超过功率上限，直接使用原PID输出
-        for (int i = 0; i < 2; i++) {
-            io->output_drive[i] = pid_drive_out[i];
+            io->output_drive[i] = PowerCtrl_SolveLimitedCurrent(&PowerCtrl_Info[1], i, pid_drive_out[i],
+                                                                POWERCTRL_DRIVE_TORQUE_PER_CMD,
+                                                                POWERCTRL_DRIVE_CMD_LIMIT);
         }
     }
-#endif
+
     // RLS更新
     RLS_Power_Info.Data.U[0] = PowerCtrl_Info[0].Sum.Power_Sum + PowerCtrl_Info[1].Sum.Power_Sum;
     LowPassFilter1p_Update(&LPF_ChassisPower,io->actual_power);
