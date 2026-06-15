@@ -125,6 +125,8 @@ modules/algorithm/QuaternionEKF.c \
 modules/algorithm/crc8.c \
 modules/algorithm/crc16.c \
 modules/algorithm/user_lib.c \
+modules/algorithm/lqr.c \
+modules/algorithm/gimbal_ff.c \
 modules/bluetooth/HC05.c \
 modules/BMI088/bmi088.c \
 modules/DM_IMU/dm_imu.c \

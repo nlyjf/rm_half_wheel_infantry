@@ -14,6 +14,10 @@
 #include "math.h"        // 正弦测试需要 sinf/cosf
 #include "sys_id.h"      // 系统辨识扫频接口
 #include "mit_controller.h"
+#ifdef X
+#undef X // ins_task.h 的坐标轴宏会与 lqr.h 内部矩阵成员名 X 冲突，本文件不直接使用该宏
+#endif
+#include "lqr.h"
 #include <string.h>
 #include "FreeRTOS.h" // FreeRTOS 任务接口
 #include "task.h"     // 任务时间基准
@@ -72,6 +76,14 @@ static float yaw_static_kick_until_s;                                  // yaw静
 static float yaw_static_kick_cooldown_until_s;                         // yaw静摩擦冲击冷却截止时刻 (s)
 static float yaw_sweep_vel_ref_dps;                                    // yaw扫频模式瞬时速度参考 (°/s)，供debug输出
 static float yaw_static_stuck_since_s;                                 // yaw卡滞开始时刻 (s)
+static LQRInstance yaw_lqr;                                             // yaw LQR控制器实例
+static float yaw_lqr_state[2];                                          // yaw LQR状态误差: [角度(rad), 角速度(rad/s)]
+static float yaw_lqr_reference[2];                                      // regulation模式保留工作区
+static float yaw_lqr_state_error[2];                                    // regulation模式下等于State
+static float yaw_lqr_control[1];                                        // yaw LQR输出力矩(Nm)
+static float yaw_lqr_feedforward[1];                                    // 本步不启用前馈,保留工作区
+static float yaw_lqr_gain[2];                                           // yaw LQR增益矩阵 1x2
+static uint8_t yaw_lqr_ready;                                           // yaw LQR初始化状态
 static uint8_t pitch_2hz_test_active;                                  // pitch 2Hz测试是否激活
 static float pitch_2hz_test_start_s;                                   // pitch 2Hz测试启动时刻 (s)
 static float pitch_2hz_test_center_deg;                                // pitch 2Hz测试中心角度 (°)
@@ -88,6 +100,8 @@ static int8_t yaw_static_kick_dir;                                     // yaw静
 #define YAW_TARGET_SPEED_PLANNER_RATIO 1.0f            // yaw速度规划器输出比例系数
 #define YAW_MIT_KP 0.05f                               // yaw MIT阻抗控制位置增益 Kp
 #define YAW_MIT_KD 0.02f                               // yaw MIT阻抗控制速度增益 Kd
+#define YAW_LQR_OUTPUT_MIN (-5.5f)                     // RS05 yaw力矩下限 (Nm)
+#define YAW_LQR_OUTPUT_MAX 5.5f                        // RS05 yaw力矩上限 (Nm)
 #define YAW_IDENTIFIED_INERTIA 0.006f                  // yaw轴辨识转动惯量 (kg·m²)
 #define YAW_DYNAMIC_FRICTION_FEEDFORWARD 0.059f        // yaw动摩擦前馈力矩 (Nm)
 #define YAW_STATIC_FRICTION_KICK 0.059f                // yaw静摩擦突破冲击力矩 (Nm)
@@ -140,11 +154,13 @@ static int8_t yaw_static_kick_dir;                                     // yaw静
 #define PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG (gimbal_cmd_recv.pitch_base_relative_zero_offset_deg) // base-relative pitch零偏 (°)，来自cmd标定
 
 static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_down_joint_deg);
+static float wrap_deg_180(float angle_deg);
 
 typedef struct
 {
     float amplitude_deg;
     float frequency_hz;
+    
 } YawSineTestProfile_s;
 
 // 辅助函数: 运动学逆解 (IK)
@@ -155,6 +171,19 @@ static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_do
     // 因此若希望 pitch_ref 与 gimbal_base_relative_pitch_meas 处于同一坐标系，则：
     // pitch_up_joint_target = pitch_ref + pitch_down_joint + PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG + zero_offset
     return pitch_ref_deg + pitch_down_joint_deg + PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG + PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
+}
+
+static float wrap_deg_180(float angle_deg)
+{
+    while (angle_deg > 180.0f)
+    {
+        angle_deg -= 360.0f;
+    }
+    while (angle_deg < -180.0f)
+    {
+        angle_deg += 360.0f;
+    }
+    return angle_deg;
 }
 
 static float calculate_pitch_down_gravity_feedforward(float lower_joint_deg, float upper_joint_deg)
@@ -317,8 +346,39 @@ void GimbalInit()
     pitch_down_motor = DMMotorInit(&pitch_down_config);
     pitch_up_motor = DMMotorInit(&pitch_up_config);
 
-    // 初始化上位机发送支持 (2个float，发送无接收)
-    DebugUart6_Init(4, 2, 0);
+    {
+        static const float yaw_lqr_initial_gain[2] = {5.0f, 0.5f}; // 验向临时小值
+        static const float yaw_lqr_initial_reference[2] = {0.0f, 0.0f};
+        static const float yaw_lqr_initial_feedforward[1] = {0.0f};
+        static const float yaw_lqr_output_min[1] = {YAW_LQR_OUTPUT_MIN};
+        static const float yaw_lqr_output_max[1] = {YAW_LQR_OUTPUT_MAX};
+        LQR_Workspace_s yaw_lqr_workspace = {
+            .State = yaw_lqr_state,
+            .Reference = yaw_lqr_reference,
+            .StateError = yaw_lqr_state_error,
+            .Control = yaw_lqr_control,
+            .Feedforward = yaw_lqr_feedforward,
+            .GainMatrix = yaw_lqr_gain,
+        };
+        LQR_Init_Config_s yaw_lqr_config = {
+            .StateSize = 2,
+            .ControlSize = 1,
+            .Mode = LQR_MODE_REGULATION,
+            .Features = LQR_NEGATE_GAIN | LQR_USE_OUTPUT_LIMIT,
+            .InitialGain = yaw_lqr_initial_gain,
+            .InitialReference = yaw_lqr_initial_reference,
+            .InitialFeedforward = yaw_lqr_initial_feedforward,
+            .OutputMin = yaw_lqr_output_min,
+            .OutputMax = yaw_lqr_output_max,
+            .Workspace = &yaw_lqr_workspace,
+            .PreProcess = 0,
+            .PostProcess = 0,
+        };
+        yaw_lqr_ready = (LQRInit(&yaw_lqr, &yaw_lqr_config) == LQR_OK) ? 1U : 0U;
+    }
+
+    // 初始化上位机发送支持 (6个float，发送无接收)
+    DebugUart6_Init(6, 2, 0);
 
     // pitch_down_motor->pos_limit_enable = 1;
     pitch_down_motor->pos_limit_min = 0.0f;  // 下限,单位度    机械限位0度
@@ -898,61 +958,26 @@ void GimbalTask()
 
         float yaw_rate_deg_s = gimba_IMU_data->Gyro[2] * RAD_2_DEGREE;
 
-        // 2. 准备 MIT 公式参数
-        float mit_kp_yaw = YAW_MIT_KP;
-        float mit_kd_yaw = YAW_MIT_KD;
-#if YAW_1HZ_KD_TEST_ENABLE
-        if (yaw_1hz_test_active)
+        // 注意 IMU 反馈极性可能与电机相反，确保减去的是同向真实角速度。
+        // yaw_ref / yaw_ref_dot / yaw_ref_ddot 均以世界系yaw定义。
+        // IMU Gyro[2] 与电机方向相反，YawTotalAngle 同理，沿用 5d7b057 取反修正。
+        float yaw_vel = -yaw_rate_deg_s;
+        float yaw_pos = -gimba_IMU_data->YawTotalAngle;
+        float e_theta_deg = wrap_deg_180(yaw_world_target_deg - yaw_pos);
+        float yaw_lqr_x[2] = {
+            e_theta_deg * DEGREE_2_RAD,              // 文档2.5: deg -> rad, LQR边界内使用SI
+            (target_speed_yaw - yaw_vel) * DEGREE_2_RAD, // 文档2.5: deg/s -> rad/s
+        };
+        float yaw_lqr_u = 0.0f;
+        float *yaw_lqr_output = yaw_lqr_ready ? LQRCalculate(&yaw_lqr, yaw_lqr_x) : 0;
+        if (yaw_lqr_output != 0)
         {
-            mit_kp_yaw = YAW_1HZ_KD_MIT_KP;
-            mit_kd_yaw = YAW_1HZ_KD_MIT_KD;
+            yaw_lqr_u = yaw_lqr_output[0];
         }
-#endif
-
-        // 注意 IMU 反馈极性可能与电机相反，确保减去的是同向真实角速度
-        // yaw_ref / yaw_ref_dot / yaw_ref_ddot 均以世界系yaw定义
-        // IMU Gyro[2] 与电机方向相反，YawTotalAngle 同理，取反修正
-        float mit_measure_vel_yaw = -yaw_rate_deg_s;
-        float mit_measure_pos_yaw = -gimba_IMU_data->YawTotalAngle;
-        float mit_torque_cmd_yaw = calculate_mit_torque(
-            mit_measure_pos_yaw, yaw_world_target_deg,
-            mit_measure_vel_yaw, target_speed_yaw,
-            mit_kp_yaw, mit_kd_yaw, yaw_torque_feedforward);
         yaw_target_pos_dbg_deg = yaw_world_target_deg;
-        yaw_angle_feedback_dbg_deg = mit_measure_pos_yaw;
+        yaw_angle_feedback_dbg_deg = yaw_pos;
 
-        // === YAW 轴速度环正弦测试 ===
-        // 启用 kd 参数进行速度环调试
-        // 注意：如果电机单向旋转，可能是IMU极性与电机极性不一致
-        float sine_velocity_cmd = target_speed_yaw;
-        float yaw_rate_corrected = -yaw_rate_deg_s;
-#if 0
-        float current_time_s = now_ms * 0.001f;
-        float test_amplitude_vel = 30.0f;  // 正弦速度幅值 (°/s)
-        float test_freq_hz = 0.5f;         // 频率 Hz，降低频率便于观察
-        float sine_velocity_cmd = test_amplitude_vel * sinf(2.0f * 3.14159265f * test_freq_hz * current_time_s);
-
-        // MIT速度环参数
-        mit_kp_yaw = 0.0f;    // 位置环kp暂时关闭
-        mit_kd_yaw = 0.5f;   // 速度环kd
-
-        // IMU Gyro[2] 极性校正
-        // 如果电机正转时 IMU Gyro[2] 为负，需要取反
-        // 当前假设：IMU Gyro[2] 与电机正转方向相反，所以取反
-        float yaw_rate_corrected = -yaw_rate_deg_s;  // 极性校正后的角速度
-
-        // 重新计算MIT力矩指令（使用正弦速度作为目标速度）
-        // 公式: torque = kd * (target_vel - measure_vel)
-        mit_torque_cmd_yaw = calculate_mit_torque(
-            gimba_IMU_data->YawTotalAngle, yaw_world_target_deg,  // 位置项（kp=0时不生效）
-            yaw_rate_corrected, sine_velocity_cmd,                 // 速度项（kd生效，使用校正后的角速度）
-            mit_kp_yaw, mit_kd_yaw, 0.0f                           // 前馈暂时关闭
-        );
-
-        // ========================================
-        // 使用 debug_uart6 发送速度设定值和速度反馈值
-#endif
-        float dbg_floats[4];
+        float dbg_floats[6] = {0.0f};
 #if YAW_TORQUE_SWEEP_ENABLE
         {
             SysId_Instance_t *id = SysId_GetInstance();
@@ -976,10 +1001,10 @@ void GimbalTask()
 #if YAW_1HZ_KD_TEST_ENABLE
             if (yaw_1hz_test_active)
         {
-            dbg_floats[0] = gimbal_cmd_recv.yaw_ref;    // 位置设定 (deg)
-            dbg_floats[1] = yaw_angle_feedback_dbg_deg; // 位置反馈 (deg, 已校正极性)
-            dbg_floats[2] = sine_velocity_cmd;          // 速度设定 (deg/s)
-            dbg_floats[3] = yaw_rate_corrected;         // 速度反馈 (deg/s)
+            dbg_floats[0] = yaw_world_target_deg; // 位置设定 (deg)
+            dbg_floats[1] = yaw_pos;              // 位置反馈 (deg, 已校正极性)
+            dbg_floats[2] = target_speed_yaw;     // 速度设定 (deg/s)
+            dbg_floats[3] = yaw_vel;              // 速度反馈 (deg/s, 已校正极性)
         }
         else
 #endif
@@ -994,17 +1019,19 @@ void GimbalTask()
         else
 #endif
         {
-            dbg_floats[0] = sine_velocity_cmd;         // 发送设定的速度值 (°/s)
-            dbg_floats[1] = yaw_rate_corrected;        // IMU反馈的实际角速度 (°/s，已校正极性)
-            dbg_floats[2] = mit_torque_cmd_yaw;        // 发送的力矩指令 (Nm)
-            dbg_floats[3] = yaw_motor->measure.torque; // 电机反馈力矩 (Nm)
+            dbg_floats[0] = yaw_world_target_deg; // yaw目标 (deg)
+            dbg_floats[1] = yaw_pos;              // yaw反馈 (deg, 已校正极性)
+            dbg_floats[2] = e_theta_deg;          // wrap后的角度误差 (deg)
+            dbg_floats[3] = yaw_lqr_x[0];         // LQR角度误差 (rad)
+            dbg_floats[4] = yaw_lqr_x[1];         // LQR角速度误差 (rad/s)
+            dbg_floats[5] = yaw_lqr_u;            // LQR输出力矩 (Nm, 已限幅)
         }
 #endif
-        DebugUart6_SetFloats(dbg_floats, 4); // 写入缓存
+        DebugUart6_SetFloats(dbg_floats, 6); // 写入缓存
         DebugUart6_SendOnce();               // 触发 UART 发送
 
-        // 5. 输出给 RS 电机 (确保外环是开环/力矩模式)
-        RSMotorSetRef(yaw_motor, mit_torque_cmd_yaw);
+        // 5. 输出给 RS 电机 (确保外环是开环/力矩模式)，沿用5d7b057输出侧直接发送约定
+        RSMotorSetRef(yaw_motor, yaw_lqr_u);
     }
 
     // ==========================================================
