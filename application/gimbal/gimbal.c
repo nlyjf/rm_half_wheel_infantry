@@ -10,9 +10,10 @@
 #include "vision.h"
 #include "DM_IMU.h"
 #include "bsp_dwt.h"
-#include "debug_uart6.h" // 引入 UART6 上位机发送支持
-#include "math.h"        // 正弦测试需要 sinf/cosf
-#include "sys_id.h"      // 系统辨识扫频接口
+#include "vofa.h"
+#include "usart.h"
+#include "math.h"   // 正弦测试需要 sinf/cosf
+#include "sys_id.h" // 系统辨识扫频接口
 #include "mit_controller.h"
 #ifdef X
 #undef X // ins_task.h 的坐标轴宏会与 lqr.h 内部矩阵成员名 X 冲突，本文件不直接使用该宏
@@ -33,6 +34,7 @@ static Subscriber_t *chassis_feedback_sub;                 // 底盘状态数据
 static Gimbal_Upload_Data_s gimbal_feedback_data;          // 回传给cmd的云台状态信息
 static Gimbal_Ctrl_Cmd_s gimbal_cmd_recv;                  // 来自cmd的控制信息
 static Chassis_Upload_Data_s chassis_feedback_data;        // 底盘反馈数据（用于视觉坐标变换）
+static VofaInstance_s *yaw_vofa;                           // yaw调试输出(VOFA+ JustFloat over USART6)
 static BMI088Instance *bmi088;                             // 云台BMI088 IMU实例（板载IMU）
 static DM_IMU_Instance_s *dm_imu;                          // DM系列IMU实例（外部IMU）
 static float pitch_down_gravity_feedforward;               // 用于存储下pitch重力补偿前馈值
@@ -377,8 +379,16 @@ void GimbalInit()
         yaw_lqr_ready = (LQRInit(&yaw_lqr, &yaw_lqr_config) == LQR_OK) ? 1U : 0U;
     }
 
-    // 初始化上位机发送支持 (6个float，发送无接收)
-    DebugUart6_Init(6, 2, 0);
+    // 初始化 VOFA+ JustFloat 调试输出 (USART6: 115200, PG14 TX / PG9 RX)
+    Vofa_Init_Config_s vofa_config = {
+        .usart_config = {
+            .recv_buff_size = VOFA_RX_BUFF_SIZE,
+            .usart_handle = &huart6,
+            .module_callback = 0,
+        },
+        .cmd_callback = 0,
+    };
+    yaw_vofa = VofaInit(&vofa_config);
 
     // pitch_down_motor->pos_limit_enable = 1;
     pitch_down_motor->pos_limit_min = 0.0f;  // 下限,单位度    机械限位0度
@@ -938,6 +948,17 @@ void GimbalTask()
     // ==========================================================
     // Yaw 运动学限位保护与 MIT 控制执行
     // ==========================================================
+    float yaw_pos_dbg = -gimba_IMU_data->YawTotalAngle;
+    float e_theta_dbg_deg = wrap_deg_180(yaw_world_target_deg - yaw_pos_dbg);
+    float dbg_floats[6] = {
+        yaw_world_target_deg, // yaw目标 (deg)
+        yaw_pos_dbg,          // yaw反馈 (deg, 已校正极性)
+        e_theta_dbg_deg,      // wrap后的角度误差 (deg)
+        0.0f,                 // LQR角度误差 (rad)，yaw未使能时置0
+        0.0f,                 // LQR角速度误差 (rad/s)，yaw未使能时置0
+        0.0f,                 // LQR输出力矩 (Nm)，yaw未使能时置0
+    };
+
     if (yaw_enable_mit)
     {
         // 1. 速度规划器 (解决RC模式下无目标速度的问题)
@@ -977,7 +998,6 @@ void GimbalTask()
         yaw_target_pos_dbg_deg = yaw_world_target_deg;
         yaw_angle_feedback_dbg_deg = yaw_pos;
 
-        float dbg_floats[6] = {0.0f};
 #if YAW_TORQUE_SWEEP_ENABLE
         {
             SysId_Instance_t *id = SysId_GetInstance();
@@ -1027,11 +1047,14 @@ void GimbalTask()
             dbg_floats[5] = yaw_lqr_u;            // LQR输出力矩 (Nm, 已限幅)
         }
 #endif
-        DebugUart6_SetFloats(dbg_floats, 6); // 写入缓存
-        DebugUart6_SendOnce();               // 触发 UART 发送
 
         // 5. 输出给 RS 电机 (确保外环是开环/力矩模式)，沿用5d7b057输出侧直接发送约定
         RSMotorSetRef(yaw_motor, yaw_lqr_u);
+    }
+
+    if (yaw_vofa != 0)
+    {
+        VofaSend(yaw_vofa, dbg_floats, 6); // VOFA+ JustFloat 发送
     }
 
     // ==========================================================

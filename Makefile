@@ -127,6 +127,7 @@ modules/algorithm/crc16.c \
 modules/algorithm/user_lib.c \
 modules/algorithm/lqr.c \
 modules/algorithm/gimbal_ff.c \
+modules/vofa/vofa.c \
 modules/bluetooth/HC05.c \
 modules/BMI088/bmi088.c \
 modules/DM_IMU/dm_imu.c \
@@ -262,6 +263,7 @@ C_INCLUDES =  \
 -Ibsp/pwm \
 -Ibsp \
 -Imodules/algorithm \
+-Imodules/vofa \
 -Imodules/bluetooth \
 -Imodules/BMI088 \
 -Imodules/encoder \
