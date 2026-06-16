@@ -104,8 +104,8 @@ static int8_t yaw_static_kick_dir;                                     // yaw静
 #define YAW_MIT_KD 0.02f                               // yaw MIT阻抗控制速度增益 Kd
 #define YAW_LQR_OUTPUT_MIN (-5.5f)                     // RS05 yaw力矩下限 (Nm)
 #define YAW_LQR_OUTPUT_MAX 5.5f                        // RS05 yaw力矩上限 (Nm)
-#define YAW_LQR_DIRTEST_ENABLE 1                      // 验向测试开关,默认0不影响正常逻辑
-#define YAW_DIRTEST_OFFSET_DEG 5.0f                    // 验向固定偏置(°)
+#define YAW_LQR_DIRTEST_ENABLE 0                      // 验向测试开关,默认0不影响正常逻辑
+#define YAW_DIRTEST_OFFSET_DEG 0.0f                    // 验向固定偏置(°)
 #define YAW_IDENTIFIED_INERTIA 0.006f                  // yaw轴辨识转动惯量 (kg·m²)
 #define YAW_DYNAMIC_FRICTION_FEEDFORWARD 0.059f        // yaw动摩擦前馈力矩 (Nm)
 #define YAW_STATIC_FRICTION_KICK 0.059f                // yaw静摩擦突破冲击力矩 (Nm)
@@ -351,7 +351,7 @@ void GimbalInit()
     pitch_up_motor = DMMotorInit(&pitch_up_config);
 
     {
-        static const float yaw_lqr_initial_gain[2] = {5.0f, 0.5f}; // 验向小值
+        static const float yaw_lqr_initial_gain[2] = {68.5f, 1.77f}; // 附录E 500Hz保守目标组
         static const float yaw_lqr_initial_reference[2] = {0.0f, 0.0f};
         static const float yaw_lqr_initial_feedforward[1] = {0.0f};
         static const float yaw_lqr_output_min[1] = {YAW_LQR_OUTPUT_MIN};
@@ -1059,8 +1059,8 @@ void GimbalTask()
         else
 #endif
         {
-            dbg_floats[0] = yaw_lqr_u;                             // 主控算出的LQR力矩 (Nm)
-            dbg_floats[1] = yaw_motor->motor_controller.pid_ref;    // RSMotorSetRef写入值
+            dbg_floats[0] = gimbal_cmd_recv.yaw_ref;                // cmd下发的yaw目标角度 (deg)
+            dbg_floats[1] = yaw_pos;                                // yaw实际角度 (deg, 已校正极性)
             dbg_floats[2] = (float)yaw_motor->stop_flag;            // MOTOR_STOP=0, MOTOR_ENALBED=1
             dbg_floats[3] = yaw_motor->measure.torque;              // RS05反馈实际力矩 (Nm)
             dbg_floats[4] = yaw_motor->measure.velocity;            // RS05反馈速度 (deg/s)
@@ -1123,18 +1123,18 @@ void GimbalTask()
         // 下pitch主要执行 pitch_down_ref 对应的机构位姿目标，一般不直接使用视觉pitch动态前馈
         // 也就是说，下pitch当前只服务于收纳/展开/过洞等姿态状态机，而不是视觉主瞄准闭环。
         float target_speed_m1 = target_speed_planner_m1;
-
+ 
         // 添加由于上pitch运动带来的反作用力矩（或惯性耦合）前馈补偿
         // 上pitch加速时会给下pitch一个相反的力矩
         // 使用平滑的上Pitch目标速度作为前馈耦合，代替带有严重微分噪声的编码器速度(measure.velocity)
         // 避免下Pitch产生高频抖动并将震动传导给IMU
         // 声明外部变量(如果作用域在上面)，或者直接使用
-        float upper_pitch_dynamic_coupling = 0.015f * pitch_base_relative_gyro_filtered_deg_s; // 改用滤波后的陀螺仪速度，更加平滑且物理意义更强
+        float upper_pitch_dynamic_coupling = 0.02f * pitch_base_relative_gyro_filtered_deg_s; // 改用滤波后的陀螺仪速度，更加平滑且物理意义更强
         float total_feedforward_m1 = pitch_down_gravity_feedforward - upper_pitch_dynamic_coupling;
 
         // 3. 计算力矩
-        float mit_kp_m1 = 0.1f;  // 需要调试
-        float mit_kd_m1 = 0.025f; // 需要调试
+        float mit_kp_m1 = 0.2f;  // 需要调试
+        float mit_kd_m1 = 0.020f; // 需要调试
         float mit_torque_cmd_m1 = calculate_mit_torque(
             pitch_down_motor->measure.position, pitch_down_joint_target_deg,
             pitch_down_motor->measure.velocity, target_speed_m1,
