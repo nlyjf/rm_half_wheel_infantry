@@ -104,6 +104,8 @@ static int8_t yaw_static_kick_dir;                                     // yaw静
 #define YAW_MIT_KD 0.02f                               // yaw MIT阻抗控制速度增益 Kd
 #define YAW_LQR_OUTPUT_MIN (-5.5f)                     // RS05 yaw力矩下限 (Nm)
 #define YAW_LQR_OUTPUT_MAX 5.5f                        // RS05 yaw力矩上限 (Nm)
+#define YAW_LQR_DIRTEST_ENABLE 1                      // 验向测试开关,默认0不影响正常逻辑
+#define YAW_DIRTEST_OFFSET_DEG 5.0f                    // 验向固定偏置(°)
 #define YAW_IDENTIFIED_INERTIA 0.006f                  // yaw轴辨识转动惯量 (kg·m²)
 #define YAW_DYNAMIC_FRICTION_FEEDFORWARD 0.059f        // yaw动摩擦前馈力矩 (Nm)
 #define YAW_STATIC_FRICTION_KICK 0.059f                // yaw静摩擦突破冲击力矩 (Nm)
@@ -349,7 +351,7 @@ void GimbalInit()
     pitch_up_motor = DMMotorInit(&pitch_up_config);
 
     {
-        static const float yaw_lqr_initial_gain[2] = {5.0f, 0.5f}; // 验向临时小值
+        static const float yaw_lqr_initial_gain[2] = {72.0f, 1.82f}; // 附录E保守组,1kHz
         static const float yaw_lqr_initial_reference[2] = {0.0f, 0.0f};
         static const float yaw_lqr_initial_feedforward[1] = {0.0f};
         static const float yaw_lqr_output_min[1] = {YAW_LQR_OUTPUT_MIN};
@@ -366,7 +368,7 @@ void GimbalInit()
             .StateSize = 2,
             .ControlSize = 1,
             .Mode = LQR_MODE_REGULATION,
-            .Features = LQR_NEGATE_GAIN | LQR_USE_OUTPUT_LIMIT,
+            .Features = LQR_USE_OUTPUT_LIMIT,
             .InitialGain = yaw_lqr_initial_gain,
             .InitialReference = yaw_lqr_initial_reference,
             .InitialFeedforward = yaw_lqr_initial_feedforward,
@@ -948,15 +950,13 @@ void GimbalTask()
     // ==========================================================
     // Yaw 运动学限位保护与 MIT 控制执行
     // ==========================================================
-    float yaw_pos_dbg = -gimba_IMU_data->YawTotalAngle;
-    float e_theta_dbg_deg = wrap_deg_180(yaw_world_target_deg - yaw_pos_dbg);
     float dbg_floats[6] = {
-        yaw_world_target_deg, // yaw目标 (deg)
-        yaw_pos_dbg,          // yaw反馈 (deg, 已校正极性)
-        e_theta_dbg_deg,      // wrap后的角度误差 (deg)
-        0.0f,                 // LQR角度误差 (rad)，yaw未使能时置0
-        0.0f,                 // LQR角速度误差 (rad/s)，yaw未使能时置0
-        0.0f,                 // LQR输出力矩 (Nm)，yaw未使能时置0
+        0.0f,                                         // yaw未使能时LQR输出置0
+        yaw_motor->motor_controller.pid_ref,          // RSMotorSetRef写入值
+        (float)yaw_motor->stop_flag,                  // MOTOR_STOP=0, MOTOR_ENALBED=1
+        yaw_motor->measure.torque,                    // RS05反馈实际力矩 (Nm)
+        yaw_motor->measure.velocity,                  // RS05反馈速度 (deg/s)
+        (float)yaw_motor->daemon->temp_count,         // daemon计数,判断反馈是否在线
     };
 
     if (yaw_enable_mit)
@@ -964,6 +964,18 @@ void GimbalTask()
         // 1. 速度规划器 (解决RC模式下无目标速度的问题)
         static float last_yaw_target_deg = 0.0f;
         static float planned_target_speed_yaw = 0.0f;
+
+        float yaw_pos = -gimba_IMU_data->YawTotalAngle;
+#if YAW_LQR_DIRTEST_ENABLE
+        static uint8_t dirtest_base_inited = 0;
+        static float dirtest_base_deg = 0.0f;
+        if (!dirtest_base_inited)
+        {
+            dirtest_base_deg = yaw_pos;
+            dirtest_base_inited = 1;
+        }
+        yaw_world_target_deg = dirtest_base_deg + YAW_DIRTEST_OFFSET_DEG;
+#endif
 
         float target_speed_planner_yaw = speed_planner(yaw_world_target_deg, &last_yaw_target_deg, &planned_target_speed_yaw,
                                                        YAW_REF_MAX_VEL_DEG_S, YAW_REF_MAX_ACC_DEG_S2);
@@ -983,7 +995,6 @@ void GimbalTask()
         // yaw_ref / yaw_ref_dot / yaw_ref_ddot 均以世界系yaw定义。
         // IMU Gyro[2] 与电机方向相反，YawTotalAngle 同理，沿用 5d7b057 取反修正。
         float yaw_vel = -yaw_rate_deg_s;
-        float yaw_pos = -gimba_IMU_data->YawTotalAngle;
         float e_theta_deg = wrap_deg_180(yaw_world_target_deg - yaw_pos);
         float yaw_lqr_x[2] = {
             e_theta_deg * DEGREE_2_RAD,              // 文档2.5: deg -> rad, LQR边界内使用SI
@@ -1039,12 +1050,12 @@ void GimbalTask()
         else
 #endif
         {
-            dbg_floats[0] = yaw_world_target_deg; // yaw目标 (deg)
-            dbg_floats[1] = yaw_pos;              // yaw反馈 (deg, 已校正极性)
-            dbg_floats[2] = e_theta_deg;          // wrap后的角度误差 (deg)
-            dbg_floats[3] = yaw_lqr_x[0];         // LQR角度误差 (rad)
-            dbg_floats[4] = yaw_lqr_x[1];         // LQR角速度误差 (rad/s)
-            dbg_floats[5] = yaw_lqr_u;            // LQR输出力矩 (Nm, 已限幅)
+            dbg_floats[0] = yaw_lqr_u;                             // 主控算出的LQR力矩 (Nm)
+            dbg_floats[1] = yaw_motor->motor_controller.pid_ref;    // RSMotorSetRef写入值
+            dbg_floats[2] = (float)yaw_motor->stop_flag;            // MOTOR_STOP=0, MOTOR_ENALBED=1
+            dbg_floats[3] = yaw_motor->measure.torque;              // RS05反馈实际力矩 (Nm)
+            dbg_floats[4] = yaw_motor->measure.velocity;            // RS05反馈速度 (deg/s)
+            dbg_floats[5] = (float)yaw_motor->daemon->temp_count;   // daemon计数,判断反馈是否在线
         }
 #endif
 
