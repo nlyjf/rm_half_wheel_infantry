@@ -142,8 +142,8 @@ static int8_t yaw_static_kick_dir;                                     // yaw静
 #define PITCH_2HZ_KD_MIT_KP 0.024f // pitch 2Hz测试MIT位置增益 Kp
 #define PITCH_2HZ_KD_MIT_KD 0.025f // pitch 2Hz测试MIT速度增益 Kd
 #define PITCH_FF_SCALE 1.00f       // 惯性前馈比例，0.0~1.0
-#define PITCH_UP_MIT_KP 0.05f      // 正常模式（非测试）pitch MIT位置增益 Kp
-#define PITCH_UP_MIT_KD 0.025f     // 正常模式（非测试）pitch MIT速度增益 Kd
+#define PITCH_UP_MIT_KP 0.9f       // 正常模式（非测试）pitch MIT位置增益 Kp
+#define PITCH_UP_MIT_KD 0.022f     // 正常模式（非测试）pitch MIT速度增益 Kd
 
 // === Pitch Up 扭矩扫频（惯量/摩擦辨识） ===
 // 在重力补偿基础上叠加变频正弦扭矩, SysId 输出 = excitation + gravity_comp
@@ -196,7 +196,7 @@ static float calculate_pitch_down_gravity_feedforward(float lower_joint_deg, flo
     float upper_joint_absolute_rad = (lower_joint_deg + upper_joint_deg - 180.0f) * DEGREE_2_RAD;
 
     float lower_link_gravity = PITCH_DOWN_SELF_GRAVITY_FF * cosf(lower_joint_rad);
-    float upper_assembly_gravity = PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF * cosf(upper_joint_absolute_rad);
+    float upper_assembly_gravity = -PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF * cosf(upper_joint_absolute_rad);
 
     return lower_link_gravity + upper_assembly_gravity;
 }
@@ -351,7 +351,7 @@ void GimbalInit()
     pitch_up_motor = DMMotorInit(&pitch_up_config);
 
     {
-        static const float yaw_lqr_initial_gain[2] = {72.0f, 1.82f}; // 附录E保守组,1kHz
+        static const float yaw_lqr_initial_gain[2] = {5.0f, 0.5f}; // 验向小值
         static const float yaw_lqr_initial_reference[2] = {0.0f, 0.0f};
         static const float yaw_lqr_initial_feedforward[1] = {0.0f};
         static const float yaw_lqr_output_min[1] = {YAW_LQR_OUTPUT_MIN};
@@ -950,6 +950,9 @@ void GimbalTask()
     // ==========================================================
     // Yaw 运动学限位保护与 MIT 控制执行
     // ==========================================================
+    static uint8_t yaw_enable_last = 0;
+    static uint16_t yaw_enable_gate_ticks = 0;
+    static float yaw_motor_mode_retry_last_ms = -1000.0f;
     float dbg_floats[6] = {
         0.0f,                                         // yaw未使能时LQR输出置0
         yaw_motor->motor_controller.pid_ref,          // RSMotorSetRef写入值
@@ -961,6 +964,12 @@ void GimbalTask()
 
     if (yaw_enable_mit)
     {
+        if (!yaw_enable_last)
+        {
+            yaw_enable_gate_ticks = 25; // 500Hz下约50ms: 刚使能期间先确认RS05在线再放力矩
+            yaw_motor_mode_retry_last_ms = -1000.0f;
+        }
+        yaw_enable_last = 1;
         // 1. 速度规划器 (解决RC模式下无目标速度的问题)
         static float last_yaw_target_deg = 0.0f;
         static float planned_target_speed_yaw = 0.0f;
@@ -1060,7 +1069,32 @@ void GimbalTask()
 #endif
 
         // 5. 输出给 RS 电机 (确保外环是开环/力矩模式)，沿用5d7b057输出侧直接发送约定
-        RSMotorSetRef(yaw_motor, yaw_lqr_u);
+        uint8_t yaw_rs_confirmed = (yaw_motor->measure.id != 0) &&
+                                   (yaw_motor->daemon->temp_count > 0) &&
+                                   (yaw_motor->was_lost == 0);
+        uint8_t yaw_enable_gate_active = (!yaw_rs_confirmed) || (yaw_enable_gate_ticks > 0);
+        if (yaw_enable_gate_active)
+        {
+            if ((now_ms - yaw_motor_mode_retry_last_ms) >= 50.0f)
+            {
+                RSMotorSetMode(RS_CMD_MOTOR_MODE, yaw_motor);
+                yaw_motor_mode_retry_last_ms = now_ms;
+            }
+            if (yaw_enable_gate_ticks > 0)
+                yaw_enable_gate_ticks--;
+            RSMotorSetRef(yaw_motor, 0.0f);
+        }
+        else
+        {
+            RSMotorSetRef(yaw_motor, yaw_lqr_u);
+        }
+    }
+    else
+    {
+        yaw_enable_last = 0;
+        yaw_enable_gate_ticks = 0;
+        yaw_motor_mode_retry_last_ms = -1000.0f;
+        RSMotorSetRef(yaw_motor, 0.0f);
     }
 
     if (yaw_vofa != 0)
@@ -1099,8 +1133,8 @@ void GimbalTask()
         float total_feedforward_m1 = pitch_down_gravity_feedforward - upper_pitch_dynamic_coupling;
 
         // 3. 计算力矩
-        float mit_kp_m1 = 0.001; // 需要调试
-        float mit_kd_m1 = 0.001; // 需要调试
+        float mit_kp_m1 = 0.1f;  // 需要调试
+        float mit_kd_m1 = 0.025f; // 需要调试
         float mit_torque_cmd_m1 = calculate_mit_torque(
             pitch_down_motor->measure.position, pitch_down_joint_target_deg,
             pitch_down_motor->measure.velocity, target_speed_m1,
