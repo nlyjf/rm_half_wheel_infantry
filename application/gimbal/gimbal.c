@@ -101,6 +101,7 @@ static int8_t yaw_static_kick_dir;                                     // yaw静
 
 #define PITCH_DOWN_SELF_GRAVITY_FF 1.6f           // 下pitch自身重力前馈力矩 (Nm)
 #define PITCH_DOWN_UPPER_ASSEMBLY_GRAVITY_FF 6.0f // 下pitch承载上装配体总重力前馈力矩 (Nm)
+#define PITCH_DOWN_UP_COUPLING_GAIN 0.17f          // 上pitch LQR力矩对下pitch反作用的耦合补偿增益,默认0不改变现状
 #define PITCH_UP_GRAVITY_FF 0.8850f               // 上pitch重力补偿系数 (Nm)，扫频标定值
 #define PITCH_COULOMB_FF 0.02f                    // 库仑摩擦前馈 (Nm)，扫频分析显示<0.01，留小值补偿
 #define PITCH_VISCOUS_FF 0.02f                    // 粘性摩擦前馈 (Nm/(rad/s))
@@ -284,9 +285,9 @@ void GimbalInit()
         },
         .controller_param_init_config = {
             .angle_PID = {
-                .Kp = 25,
-                .Ki = 0,
-                .Kd = 0.05,
+                .Kp = 33,
+                .Ki = 0.01,
+                .Kd = 0.04,
                 .DeadBand = 0.1,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 100,
@@ -395,7 +396,7 @@ void GimbalInit()
     }
 
     {
-        static const float pitch_up_lqr_initial_gain[2] = {30.0f,1.0f}; // 验向小K
+        static const float pitch_up_lqr_initial_gain[2] = {67.63f, 1.636f}; // 上pitch标称(J=0.0145+yaw同套Q/R)
         static const float pitch_up_lqr_initial_reference[2] = {0.0f, 0.0f};
         static const float pitch_up_lqr_initial_feedforward[1] = {0.0f};
         static const float pitch_up_lqr_output_min[1] = {PITCH_UP_LQR_OUTPUT_MIN};
@@ -940,6 +941,7 @@ void GimbalTask()
     // ==========================================================
     // 速度规划器 (共用辅助函数逻辑，去除限幅对速度规划的影响)
     // ==========================================================
+    float pitch_up_lqr_u = 0.0f;
     if (pitch_up_enable_mit)
     {
         // 1. 速度规划器 (解决RC模式下无目标速度的问题)
@@ -981,7 +983,6 @@ void GimbalTask()
             pitch_e_deg * DEGREE_2_RAD,
             (target_speed - pitch_base_relative_gyro_filtered_deg_s) * DEGREE_2_RAD,
         };
-        float pitch_up_lqr_u = 0.0f;
         float *pitch_up_lqr_output = pitch_up_lqr_ready ? LQRCalculate(&pitch_up_lqr, pitch_up_lqr_x) : 0;
         if (pitch_up_lqr_output != 0)
         {
@@ -1170,6 +1171,8 @@ void GimbalTask()
         // 也就是说，下pitch当前只服务于收纳/展开/过洞等姿态状态机，而不是视觉主瞄准闭环。
         float target_speed_m1 = target_speed_planner_m1;
  
+        // 双向耦合: 上pitch正负LQR力矩都补偿其对下pitch的反作用,增益带符号实车调整。
+        pitch_down_gravity_feedforward += PITCH_DOWN_UP_COUPLING_GAIN * pitch_up_lqr_u;
         // 添加由于上pitch运动带来的反作用力矩（或惯性耦合）前馈补偿
         // 上pitch加速时会给下pitch一个相反的力矩
         // 使用平滑的上Pitch目标速度作为前馈耦合，代替带有严重微分噪声的编码器速度(measure.velocity)
