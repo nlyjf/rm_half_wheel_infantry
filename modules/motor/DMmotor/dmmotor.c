@@ -186,6 +186,21 @@ void DMMotorSetFed(DMMotorInstance *motor, float fed)
     motor->feedforward = fed;
 }
 
+void DMMotorSetMITRef(DMMotorInstance *motor, float position_rad, float velocity_rad_s, uint16_t kp, uint16_t kd, float torque_nm)
+{
+    motor->mit_cmd_enable = 1;
+    motor->mit_position_rad = position_rad;
+    motor->mit_velocity_rad_s = velocity_rad_s;
+    motor->mit_kp = kp;
+    motor->mit_kd = kd;
+    motor->mit_torque_nm = torque_nm;
+}
+
+void DMMotorClearMITRef(DMMotorInstance *motor)
+{
+    motor->mit_cmd_enable = 0;
+}
+
 void DMMotorEnable(DMMotorInstance *motor)
 {
     motor->stop_flag = MOTOR_ENALBED;
@@ -268,11 +283,25 @@ void DMMotorTask(void)
         set = pid_ref + motor->feedforward;
         LIMIT_MIN_MAX(set, DM_T_MIN, DM_T_MAX);
 
-        motor_send_mailbox.position_des = float_to_uint(0, DM_P_MIN, DM_P_MAX, 16);
-        motor_send_mailbox.velocity_des = float_to_uint(0, DM_V_MIN, DM_V_MAX, 12);
-        motor_send_mailbox.torque_des = float_to_uint(set, DM_T_MIN, DM_T_MAX, 12);
-        motor_send_mailbox.Kp = 0;
-        motor_send_mailbox.Kd = 0;    
+        if (motor->mit_cmd_enable)
+        {
+            LIMIT_MIN_MAX(motor->mit_position_rad, DM_P_MIN, DM_P_MAX);
+            LIMIT_MIN_MAX(motor->mit_velocity_rad_s, DM_V_MIN, DM_V_MAX);
+            LIMIT_MIN_MAX(motor->mit_torque_nm, DM_T_MIN, DM_T_MAX);
+            motor_send_mailbox.position_des = float_to_uint(motor->mit_position_rad, DM_P_MIN, DM_P_MAX, 16);
+            motor_send_mailbox.velocity_des = float_to_uint(motor->mit_velocity_rad_s, DM_V_MIN, DM_V_MAX, 12);
+            motor_send_mailbox.torque_des = float_to_uint(motor->mit_torque_nm, DM_T_MIN, DM_T_MAX, 12);
+            motor_send_mailbox.Kp = motor->mit_kp;
+            motor_send_mailbox.Kd = motor->mit_kd;
+        }
+        else
+        {
+            motor_send_mailbox.position_des = float_to_uint(0, DM_P_MIN, DM_P_MAX, 16);
+            motor_send_mailbox.velocity_des = float_to_uint(0, DM_V_MIN, DM_V_MAX, 12);
+            motor_send_mailbox.torque_des = float_to_uint(set, DM_T_MIN, DM_T_MAX, 12);
+            motor_send_mailbox.Kp = 0;
+            motor_send_mailbox.Kd = 0;
+        }
 
         float tar_p;
         if(motor->pos_limit_enable)
@@ -282,7 +311,7 @@ void DMMotorTask(void)
                 tar_p = motor->pos_limit_min + 1;
                 motor_send_mailbox.Kp = 40;
                 motor_send_mailbox.Kd = 2;
-                motor_send_mailbox.position_des = float_to_uint(tar_p, DM_P_MIN, DM_P_MAX, 16);
+                motor_send_mailbox.position_des = float_to_uint(tar_p * DEGREE_2_RAD, DM_P_MIN, DM_P_MAX, 16);
                 motor_send_mailbox.torque_des = float_to_uint(0, DM_T_MIN, DM_T_MAX, 12);
             }
             else if (measure->total_angle >= motor->pos_limit_max - 1)
@@ -290,7 +319,7 @@ void DMMotorTask(void)
                 tar_p = motor->pos_limit_max - 1;
                 motor_send_mailbox.Kp = 40;
                 motor_send_mailbox.Kd = 2;
-                motor_send_mailbox.position_des = float_to_uint(0, DM_P_MIN, DM_P_MAX, 16);
+                motor_send_mailbox.position_des = float_to_uint(tar_p * DEGREE_2_RAD, DM_P_MIN, DM_P_MAX, 16);
                 motor_send_mailbox.torque_des = float_to_uint(0, DM_T_MIN, DM_T_MAX, 12);
             }
             else

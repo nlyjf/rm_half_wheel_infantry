@@ -49,6 +49,12 @@ typedef struct
     Motor_Controller_s motor_controller;    // 电机控制器
 
     float feedforward;  // 前馈
+    uint8_t mit_cmd_enable;
+    float mit_position_rad;
+    float mit_velocity_rad_s;
+    float mit_torque_nm;
+    uint16_t mit_kp;
+    uint16_t mit_kd;
     uint8_t pos_limit_enable;
     float pos_limit_min;    // 位置限位，点击反馈值
     float pos_limit_max;    // 位置限位，点击反馈值
@@ -87,6 +93,8 @@ void DMMotorChangeFeed(DMMotorInstance *motor, Closeloop_Type_e loop, Feedback_S
 
 void DMMotorSetRef(DMMotorInstance *motor, float ref);
 void DMMotorSetFed(DMMotorInstance *motor, float fed);
+void DMMotorSetMITRef(DMMotorInstance *motor, float position_rad, float velocity_rad_s, uint16_t kp, uint16_t kd, float torque_nm);
+void DMMotorClearMITRef(DMMotorInstance *motor);
 void DMMotorSetReverse(DMMotorInstance *motor, uint8_t reverse_flag);
 
 void DMMotorOuterLoop(DMMotorInstance *motor,Closeloop_Type_e closeloop_type);
