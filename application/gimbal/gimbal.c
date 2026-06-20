@@ -287,14 +287,14 @@ void GimbalInit()
             .angle_PID = {
                 .Kp = 33,
                 .Ki = 0.01,
-                .Kd = 0.04,
+                .Kd = 0.045,
                 .DeadBand = 0.1,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
                 .IntegralLimit = 100,
                 .MaxOut = 300,
             },
             .speed_PID = {
-                .Kp = 0.025,
+                .Kp = 0.02,
                 .Ki = 0,
                 .Kd = 0.00005,
                 .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
@@ -1011,15 +1011,21 @@ void GimbalTask()
 
     if (yaw_enable_mit)
     {
+        // 1. 速度规划器 (解决RC模式下无目标速度的问题)
+        static float last_yaw_target_deg = 0.0f;
+        static float planned_target_speed_yaw = 0.0f;
+
         if (!yaw_enable_last)
         {
             yaw_enable_gate_ticks = 25; // 500Hz下约50ms: 刚使能期间先确认RS05在线再放力矩
             yaw_motor_mode_retry_last_ms = -1000.0f;
+            // 刚从失能恢复,强制目标=当前实际yaw,清speed_planner状态,避免沿用漂移的旧yaw_ref乱转
+            float yaw_pos_seed = -gimba_IMU_data->YawTotalAngle;
+            yaw_world_target_deg = yaw_pos_seed;
+            last_yaw_target_deg = yaw_pos_seed;
+            planned_target_speed_yaw = 0.0f;
         }
         yaw_enable_last = 1;
-        // 1. 速度规划器 (解决RC模式下无目标速度的问题)
-        static float last_yaw_target_deg = 0.0f;
-        static float planned_target_speed_yaw = 0.0f;
 
         float yaw_pos = -gimba_IMU_data->YawTotalAngle;
 #if YAW_LQR_DIRTEST_ENABLE
