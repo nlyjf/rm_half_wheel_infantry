@@ -1041,8 +1041,13 @@ static void Chassis_Power_Limit()
         pid_steer_out, pid_drive_out
     );
 
+    Steer_Factor = 1.0f;
+    Wheel_Factor = 1.0f;
     for (int i = 0; i < 2; i++)
     {
+        PowerLimitDJIMotorSetPowerFactor(motor_steer[i]->motor, 1.0f);
+        PowerLimitLKMotorSetPowerFactor(motor_wheel[i]->motor, 1.0f);
+
         motor_wheel[i]->Target_Wheel_Current = io.output_drive[i];
         if (motor_steer[i]->motor->motor_settings.outer_loop_type == CURRENT_LOOP)
         {
@@ -1050,7 +1055,18 @@ static void Chassis_Power_Limit()
         }
     }
 
+    if(chassis_vx_ref<=1e-3f&&chassis_vy_ref<=1e-3f&&chassis_wz_ref<=1e-3f)
+    {
+        for(int i=0;i<2;i++)
+        {
+            chassis_pid_x.Iout=0;
+            chassis_pid_y.Iout=0;
+            chassis_pid_wz.Iout=0;
+        }
+    }
+
     // K1, K2 已经拟合，可以通过 pyocd 抓取 PowerCtrl_Info 查看
+    return;
 #endif
     float available_power=Power_Limit_Max;//Power_Limit_Max
     float limit_check_power;

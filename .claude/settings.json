@@ -1,5 +1,12 @@
 {
-    "customSkills": {
-      "autotune": "C:/Users/44300/Desktop/rm2026/half-wheel-infantry/.claude/custom_skills/autotune.js"
-    }
+  "permissions": {
+    "allow": [
+      "Bash(git fetch *)",
+      "Bash(git rev-list *)",
+      "Bash(git pull *)"
+    ]
+  },
+  "customSkills": {
+    "autotune": "C:/Users/44300/Desktop/rm2026/half-wheel-infantry/.claude/custom_skills/autotune.js"
   }
+}
