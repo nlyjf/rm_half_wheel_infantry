@@ -12,9 +12,9 @@
 #include <stdlib.h>
 /* 对于双发射机构的机器人,将下面的数据封装成结构体即可,生成两份shoot应用实例 */
 static DJIMotorInstance *friction; // 摩擦轮电机
-static DJIMotorInstance *loader; // 拨盘电机
+static DJIMotorInstance *loader;   // 拨盘电机
 // static servo_instance *lid; 需要增加弹舱盖
-static float ref,measure;
+static float ref, measure;
 static Publisher_t *shoot_pub;
 static Shoot_Ctrl_Cmd_s shoot_cmd_recv; // 来自cmd的发射控制信息
 static Subscriber_t *shoot_sub;
@@ -24,66 +24,83 @@ static Referee_Interactive_info_t ui_data; // UI数据
 
 // dwt定时,计算冷却用
 static float hibernate_time = 0, dead_time = 0;
-float i= 0.0;
-float j= 0;
+float i = 0.0;
+float j = 0;
 
 static float current_feedforward = -3500.0f; // 电流前馈,根据实际情况调整  -35000  2.1
 
-
 /* ----------------------------- 热量控制实现 ----------------------------- */
-static float shoot_heat_q1 = 0.0f;                 // Q1: 当前热量(内部用 float 以支持 burst 估算)
-static uint16_t shoot_heat_q0 = 0U;                // Q0: 热量上限
-static uint16_t shoot_heat_q2 = 0U;                // Q2: 二级阈值(Q0 + 100 for 17mm)
-static uint16_t shoot_heat_cool_rate = 0U;         // 每秒冷却值
-static float shoot_heat_margin = (float)SHOOT_HEAT_PER_BULLET; // 安全余量(默认预留1发)
+static float shoot_heat_q1 = 0.0f;                                           // Q1: 当前热量(内部用 float 以支持 burst 估算)
+static uint16_t shoot_heat_q0 = 0U;                                          // Q0: 热量上限
+static uint16_t shoot_heat_q2 = 0U;                                          // Q2: 二级阈值(Q0 + 100 for 17mm)
+static uint16_t shoot_heat_cool_rate = 0U;                                   // 每秒冷却值
+static float shoot_heat_margin = (float)SHOOT_HEAT_PER_BULLET;               // 安全余量(默认预留1发)
 static float shoot_heat_burst_predict_s = SHOOT_HEAT_BURST_PREDICT_WINDOW_S; // 连发预测窗口(s)
 
 static ShootHeatState_e shoot_heat_state = SHOOT_HEAT_STATE_NORMAL;
 
-static uint32_t heat_last_ms = 0U;                 // 上次冷却结算时间戳(ms)
-static float heat_cool_acc_ms = 0.0f;              // 冷却累计时间(ms),用于按固定步长结算
-static float shoot_heat_last_loader_angle = 0.0f;  // 上一拍拨盘角度
-static float shoot_heat_angle_acc = 0.0f;          // 角度累计器,累计到一发角度即计一发
-static uint32_t heat_ref_sync_last_ms = 0U;        // 上次裁判热量对齐时间(ms)
+static uint32_t heat_last_ms = 0U;                        // 上次冷却结算时间戳(ms)
+static float heat_cool_acc_ms = 0.0f;                     // 冷却累计时间(ms),用于按固定步长结算
+static float shoot_heat_last_loader_angle = 0.0f;         // 上一拍拨盘角度
+static float shoot_heat_angle_acc = 0.0f;                 // 角度累计器,累计到一发角度即计一发
+static uint32_t heat_ref_sync_last_ms = 0U;               // 上次裁判热量对齐时间(ms)
 static float shoot_bullet_count_last_loader_angle = 0.0f; // 发弹计数上一拍拨盘角度
 static float shoot_bullet_count_angle_acc = 0.0f;         // 发弹计数角度累计器
-static uint32_t shoot_bullet_count = 0U;                 // 累计发弹数
+static uint32_t shoot_bullet_count = 0U;                  // 累计发弹数
 static inline uint8_t _ShootClampLevel(uint8_t level)
 {
-    if (level < 1U) return 1U;
-    if (level > 10U) return 10U;
+    if (level < 1U)
+        return 1U;
+    if (level > 10U)
+        return 10U;
     return level;
 }
 
 static void _ShootHeatInitDefaultParams(void)
 {
-    #if COMPETITION_TYPE == RMUC
-        /* 由 shoot.h 中的枚举值生成查表(与图片表格一致) */
-        static const uint16_t k_heat_max_table[10] = {
-            HEAT_MAX_1, HEAT_MAX_2, HEAT_MAX_3, HEAT_MAX_4, HEAT_MAX_5,
-            HEAT_MAX_6, HEAT_MAX_7, HEAT_MAX_8, HEAT_MAX_9, HEAT_MAX_10,
-        };
-        static const uint16_t k_cool_rate_table[10] = {
-            HEAT_COOL_RATE_1, HEAT_COOL_RATE_2, HEAT_COOL_RATE_3, HEAT_COOL_RATE_4, HEAT_COOL_RATE_5,
-            HEAT_COOL_RATE_6, HEAT_COOL_RATE_7, HEAT_COOL_RATE_8, HEAT_COOL_RATE_9, HEAT_COOL_RATE_10,
-        };
+#if COMPETITION_TYPE == RMUC
+    /* 由 shoot.h 中的枚举值生成查表(与图片表格一致) */
+    static const uint16_t k_heat_max_table[10] = {
+        HEAT_MAX_1,
+        HEAT_MAX_2,
+        HEAT_MAX_3,
+        HEAT_MAX_4,
+        HEAT_MAX_5,
+        HEAT_MAX_6,
+        HEAT_MAX_7,
+        HEAT_MAX_8,
+        HEAT_MAX_9,
+        HEAT_MAX_10,
+    };
+    static const uint16_t k_cool_rate_table[10] = {
+        HEAT_COOL_RATE_1,
+        HEAT_COOL_RATE_2,
+        HEAT_COOL_RATE_3,
+        HEAT_COOL_RATE_4,
+        HEAT_COOL_RATE_5,
+        HEAT_COOL_RATE_6,
+        HEAT_COOL_RATE_7,
+        HEAT_COOL_RATE_8,
+        HEAT_COOL_RATE_9,
+        HEAT_COOL_RATE_10,
+    };
 
     // uint8_t level = _ShootClampLevel((uint8_t)SHOOT_HEAT_LEVEL_DEFAULT);
     uint8_t level = shoot_cmd_recv.robot_level;
     shoot_heat_q0 = k_heat_max_table[level - 1U];
     shoot_heat_cool_rate = k_cool_rate_table[level - 1U];
-    #elif COMPETITION_TYPE == RMUL
-        #if (SHOOT_MODE == BURST_FIRST)
-            shoot_heat_q0 = HEAT_MAX;
-            shoot_heat_cool_rate = HEAT_COOL_RATE;
-        #elif (SHOOT_MODE == COOL_FIRST)
-            shoot_heat_q0 = HEAT_MAX;
-            shoot_heat_cool_rate = HEAT_COOL_RATE;
-        #endif
-    #endif    
+#elif COMPETITION_TYPE == RMUL
+#if (SHOOT_MODE == BURST_FIRST)
+    shoot_heat_q0 = HEAT_MAX;
+    shoot_heat_cool_rate = HEAT_COOL_RATE;
+#elif (SHOOT_MODE == COOL_FIRST)
+    shoot_heat_q0 = HEAT_MAX;
+    shoot_heat_cool_rate = HEAT_COOL_RATE;
+#endif
+#endif
     shoot_heat_q2 = (uint16_t)(shoot_heat_q0 + (uint16_t)SHOOT_HEAT_Q2_DELTA);
 }
-//根据时间结算热量冷却,即：降低热量值
+// 根据时间结算热量冷却,即：降低热量值
 static void _ShootHeatCoolingUpdate(uint32_t now_ms)
 {
     if (heat_last_ms == 0U)
@@ -333,20 +350,20 @@ void ShootInit()
             .speed_PID = {
                 .Kp = 10, // 10    2.1
                 .Ki = 1,  // 1         0
-                .Kd = 0, //0.001      0
+                .Kd = 0,  // 0.001      0
                 .DeadBand = 100,
                 .Improve = PID_Integral_Limit | PID_OutputFilter,
-                .IntegralLimit = 10000,//30000
-                .MaxOut = 30000,       //80000
+                .IntegralLimit = 10000, // 30000
+                .MaxOut = 30000,        // 80000
             },
             .current_PID = {
-                .Kp = 1, // 0.7     1  0.3
+                .Kp = 1,   // 0.7     1  0.3
                 .Ki = 0.4, // 0.1   0.4  0
                 .Kd = 0,
                 .DeadBand = 100,
                 .Improve = PID_Integral_Limit | PID_OutputFilter,
                 .IntegralLimit = 10000,
-                .MaxOut = 15000,//15000
+                .MaxOut = 15000, // 15000
             },
             // .current_feedforward_ptr = &current_feedforward,
         },
@@ -372,15 +389,15 @@ void ShootInit()
         .controller_param_init_config = {
             .angle_PID = {
                 // 如果启用位置环来控制发弹,需要较大的I值保证输出力矩的线性度否则出现接近拨出的力矩大幅下降
-                .Kp = 14,   // 14
-                .Ki =   0.3,//0.3
+                .Kp = 14,  // 14
+                .Ki = 0.3, // 0.3
                 .Kd = 0,
-                .MaxOut = 7000,//此为最大9hz时的参数,如果需要更快的射速需要调整参数提高MaxOut
+                .MaxOut = 7000, // 此为最大9hz时的参数,如果需要更快的射速需要调整参数提高MaxOut
             },
             .speed_PID = {
-                .Kp = 10, // 10
-                .Ki = 0, // 0
-                .Kd = 0.001, //0.001
+                .Kp = 10,    // 10
+                .Ki = 0,     // 0
+                .Kd = 0.001, // 0.001
                 .Improve = PID_Integral_Limit,
                 .IntegralLimit = 30000,
                 .MaxOut = 50000,
@@ -390,20 +407,19 @@ void ShootInit()
                 .Ki = 0.1, // 0.1  0.5
                 .Kd = 0,
                 .Improve = PID_Integral_Limit,
-                .IntegralLimit = 15000,//15000
-                .MaxOut = 15000,//15000
+                .IntegralLimit = 15000, // 15000
+                .MaxOut = 15000,        // 15000
             },
         },
         .controller_setting_init_config = {
-            .angle_feedback_source = MOTOR_FEED, .speed_feedback_source = MOTOR_FEED,
+            .angle_feedback_source = MOTOR_FEED,
+            .speed_feedback_source = MOTOR_FEED,
             .outer_loop_type = SPEED_LOOP, // 初始化成SPEED_LOOP,让拨盘停在原地,防止拨盘上电时乱转
             .close_loop_type = CURRENT_LOOP | SPEED_LOOP | ANGLE_LOOP,
             .motor_reverse_flag = MOTOR_DIRECTION_NORMAL, // 注意方向设置为拨盘的拨出的击发方向 MOTOR_DIRECTION_NORMAL MOTOR_DIRECTION_REVERSE
         },
-        .motor_type = M3508 
-    };
+        .motor_type = M3508};
     loader = DJIMotorInit(&loader_config);
-
 
     shoot_pub = PubRegister("shoot_feed", sizeof(Shoot_Upload_Data_s));
     shoot_sub = SubRegister("shoot_cmd", sizeof(Shoot_Ctrl_Cmd_s));
@@ -496,18 +512,18 @@ void ShootTask()
         DJIMotorSetRef(loader, 0);             // 同时设定参考值为0,这样停止的速度最快
         break;
     // 单发模式,根据鼠标按下的时间,触发一次之后需要进入不响应输入的状态(否则按下的时间内可能多次进入,导致多次发射)
-    case LOAD_1_BULLET:                                                                     // 激活能量机关/干扰对方用,英雄用.
-        DJIMotorOuterLoop(loader, ANGLE_LOOP);                                              // 切换到角度环
+    case LOAD_1_BULLET:                                                               // 激活能量机关/干扰对方用,英雄用.
+        DJIMotorOuterLoop(loader, ANGLE_LOOP);                                        // 切换到角度环
         DJIMotorSetRef(loader, loader->measure.total_angle - ONE_BULLET_DELTA_ANGLE); // 控制量增加一发弹丸的角度
-        hibernate_time = DWT_GetTimeline_ms();                                              // 记录触发指令的时间
-        dead_time = SHOOT_SINGLE_BULLET_TIME;                                                                    // 完成1发弹丸发射的时间
+        hibernate_time = DWT_GetTimeline_ms();                                        // 记录触发指令的时间
+        dead_time = SHOOT_SINGLE_BULLET_TIME;                                         // 完成1发弹丸发射的时间
         break;
     // 三连发,如果不需要后续可能删除
     case LOAD_3_BULLET:
-        DJIMotorOuterLoop(loader, ANGLE_LOOP);                                                  // 切换到速度环
+        DJIMotorOuterLoop(loader, ANGLE_LOOP);                                            // 切换到速度环
         DJIMotorSetRef(loader, loader->measure.total_angle - 3 * ONE_BULLET_DELTA_ANGLE); // 增加3发
-        hibernate_time = DWT_GetTimeline_ms();                                                  // 记录触发指令的时间
-        dead_time = SHOOT_THREE_BULLET_TIME;                                                                        // 完成3发弹丸发射的时间
+        hibernate_time = DWT_GetTimeline_ms();                                            // 记录触发指令的时间
+        dead_time = SHOOT_THREE_BULLET_TIME;                                              // 完成3发弹丸发射的时间
         break;
     // 连发模式,对速度闭环,射频后续修改为可变,目前固定为1Hz
     case LOAD_BURSTFIRE:
@@ -526,17 +542,17 @@ void ShootTask()
         }
         // x颗/秒换算成速度: 已知一圈的载弹量,由此计算出1s需要转的角度,注意换算角速度(DJIMotor的速度单位是angle per second)
         break;
-    // 拨盘反转,对速度闭环,后续增加卡弹检测(通过裁判系统剩余热量反馈和电机电流)
-    // 也有可能需要从switch-case中独立出来
-        case LOAD_REVERSE:
+        // 拨盘反转,对速度闭环,后续增加卡弹检测(通过裁判系统剩余热量反馈和电机电流)
+        // 也有可能需要从switch-case中独立出来
+    case LOAD_REVERSE:
         DJIMotorOuterLoop(loader, SPEED_LOOP);
-        DJIMotorSetRef(loader, 2 * 360 * REDUCTION_RATIO_LOADER / NUM_PER_CIRCLE);//相当于以2hz的射频反转
+        DJIMotorSetRef(loader, 2 * 360 * REDUCTION_RATIO_LOADER / NUM_PER_CIRCLE); // 相当于以2hz的射频反转
         break;
     default:
         while (1)
             ; // 未知模式,停止运行,检查指针越界,内存溢出等问题
     }
-    
+
     // 确定是否开启摩擦轮,后续可能修改为键鼠模式下始终开启摩擦轮(上场时建议一直开启)
     if (shoot_cmd_recv.friction_mode == FRICTION_ON)
     {
@@ -549,11 +565,11 @@ void ShootTask()
             // ui_data.bullet_speed = SMALL_AMU_15;
             break;
         case SMALL_AMU_20:
-            DJIMotorSetRef(friction, 40000); //实际为20.8m/s左右
+            DJIMotorSetRef(friction, 40000); // 实际为20.8m/s左右
             // ui_data.bullet_speed = SMALL_AMU_18;
             break;
         case SMALL_AMU_25:
-            DJIMotorSetRef(friction, 46000);//想要25m/s,实际未知
+            DJIMotorSetRef(friction, 46000); // 想要25m/s,实际未知
             // ui_data.bullet_speed = SMALL_AMU_30;
             break;
         default: // 当前为了调试设定的默认值4000,因为还没有加入裁判系统无法读取弹速.
@@ -567,7 +583,6 @@ void ShootTask()
         ui_data.friction_mode = FRICTION_OFF;
     }
 
-
     shoot_feedback_data.rest_heat = shoot_cmd_recv.rest_heat;
     shoot_feedback_data.bullet_speed = shoot_cmd_recv.bullet_speed;
     shoot_feedback_data.bullet_count = shoot_bullet_count;
@@ -575,7 +590,6 @@ void ShootTask()
     // 反馈数据,后续可能增加应用离线监测以及卡弹反馈
     PubPushMessage(shoot_pub, (void *)&shoot_feedback_data);
 
-    ref=friction->motor_controller.speed_PID.Ref;
-    measure=(float)friction->measure.speed_aps;
-
+    ref = friction->motor_controller.speed_PID.Ref;
+    measure = (float)friction->measure.speed_aps;
 }

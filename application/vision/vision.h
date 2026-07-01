@@ -30,12 +30,14 @@
 //     float pid_ref; // 将会作为每个环的输入和输出顺次通过串级闭环
 // } vision_Controller_s;
 
-typedef struct {
+typedef struct
+{
     float pitch_base_relative;
     float yaw;
 } VisionAngle;
 
-typedef struct {
+typedef struct
+{
     float pid_ref_y;
     float pid_ref_p;
 } PIDRefs;
@@ -47,6 +49,4 @@ void GetVision_data(float yaw, float pitch_base_relative);
 void vision_to_init();
 PIDRefs vision_to_control();
 
-
-#endif //VISION_H
-
+#endif // VISION_H

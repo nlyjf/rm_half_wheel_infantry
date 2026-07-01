@@ -10,28 +10,27 @@
 #include "vision.h"
 #include "DM_IMU.h"
 #include "bsp_dwt.h"
-#include "math.h"           // 正弦测试需要 sinf/cosf
+#include "math.h" // 正弦测试需要 sinf/cosf
 #include <string.h>
-#include "FreeRTOS.h"      // FreeRTOS 任务接口
-#include "task.h"          // 任务时间基准
-
+#include "FreeRTOS.h" // FreeRTOS 任务接口
+#include "task.h"     // 任务时间基准
 
 static attitude_t *gimba_IMU_data; // 云台IMU数据
 static RSMotorInstance *yaw_motor;
-static DMMotorInstance *pitch_down_motor,*pitch_up_motor;
+static DMMotorInstance *pitch_down_motor, *pitch_up_motor;
 float pitch_base_relative_angle_deg, pitch_base_relative_gyro_deg_s;
-static Publisher_t *gimbal_pub;                   // 云台应用消息发布者(云台反馈给cmd)
-static Subscriber_t *gimbal_sub;                  // cmd控制消息订阅者
+static Publisher_t *gimbal_pub;  // 云台应用消息发布者(云台反馈给cmd)
+static Subscriber_t *gimbal_sub; // cmd控制消息订阅者
 static Subscriber_t *chassis_feedback_sub;
 static Gimbal_Upload_Data_s gimbal_feedback_data; // 回传给cmd的云台状态信息
 static Gimbal_Ctrl_Cmd_s gimbal_cmd_recv;         // 来自cmd的控制信息
 static Chassis_Upload_Data_s chassis_feedback_data;
-static BMI088Instance *bmi088; // 云台IMU
-static DM_IMU_Instance_s *dm_imu; // DM_IMU实例指针
+static BMI088Instance *bmi088;               // 云台IMU
+static DM_IMU_Instance_s *dm_imu;            // DM_IMU实例指针
 static float pitch_down_gravity_feedforward; // 用于存储下pitch重力补偿前馈值
-static float pitch_up_gravity_feedforward;  // 用于存储上pitch重力补偿前馈值
-static float vision_pitch_base_relative_deg;  // 当前发送给视觉的总体 pitch（上pitch相对云台基座）
-static float vision_roll;   // 当前发送给视觉的roll角度
+static float pitch_up_gravity_feedforward;   // 用于存储上pitch重力补偿前馈值
+static float vision_pitch_base_relative_deg; // 当前发送给视觉的总体 pitch（上pitch相对云台基座）
+static float vision_roll;                    // 当前发送给视觉的roll角度
 
 // 说明:
 // - gimbal_cmd_recv.yaw_ref* 采用世界系yaw语义
@@ -40,7 +39,7 @@ static float vision_roll;   // 当前发送给视觉的roll角度
 // - 若仍需引用 FK 末端姿态 pitch，必须显式写成 fk_pose_pitch_*
 static float gimbal_base_relative_pitch_meas; // 相对云台基座的pitch测量值(当前由双pitch编码器角度反解)
 
-static float yaw_ref,yaw_measure,yaw_pout,yaw_dout,yaw_out;
+static float yaw_ref, yaw_measure, yaw_pout, yaw_dout, yaw_out;
 static float pitch_base_relative_ref_dbg, pitch_base_relative_measure_dbg;
 static float pitch_base_relative_pout_dbg, pitch_base_relative_dout_dbg, pitch_base_relative_out_dbg;
 static float yaw_target_pos_dbg_deg;
@@ -49,13 +48,13 @@ static float yaw_angle_feedback_dbg_deg;
 static float sine_value;
 static float now_ms;
 
-static uint8_t hole_passing_ready = 0;//过洞模式完成标志
-static float pitch_base_relative_gyro_feedforward, yaw_gy_feedforward;    // pitch/yaw速度前馈，前者对应相对云台基座pitch
-static float pitch_up_feedforward; // 上pitch速度前馈（由pitch_ref_dot提供）
-static float pitch_torque_feedforward,yaw_torque_feedforward;// pitch 和 yaw 力矩前馈
-static float pitch_up_total_feedforward; //重力补偿前馈与参考加速度力矩前馈之和
-static uint8_t use_direct_pitch_ref_derivatives; // 上pitch是否优先直接使用 cmd 整形后的 pitch_ref_dot 作为目标速度
-static uint8_t use_direct_yaw_ref_derivatives;   // yaw是否优先直接使用 cmd 整形后的 yaw_ref_dot 作为目标速度
+static uint8_t hole_passing_ready = 0;                                 // 过洞模式完成标志
+static float pitch_base_relative_gyro_feedforward, yaw_gy_feedforward; // pitch/yaw速度前馈，前者对应相对云台基座pitch
+static float pitch_up_feedforward;                                     // 上pitch速度前馈（由pitch_ref_dot提供）
+static float pitch_torque_feedforward, yaw_torque_feedforward;         // pitch 和 yaw 力矩前馈
+static float pitch_up_total_feedforward;                               // 重力补偿前馈与参考加速度力矩前馈之和
+static uint8_t use_direct_pitch_ref_derivatives;                       // 上pitch是否优先直接使用 cmd 整形后的 pitch_ref_dot 作为目标速度
+static uint8_t use_direct_yaw_ref_derivatives;                         // yaw是否优先直接使用 cmd 整形后的 yaw_ref_dot 作为目标速度
 static float pitch_ref_dot_deg_s;
 static float yaw_ref_dot_deg_s; // 两轴拆分判断，避免手动pitch震荡时同时影响yaw策略。
 static float pitch_base_relative_gyro_filtered_deg_s;
@@ -84,7 +83,6 @@ static float yaw_kd_tunable = 0.05f;
 static float map_pitch_ref_to_pitch_up_joint(float pitch_ref_deg, float pitch_down_joint_deg);
 static void ApplyYawLocalSineTest(void);
 
-
 // ==========================================
 // DH运动学正解计算所需变量
 // ==========================================
@@ -93,7 +91,7 @@ static float fk_pos_x, fk_pos_y, fk_pos_z;
 static float fk_pose_pitch_deg; // FK 正解得到的末端姿态 pitch，仅用于显式 FK/pose 语义场景
 
 // 辅助函数: 计算单个DH矩阵并与累乘矩阵相乘，提取位置
-static void calculate_forward_kinematics(float q1, float q2, float q3, float* x, float* y, float* z, float* calc_pose_pitch_deg)
+static void calculate_forward_kinematics(float q1, float q2, float q3, float *x, float *y, float *z, float *calc_pose_pitch_deg)
 {
     // DH参数表 [theta, d, a, alpha]
     // 1: [q1, 0.0505, 0, -pi/2]
@@ -215,8 +213,10 @@ static float speed_planner(float current_target, float *last_target, float *plan
                            float max_speed_deg_s, float max_acc_deg_s2)
 {
     float diff = current_target - *last_target;
-    if(diff > 180.0f) diff -= 360.0f;
-    if(diff < -180.0f) diff += 360.0f;
+    if (diff > 180.0f)
+        diff -= 360.0f;
+    if (diff < -180.0f)
+        diff += 360.0f;
 
     float raw_speed = clamp_float(diff / GIMBAL_CONTROL_DT_S, -max_speed_deg_s, max_speed_deg_s);
     float max_speed_step = fabsf(max_acc_deg_s2) * GIMBAL_CONTROL_DT_S;
@@ -238,8 +238,8 @@ static float calculate_pitch_down_gravity_feedforward(float lower_joint_deg, flo
 }
 
 void GimbalInit()
-{   
-    gimba_IMU_data = INS_Init();                  // IMU先初始化,获取姿态数据指针赋给yaw电机的其他数据来源
+{
+    gimba_IMU_data = INS_Init(); // IMU先初始化,获取姿态数据指针赋给yaw电机的其他数据来源
 
     IMU_CAN_Init_Config_s dm_imu_config = {
         .can_config = {
@@ -249,7 +249,7 @@ void GimbalInit()
         },
     };
     dm_imu = DM_IMU_Init(&dm_imu_config);        // 初始化DM_IMU并获取实例指针
-    IMU_Mode_Set(dm_imu,DM_IMU_DataType_euler); // 设置IMU工作模式为欧拉角模式
+    IMU_Mode_Set(dm_imu, DM_IMU_DataType_euler); // 设置IMU工作模式为欧拉角模式
     // YAW,can1,RS05
     Motor_Init_Config_s yaw_config = {
         .can_init_config = {
@@ -272,7 +272,7 @@ void GimbalInit()
             // },
             // .speed_PID = {
             //     .Kp = 0.03,  // 0.05  0.03
-            //     .Ki = 0, // 
+            //     .Ki = 0, //
             //     .Kd = 0, //0.00001
             //     .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
             //     .IntegralLimit = 5.5,
@@ -285,12 +285,12 @@ void GimbalInit()
             // .current_feedforward_ptr = &yaw_torque_feedforward,
         },
         .controller_setting_init_config = {
-            .angle_feedback_source = OTHER_FEED,//OTHER_FEED
-            .speed_feedback_source = OTHER_FEED,//OTHER_FEED 
-            .outer_loop_type = OPEN_LOOP, //ANGLE_LOOP
-            .close_loop_type = OPEN_LOOP, //SPEED_LOOP | ANGLE_LOOP
-            .feedback_reverse_flag = FEEDBACK_DIRECTION_REVERSE, //c板陀螺仪反馈方向与电机相反！！！
-            .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_REVERSE 修改
+            .angle_feedback_source = OTHER_FEED,                 // OTHER_FEED
+            .speed_feedback_source = OTHER_FEED,                 // OTHER_FEED
+            .outer_loop_type = OPEN_LOOP,                        // ANGLE_LOOP
+            .close_loop_type = OPEN_LOOP,                        // SPEED_LOOP | ANGLE_LOOP
+            .feedback_reverse_flag = FEEDBACK_DIRECTION_REVERSE, // c板陀螺仪反馈方向与电机相反！！！
+            .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,        // MOTOR_DIRECTION_REVERSE 修改
             .feedforward_flag = CURRENT_AND_SPEED_FEEDFORWARD,
         },
         .motor_type = RS05,
@@ -299,7 +299,7 @@ void GimbalInit()
     // 下面的PITCH,can2,dm4310p
     Motor_Init_Config_s pitch_down_config = {
         .can_init_config = {
-            .can_handle = &hcan2, //can2
+            .can_handle = &hcan2, // can2
             .tx_id = 1,
             .rx_id = 0x11,
         },
@@ -314,8 +314,8 @@ void GimbalInit()
             // },
             // .speed_PID = {
             //     .Kp = 0.025,   //0.02
-            //     .Ki = 0,       //0    
-            //     .Kd = 0.00005,       //0.00005 
+            //     .Ki = 0,       //0
+            //     .Kd = 0.00005,       //0.00005
             //     .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
             //     .IntegralLimit = 2,
             //     .MaxOut = 6,
@@ -331,8 +331,8 @@ void GimbalInit()
             .speed_feedback_source = MOTOR_FEED,
             .outer_loop_type = OPEN_LOOP,
             .close_loop_type = OPEN_LOOP,
-            .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_REVERSE,
-            .feedback_reverse_flag=FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_REVERSE,  //FEEDBACK_DIRECTION_REVERSE
+            .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,       // MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_REVERSE,
+            .feedback_reverse_flag = FEEDBACK_DIRECTION_NORMAL, // FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_REVERSE,  //FEEDBACK_DIRECTION_REVERSE
             .feedforward_flag = CURRENT_AND_SPEED_FEEDFORWARD,
         },
         .motor_type = DM4310,
@@ -359,52 +359,51 @@ void GimbalInit()
             // },
             // .speed_PID = {
             //     .Kp = 0.02,   // 0.03  0.02
-            //     .Ki = 0,      // 0   
+            //     .Ki = 0,      // 0
             //     .Kd = 0,      // 0
             //     .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
             //     .IntegralLimit = 2,
             //     .MaxOut = 6,
             // },
             // .other_angle_feedback_ptr = &pitch_base_relative_angle_deg,//&gimba_IMU_data->Pitch,//&pitch_re,
-            .other_speed_feedback_ptr =&pitch_base_relative_gyro_deg_s,//(&gimba_IMU_data->Gyro[0]),//&gy_re,
-            .current_feedforward_ptr = &pitch_up_total_feedforward, // 重力补偿前馈与力矩前馈之和
-            .speed_feedforward_ptr = &pitch_up_feedforward,//视觉发送的速度前馈
+            .other_speed_feedback_ptr = &pitch_base_relative_gyro_deg_s, //(&gimba_IMU_data->Gyro[0]),//&gy_re,
+            .current_feedforward_ptr = &pitch_up_total_feedforward,      // 重力补偿前馈与力矩前馈之和
+            .speed_feedforward_ptr = &pitch_up_feedforward,              // 视觉发送的速度前馈
         },
         .controller_setting_init_config = {
             .angle_feedback_source = MOTOR_FEED,
             .speed_feedback_source = OTHER_FEED,
             .outer_loop_type = OPEN_LOOP,
             .close_loop_type = OPEN_LOOP,
-            .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_NORMAL,
-            .feedback_reverse_flag=FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_REVERSE,  //FEEDBACK_DIRECTION_REVERSE
+            .motor_reverse_flag = MOTOR_DIRECTION_NORMAL,       // MOTOR_DIRECTION_NORMAL,//MOTOR_DIRECTION_NORMAL,
+            .feedback_reverse_flag = FEEDBACK_DIRECTION_NORMAL, // FEEDBACK_DIRECTION_NORMAL,//FEEDBACK_DIRECTION_REVERSE,  //FEEDBACK_DIRECTION_REVERSE
             .feedforward_flag = CURRENT_AND_SPEED_FEEDFORWARD,
         },
         .motor_type = DM4310,
     };
-    
+
     // 电机对total_angle闭环,上电时为零,会保持静止,收到遥控器数据再动
     yaw_motor = RSMotorInit(&yaw_config);
     pitch_down_motor = DMMotorInit(&pitch_down_config);
     pitch_up_motor = DMMotorInit(&pitch_up_config);
 
     // pitch_down_motor->pos_limit_enable = 1;
-    pitch_down_motor->pos_limit_min = 0.0f; // 下限,单位度    机械限位0度
-    pitch_down_motor->pos_limit_max = 75.0f;  // 上限,单位度   机械限位80度
+    pitch_down_motor->pos_limit_min = 0.0f;  // 下限,单位度    机械限位0度
+    pitch_down_motor->pos_limit_max = 75.0f; // 上限,单位度   机械限位80度
     // 按用户要求：取消上pitch关节的本地目标角限位，保留下pitch机械保护。
     // pitch_up_motor->pos_limit_enable = 1;
     // pitch_up_motor->pos_limit_min = -10.0f;
     // pitch_up_motor->pos_limit_max = 90.0f;
 
-    //vision_to_init();
+    // vision_to_init();
     gimbal_pub = PubRegister("gimbal_feed", sizeof(Gimbal_Upload_Data_s));
     gimbal_sub = SubRegister("gimbal_cmd", sizeof(Gimbal_Ctrl_Cmd_s));
     chassis_feedback_sub = SubRegister("chassis_feedback", sizeof(Chassis_Upload_Data_s)); // 订阅底盘状态数据
 }
 
-
 /* 机器人云台控制核心任务,后续考虑只保留IMU控制,不再需要电机的反馈 */
 void GimbalTask()
-{    
+{
     static uint8_t last_reset_seq = 0;
     now_ms = DWT_GetTimeline_ms();
     // 获取云台控制数据
@@ -413,14 +412,13 @@ void GimbalTask()
     SubGetMessage(chassis_feedback_sub, &chassis_feedback_data);
     ApplyYawLocalSineTest();
 
-    gimbal_base_relative_pitch_meas = pitch_up_motor->measure.position - pitch_down_motor->measure.position
-                                      - PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG - PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
+    gimbal_base_relative_pitch_meas = pitch_up_motor->measure.position - pitch_down_motor->measure.position - PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG - PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
     pitch_base_relative_angle_deg = gimbal_base_relative_pitch_meas;
     pitch_base_relative_gyro_deg_s = -(dm_imu->IMU_Driver_Data.gyro[1]) * RAD_2_DEGREE;
     pitch_base_relative_gyro_filtered_deg_s = 0.3f * pitch_base_relative_gyro_deg_s + 0.7f * pitch_base_relative_gyro_filtered_deg_s;
     pitch_up_gravity_feedforward = PITCH_UP_GRAVITY_FF * cosf(gimbal_base_relative_pitch_meas * DEGREE_2_RAD);
 
-    if (gimbal_cmd_recv.reset_seq != last_reset_seq)  // 云台电机复位
+    if (gimbal_cmd_recv.reset_seq != last_reset_seq) // 云台电机复位
     {
         // 清除电机错误保护(尤其是灵足电机老是堵转保护)
         RSMotorSetMode(RS_CMD_CLEAR_ERROR, yaw_motor);
@@ -443,8 +441,8 @@ void GimbalTask()
         last_reset_seq = gimbal_cmd_recv.reset_seq;
     }
 
-    //现已切换为主动模式，不再需要发送请求
-    // IMU_Data_Request(dm_imu); // DM_IMU数据更新
+    // 现已切换为主动模式，不再需要发送请求
+    //  IMU_Data_Request(dm_imu); // DM_IMU数据更新
 
     // 视觉侧的裸 pitch 语义已统一为“上 pitch 相对云台基座”
     vision_pitch_base_relative_deg = gimbal_base_relative_pitch_meas;
@@ -452,13 +450,12 @@ void GimbalTask()
     // 更新重力补偿前馈值
     pitch_down_gravity_feedforward = calculate_pitch_down_gravity_feedforward(
         pitch_down_motor->measure.position,
-        pitch_up_motor->measure.position
-    );
+        pitch_up_motor->measure.position);
     pitch_up_gravity_feedforward = PITCH_UP_GRAVITY_FF * cosf(gimbal_base_relative_pitch_meas * DEGREE_2_RAD); // 上pitch重力补偿前馈
 
     // 提取状态控制相关的局部变量
     float pitch_up_joint_target_deg = pitch_up_motor->measure.position; // 上pitch关节目标角度(由pitch_ref映射得到)
-    uint8_t pitch_up_enable_mit = 0; // 是否执行上pitch的MIT力矩输出
+    uint8_t pitch_up_enable_mit = 0;                                    // 是否执行上pitch的MIT力矩输出
 
     float pitch_down_joint_target_deg = pitch_down_motor->measure.position; // 下pitch关节目标角度(仅用于收纳/展开等机构位姿)
     uint8_t pitch_down_enable_mit = 0;
@@ -497,7 +494,7 @@ void GimbalTask()
             DMMotorEnable(pitch_down_motor);
             DMMotorEnable(pitch_up_motor);
 
-            if(gimbal_cmd_recv.hole_passing_mode == HOLE_PASSING_ON)
+            if (gimbal_cmd_recv.hole_passing_mode == HOLE_PASSING_ON)
             {
                 // 过洞模式下下pitch仍执行机构位姿目标；上pitch继续承接pitch_ref瞄准语义
                 pitch_up_joint_target_deg = map_pitch_ref_to_pitch_up_joint(gimbal_cmd_recv.pitch_ref, pitch_down_joint_target_deg);
@@ -505,7 +502,7 @@ void GimbalTask()
             }
             else
             {
-                hole_passing_ready = 0;//非过洞模式,重置过洞准备标志
+                hole_passing_ready = 0; // 非过洞模式,重置过洞准备标志
 
                 // GYRO模式核心: yaw_ref跟踪世界系yaw; pitch_ref跟踪相对云台基座的pitch
                 // 非过洞状态下下pitch虽然主要保持展开位姿，但实际关节角仍可能与标称展开位有常值偏差；
@@ -558,11 +555,10 @@ void GimbalTask()
         break;
     }
 
-    if(yaw_motor->daemon->temp_count == 0&&pitch_down_motor->motor_daemon->temp_count == 0
-       &&pitch_up_motor->motor_daemon->temp_count == 0)
+    if (yaw_motor->daemon->temp_count == 0 && pitch_down_motor->motor_daemon->temp_count == 0 && pitch_up_motor->motor_daemon->temp_count == 0)
     {
         gimbal_feedback_data.gimbal_state = GIMBAL_DEAD;
-        hole_passing_ready = 0;     //重置过洞完成标志
+        hole_passing_ready = 0; // 重置过洞完成标志
     }
     else
     {
@@ -570,8 +566,7 @@ void GimbalTask()
     }
     // 当前控制使用双pitch编码器反解得到的 base-relative pitch 角度（即上pitch相对云台基座），避免依赖 DM IMU 的 pitch 姿态。
     // 这里减去的是 base-relative 测量链的机械偏置与零偏；机构几何常量 PITCH_UP_GEOMETRY_OFFSET_DEG 不参与此测量定义。
-    gimbal_base_relative_pitch_meas = pitch_up_motor->measure.position - pitch_down_motor->measure.position
-                                      - PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG - PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
+    gimbal_base_relative_pitch_meas = pitch_up_motor->measure.position - pitch_down_motor->measure.position - PITCH_BASE_RELATIVE_CALIB_MECH_OFFSET_DEG - PITCH_BASE_RELATIVE_ZERO_OFFSET_DEG;
     pitch_base_relative_angle_deg = gimbal_base_relative_pitch_meas;
     pitch_base_relative_gyro_deg_s = -(dm_imu->IMU_Driver_Data.gyro[1]) * RAD_2_DEGREE; // 相对云台基座的pitch角速度当前仍使用DM IMU
     vision_pitch_base_relative_deg = gimbal_base_relative_pitch_meas;
@@ -678,8 +673,7 @@ void GimbalTask()
         float mit_torque_cmd = calculate_mit_torque(
             pitch_up_joint_meas_deg, pitch_up_joint_target_deg,
             pitch_base_relative_gyro_filtered_deg_s, target_speed, // 使用滤波后的 IMU pitch 角速度
-            mit_kp, mit_kd, 0.0f
-        );
+            mit_kp, mit_kd, 0.0f);
 
         if (target_speed >= 0.0f)
         {
@@ -727,8 +721,7 @@ void GimbalTask()
         float mit_torque_cmd_yaw = calculate_mit_torque(
             gimba_IMU_data->YawTotalAngle, yaw_world_target_deg,
             yaw_rate_deg_s, target_speed_yaw,
-            mit_kp_yaw, mit_kd_yaw, yaw_torque_feedforward
-        );
+            mit_kp_yaw, mit_kd_yaw, yaw_torque_feedforward);
         yaw_target_pos_dbg_deg = yaw_world_target_deg;
         yaw_angle_feedback_dbg_deg = gimba_IMU_data->YawTotalAngle;
 
@@ -749,8 +742,10 @@ void GimbalTask()
                                                       PITCH_DOWN_REF_MAX_VEL_DEG_S, PITCH_DOWN_REF_MAX_ACC_DEG_S2);
 
         // 1. 限位保护 (非常重要，防止超行程)
-        if(pitch_down_joint_target_deg > pitch_down_motor->pos_limit_max) pitch_down_joint_target_deg = pitch_down_motor->pos_limit_max;
-        if(pitch_down_joint_target_deg < pitch_down_motor->pos_limit_min) pitch_down_joint_target_deg = pitch_down_motor->pos_limit_min;
+        if (pitch_down_joint_target_deg > pitch_down_motor->pos_limit_max)
+            pitch_down_joint_target_deg = pitch_down_motor->pos_limit_max;
+        if (pitch_down_joint_target_deg < pitch_down_motor->pos_limit_min)
+            pitch_down_joint_target_deg = pitch_down_motor->pos_limit_min;
 
         // 下pitch主要执行 pitch_down_ref 对应的机构位姿目标，一般不直接使用视觉pitch动态前馈
         // 也就是说，下pitch当前只服务于收纳/展开/过洞等姿态状态机，而不是视觉主瞄准闭环。
@@ -765,13 +760,12 @@ void GimbalTask()
         float total_feedforward_m1 = pitch_down_gravity_feedforward - upper_pitch_dynamic_coupling;
 
         // 3. 计算力矩
-        float mit_kp_m1 = 0.7; // 需要调试
+        float mit_kp_m1 = 0.7;  // 需要调试
         float mit_kd_m1 = 0.04; // 需要调试
         float mit_torque_cmd_m1 = calculate_mit_torque(
             pitch_down_motor->measure.position, pitch_down_joint_target_deg,
             pitch_down_motor->measure.velocity, target_speed_m1,
-            mit_kp_m1, mit_kd_m1, total_feedforward_m1
-        );
+            mit_kp_m1, mit_kd_m1, total_feedforward_m1);
 
         // 4. 输出
         DMMotorSetRef(pitch_down_motor, mit_torque_cmd_m1);
@@ -781,7 +775,7 @@ void GimbalTask()
     // 1. 获取传感器原始数据
     float motor1_deg = pitch_down_motor->measure.position; // 下Pitch
     float motor2_deg = pitch_up_motor->measure.position;   // 上Pitch
-    float imu_yaw_rad = gimba_IMU_data->Yaw;              // Yaw 弧度
+    float imu_yaw_rad = gimba_IMU_data->Yaw;               // Yaw 弧度
 
     // 2. 将电机角度转换为 DH 角度 (物理映射)
     dh_q1_rad = imu_yaw_rad;
@@ -827,5 +821,4 @@ void GimbalTask()
     pitch_base_relative_pout_dbg = pitch_up_motor->motor_controller.angle_PID.Pout;
     pitch_base_relative_dout_dbg = pitch_up_motor->motor_controller.angle_PID.Dout;
     pitch_base_relative_out_dbg = pitch_up_motor->motor_controller.angle_PID.Output;
-
 }

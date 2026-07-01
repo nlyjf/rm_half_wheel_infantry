@@ -20,7 +20,6 @@
 #include "usart.h"
 #include "ins_task.h"
 
-
 // static referee_info_t *referee_recv_info;            // 接收到的裁判系统数据
 
 // RX_PACKET* rxpack;
@@ -58,28 +57,29 @@ void GetMeasure(float yaw, float pitch_base_relative)
     // vision_angle.pitch_base_relative = pitch_base_relative;
     // vision_angle.yaw = yaw;
 }
-void GetVision(float yaw, float pitch_base_relative){
-//     refs.pid_ref_y = yaw;
-//     refs.pid_ref_p = pitch_base_relative;
+void GetVision(float yaw, float pitch_base_relative)
+{
+    //     refs.pid_ref_y = yaw;
+    //     refs.pid_ref_p = pitch_base_relative;
 }
 
 // 初始化视觉模块和裁判系统
 void vision_to_init()
-{   
-//     vision_angle.pitch_base_relative = 0;
-//     vision_angle.yaw = 0;
-//     refs.pid_ref_p = 0;
-//     refs.pid_ref_y = 0;
+{
+    //     vision_angle.pitch_base_relative = 0;
+    //     vision_angle.yaw = 0;
+    //     refs.pid_ref_p = 0;
+    //     refs.pid_ref_y = 0;
 
-//     vision_PID = (PIDInstance){
-//         .Kp =4,
-//         .Ki = 0.5,
-//         .Kd = 0,
-//         .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
-//         .IntegralLimit = 1000,
-//         .MaxOut = 2,
-//     };
-    //疑似bug2，不能重复初始化
+    //     vision_PID = (PIDInstance){
+    //         .Kp =4,
+    //         .Ki = 0.5,
+    //         .Kd = 0,
+    //         .Improve = PID_Trapezoid_Intergral | PID_Integral_Limit | PID_Derivative_On_Measurement,
+    //         .IntegralLimit = 1000,
+    //         .MaxOut = 2,
+    //     };
+    // 疑似bug2，不能重复初始化
     // referee_recv_info = RefereeInit(&huart6); // 裁判系统初始化
     // referee_recv_info->init_flag = 1;
 }
@@ -87,7 +87,7 @@ void vision_to_init()
 // 视觉控制逻辑：控制云台角度并自动开火
 PIDRefs vision_to_control()
 {
-    
+
     // int found_flag = 0;
 
     // rxpack =  Get_rxpack();
@@ -104,28 +104,26 @@ PIDRefs vision_to_control()
     //     refs.pid_ref_p = PIDCalculate(&vision_PID, Vision_angle.pitch_base_relative, 0);
     //     rxpack->tracking = 0;
     // }
-        // // 更新裁判系统数据
-        // update_referee_data();
+    // // 更新裁判系统数据
+    // update_referee_data();
 
-        // 自动开火逻辑
-        // if (robot_hp > 0 && shooter_heat < 300 && remaining_shots > 0)
-        // {
-          //  vision_fire_flag = 1; // 设置开火标志位
-        // }
-        // else
-        // {
-        //     vision_fire_flag = 0; // 清除开火标志位
-        // }
-        // rxpack->tracking = 0;
+    // 自动开火逻辑
+    // if (robot_hp > 0 && shooter_heat < 300 && remaining_shots > 0)
+    // {
+    //  vision_fire_flag = 1; // 设置开火标志位
+    // }
+    // else
+    // {
+    //     vision_fire_flag = 0; // 清除开火标志位
+    // }
+    // rxpack->tracking = 0;
     //}
     // else
     // {
-    //     vision_fire_flag = 0; // 未找到目标时清除标志位 
+    //     vision_fire_flag = 0; // 未找到目标时清除标志位
     // }
-  //  return refs;
-    
-    
-    
+    //  return refs;
+
     // // 判断目标是否锁定成功
     // if (abs(refs.pid_ref_p) < 1.0 && abs(refs.pid_ref_y) < 1.0)
     // {
@@ -155,6 +153,4 @@ PIDRefs vision_to_control()
     // {
     //     vision_fire_flag = 0; // 未找到目标时清除标志位
     // }
-
-    
 }
