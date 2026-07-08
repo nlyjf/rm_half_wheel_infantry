@@ -161,13 +161,13 @@ modules/alarm/buzzer.c \
 modules/debug_uart6/debug_uart6.c \
 modules/sys_id/sys_id.c \
 application/gimbal/gimbal.c \
-application/chassis/chassis.c \
 application/shoot/shoot.c \
 application/cmd/robot_cmd.c \
 application/vision/vision.c \
 application/robot.c \
 Src/sysmem.c \
-Src/syscalls.c
+Src/syscalls.c \
+application/temp/temp.c
 
 # ASM sources
 ASM_SOURCES =  \
@@ -241,7 +241,6 @@ C_INCLUDES =  \
 -IMiddlewares/ST/ARM/DSP/Include \
 -IMiddlewares/Third_Party/SEGGER/RTT \
 -IMiddlewares/Third_Party/SEGGER/Config \
--Iapplication/chassis \
 -Iapplication/shoot \
 -Iapplication/gimbal \
 -Iapplication/cmd \
@@ -288,7 +287,8 @@ C_INCLUDES =  \
 -Imodules/sys_id \
 -Imodules/Math \
 -Imodules/light_gate \
--Imodules 
+-Imodules \
+-Iapplication/temp 
 
 
 # compile gcc flags

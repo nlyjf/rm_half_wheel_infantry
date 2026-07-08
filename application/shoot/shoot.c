@@ -10,6 +10,12 @@
 
 #include <string.h>
 #include <stdlib.h>
+
+// 发射参数
+#define ONE_BULLET_DELTA_ANGLE 30    // 发射一发弹丸拨盘转动的距离,由机械设计图纸给出
+#define REDUCTION_RATIO_LOADER 25.6f // 新拨盘转一圈3508电机转25.6圈
+#define NUM_PER_CIRCLE 12            // 拨盘一圈的装载量
+
 /* 对于双发射机构的机器人,将下面的数据封装成结构体即可,生成两份shoot应用实例 */
 static DJIMotorInstance *friction; // 摩擦轮电机
 static DJIMotorInstance *loader;   // 拨盘电机

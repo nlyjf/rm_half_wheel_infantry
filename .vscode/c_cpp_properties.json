@@ -77,7 +77,8 @@
                 "${workspaceFolder}/modules/light_gate",
                 "${workspaceFolder}/modules/",
                 "${workspaceFolder}/modules/debug_uart6",
-                "${workspaceFolder}/modules/sys_id"
+                "${workspaceFolder}/modules/sys_id",
+                "${workspaceFolder}/application/temp"
             ],
             "cStandard": "c17",
             "cppStandard": "gnu++17",
